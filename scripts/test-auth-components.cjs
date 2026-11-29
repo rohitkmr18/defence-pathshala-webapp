@@ -151,7 +151,21 @@ test('with the flag on, switching tabs swaps hero/catalogue and persists fp=dp',
 
 test('?fp=dp opens the DP Mock Tests tab on load', t => {
   const p = practiceWithFlag('true', 'fp=dp'); t.after(p.restore);
-  assert.equal(elements(p.tree(), n => n.type === 'mock-catalogue').length, 1);
+  const catalogue = elements(p.tree(), n => n.type === 'mock-catalogue');
+  assert.equal(catalogue.length, 1);
+  assert.equal(catalogue[0].props.paper, 'cds-gk');
+});
+
+test('English paper tab shows CDS English DP mocks; maths tab has no DP mocks', t => {
+  const english = practiceWithFlag('true', 'paper=english&fp=dp'); t.after(english.restore);
+  assert.equal(elements(english.tree(), n => n.props.role === 'tablist').length, 1);
+  const catalogue = elements(english.tree(), n => n.type === 'mock-catalogue');
+  assert.equal(catalogue.length, 1);
+  assert.equal(catalogue[0].props.paper, 'cds-english');
+  english.restore();
+  const maths = practiceWithFlag('true', 'paper=maths&fp=dp'); t.after(maths.restore);
+  assert.equal(elements(maths.tree(), n => n.props.role === 'tablist').length, 0);
+  assert.equal(elements(maths.tree(), n => n.type === 'mock-catalogue').length, 0);
 });
 
 test('onboarding NDA selection clears other targets and locks them until deselected', () => {

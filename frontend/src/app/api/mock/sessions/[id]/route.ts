@@ -14,7 +14,7 @@ export async function GET(_request: NextRequest, context: Context) {
     if (!isMockUuid(id)) return NextResponse.json({ error: "Invalid session" }, { status: 400 });
     const db = mockAdmin();
     const { data: session, error: sessionError } = await db.from("mock_sessions")
-      .select("id,user_id,test_id,status,started_at,current_position")
+      .select("id,user_id,test_id,status,started_at,finished_at,current_position")
       .eq("id", id).eq("user_id", user.id).maybeSingle();
     if (sessionError) throw sessionError;
     if (!session) return NextResponse.json({ error: "Session not found" }, { status: 404 });
@@ -46,7 +46,7 @@ export async function GET(_request: NextRequest, context: Context) {
     if (responseError) throw responseError;
     return NextResponse.json({
       session: {
-        id: session.id, status: session.status, startedAt: session.started_at,
+        id: session.id, status: session.status, startedAt: session.started_at, finishedAt: session.finished_at ?? null,
         deadline: mockDeadline(session.started_at, test.duration_seconds),
         expired: isMockExpired(session.started_at, test.duration_seconds),
         title: test.title, code: test.code, paperId: test.paper_id, currentPosition: session.current_position,
