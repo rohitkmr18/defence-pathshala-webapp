@@ -57,3 +57,4 @@ export function parseMockResponsePayload(body: unknown): MockResponsePayload | n
   };
 }
 export const MOCK_PAPER_CDS_GK = "cds-gk";
+export { MOCK_PAPER_IDS, isMockPaperId, type MockPaperId } from "@/lib/mock/papers";

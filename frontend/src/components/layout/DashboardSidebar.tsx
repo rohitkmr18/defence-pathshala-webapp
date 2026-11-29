@@ -87,6 +87,7 @@ export default function DashboardSidebar({
   const dpMocksNav = process.env.NEXT_PUBLIC_MOCK_CDS_ENABLED === "true" && !pathname.startsWith("/afcat");
   const dpMocksActive =
     pathname.startsWith("/mock/cds-gk") ||
+    pathname.startsWith("/mock/cds-english") ||
     (pathname === "/dashboard/practice" && searchParams.get("mode") === "full_paper" && searchParams.get("fp") === "dp");
   const navBase = dpMocksNav
     ? baseItems.flatMap((item) =>

@@ -55,6 +55,28 @@ test('GET tests: published cds-gk only, includes marking from the row', async ()
   assert.ok(ops.includes('eq:status:PUBLISHED') && ops.includes('eq:paper_id:cds-gk'));
   assert.equal(res.body.tests[0].max_marks, '100.00');
 });
+test('GET tests: ?paper selects an allow-listed paper; unknown papers are rejected', async () => {
+  const db = fresh();
+  state.results.mock_tests = ok([]);
+  const url = (q) => ({ nextUrl: new URL(`https://x.test/api/mock/tests${q}`) });
+  let res = await route('tests').GET(url('?paper=cds-english'));
+  assert.equal(res.status, 200);
+  assert.ok(db.calls[0].ops.map((o) => o.join(':')).includes('eq:paper_id:cds-english'));
+  res = await route('tests').GET(url('?paper=nda-gat'));
+  assert.equal(res.status, 400);
+  fresh(); state.results.mock_tests = ok([]);
+  res = await route('tests').GET(url(''));
+  assert.ok(state.db.calls[0].ops.map((o) => o.join(':')).includes('eq:paper_id:cds-gk'));
+});
+test('POST sessions: only engine papers can be started and the paper id is returned', async () => {
+  const db = fresh();
+  state.results.mock_tests = ok({ id: TID, status: 'PUBLISHED', release_version: 1, paper_id: 'cds-english' });
+  state.results.mock_sessions = () => ({ data: [{ id: SID }], error: null });
+  const res = await route('sessions').POST(req({ testId: TID }));
+  assert.deepEqual([res.status, res.body.paperId], [200, 'cds-english']);
+  const inOp = db.calls[0].ops.find((o) => o[0] === 'in');
+  assert.equal(JSON.stringify(inOp), JSON.stringify(['in', 'paper_id', ['cds-gk', 'cds-english']]));
+});
 test('GET tests: 503 without leaking error details', async () => {
   fresh(); state.results.mock_tests = () => ({ data: null, error: new Error('secret db detail') });
   const res = await route('tests').GET();

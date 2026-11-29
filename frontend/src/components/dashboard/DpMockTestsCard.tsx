@@ -2,9 +2,10 @@
 
 import Link from "next/link";
 import { ArrowRight, BarChart3, ClipboardCheck, Clock, PlayCircle, Trophy } from "lucide-react";
+import { mockSessionHref } from "@/lib/mock/papers";
 import { completedAttempts, DP_MOCKS_ENABLED, DP_MOCKS_HREF, useMockAttempts } from "@/lib/mock/attempts";
 
-/** Home-dashboard summary of DP Mock Test attempts (CDS GK). Hidden unless the release flag is on. */
+/** Home-dashboard summary of DP Mock Test attempts (CDS GK and CDS English). Hidden unless the release flag is on. */
 export default function DpMockTestsCard() {
   const { attempts, error } = useMockAttempts();
   if (!DP_MOCKS_ENABLED || error) return null;
@@ -24,7 +25,7 @@ export default function DpMockTestsCard() {
         <div className="flex items-center gap-3">
           <span className="flex h-10 w-10 items-center justify-center rounded-2xl bg-[#081b35] text-white"><ClipboardCheck className="h-5 w-5" /></span>
           <div>
-            <p className="text-[11px] font-bold uppercase tracking-[0.16em] text-blue-700">DP Mock Tests · CDS GK</p>
+            <p className="text-[11px] font-bold uppercase tracking-[0.16em] text-blue-700">DP Mock Tests · CDS</p>
             <h2 className="text-lg font-black text-slate-900">{done.length ? "Your full-length mock record" : "Test yourself on a full UPSC-pattern paper"}</h2>
           </div>
         </div>
@@ -33,7 +34,7 @@ export default function DpMockTestsCard() {
 
       <div className="p-5 sm:p-6">
         {live && (
-          <Link href={`/mock/cds-gk/${live.sessionId}`}
+          <Link href={mockSessionHref(live.paperId, live.sessionId)}
             className="mb-5 flex items-center justify-between gap-3 rounded-2xl border border-amber-200 bg-amber-50 px-4 py-3 text-sm hover:bg-amber-100">
             <span className="flex items-center gap-2 font-semibold text-amber-900">
               <Clock className="h-4 w-4" />
@@ -69,7 +70,7 @@ export default function DpMockTestsCard() {
               </div>
             )}
             <div className="flex flex-wrap gap-2 sm:col-span-2">
-              <Link href={`/mock/cds-gk/${latest.sessionId}`} className="inline-flex min-h-11 items-center gap-2 rounded-xl bg-[#081b35] px-4 text-sm font-bold text-white hover:bg-[#0f2f5c]"><BarChart3 className="h-4 w-4" />View latest analysis</Link>
+              <Link href={mockSessionHref(latest.paperId, latest.sessionId)} className="inline-flex min-h-11 items-center gap-2 rounded-xl bg-[#081b35] px-4 text-sm font-bold text-white hover:bg-[#0f2f5c]"><BarChart3 className="h-4 w-4" />View latest analysis</Link>
               <Link href={DP_MOCKS_HREF} className="inline-flex min-h-11 items-center gap-2 rounded-xl border border-slate-200 px-4 text-sm font-bold text-slate-700 hover:bg-slate-50"><PlayCircle className="h-4 w-4" />Take another mock</Link>
             </div>
           </div>

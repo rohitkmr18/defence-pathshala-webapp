@@ -3,8 +3,9 @@
 import MathText from "@/components/common/MathText";
 import type { MockLearnerQuestion } from "@/lib/mock/serialize";
 
-/** Renders a learner question. Statement-type items get a numbered, spaced list; stem text keeps
- *  its line breaks. Optional review props colour the correct / chosen option after submission. */
+/** Renders a learner question. A shared reading passage (English RC) sits above the stem in a
+ *  collapsible panel, open by default; statement-type items get a numbered, spaced list; stem text
+ *  keeps its line breaks. Optional review props colour the correct / chosen option after submission. */
 export default function MockQuestion({
   question, selected, onSelect, disabled, correct,
 }: {
@@ -18,6 +19,16 @@ export default function MockQuestion({
   return (
     <fieldset className="min-w-0 rounded-2xl border border-slate-200 bg-white p-4 shadow-sm sm:p-6">
       <legend className="sr-only">Question {question.number}</legend>
+      {question.stem.passage && (
+        <details open className="mb-4 rounded-xl border border-amber-200 bg-amber-50/60 p-3 sm:p-4">
+          <summary className="cursor-pointer select-none text-sm font-bold text-amber-900 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-blue-600">
+            {question.stem.passage.title ? `Passage: ${question.stem.passage.title}` : "Read the passage"}
+          </summary>
+          <div className="mt-3 max-h-[55vh] overflow-y-auto pr-1" tabIndex={0} aria-label="Passage text">
+            <MathText text={question.stem.passage.text} className="block whitespace-pre-line break-words text-[15px] leading-7 text-slate-800 sm:text-base" />
+          </div>
+        </details>
+      )}
       <div className="mb-4 space-y-3 text-base leading-7 text-slate-900 sm:text-lg sm:leading-8">
         <MathText text={question.stem.text} className="block whitespace-pre-line break-words" />
         {question.stem.statements && (

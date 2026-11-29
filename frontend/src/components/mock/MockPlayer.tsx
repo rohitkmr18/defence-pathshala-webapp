@@ -3,6 +3,7 @@
 import { useCallback, useEffect, useRef, useState } from "react";
 import Link from "next/link";
 import MockQuestion from "@/components/mock/MockQuestion";
+import { mockSessionHref } from "@/lib/mock/papers";
 import MockResult, { type MockResultReport } from "@/components/mock/MockResult";
 import { trackMockFunnel } from "@/lib/mock/funnel";
 import { backupUnsaved, MockSaveError, MockSaveQueue, readUnsaved, type MockSavePayload, type MockSaveState } from "@/lib/mock/save-queue";
@@ -13,7 +14,7 @@ type Answer = { selected: Key | null; markedForReview: boolean };
 type Paper = {
   serverNow: string;
   session: {
-    id: string; title: string; code: string; status: string; deadline: string; expired: boolean;
+    id: string; title: string; code: string; paperId?: string; status: string; deadline: string; expired: boolean;
     marking: { correctPoints: number; wrongPoints: number; pointsDivisor: number; maxMarks: number };
   };
   questions: MockLearnerQuestion[];
@@ -234,7 +235,7 @@ export default function MockPlayer({ sessionId }: { sessionId: string }) {
         <div className="mx-auto flex max-w-7xl items-center justify-between gap-3 px-4 py-3 sm:px-6">
           <div className="min-w-0">
             <p className="text-[10px] font-bold uppercase tracking-[.18em] text-blue-300">Defence Pathshala · CDS</p>
-            <h1 className="truncate text-base font-bold sm:text-xl">{paper?.session.title ?? "CDS GK Mock"}</h1>
+            <h1 className="truncate text-base font-bold sm:text-xl">{paper?.session.title ?? "DP Mock Test"}</h1>
           </div>
           {paper && !report && (
             <span aria-hidden="true" title={saveLabel}
@@ -263,7 +264,7 @@ export default function MockPlayer({ sessionId }: { sessionId: string }) {
           <div role="alert" className="mb-4 space-y-2 rounded-xl border border-amber-300 bg-amber-50 p-4">
             <p>{error}</p>
             {/sign in required/i.test(error) ? (
-              <Link className="font-semibold text-blue-700 underline" href={`/auth/login?next=${encodeURIComponent(`/mock/cds-gk/${sessionId}`)}`}>Sign in with Defence Pathshala</Link>
+              <Link className="font-semibold text-blue-700 underline" href={`/auth/login?next=${encodeURIComponent(mockSessionHref(paper?.session.paperId, sessionId))}`}>Sign in with Defence Pathshala</Link>
             ) : (
               <button className={button} onClick={() => window.location.reload()}>Reload saved attempt</button>
             )}
