@@ -6,6 +6,11 @@ import { validateEditorialEdition } from "./editorial-validation";
 
 const project = "https://afhwegrxnvgsqbqadvwr.supabase.co";
 
+// A date closes at 03:30 UTC, which is 09:00 IST.
+export function latestClosedEditionDate(now = Date.now()) {
+  return new Date(now - 210 * 60000).toISOString().slice(0, 10);
+}
+
 export async function editorialIdentity() {
   const founder = process.env.ADMIN_EMAIL;
   if (!founder) return "unavailable";
