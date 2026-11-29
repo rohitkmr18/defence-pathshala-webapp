@@ -156,7 +156,7 @@ test("failed save keeps the answer on screen, retries in the background and neve
 
 test("signed-out learner sees centered, dismissible sign-in prompt without scrolling", async ({ page }) => {
   await page.setViewportSize({ width: 390, height: 650 });
-  await page.route("**/api/mock/tests", (r) => r.fulfill({ status: 401, json: { error: "Sign in required" } }));
+  await page.route("**/api/mock/tests*", (r) => r.fulfill({ status: 401, json: { error: "Sign in required" } }));
   await page.goto("/mock/cds-gk");
   const dialog = page.getByRole("dialog", { name: "Sign in to attempt this mock" });
   await expect(dialog).toBeVisible();

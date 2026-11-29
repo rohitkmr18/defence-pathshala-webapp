@@ -3,7 +3,7 @@
 import { useEffect, useState } from "react";
 
 export type MockAttempt = {
-  sessionId: string; testId: string; code: string; title: string;
+  sessionId: string; testId: string; paperId: string; code: string; title: string;
   status: "IN_PROGRESS" | "SUBMITTED" | "EXPIRED"; startedAt: string; deadline: string; expired: boolean;
   result: { score: number; maxMarks: number; correct: number; incorrect: number; unanswered: number; completedAt: string } | null;
 };

@@ -12,18 +12,19 @@ export type MockReviewRow = {
   correct: OptionKey;
   outcome: "CORRECT" | "INCORRECT" | "UNANSWERED";
   timeSpentSeconds?: number;
-  question: { stem: { text: string; statements?: string[] }; options: { key: OptionKey; text: string }[] };
+  question: { stem: { text: string; statements?: string[]; passage?: { id: string; title?: string; text: string } }; options: { key: OptionKey; text: string }[] };
 };
 
 const DIFFICULTY: Record<string, string> = { EASY: "Easy", MODERATE: "Moderate", HARD: "Hard" };
 
 /** DP practice questions are labelled as such: exam "CDS" selects the CDS GK marking preset (+100/120, −100/360). */
-export function mockReviewToPractice(review: MockReviewRow[]) {
+export function mockReviewToPractice(review: MockReviewRow[], paper = "General Knowledge") {
   const questions: PracticeQuestion[] = review.map((r) => {
     const option = (k: OptionKey) => r.question.options.find((o) => o.key === k)?.text ?? "";
-    const stem = [r.question.stem.text, ...(r.question.stem.statements ?? []).map((s, i) => `${i + 1}. ${s}`)].join("\n");
+    const passage = r.question.stem.passage ? [`Passage: ${r.question.stem.passage.text}`, ""] : [];
+    const stem = [...passage, r.question.stem.text, ...(r.question.stem.statements ?? []).map((s, i) => `${i + 1}. ${s}`)].join("\n");
     return {
-      id: r.questionId, question_id: r.questionId, exam: "CDS", year: 0, paper: "General Knowledge",
+      id: r.questionId, question_id: r.questionId, exam: "CDS", year: 0, paper,
       q_num: r.position, subject: r.subject, topic: r.topic || r.subject, theme: r.topic,
       question: stem, opt_a: option("A"), opt_b: option("B"), opt_c: option("C"), opt_d: option("D"),
       final_opt: r.correct, difficulty_category: DIFFICULTY[r.difficulty] ?? "Moderate",

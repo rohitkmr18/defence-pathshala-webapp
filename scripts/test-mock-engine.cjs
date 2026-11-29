@@ -95,3 +95,22 @@ test('preview rejects the production project even with the production flag set',
   assert.equal(G.isMockProjectAllowed(`https://${G.MOCK_PRODUCTION_PROJECT}.supabase.co`, 'true', 'preview'), false);
   assert.equal(G.isMockProjectAllowed(`https://${G.MOCK_STAGING_PROJECT}.supabase.co`, 'true', 'preview'), true);
 });
+
+test('learner serializer copies a valid reading passage and nothing else from it', () => {
+  const passage = { id: 'CDS-ENG-M01-PA', title: 'Stepwells', text: '  Long before pipes...  ', answer: 'A' };
+  const q = S.sanitizeMockQuestion('q1', 111, 'Reading Comprehension', { text: 'Main idea?', passage }, ['a', 'b', 'c', 'd']);
+  assert.deepEqual(JSON.parse(JSON.stringify(q.stem.passage)), { id: 'CDS-ENG-M01-PA', text: 'Long before pipes...', title: 'Stepwells' });
+  assert.ok(!JSON.stringify(q).includes('answer'));
+  const noTitle = S.sanitizeMockQuestion('q2', 112, 'R', { text: 'x', passage: { id: 'P1', text: 't' } }, ['a', 'b', 'c', 'd']);
+  assert.deepEqual(JSON.parse(JSON.stringify(noTitle.stem.passage)), { id: 'P1', text: 't' });
+  const none = S.sanitizeMockQuestion('q3', 1, 'R', { text: 'x' }, ['a', 'b', 'c', 'd']);
+  assert.equal('passage' in none.stem, false);
+});
+
+test('learner serializer rejects malformed passages', () => {
+  const ok = ['a', 'b', 'c', 'd'];
+  for (const passage of [null, [], 'text', { id: 'P1' }, { id: 'P1', text: ' ' }, { id: 'bad id!', text: 't' },
+    { id: 'P1', text: 't', title: '' }, { id: 'P1', text: 'x'.repeat(6001) }]) {
+    assert.throws(() => S.sanitizeMockQuestion('q', 1, 'R', { text: 'x', passage }, ok), undefined, JSON.stringify(passage)?.slice(0, 40));
+  }
+});

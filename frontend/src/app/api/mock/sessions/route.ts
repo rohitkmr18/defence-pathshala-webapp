@@ -1,6 +1,7 @@
 import { NextRequest, NextResponse } from "next/server";
 import { mockAdmin, mockUser } from "@/lib/mock/server";
-import { isMockExpired, isMockUuid, mockDeadline, MOCK_PAPER_CDS_GK } from "@/lib/mock/engine";
+import { isMockExpired, isMockUuid, mockDeadline } from "@/lib/mock/engine";
+import { isMockPaperId, MOCK_PAPER_IDS } from "@/lib/mock/papers";
 
 export const dynamic = "force-dynamic";
 const NO_STORE = { "Cache-Control": "no-store" };
@@ -15,8 +16,8 @@ export async function POST(request: NextRequest) {
     if (!isMockUuid(testId)) return NextResponse.json({ error: "Invalid test ID" }, { status: 400 });
     const db = mockAdmin();
     const { data: test, error: testError } = await db.from("mock_tests")
-      .select("id,status,release_version").eq("id", testId).eq("status", "PUBLISHED")
-      .eq("paper_id", MOCK_PAPER_CDS_GK).maybeSingle();
+      .select("id,status,release_version,paper_id").eq("id", testId).eq("status", "PUBLISHED")
+      .in("paper_id", [...MOCK_PAPER_IDS]).maybeSingle();
     if (testError) throw testError;
     if (!test) return NextResponse.json({ error: "Test unavailable" }, { status: 404 });
     // Reuse an in-progress attempt instead of creating a duplicate on refresh.
@@ -24,7 +25,7 @@ export async function POST(request: NextRequest) {
       .select("id").eq("user_id", user.id).eq("test_id", test.id).eq("status", "IN_PROGRESS")
       .order("started_at", { ascending: false }).limit(1);
     if (lookupError) throw lookupError;
-    if (existing?.length) return NextResponse.json({ sessionId: existing[0].id, resumed: true }, { headers: NO_STORE });
+    if (existing?.length) return NextResponse.json({ sessionId: existing[0].id, paperId: test.paper_id, resumed: true }, { headers: NO_STORE });
     const { data: created, error } = await db.from("mock_sessions")
       .insert({ user_id: user.id, test_id: test.id, test_release_version: test.release_version })
       .select("id").single();
@@ -33,16 +34,16 @@ export async function POST(request: NextRequest) {
       const { data: winner, error: winnerError } = await db.from("mock_sessions")
         .select("id").eq("user_id", user.id).eq("test_id", test.id).eq("status", "IN_PROGRESS").single();
       if (winnerError) throw winnerError;
-      return NextResponse.json({ sessionId: winner.id, resumed: true }, { headers: NO_STORE });
+      return NextResponse.json({ sessionId: winner.id, paperId: test.paper_id, resumed: true }, { headers: NO_STORE });
     }
     if (error) throw error;
-    return NextResponse.json({ sessionId: created.id, resumed: false }, { status: 201, headers: NO_STORE });
+    return NextResponse.json({ sessionId: created.id, paperId: test.paper_id, resumed: false }, { status: 201, headers: NO_STORE });
   } catch {
     return NextResponse.json({ error: "Unable to start mock test" }, { status: 503 });
   }
 }
 
-/** The signed-in learner's CDS GK mock attempts, newest first (home dashboard and catalogue). */
+/** The signed-in learner's DP mock attempts (all engine papers), newest first (home dashboard and catalogue). */
 export async function GET() {
   try {
     const user = await mockUser();
@@ -67,11 +68,11 @@ export async function GET() {
     const attempts = (sessions ?? []).flatMap((s) => {
       const t = testMap.get(s.test_id);
       // Demo tests (dummy questions) are excluded from learner history.
-      if (!t || t.paper_id !== MOCK_PAPER_CDS_GK || /-DEMO$/i.test(t.code)) return [];
+      if (!t || !isMockPaperId(t.paper_id) || /-DEMO$/i.test(t.code)) return [];
       const r = resultMap.get(s.id);
       const expired = s.status === "IN_PROGRESS" && isMockExpired(s.started_at, t.duration_seconds);
       return [{
-        sessionId: s.id, testId: s.test_id, code: t.code, title: t.title, status: s.status,
+        sessionId: s.id, testId: s.test_id, paperId: t.paper_id, code: t.code, title: t.title, status: s.status,
         startedAt: s.started_at, deadline: mockDeadline(s.started_at, t.duration_seconds), expired,
         result: r ? {
           score: Number(r.score), maxMarks: Number(r.max_marks), correct: r.correct_count,

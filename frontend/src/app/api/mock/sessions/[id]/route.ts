@@ -19,7 +19,7 @@ export async function GET(_request: NextRequest, context: Context) {
     if (sessionError) throw sessionError;
     if (!session) return NextResponse.json({ error: "Session not found" }, { status: 404 });
     const { data: test, error: testError } = await db.from("mock_tests")
-      .select("id,code,title,duration_seconds,expected_questions,correct_points,wrong_points,points_divisor,max_marks,blueprint")
+      .select("id,code,paper_id,title,duration_seconds,expected_questions,correct_points,wrong_points,points_divisor,max_marks,blueprint")
       .eq("id", session.test_id).single();
     if (testError) throw testError;
     const { data: items, error: itemError } = await db.from("mock_test_items")
@@ -49,7 +49,7 @@ export async function GET(_request: NextRequest, context: Context) {
         id: session.id, status: session.status, startedAt: session.started_at,
         deadline: mockDeadline(session.started_at, test.duration_seconds),
         expired: isMockExpired(session.started_at, test.duration_seconds),
-        title: test.title, code: test.code, currentPosition: session.current_position,
+        title: test.title, code: test.code, paperId: test.paper_id, currentPosition: session.current_position,
         marking: { correctPoints: test.correct_points, wrongPoints: test.wrong_points,
           pointsDivisor: test.points_divisor, maxMarks: Number(test.max_marks) },
         durationSeconds: test.duration_seconds,

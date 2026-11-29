@@ -11,5 +11,6 @@ export function trackMockFunnel(
   context: Record<string, string | number | boolean | undefined> = {},
   once?: string,
 ): void {
+  // Callers pass paper_id for non-GK papers; cds-gk stays the default for existing events.
   trackLearningEvent(event, { paper_id: "cds-gk", ...context }, once);
 }
