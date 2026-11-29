@@ -6,7 +6,7 @@ import { execFile } from 'node:child_process';
 import { promisify } from 'node:util';
 import { createRequire } from 'node:module';
 import { buildPublishingRequest } from './publish-approved-current-affairs.mjs';
-import { reportingWindow, rubric, runEditorial, verifyPrimarySources } from './run-current-affairs-editorial.mjs';
+import { missingDiscoveryGroups, reportingWindow, rubric, runEditorial, verifyPrimarySources } from './run-current-affairs-editorial.mjs';
 
 const require = createRequire(import.meta.url);
 const execute = promisify(execFile);
@@ -213,6 +213,20 @@ test('canonical PYQ checks and bounded legacy exceptions enforce the database bo
   assert.ok((await publish()).rows[0].id);
   await db.exec('reset role; grant execute on function ca_check_editorial_pyqs(text[]) to authenticated; set role authenticated');
   await assert.rejects(eligible(), /Only service_role/);
+});
+
+test('daily source gate fails on missing groups and mismatched window', () => {
+  const window = reportingWindow(date, now);
+  const coverage = [
+    { group: 'india', status: 'limited_history' },
+    { group: 'international', status: 'checked' },
+    { group: 'independent', status: 'checked' },
+  ];
+  const discovery = { window, coverage, candidates: [] };
+  assert.deepEqual(missingDiscoveryGroups(discovery, window), ['india']);
+  coverage.push({ group: 'india', status: 'checked', kind: 'official_html' });
+  assert.deepEqual(missingDiscoveryGroups(discovery, window), []);
+  assert.throws(() => missingDiscoveryGroups(discovery, { ...window, start: window.end }), /exact reporting window/);
 });
 
 test('primary verification rejects unsupported facts and ambiguous MCQ answers', async () => {

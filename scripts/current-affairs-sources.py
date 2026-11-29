@@ -3,6 +3,7 @@ import hashlib
 import json
 import re
 import sys
+import unicodedata
 from datetime import datetime, timedelta, timezone
 from email.utils import parsedate_to_datetime
 from html.parser import HTMLParser
@@ -10,6 +11,7 @@ from urllib.parse import parse_qsl, urlencode, urljoin, urlparse, urlsplit
 from urllib.request import HTTPRedirectHandler, Request, build_opener
 from xml.etree import ElementTree
 from concurrent.futures import ThreadPoolExecutor
+from collections import Counter
 
 LIMIT = 2_000_000
 
@@ -115,8 +117,16 @@ def verify_page(url, hosts):
         parser = VisibleText()
         parser.feed(text)
         text = ''.join(parser.parts)
-    return {'text': normalized(text), 'sha256': hashlib.sha256(data).hexdigest(),
-            'checkedAt': datetime.now(timezone.utc).isoformat()}
+    result = {'text': normalized(text), 'sha256': hashlib.sha256(data).hexdigest(),
+              'checkedAt': datetime.now(timezone.utc).isoformat()}
+    host = urlparse(url).hostname
+    if host in INDIA_HOSTS and media != 'text/plain':
+        publisher = 'pib' if host.endswith('pib.gov.in') else 'rbi'
+        try:
+            result['publishedAt'] = primary_timestamp(parse_html(data, encoding, media), publisher).isoformat()
+        except ValueError:
+            pass
+    return result
 
 
 PIB_INDEX = 'https://www.pib.gov.in/AllRelease.aspx?reg=3&lang=1'
@@ -302,19 +312,33 @@ def primary_timestamp(page, publisher):
     return timestamps.pop()
 
 
+def title_key(value):
+    return re.sub(r'[^\w]+', ' ', unicodedata.normalize('NFKC', value).casefold()).strip()
+
+
 def official_candidate(item, publisher):
     try:
         url = item['url']
         data, encoding, media = fetch(url, {urlparse(url).hostname})
         page = parse_html(data, encoding, media)
-        published = primary_timestamp(page, publisher)
-        if (published.astimezone(IST).date() != item['listingDate']
-                or item['title'].casefold() not in normalized(page.text).casefold()):
-            return None
-        return {**item, 'listingDate': item['listingDate'].isoformat(), 'publishedAt': published.isoformat(),
-                'primarySha256': hashlib.sha256(data).hexdigest(), 'verifiedAt': datetime.now(timezone.utc).isoformat()}
     except (ValueError, OSError, OverflowError, TypeError):
-        return None
+        return None, 'unavailable'
+    try:
+        published = primary_timestamp(page, publisher)
+    except ValueError:
+        return None, 'timestamp'
+    if published.astimezone(IST).date() != item['listingDate']:
+        return None, 'date_mismatch'
+    indexed = title_key(item['title'])
+    headings = [normalized(page.text[left:right]) for _, left, right in page.headings]
+    matches = [headline for headline in headings if title_key(headline) == indexed]
+    if item['title'].endswith(('...', '…')) and len(indexed) >= 40:
+        matches = [headline for headline in headings if title_key(headline).startswith(indexed)]
+    if not matches and (item['title'].endswith(('...', '…')) or indexed not in title_key(page.text)):
+        return None, 'headline'
+    return ({**item, 'title': matches[0] if matches else item['title'],
+             'listingDate': item['listingDate'].isoformat(), 'publishedAt': published.isoformat(),
+             'primarySha256': hashlib.sha256(data).hexdigest(), 'verifiedAt': datetime.now(timezone.utc).isoformat()}, None)
 
 
 def discover_official_index(publisher, window):
@@ -325,7 +349,8 @@ def discover_official_index(publisher, window):
         start_day, end_day = start.astimezone(IST).date(), end.astimezone(IST).date()
         page = parse_html(*fetch(url, {urlparse(url).hostname}))
         unique = {}
-        for entry in index_entries(page, publisher, url):
+        entries = index_entries(page, publisher, url)
+        for entry in entries:
             existing = unique.get(entry['url'])
             if existing and existing['listingDate'] != entry['listingDate']:
                 raise ValueError('Conflicting index dates')
@@ -340,14 +365,17 @@ def discover_official_index(publisher, window):
         if publisher == 'pib':
             declared = re.search(r'Displaying\s+([\d,]+)\s+Press Releases\s+All Ministry\s+for\s+ALL dates',
                                  normalized(page.text), re.I)
-            covered = covered and bool(declared) and int(declared.group(1).replace(',', '')) == len(unique)
+            count = int(declared.group(1).replace(',', '')) if declared else None
+            report.update(declared=count, parsedRows=len(entries))
+            covered = covered and count == len(entries)
         else:
             covered = covered and all(newer >= older for newer, older in zip(dates, dates[1:]))
         with ThreadPoolExecutor(max_workers=8) as pool:
             checked = list(pool.map(lambda item: official_candidate(item, publisher), shortlist))
-        candidates = [item for item in checked if item and start <= when(item['publishedAt']) < end]
-        report.update(verified=sum(item is not None for item in checked), linkCount=len(candidates))
-        if covered and None not in checked and datetime.now(timezone.utc) >= end and candidates:
+        candidates = [item for item, _ in checked if item and start <= when(item['publishedAt']) < end]
+        reasons = Counter(reason for _, reason in checked if reason)
+        report.update(verified=len(checked) - sum(reasons.values()), linkCount=len(candidates), rejected=dict(reasons))
+        if covered and not reasons and datetime.now(timezone.utc) >= end and candidates:
             report['status'] = 'checked'
         else:
             report['status'] = 'limited_history'

@@ -176,9 +176,12 @@ export async function verifyPrimarySources(manuscript, evidence, discovered, hos
   const pages = await fetchPages({ operation: 'verify', urls, hosts });
   for (const [index, proof] of evidence.stories.entries()) {
     const story = manuscript.stories[index];
-    if (!discovered.candidates.some(candidate => candidate.url === story.sourceUrl &&
-        timestamp(candidate.publishedAt) === timestamp(proof.eventAt))) {
-      throw new Error('Primary release and event time must match an independently discovered feed item');
+    const candidate = discovered.candidates.find(item => item.url === story.sourceUrl &&
+      timestamp(item.publishedAt) === timestamp(proof.eventAt));
+    if (!candidate) throw new Error('Primary release and event time must match independent discovery');
+    if (candidate.primarySha256 &&
+        timestamp(pages[story.sourceUrl]?.publishedAt) !== timestamp(candidate.publishedAt)) {
+      throw new Error('Official primary timestamp is no longer independently verifiable');
     }
     for (const source of proof.sources) {
       const page = pages[source.url];
