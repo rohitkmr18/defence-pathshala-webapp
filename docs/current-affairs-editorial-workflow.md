@@ -77,3 +77,39 @@ The runner uses the existing database and deployment stack. At one maximum-sized
 The private-draft CI starts a disposable PostgreSQL 17 container with no published network port. It tests concurrent requests on separate connections, role denials, exact byte preservation, retries and the reference-based publication path. The regular Current Affairs regressions cover signed OIDC identities, the historical bridge, publisher rollback and reader behavior.
 
 A Plus-compatible fallback is to have a trusted, network-enabled operator scheduler run `--today` at the cutoff with the existing server-side storage credentials, then let the founder open the dated authenticated review URL and approve the returned reference once. A public GitHub Actions schedule can run source diagnostics, but must never receive a database key or carry manuscripts in logs or artifacts. Its scheduled OIDC claims differ from the existing issue publication workflow. Scheduled private in-chat retrieval requires separately demonstrated access. An interactive ChatGPT Work browser session may reuse a founder sign-in, subject to site support and session expiry.
+
+## Interim founder web review and scheduled operation
+
+On an existing private, network-enabled host, run the scheduler wrapper at
+09:00 IST. A UTC cron host can use this entry. The host's service account must
+already receive the isolated or approved server-side Supabase URL and role
+through its service environment. Keep the manifest outside the repository.
+
+```cron
+30 3 * * * cd /srv/defence-pathshala-webapp && /srv/defence-pathshala-webapp/scripts/schedule-current-affairs-editorial.sh /srv/defence-pathshala-private/adapters.json
+```
+
+The scheduler fixes the edition date across up to three attempts, rejects an open
+window and resumes successful database stages. It logs the draft ID and SHA-256
+after a verified write and suppresses manuscript output and failure details. Use
+the runner in a private operator session when stage-level diagnostics are needed.
+The verification and assembly commands in the manifest must be supplied and
+operational on that host. Never place the service environment or drafts in
+public Actions logs or artifacts. An explicit second argument selects a prior
+edition date for isolated retests or approved editorial recovery.
+
+The founder signs in with an email-confirmed account matching server-side
+`ADMIN_EMAIL` and opens `/admin/current-affairs/review`. The browser independently
+hashes the exact response bytes before showing the manuscript. The mobile review
+includes the coverage report, warnings, DP scores, primary evidence, MCQs and
+eligible PYQ references. The single **Approve & Publish** button sends the exact
+draft ID and digest to a same-origin endpoint. The endpoint calls the same
+atomic RPC as the GitHub workflow, so newer revisions, duplicate editions and
+ineligible PYQs still fail inside the transaction.
+
+Web publication is off by default. Enable `CURRENT_AFFAIRS_WEB_PUBLISH_ENABLED=true`
+only on the intended production deployment after explicit release approval.
+Preview and local deployments keep the action disabled. The Preview review path
+requires an isolated Supabase project and cannot read the production project.
+The interim web review requires the founder to open the private review page.
+Direct scheduled review in ChatGPT remains a separate acceptance requirement.

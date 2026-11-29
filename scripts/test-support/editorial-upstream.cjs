@@ -1,5 +1,6 @@
 // Isolated Supabase HTTP contract double. Never connects to a real project.
 const http = require('node:http');
+const { createHash } = require('node:crypto');
 const { edition } = require('./editorial-fixture.cjs');
 const p = edition();
 const userId = '22222222-2222-4222-a222-222222222222';
@@ -9,7 +10,15 @@ const question = { id: '11111111-1111-4111-a111-111111111111', question_id: 'CDS
   final_opt: 'B', official_opt: 'B', llm_opt: 'B', explanation: 'Synthetic answer explanation: two is B.',
   content_version: 1, content_status: 'VERIFIED', content_eligible: true };
 const sessions = new Map(); const attempts = new Map();
-let complete = true; let eligible = true;
+let complete = true; let eligible = true; let founder = false;
+const privateDay = new Date(Date.now() - 210 * 60000).toISOString().slice(0, 10);
+const privateEnd = privateDay + 'T03:30:00.000Z';
+const privateSnapshot = JSON.stringify({
+  edition: edition(privateDay), window: { start: new Date(Date.parse(privateEnd) - 86400000).toISOString(), end: privateEnd },
+  evidence: { warnings: ['RBI feed coverage unavailable in synthetic QA.'] },
+  coverage: [{ group: 'india', status: 'checked', url: 'https://www.pib.gov.in/AllRelease.aspx' }],
+});
+const privateDigest = createHash('sha256').update(privateSnapshot).digest('hex');
 const post = { id: '33333333-3333-4333-a333-333333333333', date: p.date, title: p.title, summary: p.summary,
   total_stories: 3, published: true, approved_editorial_source: p.approvedEditorial.source,
   approved_editorial_sha256: p.approvedEditorial.sha256,
@@ -33,13 +42,14 @@ http.createServer(async (req, res) => {
   if (req.method === 'OPTIONS') return res.end();
   const send = data => res.end(JSON.stringify(data));
   if (url.pathname === '/__qa') {
-    if (req.method === 'POST') { complete = body.complete ?? true; eligible = body.eligible ?? true; sessions.clear(); attempts.clear(); }
+    if (req.method === 'POST') { complete = body.complete ?? true; eligible = body.eligible ?? true; founder = body.founder === true; sessions.clear(); attempts.clear(); }
     return send({ complete, eligible, attempts: [...attempts.values()], sessions: [...sessions.values()] });
   }
   if (url.pathname === '/auth/v1/user') return send({ id: userId, aud: 'authenticated', role: 'authenticated',
-    email: 'synthetic@example.invalid', app_metadata: {}, user_metadata: { full_name: 'Synthetic Learner' } });
+    email: founder ? 'founder@example.invalid' : 'synthetic@example.invalid', email_confirmed_at: '2025-01-01T00:00:00Z', app_metadata: {}, user_metadata: { full_name: 'Synthetic Learner' } });
   const table = url.pathname.split('/').pop();
   let rows = [];
+  if (table === 'ca_editorial_drafts') rows = [{ edition_date: privateDay, sha256: privateDigest, package: privateSnapshot }];
   if (table === 'current_affairs_posts') rows = [post];
   if (table === 'profiles') rows = [{ id: userId, full_name: 'Synthetic Learner', target_year: 2030, onboarding_completed: complete }];
   if (table === 'user_exam_preferences') rows = [{ user_id: userId, exam: 'CDS' }];

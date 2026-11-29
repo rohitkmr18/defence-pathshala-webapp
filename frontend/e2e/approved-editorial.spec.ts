@@ -90,3 +90,36 @@ test("a failed attempt save keeps answer hidden and permits an exact-question re
   expect(data.attempts).toHaveLength(1);
   expect(data.attempts[0].question_id).toBe("11111111-1111-4111-a111-111111111111");
 });
+
+
+test("private founder review verifies bytes and fits mobile, with publication locked", async ({ page, context, request }) => {
+  const route = "/admin/current-affairs/review";
+  const endpoint = "/api/current-affairs/editorial-review";
+  await page.goto(route);
+  await expect(page).toHaveURL(/\/auth\/login/);
+  expect((await context.request.get(endpoint)).status()).toBe(401);
+  await signIn(context);
+  expect((await context.request.get(endpoint)).status()).toBe(401);
+  expect((await page.goto(route))?.status()).toBe(404);
+
+  await request.post("http://127.0.0.1:4547/__qa", { data: { founder: true } });
+  const responsePromise = page.waitForResponse(response => response.url().includes(endpoint + "?date="));
+  await page.goto(route);
+  const response = await responsePromise;
+  expect(response.status()).toBe(200);
+  expect(response.headers()["cache-control"]).toBe("private, no-store");
+  await expect(page.getByRole("heading", { name: "Synthetic acceptance edition" })).toBeVisible();
+  await expect(page.getByText("RBI feed coverage unavailable in synthetic QA.")).toBeVisible();
+  await expect(page.getByText("DP 85/100").first()).toBeVisible();
+  await expect(page.getByText("Second paragraph — भारत.").first()).toBeVisible();
+  await expect(page.getByRole("link", { name: "CDS_II_2026_GK_011" }).first()).toBeVisible();
+  await expect(page.getByRole("button", { name: "Approve & Publish" })).toBeDisabled();
+  expect(await page.evaluate(() => document.documentElement.scrollWidth <= innerWidth)).toBe(true);
+  const packet = await response.json();
+  await page.route("**/api/current-affairs/editorial-review?date=*", route => route.fulfill({
+    json: { ...packet, snapshot: packet.snapshot + " " },
+  }));
+  await page.reload();
+  await expect(page.getByRole("alert")).toHaveText("The downloaded review did not pass its integrity check.");
+  await expect(page.getByRole("button", { name: "Approve & Publish" })).toHaveCount(0);
+});

@@ -11,9 +11,9 @@ import { missingDiscoveryGroups, reportingWindow, rubric, runEditorial, verifyPr
 const require = createRequire(import.meta.url);
 const execute = promisify(execFile);
 const { edition } = require('./test-support/editorial-fixture.cjs');
-const load = require('./test-support/load-ts.cjs')({}, { Request, Response, Buffer });
+const load = require('./test-support/load-ts.cjs')({}, { Request, Response, Buffer, TextDecoder });
 const { handlePublishingRequest } = load('frontend/src/lib/current-affairs/automation-handler.ts');
-const { handleEditorialReview } = load('frontend/src/lib/current-affairs/editorial-review.ts');
+const { handleEditorialApproval, handleEditorialReview } = load('frontend/src/lib/current-affairs/editorial-review.ts');
 const date = '2026-11-28';
 const now = Date.parse('2026-11-28T04:30Z');
 const hash = source => createHash('sha256').update(source).digest('hex');
@@ -188,6 +188,29 @@ test('private review authenticates before lookup and delivers exact bytes with n
   const response = await review(true);
   assert.equal(response.headers.get('cache-control'), 'private, no-store');
   assert.deepEqual(await response.json(), { draftId: date + '-' + hash(snapshot), sha256: hash(snapshot), snapshot });
+});
+
+test('single browser approval enforces origin, identity and exact atomic revision', async t => {
+  const db = await database(t);
+  const original = JSON.stringify({ edition: edition(date), evidence: 'original' });
+  const revised = JSON.stringify({ edition: edition(date), evidence: 'revised' });
+  await save(db, original);
+  await save(db, revised);
+  const origin = 'https://local.example';
+  const call = (digest, { founder = true, enabled = true, requestOrigin = origin } = {}) =>
+    handleEditorialApproval(new Request(origin + '/review', {
+      method: 'POST', headers: { origin: requestOrigin, 'Content-Type': 'application/json' },
+      body: JSON.stringify({ draftId: date + '-' + digest, sha256: digest }),
+    }), { isFounder: async () => founder, enabled: () => enabled, publish: async (day, digest) => {
+      try { return (await db.query('select ca_publish_editorial($1,$2) id', [day, digest])).rows[0]; }
+      catch (error) { return { errorCode: error.message.includes('draft approval') ? 'draft_approval' : error.stderr?.match(/23505/)?.[0] }; }
+    } });
+  assert.equal((await call(hash(revised), { requestOrigin: 'https://other.example' })).status, 403);
+  assert.equal((await call(hash(revised), { founder: false })).status, 401);
+  assert.equal((await call(hash(revised), { enabled: false })).status, 403);
+  assert.equal((await call(hash(original))).status, 409);
+  assert.equal((await call(hash(revised))).status, 200);
+  assert.equal((await call(hash(revised))).status, 409);
 });
 
 test('canonical PYQ checks and bounded legacy exceptions enforce the database boundary', async t => {

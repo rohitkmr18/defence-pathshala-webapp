@@ -84,16 +84,16 @@ function validateAssembly(date, window, manuscript, evidence, pendingSourceCheck
   return edition;
 }
 
-async function packageEdition(date, window, manuscript, evidence, checkPyqs) {
+async function packageEdition(date, window, manuscript, evidence, checkPyqs, coverage) {
   const edition = validateAssembly(date, window, manuscript, evidence);
   await checkPyqs([...new Set(edition.stories.flatMap(story => story.linkedPyqIds))]);
-  const snapshot = JSON.stringify({ edition, window, evidence });
+  const snapshot = JSON.stringify({ edition, window, evidence, ...(coverage ? { coverage } : {}) });
   if (Buffer.byteLength(snapshot) > 512000) throw new Error('Editorial package exceeds 512,000 bytes');
   const sha256 = createHash('sha256').update(snapshot, 'utf8').digest('hex');
   return { draftId: `${date}-${sha256}`, sha256, snapshot };
 }
 
-export async function runEditorial({ date, stage, run, checkPyqs, checkSources, now }) {
+export async function runEditorial({ date, stage, run, checkPyqs, checkSources, requireCoverage = false, now }) {
   const window = reportingWindow(date, now);
   const checkpoints = {};
   for (const [index, name] of ['discover', 'verify', 'assemble', 'package'].entries()) {
@@ -105,6 +105,7 @@ export async function runEditorial({ date, stage, run, checkPyqs, checkSources, 
       if (checkSources && name === 'assemble' && !claim.checkpoint?.evidence) {
         throw new Error('Stored assembly predates primary-source verification');
       }
+      if (name === 'discover' && requireCoverage) assertCompleteCoverage(claim.checkpoint, window);
       checkpoints[name] = claim.checkpoint;
       continue;
     }
@@ -112,13 +113,14 @@ export async function runEditorial({ date, stage, run, checkPyqs, checkSources, 
     try {
       let output;
       if (name === 'package') {
-        output = await packageEdition(date, window, checkpoints.assemble.manuscript ?? checkpoints.assemble, checkpoints.assemble.evidence ?? checkpoints.verify, checkPyqs);
+        output = await packageEdition(date, window, checkpoints.assemble.manuscript ?? checkpoints.assemble, checkpoints.assemble.evidence ?? checkpoints.verify, checkPyqs, checkpoints.discover.coverage);
       } else {
         output = await run(name, { date, window, rubric, checkpoints });
         if (name === 'discover' && (output?.window?.start !== window.start || output.window.end !== window.end ||
             !Array.isArray(output.candidates) || !Array.isArray(output.coverage) || output.coverage.length === 0)) {
           throw new Error('Discovery must report coverage for the entire reporting window');
         }
+        if (name === 'discover' && requireCoverage) assertCompleteCoverage(output, window);
         if (name === 'verify') verifyEvidence(output, window, undefined, !!checkSources);
         if (name === 'assemble') {
           validateAssembly(date, window, output, checkpoints.verify, !!checkSources);
@@ -165,6 +167,11 @@ export function missingDiscoveryGroups(discovery, window) {
   }
   return ['india', 'international', 'independent'].filter(group =>
     !discovery.coverage.some(source => source.group === group && source.status === 'checked'));
+}
+
+function assertCompleteCoverage(discovery, window) {
+  const missing = missingDiscoveryGroups(discovery, window);
+  if (missing.length) throw new Error('Required discovery coverage unavailable for ' + missing.join(', '));
 }
 
 export async function verifyPrimarySources(manuscript, evidence, discovered, hosts, fetchPages = sourceCommand) {
@@ -240,8 +247,9 @@ async function main([date, adapterPath, evidencePath, manuscriptPath, configPath
     const { data, error } = await client.from('ca_editorial_stages').select('checkpoint')
       .eq('edition_date', date).eq('stage', 1).abortSignal(AbortSignal.timeout(15000)).single();
     if (error || !data?.checkpoint) throw new Error('Discovery checkpoint required for revision');
+    assertCompleteCoverage(data.checkpoint, window);
     await verifyPrimarySources(manuscript, evidence, data.checkpoint, config.primaryHosts);
-    const review = await packageEdition(date, window, manuscript, evidence, checkPyqs);
+    const review = await packageEdition(date, window, manuscript, evidence, checkPyqs, data.checkpoint.coverage);
     await rpc('ca_save_editorial_draft', { day: date, digest: review.sha256, snapshot: review.snapshot });
   } else {
     const adapters = await readArtifact(adapterPath);
@@ -249,13 +257,11 @@ async function main([date, adapterPath, evidencePath, manuscriptPath, configPath
       date,
       stage: args => rpc('ca_editorial_stage', args),
       checkPyqs,
+      requireCoverage: true,
       checkSources: (manuscript, evidence, discovered) => verifyPrimarySources(manuscript, evidence, discovered, adapters.primaryHosts),
       async run(name, input) {
         if (name === 'discover') {
-          const discovered = await sourceCommand({ operation: 'discover', feeds: adapters.feeds, window: input.window });
-          const missing = missingDiscoveryGroups(discovered, input.window);
-          if (missing.length) throw new Error('Required discovery coverage unavailable for ' + missing.join(', '));
-          return discovered;
+          return sourceCommand({ operation: 'discover', feeds: adapters.feeds, window: input.window });
         }
         const command = adapters[name];
         if (typeof command === 'string') return readArtifact(command);
@@ -271,7 +277,9 @@ async function main([date, adapterPath, evidencePath, manuscriptPath, configPath
   if (error || createHash('sha256').update(data.package, 'utf8').digest('hex') !== data.sha256) {
     throw new Error('Could not verify stored review package');
   }
-  process.stdout.write(JSON.stringify({ draftId: `${date}-${data.sha256}`, sha256: data.sha256, snapshot: data.package }) + '\n');
+  const metadata = { draftId: `${date}-${data.sha256}`, sha256: data.sha256 };
+  const output = process.env.DP_EDITORIAL_METADATA_ONLY === '1' ? metadata : { ...metadata, snapshot: data.package };
+  process.stdout.write(JSON.stringify(output) + '\n');
 }
 
 async function readArtifact(path) {
@@ -282,7 +290,7 @@ async function readArtifact(path) {
 
 if (process.argv[1] && import.meta.url === pathToFileURL(process.argv[1]).href) {
   await main(process.argv.slice(2)).catch(error => {
-    console.error(error.message);
+    console.error(process.env.DP_EDITORIAL_METADATA_ONLY === '1' ? 'Editorial runner did not complete' : error.message);
     process.exitCode = 1;
   });
 }

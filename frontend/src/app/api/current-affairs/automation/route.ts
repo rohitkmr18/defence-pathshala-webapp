@@ -1,5 +1,4 @@
-import { createHash } from "node:crypto";
-import { validateEditorialEdition } from "@/lib/current-affairs/editorial-validation";
+import { publishEditorialDraft } from "@/lib/current-affairs/editorial-server";
 import { createClient } from "@supabase/supabase-js";
 import { verifyPublishingIdentity } from "@/lib/current-affairs/github-identity";
 import { handlePublishingRequest } from "@/lib/current-affairs/automation-handler";
@@ -22,17 +21,7 @@ export async function POST(req: Request) {
     ready: () => url === "https://afhwegrxnvgsqbqadvwr.supabase.co" && !!serviceKey,
     production: process.env.VERCEL_ENV === "production",
     publish: payload => publishEditorial(String(payload.date), null, payload),
-    publishDraft: async (date, digest) => {
-      const { data, error } = await service().from("ca_editorial_drafts").select("package")
-        .eq("edition_date", date).eq("sha256", digest).maybeSingle();
-      if (error) return { errorCode: error.code || "unknown" };
-      if (!data || createHash("sha256").update(data.package, "utf8").digest("hex") !== digest) {
-        return { errorCode: "draft_approval" };
-      }
-      try { validateEditorialEdition(JSON.parse(data.package).edition); }
-      catch { return { errorCode: "draft_approval" }; }
-      return publishEditorial(date, digest);
-    },
+    publishDraft: (date, digest) => publishEditorialDraft(service(), date, digest),
     connectivity: async () => {
       const { error } = await service().from("current_affairs_posts").select("id").limit(1);
       return !error;
