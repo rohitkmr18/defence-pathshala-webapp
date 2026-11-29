@@ -158,6 +158,15 @@ function containsPhrase(text, phrase) {
   return new RegExp('(?<![\\p{L}\\p{N}])' + escaped + '(?![\\p{L}\\p{N}])', 'u').test(normalized(text));
 }
 
+export function missingDiscoveryGroups(discovery, window) {
+  if (discovery?.window?.start !== window.start || discovery.window.end !== window.end ||
+      !Array.isArray(discovery.coverage) || !Array.isArray(discovery.candidates)) {
+    throw new Error('Discovery response does not match the exact reporting window');
+  }
+  return ['india', 'international', 'independent'].filter(group =>
+    !discovery.coverage.some(source => source.group === group && source.status === 'checked'));
+}
+
 export async function verifyPrimarySources(manuscript, evidence, discovered, hosts, fetchPages = sourceCommand) {
   if (!Array.isArray(hosts) || !hosts.length) throw new Error('Configure trusted primary source hosts');
   const urls = [...new Set(evidence.stories.flatMap(proof => proof.sources.map(source => source.url)))];
@@ -241,11 +250,8 @@ async function main([date, adapterPath, evidencePath, manuscriptPath, configPath
       async run(name, input) {
         if (name === 'discover') {
           const discovered = await sourceCommand({ operation: 'discover', feeds: adapters.feeds, window: input.window });
-          for (const group of ['india', 'international', 'independent']) {
-            if (!discovered.coverage.some(source => source.group === group && source.status === 'checked')) {
-              throw new Error('Required discovery coverage unavailable for ' + group);
-            }
-          }
+          const missing = missingDiscoveryGroups(discovered, input.window);
+          if (missing.length) throw new Error('Required discovery coverage unavailable for ' + missing.join(', '));
           return discovered;
         }
         const command = adapters[name];
