@@ -29,9 +29,9 @@ function setup(state) {
   }, { process: { env: {} } });
   return load('frontend/src/lib/supabase/middleware.ts').updateSession;
 }
-function request(path) {
+function request(path, cookies = []) {
   return { url: `https://local.test${path}`, nextUrl: new URL(`https://local.test${path}`),
-    cookies: { getAll: () => [], set() {} } };
+    cookies: { getAll: () => cookies, set() {} } };
 }
 
 test('route guard preserves exact next and refreshed cookies on incomplete-user redirects', async () => {
@@ -58,4 +58,19 @@ test('guest Explore is public and read failures route to recovery instead of inv
   const failed = await setup('error')(request(path));
   assert.equal(failed.destination.pathname, '/auth/recovery');
   assert.equal(failed.destination.searchParams.get('next'), path);
+});
+
+
+test('anonymous PYQ archives skip session refresh, while Supabase cookie holders retain it', async () => {
+  const update = setup('guest');
+  for (const path of ['/pyqs', '/pyqs/cds', '/pyqs/cds/history', '/pyqs/cds/2026/history']) {
+    const response = await update(request(path, [{ name: '_ga', value: 'fixture' }]));
+    assert.equal(response.destination, null);
+    assert.equal(response.cookies.getAll().length, 0);
+  }
+  for (const name of ['sb-test-auth-token', 'sb-test-auth-token.0']) {
+    const response = await update(request('/pyqs/cds', [{ name, value: 'fixture' }]));
+    assert.equal(response.cookies.getAll()[0].value, 'refreshed-fixture');
+  }
+  assert.equal((await update(request('/dashboard/question-bank'))).cookies.getAll()[0].value, 'refreshed-fixture');
 });

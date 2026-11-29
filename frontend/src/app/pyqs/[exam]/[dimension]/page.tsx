@@ -30,6 +30,11 @@ interface PageProps {
 
 // ─── Metadata Generation ──────────────────────────────────────────────────────
 
+// Public eligible PYQ content has no learner-specific data. Generate on first visit,
+// then reuse the rendered page within the existing inventory cache window.
+export const revalidate = 3600;
+export function generateStaticParams() { return []; }
+
 export async function generateMetadata({ params }: PageProps): Promise<Metadata> {
   const { exam, dimension } = await params;
   const examDb = slugToExam(exam);
