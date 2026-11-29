@@ -1,4 +1,4 @@
-"""Audit CDS English Mock 01 and rehearse or import an approved draft on staging.
+"""Audit CDS English Mock 01 and rehearse or import an approved draft on staging or production.
 
 Reads the CDS-ENG-M01-V1 review workbook (sheets: Final Paper, Passages, Blind-solve,
 Validation checklist). Reading passages are embedded in each question's stem as
@@ -9,15 +9,21 @@ import argparse
 from collections import Counter
 import io
 import json
+import os
 from pathlib import Path
 import re
+from urllib.error import URLError
+from urllib.request import Request, build_opener
 from zipfile import ZipFile
 
 from openpyxl import load_workbook
 
 from import_cds_gk_m01 import (
-    digest, json_bytes, nonempty, normalized, require, stage, whole_number,
+    NoRedirects, digest, json_bytes, nonempty, normalized, require, whole_number,
 )
+
+STAGING_PROJECT = "pxfstrzceyxnweeaydvz"
+PRODUCTION_PROJECT = "afhwegrxnvgsqbqadvwr"
 
 CODE = "CDS-ENG-M01-V1"
 PAPER = "cds-english"
@@ -147,6 +153,20 @@ def check_approval(summary, approval):
             "Approval requires a status for gates 1-6")
 
 
+def stage(query, project):
+    token = os.environ.get("SUPABASE_ACCESS_TOKEN")
+    require(nonempty(token), "SUPABASE_ACCESS_TOKEN is required")
+    url = f"https://api.supabase.com/v1/projects/{project}/database/query"
+    request = Request(url, data=json_bytes({"query": query}),
+                      headers={"Authorization": f"Bearer {token}", "Content-Type": "application/json"})
+    try:
+        with build_opener(NoRedirects()).open(request, timeout=60) as response:
+            result = json.load(response)
+    except URLError as error:
+        raise ValueError(f"Database query failed ({getattr(error, 'code', 'connection error')})") from None
+    require(isinstance(result, list), "Database returned an unexpected query result")
+
+
 def sql(questions, rehearsal):
     payload = json_bytes(questions).hex()
     blueprint = json_bytes(BLUEPRINT).hex()
@@ -161,16 +181,20 @@ def main():
     mode = parser.add_mutually_exclusive_group()
     mode.add_argument("--rehearse", action="store_true")
     mode.add_argument("--stage-draft", type=Path, metavar="APPROVAL_JSON")
+    parser.add_argument("--target", choices=("staging", "production"), default="staging",
+                        help="database to write to (default: staging)")
     args = parser.parse_args()
+    project = STAGING_PROJECT if args.target == "staging" else PRODUCTION_PROJECT
+    label = args.target
     questions, summary = audit(args.workbook.read_bytes())
     print(json.dumps(summary, indent=2), flush=True)
     if args.stage_draft:
         check_approval(summary, json.loads(args.stage_draft.read_text(encoding="utf-8")))
-        stage(sql(questions, rehearsal=False))
-        print(f"{CODE} verified as a draft on staging.")
+        stage(sql(questions, rehearsal=False), project)
+        print(f"{CODE} verified as a draft on {label}.")
     elif args.rehearse:
-        stage(sql(questions, rehearsal=True))
-        print(f"{CODE} verified in a staging transaction and rolled back.")
+        stage(sql(questions, rehearsal=True), project)
+        print(f"{CODE} verified in a {label} transaction and rolled back.")
 
 
 if __name__ == "__main__":
