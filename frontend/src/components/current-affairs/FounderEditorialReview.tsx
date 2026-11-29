@@ -70,6 +70,7 @@ export default function FounderEditorialReview({ initialDate, publicationEnabled
     }
   }
 
+  const reload = () => setSelection(previous => ({ ...previous, version: previous.version + 1 }));
   const content = review?.content;
   return <main className="min-h-screen bg-slate-50 text-slate-900">
     <div className="bg-slate-950 text-white">
@@ -91,7 +92,7 @@ export default function FounderEditorialReview({ initialDate, publicationEnabled
     <div className="mx-auto max-w-5xl space-y-6 px-5 py-6 sm:px-8 sm:py-9">
       {!content && <div className="rounded-xl border border-slate-200 bg-white p-5" role={error ? "alert" : "status"}>
         {error ?? "Loading and checking the private draft…"}
-        {error && <button type="button" onClick={() => setSelection(previous => ({ ...previous, version: previous.version + 1 }))}
+        {error && <button type="button" onClick={reload}
           className="ml-3 font-semibold text-blue-700 underline">Reload draft</button>}
       </div>}
       {content && <>
@@ -149,7 +150,10 @@ export default function FounderEditorialReview({ initialDate, publicationEnabled
           <p className="mt-2 break-all font-mono text-xs text-slate-700"><span className="font-semibold">Draft ID</span> {review.draftId}</p>
           <p className="mt-1 break-all font-mono text-xs text-slate-700"><span className="font-semibold">SHA-256</span> {review.sha256}</p>
           {!publicationEnabled && <p className="mt-3 text-sm text-slate-700">Publication is disabled in this environment.</p>}
-          {currentApproval?.error && <p role="alert" className="mt-3 text-sm font-medium text-red-800">{currentApproval.error}</p>}
+          {currentApproval?.error && <div className="mt-3 text-sm">
+            <p role="alert" className="font-medium text-red-800">{currentApproval.error}</p>
+            <button type="button" onClick={reload} className="mt-2 font-semibold text-blue-700 underline">Reload draft</button>
+          </div>}
           {currentApproval?.date
             ? <Link href={`/current-affairs/${currentApproval.date}`} className="mt-4 inline-flex items-center gap-2 font-semibold text-blue-800">
                 <CheckCircle2 size={18} /> View published edition <ArrowUpRight size={16} />

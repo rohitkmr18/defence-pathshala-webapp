@@ -120,6 +120,6 @@ test("private founder review verifies bytes and fits mobile, with publication lo
     json: { ...packet, snapshot: packet.snapshot + " " },
   }));
   await page.reload();
-  await expect(page.getByRole("alert")).toHaveText("The downloaded review did not pass its integrity check.");
+  await expect(page.getByRole("main").getByRole("alert")).toContainText("The downloaded review did not pass its integrity check.");
   await expect(page.getByRole("button", { name: "Approve & Publish" })).toHaveCount(0);
 });
