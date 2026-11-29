@@ -8,39 +8,7 @@ import {
   ArrowRight,
   HelpCircle,
 } from "lucide-react";
-
-interface FAQItem {
-  question: string;
-  answer: string;
-}
-
-const FAQS: FAQItem[] = [
-  {
-    question: "Can I try practice for free?",
-    answer:
-      "Targeted PYQ practice is free and accessible without signing in. Sign in to attempt full-paper mocks and save your progress. AFCAT mocks use a dedicated engine.",
-  },
-  {
-    question: "Which exams and years are currently covered?",
-    answer:
-      "CDS GK, English and Mathematics practice, CAPF AC Paper I practice, and dedicated AFCAT written mocks are available. Full-paper PYQ mocks cover CDS GK and CAPF Paper I. Coverage varies by paper; check the product catalogue.",
-  },
-  {
-    question: "Are these official questions with verified answer keys?",
-    answer:
-      "Our question bank is based on UPSC examination papers. We are checking transcriptions and answer-key provenance against the original papers and published keys. Some recent papers have provisional answers while final keys are awaited. Explanations and topic labels are reviewed separately.",
-  },
-  {
-    question: "How is this different from solving PYQ PDFs or standard mock apps?",
-    answer:
-      "PDFs only give you questions, and standard apps only give you a score. Defence Pathshala breaks down topic recurrence, question patterns, and provides an automated revision roadmap so you know exactly where marks leaked and what to revise next.",
-  },
-  {
-    question: "Can I clear CDS and CAPF through self-study without coaching?",
-    answer:
-      "The platform is designed specifically by an AIR-163 Assistant Commandant for self-study aspirants who want to decode the examination directly from primary source patterns.",
-  },
-];
+import { HOME_FAQS } from "./homeFaqs";
 
 export default function ObjectionAndFinalCtaSection() {
   const [openFaq, setOpenFaq] = useState<number | null>(0);
@@ -63,15 +31,15 @@ export default function ObjectionAndFinalCtaSection() {
               <span>FREQUENTLY ASKED QUESTIONS</span>
             </div>
             <h2 className="text-2xl sm:text-3xl font-black text-slate-900 mt-3 tracking-tight">
-              Everything You Need to Know
+              Defence Exam Preparation FAQs
             </h2>
             <p className="mt-2 text-xs sm:text-sm text-slate-500 max-w-xl mx-auto">
-              Straightforward answers about our free PYQ intelligence platform.
+              Answers about CDS, CAPF AC, NDA and AFCAT preparation on Defence Pathshala.
             </p>
           </div>
 
           <div className="space-y-3">
-            {FAQS.map((faq, index) => {
+            {HOME_FAQS.map((faq, index) => {
               const isOpen = openFaq === index;
               return (
                 <div
@@ -82,6 +50,7 @@ export default function ObjectionAndFinalCtaSection() {
                     type="button"
                     onClick={() => toggleFaq(index)}
                     aria-expanded={isOpen}
+                    aria-controls={`home-faq-${index}`}
                     className="flex w-full items-center justify-between gap-4 p-5 text-left text-sm sm:text-base font-bold text-slate-900 transition hover:text-blue-600 focus:outline-none focus-visible:ring-2 focus-visible:ring-blue-600"
                   >
                     <span>{faq.question}</span>
@@ -94,11 +63,11 @@ export default function ObjectionAndFinalCtaSection() {
                     </span>
                   </button>
 
-                  {isOpen && (
-                    <div className="px-5 pb-5 pt-0 text-xs sm:text-sm text-slate-600 leading-relaxed border-t border-slate-100 pt-3">
-                      {faq.answer}
-                    </div>
-                  )}
+                  {/* Closed answers stay in the HTML (hidden) so crawlers and AI answer engines can read them. */}
+                  <div id={`home-faq-${index}`} hidden={!isOpen}
+                    className="px-5 pb-5 text-xs sm:text-sm text-slate-600 leading-relaxed border-t border-slate-100 pt-3">
+                    {faq.answer}
+                  </div>
                 </div>
               );
             })}

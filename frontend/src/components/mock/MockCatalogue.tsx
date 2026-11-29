@@ -29,9 +29,9 @@ export function markingLabel(t: Pick<Test, "correct_points" | "wrong_points" | "
   return `+${f(t.correct_points)} / -${f(t.wrong_points)}`;
 }
 
-export default function MockCatalogue({ embedded = false, paper = DEFAULT_MOCK_PAPER }: { embedded?: boolean; paper?: MockPaperId } = {}) {
+export default function MockCatalogue({ embedded = false, paper = DEFAULT_MOCK_PAPER, switchable = false }: { embedded?: boolean; paper?: MockPaperId; switchable?: boolean } = {}) {
   const router = useRouter();
-  // Embedded on the practice page the learner can switch papers; standalone pages are fixed.
+  // Each practice tab shows one paper; `switchable` adds a paper switcher where one surface lists both.
   const [active, setActive] = useState<MockPaperId>(paper);
   const copy = MOCK_PAPER_COPY[active];
   const [tests, setTests] = useState<Test[]>([]);
@@ -83,7 +83,9 @@ export default function MockCatalogue({ embedded = false, paper = DEFAULT_MOCK_P
     else { setAgreed(false); setBriefing(primaryTest); }
   }
   const requiresSignIn = /sign in required/i.test(error);
-  const signInNext = embedded ? "/dashboard/practice?mode=full_paper&fp=dp" : mockCatalogueHref(active);
+  const signInNext = embedded
+    ? `/dashboard/practice?${active === "cds-english" ? "paper=english&" : ""}mode=full_paper&fp=dp`
+    : mockCatalogueHref(active);
   const Shell = embedded ? "div" : "main";
 
   return (
@@ -94,7 +96,7 @@ export default function MockCatalogue({ embedded = false, paper = DEFAULT_MOCK_P
           <div aria-hidden="true" className="pointer-events-none absolute -right-16 -top-16 h-56 w-56 rounded-full bg-blue-500/20 blur-3xl" />
           <div aria-hidden="true" className="pointer-events-none absolute -bottom-20 left-1/3 h-48 w-48 rounded-full bg-emerald-400/10 blur-3xl" />
           <div className="relative">
-            {embedded && (
+            {switchable && (
               <div role="tablist" aria-label="Choose paper" className="mb-4 inline-flex rounded-xl bg-white/10 p-1">
                 {MOCK_PAPER_IDS.map((id) => (
                   <button key={id} type="button" role="tab" aria-selected={active === id} onClick={() => choosePaper(id)}

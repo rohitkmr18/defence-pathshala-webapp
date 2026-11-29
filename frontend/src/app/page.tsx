@@ -7,6 +7,7 @@ import HeroSection from "@/components/home/HeroSection";
 import ProductShowcase from "@/components/home/ProductShowcase";
 import FounderCredibility from "@/components/home/FounderCredibility";
 import ObjectionAndFinalCtaSection from "@/components/home/ObjectionAndFinalCtaSection";
+import { HOME_FAQS } from "@/components/home/homeFaqs";
 import DPLogo from "@/components/common/DPLogo";
 import HomeNavMenu from "@/components/home/HomeNavMenu";
 import HomeFreeLibrary from "@/components/home/HomeFreeLibrary";
@@ -56,6 +57,10 @@ export default function HomePage() {
 
       {/* ── Screen 4: FAQs & High-Converting Final CTA ──────────────────── */}
       <ObjectionAndFinalCtaSection />
+      <script type="application/ld+json" dangerouslySetInnerHTML={{ __html: JSON.stringify({
+        "@context": "https://schema.org", "@type": "FAQPage",
+        mainEntity: HOME_FAQS.map(({ question, answer }) => ({ "@type": "Question", name: question, acceptedAnswer: { "@type": "Answer", text: answer } })),
+      }).replace(/</g, "\\u003c") }} />
 
       {/* ── Crawlable public hubs: exam, subject, mock and current-affairs links ── */}
       <PublicExploreLinks className="border-t border-slate-200/80 bg-slate-50" />
