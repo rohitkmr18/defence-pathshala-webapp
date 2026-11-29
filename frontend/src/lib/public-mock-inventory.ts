@@ -1,5 +1,5 @@
 import { mockAdmin } from "@/lib/mock/server";
-import { MOCK_PAPER_CDS_GK } from "@/lib/mock/engine";
+import { MOCK_PAPER_IDS, type MockPaperId } from "@/lib/mock/papers";
 import { afcatStagingAdmin } from "@/lib/afcat/staging-server";
 import { afcatMockLabel } from "@/lib/afcat/mock-labels";
 
@@ -12,12 +12,14 @@ export type PublicMock = {
   max_marks: number;
 };
 export type PublicAfcatMock = PublicMock & { kind: string };
+export type PublicCdsMock = PublicMock & { paper_id: MockPaperId };
 
-export async function loadCdsPublicMocks(): Promise<PublicMock[] | null> {
+/** Published DP mocks for every CDS paper the engine serves (GK and English). */
+export async function loadCdsPublicMocks(): Promise<PublicCdsMock[] | null> {
   try {
     const { data, error } = await mockAdmin().from("mock_tests")
-      .select("id,code,title,expected_questions,duration_seconds,max_marks")
-      .eq("status", "PUBLISHED").eq("paper_id", MOCK_PAPER_CDS_GK).order("code");
+      .select("id,code,title,expected_questions,duration_seconds,max_marks,paper_id")
+      .eq("status", "PUBLISHED").in("paper_id", [...MOCK_PAPER_IDS]).order("code");
     if (error) throw error;
     return data ?? [];
   } catch {

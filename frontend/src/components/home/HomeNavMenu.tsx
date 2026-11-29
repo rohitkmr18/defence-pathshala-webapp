@@ -6,9 +6,7 @@ import { Menu, X } from "lucide-react";
 
 const MENU_LINKS = [
   { href: "/dashboard/practice?paper=gs", label: "Start Practicing Free" },
-  ...(process.env.NEXT_PUBLIC_MOCK_CDS_ENABLED === "true"
-    ? [{ href: "/mock-tests/cds", label: "Free CDS Mock Tests" }]
-    : []),
+  { href: "/mock-tests/cds", label: "CDS Mock Tests" },
   { href: "/mock-tests", label: "All Mock Tests" },
   { href: "/library", label: "Free Library" },
   { href: "/current-affairs", label: "Current Affairs" },
