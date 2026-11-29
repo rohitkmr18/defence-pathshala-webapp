@@ -29,7 +29,7 @@ export const HOME_FAQS: FAQItem[] = [
   {
     question: "How are the answers and explanations checked?",
     answer:
-      "Previous year answers are checked against UPSC's answer keys, and any question UPSC cancelled is left out of full-paper practice so your score matches the real paper. Every DP mock question is also solved blind by an independent solver and its answer is cross-checked against standard references before the mock is published.",
+      "Wherever UPSC has released its official answer key, that key is recorded as the answer. Where it has not, answers are solved independently by advanced AI models, matched against the other published answer keys, and every disagreement is reviewed and settled by the founder. Questions UPSC cancelled are never scored as official PYQs: they are left out of full-paper practice, and some are corrected and offered as clearly labelled DP-adapted questions.",
   },
   {
     question: "Who built Defence Pathshala?",
