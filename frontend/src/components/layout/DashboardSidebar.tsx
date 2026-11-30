@@ -56,7 +56,8 @@ const baseItems = [
 ];
 
 /** DP Mock Tests (CDS GK) — only when NEXT_PUBLIC_MOCK_CDS_ENABLED is exactly "true". */
-const DP_MOCKS_HREF = "/dashboard/practice?mode=full_paper&fp=dp";
+/** The sidebar opens the hub that lists every DP mock (CDS GK, CDS English, AFCAT). */
+const DP_MOCKS_HREF = "/mock-tests";
 
 interface SidebarProps {
   collapsed?: boolean;
@@ -86,7 +87,9 @@ export default function DashboardSidebar({
 
   const dpMocksNav = process.env.NEXT_PUBLIC_MOCK_CDS_ENABLED === "true" && !pathname.startsWith("/afcat");
   const dpMocksActive =
+    pathname.startsWith("/mock-tests") ||
     pathname.startsWith("/mock/cds-gk") ||
+    pathname.startsWith("/mock/cds-english") ||
     (pathname === "/dashboard/practice" && searchParams.get("mode") === "full_paper" && searchParams.get("fp") === "dp");
   const navBase = dpMocksNav
     ? baseItems.flatMap((item) =>

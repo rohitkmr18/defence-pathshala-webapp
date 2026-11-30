@@ -60,6 +60,7 @@ if (backend.status !== 0) {
 
 const mockChecks = [
   [pythonCmd, ["-m", "unittest", "discover", "-s", "scripts", "-p", "test_cds_gk_m01_import.py"]],
+  [pythonCmd, ["-m", "unittest", "discover", "-s", "scripts", "-p", "test_cds_eng_m01_import.py"]],
   [process.execPath, ["--test", "scripts/test-mock-engine.cjs", "scripts/test-mock-routes.cjs", "scripts/test-mock-seed.cjs", "scripts/test-mock-save-queue.cjs", "scripts/test-mock-analysis.cjs"]],
   [process.execPath, ["--test", "scripts/test-adapted-pyq-containment.cjs"]],
 ];

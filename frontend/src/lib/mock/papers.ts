@@ -1,0 +1,41 @@
+/** Papers served by the generic DP mock engine. Adding a paper here is the only switch the
+ *  routes and catalogue need; marking, duration and blueprint always come from mock_tests. */
+export const MOCK_PAPER_IDS = ["cds-gk", "cds-english"] as const;
+export type MockPaperId = (typeof MOCK_PAPER_IDS)[number];
+export const DEFAULT_MOCK_PAPER: MockPaperId = "cds-gk";
+
+export const isMockPaperId = (v: unknown): v is MockPaperId =>
+  typeof v === "string" && (MOCK_PAPER_IDS as readonly string[]).includes(v);
+
+/** Learner-facing copy per paper. No marks or counts here: those are read from the test row. */
+export const MOCK_PAPER_COPY: Record<MockPaperId, {
+  label: string; badge: string; headline: string; empty: string; areas: string; signIn: string;
+}> = {
+  "cds-gk": {
+    label: "CDS GK",
+    badge: "CDS GK · Full-length mock",
+    headline: "Test your CDS GK readiness.",
+    empty: "No CDS GK mock is published yet.",
+    areas: "Accuracy heatmap across all nine GK areas",
+    signIn: "Create an account or sign in to start and resume your CDS GK mock, save answers, and review your performance.",
+  },
+  "cds-english": {
+    label: "CDS English",
+    badge: "CDS English · Full-length mock",
+    headline: "Test your CDS English readiness.",
+    empty: "No CDS English mock is published yet.",
+    areas: "Accuracy across Vocabulary, Grammar, Reading and Sentence Organisation",
+    signIn: "Create an account or sign in to start and resume your CDS English mock, save answers, and review your performance.",
+  },
+};
+
+/** Paper label used by the shared PYQ analysis engine (mockReviewToPractice). */
+export const MOCK_PRACTICE_PAPER: Record<MockPaperId, string> = {
+  "cds-gk": "General Knowledge", "cds-english": "English",
+};
+
+/** Catalogue and player URLs. Session pages load by session id, so the paper segment is cosmetic
+ *  but kept accurate for sharing, sign-in redirects and analytics. */
+export const mockCatalogueHref = (paper: MockPaperId) => `/mock/${paper}`;
+export const mockSessionHref = (paper: string | null | undefined, sessionId: string) =>
+  `/mock/${isMockPaperId(paper) ? paper : DEFAULT_MOCK_PAPER}/${sessionId}`;

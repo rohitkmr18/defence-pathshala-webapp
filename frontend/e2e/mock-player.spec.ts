@@ -125,6 +125,13 @@ for (const [width, name] of [[320, "mobile-320"], [390, "mobile-390"], [1280, "d
     // 1 correct (+0.83), 1 wrong (-0.28): (15-5)/18 = 0.56
     await expect(page.getByTestId("score")).toContainText("0.56");
     await expect(page.getByTestId("score")).toContainText("100.00");
+    if (width === 390) {                                                  // the clock stops once submitted
+      const clockText = page.getByRole("timer");
+      await expect(clockText).toHaveAttribute("aria-label", /Time left at submit/);
+      const frozenAt = await clockText.textContent();
+      await page.waitForTimeout(2500);
+      await expect(clockText).toHaveText(frozenAt ?? "");
+    }
     await expect(page.getByText("+0.83 per correct answer, −0.28 per wrong answer")).toBeVisible();
     await expect(page.getByRole("region", { name: "By subject" })).toBeVisible();
     await expect(page.getByRole("region", { name: "By difficulty" })).toBeVisible();
@@ -156,7 +163,7 @@ test("failed save keeps the answer on screen, retries in the background and neve
 
 test("signed-out learner sees centered, dismissible sign-in prompt without scrolling", async ({ page }) => {
   await page.setViewportSize({ width: 390, height: 650 });
-  await page.route("**/api/mock/tests", (r) => r.fulfill({ status: 401, json: { error: "Sign in required" } }));
+  await page.route("**/api/mock/tests*", (r) => r.fulfill({ status: 401, json: { error: "Sign in required" } }));
   await page.goto("/mock/cds-gk");
   const dialog = page.getByRole("dialog", { name: "Sign in to attempt this mock" });
   await expect(dialog).toBeVisible();

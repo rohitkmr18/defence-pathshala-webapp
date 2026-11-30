@@ -16,11 +16,13 @@ import { computeAnalysisMetrics } from "@/lib/analysis/computeAnalysisMetrics";
 import { saveCompletedMock } from "@/lib/mockHistory";
 import { trackMockFunnel } from "@/lib/mock/funnel";
 import { analyzeMockTime, formatMockSeconds, mockReviewToPractice } from "@/lib/mock/analysis";
+import { isMockPaperId, MOCK_PRACTICE_PAPER } from "@/lib/mock/papers";
 import { completedAttempts, DP_MOCKS_HREF, useMockAttempts } from "@/lib/mock/attempts";
 import type { MockLearnerQuestion } from "@/lib/mock/serialize";
 import type { MockBucket, MockOutcome } from "@/lib/mock/results";
 
 export type MockResultReport = {
+  paperId?: string;
   status: string;
   code?: string;
   title: string;
@@ -70,7 +72,7 @@ export default function MockResult({ report, sessionId }: { report: MockResultRe
   const s = report.summary, m = report.marking;
   const per = (n: number) => n / m.pointsDivisor;
 
-  const { questions, answers } = useMemo(() => mockReviewToPractice(report.review), [report.review]);
+  const { questions, answers } = useMemo(() => mockReviewToPractice(report.review, isMockPaperId(report.paperId) ? MOCK_PRACTICE_PAPER[report.paperId] : undefined), [report.review, report.paperId]);
   const usedSeconds = report.startedAt && report.completedAt
     ? Math.max(0, (Date.parse(report.completedAt) - Date.parse(report.startedAt)) / 1000) : 0;
   const metrics = useMemo(() => computeAnalysisMetrics(questions, answers, usedSeconds, "CDS", true), [questions, answers, usedSeconds]);
@@ -232,7 +234,7 @@ export default function MockResult({ report, sessionId }: { report: MockResultRe
       {time && (
         <section aria-label="Time analysis" className={card}>
           <div className="flex items-center gap-2"><Timer className="h-5 w-5 text-blue-600" /><h3 className="text-lg font-bold text-slate-900">Time intelligence</h3></div>
-          <p className="mt-0.5 text-xs text-slate-500">Time on each question while it was on screen. UPSC CDS GK allows about 60 seconds per question.</p>
+          <p className="mt-0.5 text-xs text-slate-500">Time on each question while it was on screen. UPSC CDS allows about 60 seconds per question.</p>
           <div className="mt-5 grid gap-3 sm:grid-cols-3">
             {time.byOutcome.map((o) => (
               <div key={o.outcome} className="rounded-2xl border border-slate-200 bg-slate-50/60 p-4">

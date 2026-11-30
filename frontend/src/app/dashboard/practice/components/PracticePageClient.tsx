@@ -21,6 +21,7 @@ import { safeLearningReturn } from "@/lib/learning-navigation";
 import { trackLearningEvent } from "@/lib/learning-events";
 
 import MockCatalogue from "@/components/mock/MockCatalogue";
+import type { MockPaperId } from "@/lib/mock/papers";
 import SignInRequiredDialog from "@/components/auth/SignInRequiredDialog";
 import FullPaperHero, { FullPaperDefinition } from "@/components/practice/FullPaperHero";
 import QuestionDistributionChart from "@/components/practice/QuestionDistributionChart";
@@ -57,8 +58,9 @@ export default function PracticePageClient() {
   const paperTabParam = parseSeparatePaperTab(searchParams.get("paper"));
   const isPaperTab = paperTabParam !== null;
   const sessionStyle = searchParams.get("mode") === "attempt" ? "attempt" : "instant";
-  // DP Mock Tests are CDS GK only and stay hidden unless the release flag is exactly "true".
-  const dpMocksEnabled = process.env.NEXT_PUBLIC_MOCK_CDS_ENABLED === "true" && !isPaperTab;
+  // DP Mock Tests: CDS GK on the GS tab, CDS English on the English tab. Hidden unless the release flag is exactly "true".
+  const dpMockPaper: MockPaperId | null = !isPaperTab ? "cds-gk" : paperTabParam === "english" ? "cds-english" : null;
+  const dpMocksEnabled = process.env.NEXT_PUBLIC_MOCK_CDS_ENABLED === "true" && dpMockPaper !== null;
   const [fullPaperTab, setFullPaperTab] = useState<"upsc" | "dp">(searchParams.get("fp") === "dp" ? "dp" : "upsc");
   function selectFullPaperTab(tab: "upsc" | "dp") {
     setFullPaperTab(tab);
@@ -477,7 +479,7 @@ export default function PracticePageClient() {
             </div>
           )}
           {dpMocksEnabled && fullPaperTab === "dp" ? (
-            <MockCatalogue embedded />
+            <MockCatalogue key={dpMockPaper ?? "cds-gk"} embedded paper={dpMockPaper ?? "cds-gk"} />
           ) : (
             <FullPaperHero
               key={paperTabParam ?? "gs"}

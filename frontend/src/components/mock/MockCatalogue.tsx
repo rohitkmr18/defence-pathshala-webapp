@@ -9,6 +9,7 @@ import {
 import { trackMockFunnel } from "@/lib/mock/funnel";
 import SignInRequiredDialog from "@/components/auth/SignInRequiredDialog";
 import { useMockAttempts, type MockAttempt } from "@/lib/mock/attempts";
+import { DEFAULT_MOCK_PAPER, MOCK_PAPER_COPY, MOCK_PAPER_IDS, mockCatalogueHref, mockSessionHref, type MockPaperId } from "@/lib/mock/papers";
 
 type Test = {
   id: string; code: string; title: string; duration_seconds: number; expected_questions: number;
@@ -28,8 +29,11 @@ export function markingLabel(t: Pick<Test, "correct_points" | "wrong_points" | "
   return `+${f(t.correct_points)} / -${f(t.wrong_points)}`;
 }
 
-export default function MockCatalogue({ embedded = false }: { embedded?: boolean } = {}) {
+export default function MockCatalogue({ embedded = false, paper = DEFAULT_MOCK_PAPER, switchable = false }: { embedded?: boolean; paper?: MockPaperId; switchable?: boolean } = {}) {
   const router = useRouter();
+  // Each practice tab shows one paper; `switchable` adds a paper switcher where one surface lists both.
+  const [active, setActive] = useState<MockPaperId>(paper);
+  const copy = MOCK_PAPER_COPY[active];
   const [tests, setTests] = useState<Test[]>([]);
   const [loading, setLoading] = useState(true);
   const [starting, setStarting] = useState<string | null>(null);
@@ -40,17 +44,21 @@ export default function MockCatalogue({ embedded = false }: { embedded?: boolean
   const { attempts } = useMockAttempts(true);
 
   useEffect(() => {
-    api("/api/mock/tests").then((x) => { setTests(x.tests); trackMockFunnel("mock_catalogue_view", { count: x.tests.length }, "catalogue"); })
+    api(`/api/mock/tests?paper=${active}`).then((x) => { setTests(x.tests); trackMockFunnel("mock_catalogue_view", { count: x.tests.length, paper_id: active }, `catalogue:${active}`); })
       .catch((e) => setError(e.message)).finally(() => setLoading(false));
-  }, []);
+  }, [active]);
   useEffect(() => { if (briefing) dialog.current?.showModal(); }, [briefing]);
+  function choosePaper(id: MockPaperId) {
+    if (id === active) return;
+    setLoading(true); setError(""); setTests([]); setActive(id);
+  }
 
   const byTest = useMemo(() => {
     const map = new Map<string, MockAttempt[]>();
-    for (const a of attempts ?? []) map.set(a.testId, [...(map.get(a.testId) ?? []), a]);
+    for (const a of (attempts ?? []).filter((x) => x.paperId === active)) map.set(a.testId, [...(map.get(a.testId) ?? []), a]);
     return map;
-  }, [attempts]);
-  const done = (attempts ?? []).filter((a) => a.result);
+  }, [attempts, active]);
+  const done = (attempts ?? []).filter((a) => a.paperId === active && a.result);
   const best = done.reduce<number | null>((b, a) => (b === null || a.result!.score > b ? a.result!.score : b), null);
 
   async function start(t: Test) {
@@ -58,8 +66,8 @@ export default function MockCatalogue({ embedded = false }: { embedded?: boolean
     setStarting(t.id); setError(""); dialog.current?.close();
     try {
       const s = await api("/api/mock/sessions", { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify({ testId: t.id }) });
-      trackMockFunnel(s.resumed ? "mock_resume" : "mock_start", { test_code: t.code }, `${s.resumed ? "resume" : "start"}:${s.sessionId}`);
-      router.push(`/mock/cds-gk/${s.sessionId}`);
+      trackMockFunnel(s.resumed ? "mock_resume" : "mock_start", { test_code: t.code, paper_id: active }, `${s.resumed ? "resume" : "start"}:${s.sessionId}`);
+      router.push(mockSessionHref(s.paperId ?? active, s.sessionId));
     } catch (e) {
       setError(e instanceof Error ? e.message : "Unable to start test");
       setStarting(null);
@@ -75,7 +83,9 @@ export default function MockCatalogue({ embedded = false }: { embedded?: boolean
     else { setAgreed(false); setBriefing(primaryTest); }
   }
   const requiresSignIn = /sign in required/i.test(error);
-  const signInNext = embedded ? "/dashboard/practice?mode=full_paper&fp=dp" : "/mock/cds-gk";
+  const signInNext = embedded
+    ? `/dashboard/practice?${active === "cds-english" ? "paper=english&" : ""}mode=full_paper&fp=dp`
+    : mockCatalogueHref(active);
   const Shell = embedded ? "div" : "main";
 
   return (
@@ -86,13 +96,23 @@ export default function MockCatalogue({ embedded = false }: { embedded?: boolean
           <div aria-hidden="true" className="pointer-events-none absolute -right-16 -top-16 h-56 w-56 rounded-full bg-blue-500/20 blur-3xl" />
           <div aria-hidden="true" className="pointer-events-none absolute -bottom-20 left-1/3 h-48 w-48 rounded-full bg-emerald-400/10 blur-3xl" />
           <div className="relative">
+            {switchable && (
+              <div role="tablist" aria-label="Choose paper" className="mb-4 inline-flex rounded-xl bg-white/10 p-1">
+                {MOCK_PAPER_IDS.map((id) => (
+                  <button key={id} type="button" role="tab" aria-selected={active === id} onClick={() => choosePaper(id)}
+                    className={`min-h-10 rounded-lg px-4 text-sm font-bold focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-white ${active === id ? "bg-white text-[#081b35]" : "text-blue-100 hover:bg-white/10"}`}>
+                    {MOCK_PAPER_COPY[id].label}
+                  </button>
+                ))}
+              </div>
+            )}
             <span className="inline-flex items-center gap-1.5 rounded-full bg-white/10 px-3 py-1 text-[11px] font-bold uppercase tracking-[0.16em] text-blue-200">
-              <ClipboardCheck className="h-3.5 w-3.5" />CDS GK · Full-length mock
+              <ClipboardCheck className="h-3.5 w-3.5" />{copy.badge}
             </span>
             {embedded ? (
-              <h2 className="mt-4 max-w-2xl text-2xl font-black leading-tight tracking-tight sm:text-4xl">Test your CDS GK readiness.</h2>
+              <h2 className="mt-4 max-w-2xl text-2xl font-black leading-tight tracking-tight sm:text-4xl">{copy.headline}</h2>
             ) : (
-              <h1 className="mt-4 max-w-2xl text-2xl font-black leading-tight tracking-tight sm:text-4xl">Test your CDS GK readiness.</h1>
+              <h1 className="mt-4 max-w-2xl text-2xl font-black leading-tight tracking-tight sm:text-4xl">{copy.headline}</h1>
             )}
             <p className="mt-3 max-w-2xl text-sm leading-relaxed text-blue-100 sm:text-base">
               Original Defence Pathshala questions, not repeated PYQs. Attempt under UPSC CDS exam conditions and see exactly where you lose marks.
@@ -126,7 +146,7 @@ export default function MockCatalogue({ embedded = false }: { embedded?: boolean
         )}
         {loading && <div role="status" className="h-64 animate-pulse rounded-3xl border border-slate-200 bg-white" aria-label="Loading mocks" />}
         {!loading && !tests.length && !error && (
-          <p role="status" className="rounded-2xl border border-slate-200 bg-white p-5 text-sm text-slate-600">No CDS GK mock is published yet.</p>
+          <p role="status" className="rounded-2xl border border-slate-200 bg-white p-5 text-sm text-slate-600">{copy.empty}</p>
         )}
 
         {!embedded && (
@@ -178,7 +198,7 @@ export default function MockCatalogue({ embedded = false }: { embedded?: boolean
                     <div className="rounded-xl border border-slate-200 bg-white p-3.5">
                       <p className="text-[11px] font-semibold uppercase tracking-wider text-slate-500">Your last score</p>
                       <p className="mt-0.5 text-2xl font-black tabular-nums">{last.result.score.toFixed(2)}<span className="text-sm font-bold text-slate-400"> / {last.result.maxMarks.toFixed(0)}</span></p>
-                      <Link href={`/mock/cds-gk/${last.sessionId}`} className="mt-1 inline-flex items-center gap-1 text-xs font-bold text-blue-700 hover:underline"><BarChart3 className="h-3.5 w-3.5" />View full analysis</Link>
+                      <Link href={mockSessionHref(last.paperId, last.sessionId)} className="mt-1 inline-flex items-center gap-1 text-xs font-bold text-blue-700 hover:underline"><BarChart3 className="h-3.5 w-3.5" />View full analysis</Link>
                     </div>
                   )}
                   {live ? (
@@ -229,7 +249,7 @@ export default function MockCatalogue({ embedded = false }: { embedded?: boolean
               <ul className="mt-4 grid gap-3 sm:grid-cols-2">
                 {[
                   { icon: Gauge, t: "Net score & negatives", d: "Marks earned, lost to wrong answers, and left on skips" },
-                  { icon: Layers, t: "Subject & topic gaps", d: "Accuracy heatmap across all nine GK areas" },
+                  { icon: Layers, t: "Subject & topic gaps", d: copy.areas },
                   { icon: Timer, t: "Time intelligence", d: "Where your two hours went, question by question" },
                   { icon: CheckCircle2, t: "Recoverable marks", d: "Easy and moderate questions you should have converted" },
                 ].map(({ icon: Icon, t: title, d }) => (
@@ -250,7 +270,7 @@ export default function MockCatalogue({ embedded = false }: { embedded?: boolean
         onClose={() => setError("")}
         nextUrl={signInNext}
         title="Sign in to attempt this mock"
-        description="Create an account or sign in to start and resume your CDS GK mock, save answers, and review your performance."
+        description={copy.signIn}
       />
 
       {/* Exam instructions before a new attempt */}

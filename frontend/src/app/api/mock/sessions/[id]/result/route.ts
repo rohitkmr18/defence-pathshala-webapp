@@ -27,7 +27,7 @@ export async function GET(_req: NextRequest, context: Context) {
     if (re) throw re;
     if (!result) return NextResponse.json({ error: "Result not ready" }, { status: 409 });
     const { data: test, error: te } = await db.from("mock_tests")
-      .select("code,title,correct_points,wrong_points,points_divisor,blueprint").eq("id", s.test_id).single();
+      .select("code,paper_id,title,correct_points,wrong_points,points_divisor,blueprint").eq("id", s.test_id).single();
     if (te) throw te;
     const { data: items, error: ie } = await db.from("mock_test_items")
       .select("question_id,position").eq("test_id", s.test_id).order("position");
@@ -71,7 +71,7 @@ export async function GET(_req: NextRequest, context: Context) {
     );
     const attempted = result.correct_count + result.incorrect_count;
     return NextResponse.json({
-      status: s.status, code: test.code, title: test.title, startedAt: s.started_at, completedAt: result.completed_at,
+      status: s.status, code: test.code, paperId: test.paper_id, title: test.title, startedAt: s.started_at, completedAt: result.completed_at,
       summary: {
         ...result, score: Number(result.score), max_marks: Number(result.max_marks), attempted,
         accuracyPercent: attempted ? Math.round((result.correct_count / attempted) * 10000) / 100 : 0,

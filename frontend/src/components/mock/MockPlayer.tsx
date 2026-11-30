@@ -3,6 +3,7 @@
 import { useCallback, useEffect, useRef, useState } from "react";
 import Link from "next/link";
 import MockQuestion from "@/components/mock/MockQuestion";
+import { mockSessionHref } from "@/lib/mock/papers";
 import MockResult, { type MockResultReport } from "@/components/mock/MockResult";
 import { trackMockFunnel } from "@/lib/mock/funnel";
 import { backupUnsaved, MockSaveError, MockSaveQueue, readUnsaved, type MockSavePayload, type MockSaveState } from "@/lib/mock/save-queue";
@@ -13,7 +14,7 @@ type Answer = { selected: Key | null; markedForReview: boolean };
 type Paper = {
   serverNow: string;
   session: {
-    id: string; title: string; code: string; status: string; deadline: string; expired: boolean;
+    id: string; title: string; code: string; paperId?: string; status: string; deadline: string; expired: boolean; finishedAt?: string | null;
     marking: { correctPoints: number; wrongPoints: number; pointsDivisor: number; maxMarks: number };
   };
   questions: MockLearnerQuestion[];
@@ -59,9 +60,21 @@ export default function MockPlayer({ sessionId }: { sessionId: string }) {
   const confirmation = useRef<HTMLDialogElement>(null), title = useRef<HTMLDivElement>(null);
   const firstAnswerSent = useRef(false);
 
+  // A finished attempt keeps a frozen clock: the time left when it ended, never counting down.
+  const frozen = useRef(false);
   const applyClock = (data: Pick<Paper, "serverNow" | "session">) => {
-    clock.current = { remaining: Math.max(0, Date.parse(data.session.deadline) - Date.parse(data.serverNow)), at: performance.now() };
+    const ended = data.session.status !== "IN_PROGRESS";
+    const reference = ended && data.session.finishedAt ? data.session.finishedAt : data.serverNow;
+    frozen.current = ended;
+    clock.current = { remaining: Math.max(0, Date.parse(data.session.deadline) - Date.parse(reference)), at: performance.now() };
     setLeft(Math.ceil(clock.current.remaining / 1000));
+  };
+  const freezeClock = () => {
+    if (frozen.current) return;
+    frozen.current = true;
+    const remaining = Math.max(0, clock.current.remaining - (performance.now() - clock.current.at));
+    clock.current = { remaining, at: performance.now() };
+    setLeft(Math.ceil(remaining / 1000));
   };
   const load = useCallback(async () => {
     const data: Paper = await api(`/api/mock/sessions/${sessionId}`);
@@ -110,7 +123,10 @@ export default function MockPlayer({ sessionId }: { sessionId: string }) {
     update();
     window.addEventListener("online", update);
     window.addEventListener("offline", update);
-    const timer = window.setInterval(() => setLeft(Math.max(0, Math.ceil((clock.current.remaining - (performance.now() - clock.current.at)) / 1000))), 1000);
+    const timer = window.setInterval(() => {
+      if (frozen.current) return;
+      setLeft(Math.max(0, Math.ceil((clock.current.remaining - (performance.now() - clock.current.at)) / 1000)));
+    }, 1000);
     return () => { clearInterval(timer); window.removeEventListener("online", update); window.removeEventListener("offline", update); };
   }, [load]);
   useEffect(() => {
@@ -127,6 +143,7 @@ export default function MockPlayer({ sessionId }: { sessionId: string }) {
       const saved = await (queue.current?.flush(20000) ?? Promise.resolve(true));
       if (!saved) throw new Error("Some answers are not saved yet. Check your connection and submit again");
       await api(`/api/mock/sessions/${sessionId}/submit`, { method: "POST" });
+      freezeClock();
       const completed: MockResultReport = await api(`/api/mock/sessions/${sessionId}/result`);
       setReport(completed);
       trackMockFunnel("mock_submit", { status: completed.status, test_code: paper.session.code }, `submit:${sessionId}`);
@@ -223,6 +240,7 @@ export default function MockPlayer({ sessionId }: { sessionId: string }) {
     : !online && saveInfo.pending ? `Offline — ${saveInfo.pending} answer${saveInfo.pending > 1 ? "s" : ""} will sync when you reconnect`
     : saveInfo.failures > 0 ? `Connection slow — retrying (${saveInfo.pending} unsaved)`
     : saveInfo.pending ? "Saving…" : "All responses saved";
+  const finished = Boolean(report) || (paper ? paper.session.status !== "IN_PROGRESS" : false);
   const time = `${String(Math.floor(left / 3600)).padStart(2, "0")}:${String(Math.floor((left % 3600) / 60)).padStart(2, "0")}:${String(left % 60).padStart(2, "0")}`;
   const current = question ? answers[question.id] : undefined;
   const m = paper?.session.marking;
@@ -234,7 +252,7 @@ export default function MockPlayer({ sessionId }: { sessionId: string }) {
         <div className="mx-auto flex max-w-7xl items-center justify-between gap-3 px-4 py-3 sm:px-6">
           <div className="min-w-0">
             <p className="text-[10px] font-bold uppercase tracking-[.18em] text-blue-300">Defence Pathshala · CDS</p>
-            <h1 className="truncate text-base font-bold sm:text-xl">{paper?.session.title ?? "CDS GK Mock"}</h1>
+            <h1 className="truncate text-base font-bold sm:text-xl">{paper?.session.title ?? "DP Mock Test"}</h1>
           </div>
           {paper && !report && (
             <span aria-hidden="true" title={saveLabel}
@@ -244,9 +262,9 @@ export default function MockPlayer({ sessionId }: { sessionId: string }) {
             </span>
           )}
           {paper && (
-            <div className={`shrink-0 rounded-xl border px-3 py-2 ${left <= 300 && !report ? "border-amber-400 text-amber-200" : "border-white/15 bg-white/5"}`}>
-              <p className="text-[10px] uppercase tracking-wider">{report ? "Test complete" : "Time remaining"}</p>
-              <span role="timer" aria-label={`Time remaining ${time}`} className="font-mono text-lg font-bold tabular-nums sm:text-2xl">{time}</span>
+            <div className={`shrink-0 rounded-xl border px-3 py-2 ${left <= 300 && !finished ? "border-amber-400 text-amber-200" : "border-white/15 bg-white/5"}`}>
+              <p className="text-[10px] uppercase tracking-wider">{finished ? "Time left at submit" : "Time remaining"}</p>
+              <span role="timer" aria-label={`${finished ? "Time left at submit" : "Time remaining"} ${time}`} className="font-mono text-lg font-bold tabular-nums sm:text-2xl">{time}</span>
             </div>
           )}
         </div>
@@ -263,7 +281,7 @@ export default function MockPlayer({ sessionId }: { sessionId: string }) {
           <div role="alert" className="mb-4 space-y-2 rounded-xl border border-amber-300 bg-amber-50 p-4">
             <p>{error}</p>
             {/sign in required/i.test(error) ? (
-              <Link className="font-semibold text-blue-700 underline" href={`/auth/login?next=${encodeURIComponent(`/mock/cds-gk/${sessionId}`)}`}>Sign in with Defence Pathshala</Link>
+              <Link className="font-semibold text-blue-700 underline" href={`/auth/login?next=${encodeURIComponent(mockSessionHref(paper?.session.paperId, sessionId))}`}>Sign in with Defence Pathshala</Link>
             ) : (
               <button className={button} onClick={() => window.location.reload()}>Reload saved attempt</button>
             )}
