@@ -118,7 +118,7 @@ test('daily orchestration resumes validated checkpoints and publishes only the a
     checkPyqs: async ids => assert.deepEqual(ids, ['CDS_II_2026_GK_011']),
     async run(name) {
       attempts.push(name);
-      if (name === 'discover') return { window, candidates: ['synthetic'], coverage: ['primary sources'] };
+      if (name === 'discover') return { window, candidates: ['synthetic'], coverage: [{ group: 'india', status: 'limited_history' }] };
       if (name === 'verify') return verify;
       if (attempts.filter(stage => stage === 'assemble').length === 1) return { ...fields, summary: '' };
       return fields;
@@ -132,6 +132,9 @@ test('daily orchestration resumes validated checkpoints and publishes only the a
   const events = (await db.query('select event from ca_editorial_events where stage=3 order by occurred_at')).rows;
   assert.deepEqual(events.map(row => row.event), ['started', 'failed', 'started', 'completed']);
   assert.equal(JSON.parse(result.snapshot).edition.approvedEditorial.source, approvedEditorial.source);
+  assert.deepEqual((await db.query('select package from ca_editorial_drafts')).rows, [{ package: result.snapshot }]);
+  assert.deepEqual(JSON.parse(result.snapshot).evidence.warnings,
+    ['Discovery coverage unavailable for india, international, independent']);
   const snapshot = JSON.stringify({ ...JSON.parse(result.snapshot), evidence: { ...verify, warnings: ['Reviewed again'] } });
   const digest = hash(snapshot);
   await save(db, snapshot);

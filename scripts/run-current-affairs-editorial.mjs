@@ -62,7 +62,7 @@ function verifyEvidence(verified, window, edition, pendingSourceCheck = false) {
         throw new Error('Recent context needs a timestamp, label and connection to the fresh event');
       }
     }
-    const { scores, penalties, justification } = proof;
+    const { scores, penalties } = proof;
     if (!scores || Object.keys(scores).length !== Object.keys(rubric).length ||
         !Object.entries(rubric).every(([key, max]) => Number.isInteger(scores[key]) && scores[key] >= 0 && scores[key] <= max) ||
         !Array.isArray(penalties) ||
@@ -70,7 +70,7 @@ function verifyEvidence(verified, window, edition, pendingSourceCheck = false) {
       throw new Error('Invalid editorial rubric components');
     }
     const score = Object.values(scores).reduce((a, b) => a + b, 0) - penalties.reduce((sum, p) => sum + p.points, 0);
-    if ((story && score !== story.dpScore) || score < 68 || (score < 75 && !nonempty(justification))) {
+    if ((story && score !== story.dpScore)) {
       throw new Error('Invalid or unjustified editorial rubric score');
     }
   }
@@ -87,7 +87,12 @@ function validateAssembly(date, window, manuscript, evidence, pendingSourceCheck
 async function packageEdition(date, window, manuscript, evidence, checkPyqs, coverage) {
   const edition = validateAssembly(date, window, manuscript, evidence);
   await checkPyqs([...new Set(edition.stories.flatMap(story => story.linkedPyqIds))]);
-  const snapshot = JSON.stringify({ edition, window, evidence, ...(coverage ? { coverage } : {}) });
+  const warnings = [...evidence.warnings];
+  if (coverage) {
+    const missing = missingDiscoveryGroups({ window, candidates: [], coverage }, window);
+    if (missing.length) warnings.push('Discovery coverage unavailable for ' + missing.join(', '));
+  }
+  const snapshot = JSON.stringify({ edition, window, evidence: { ...evidence, warnings }, ...(coverage ? { coverage } : {}) });
   if (Buffer.byteLength(snapshot) > 512000) throw new Error('Editorial package exceeds 512,000 bytes');
   const sha256 = createHash('sha256').update(snapshot, 'utf8').digest('hex');
   return { draftId: `${date}-${sha256}`, sha256, snapshot };
@@ -117,7 +122,7 @@ export async function runEditorial({ date, stage, run, checkPyqs, checkSources, 
       } else {
         output = await run(name, { date, window, rubric, checkpoints });
         if (name === 'discover' && (output?.window?.start !== window.start || output.window.end !== window.end ||
-            !Array.isArray(output.candidates) || !Array.isArray(output.coverage) || output.coverage.length === 0)) {
+            !Array.isArray(output.candidates) || !Array.isArray(output.coverage))) {
           throw new Error('Discovery must report coverage for the entire reporting window');
         }
         if (name === 'discover' && requireCoverage) assertCompleteCoverage(output, window);
@@ -238,6 +243,7 @@ async function main([date, adapterPath, evidencePath, manuscriptPath, configPath
       throw new Error('Exact linked PYQ eligibility could not be verified');
     }
   }
+  let expected;
   if (adapterPath === '--revise') {
     const evidence = await readArtifact(evidencePath);
     const manuscript = await readArtifact(manuscriptPath);
@@ -247,17 +253,18 @@ async function main([date, adapterPath, evidencePath, manuscriptPath, configPath
     const { data, error } = await client.from('ca_editorial_stages').select('checkpoint')
       .eq('edition_date', date).eq('stage', 1).abortSignal(AbortSignal.timeout(15000)).single();
     if (error || !data?.checkpoint) throw new Error('Discovery checkpoint required for revision');
-    assertCompleteCoverage(data.checkpoint, window);
+    missingDiscoveryGroups(data.checkpoint, window);
     await verifyPrimarySources(manuscript, evidence, data.checkpoint, config.primaryHosts);
     const review = await packageEdition(date, window, manuscript, evidence, checkPyqs, data.checkpoint.coverage);
+    expected = review;
     await rpc('ca_save_editorial_draft', { day: date, digest: review.sha256, snapshot: review.snapshot });
   } else {
     const adapters = await readArtifact(adapterPath);
-    await runEditorial({
+    expected = await runEditorial({
       date,
       stage: args => rpc('ca_editorial_stage', args),
       checkPyqs,
-      requireCoverage: true,
+      requireCoverage: false,
       checkSources: (manuscript, evidence, discovered) => verifyPrimarySources(manuscript, evidence, discovered, adapters.primaryHosts),
       async run(name, input) {
         if (name === 'discover') {
@@ -272,9 +279,9 @@ async function main([date, adapterPath, evidencePath, manuscriptPath, configPath
     });
   }
   const { data, error } = await client.from('ca_editorial_drafts').select('sha256,package')
-    .eq('edition_date', date).order('revision', { ascending: false }).limit(1)
+    .eq('edition_date', date).eq('sha256', expected.sha256)
     .abortSignal(AbortSignal.timeout(15000)).single();
-  if (error || createHash('sha256').update(data.package, 'utf8').digest('hex') !== data.sha256) {
+  if (error || !data || data.package !== expected.snapshot || createHash('sha256').update(data.package, 'utf8').digest('hex') !== data.sha256) {
     throw new Error('Could not verify stored review package');
   }
   const metadata = { draftId: `${date}-${data.sha256}`, sha256: data.sha256 };

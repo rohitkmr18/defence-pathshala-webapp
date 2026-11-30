@@ -1,0 +1,10 @@
+[Unit]
+Description=Current Affairs daily 09:00 IST draft
+
+[Timer]
+OnCalendar=*-*-* 09:00:00 Asia/Kolkata
+Persistent=true
+Unit=dp-current-affairs.service
+
+[Install]
+WantedBy=timers.target

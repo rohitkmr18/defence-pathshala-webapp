@@ -13,7 +13,7 @@ node scripts/run-current-affairs-editorial.mjs YYYY-MM-DD adapters.json > review
 
 The manifest provides `feeds`, `primaryHosts`, `verify`, and `assemble`.
 Set `feeds` to a list of trusted HTTPS RSS or Atom endpoints with `url` and
-`group` keys. The required groups are `india`, `international`, and
+`group` keys. The monitored groups are `india`, `international`, and
 `independent`. Confirm candidate endpoints serve RSS/Atom rather than an HTML
 feed directory, and configure the precise primary HTML hostnames in
 `primaryHosts`. A trusted scheduler on a runner with the existing server-side
@@ -22,8 +22,8 @@ configuration can invoke the CLI at **03:30 UTC (09:00 IST)** with
 to retry a prior edition, including after midnight.
 
 - **Discover** fetches configured feeds directly, independently of the proposed manuscript. It filters by source timestamps within the edition interval. Feed history must reach the opening boundary and include at least one item at or after it for each required group. An unavailable or thin feed is reported separately. Supplement feeds during editorial research where needed. This check measures configured feed coverage rather than exhaustive news coverage.
-- **Indian fallback** reads the official PIB all-ministry release index, RBI press-release archive and RBI RSS directory. The RBI press-release feed URL is discovered from that directory. Official release IDs unify HTML and feed links, and conflicting timestamps invalidate affected coverage. Date-only listings shortlist the two IST calendar dates that intersect the window. An independent primary fetch must confirm each shortlisted headline and an exact timestamp. PIB fallback requires the complete declared listing plus both boundary dates. RBI fallback requires a descending archive spanning both dates. Missing timestamps, incomplete history, conflicting times or a shortlist exceeding 96 items prevent that adapter from passing. Daily packaging stops if any required group has no passing source.
-- **Verify** and **assemble** accept a private JSON path or a trusted command expressed as an argument array. Commands receive the interval, rubric and successful checkpoints on stdin and return JSON on stdout. They run with a minimal environment, a four-minute timeout and capped output. The proposed evidence includes `headline`, `eventAt`, official `sources` with `url`, `supports` and an exact short `excerpt`, and `context` entries with `publishedAt`, `label` and `linkage`. Record the eight rubric components under `scores`, deductions as `penalties: [{ points, reason }]`, and a written `justification` for scores of 68–74. Assembly returns the full fields described in [Issue 47 acceptance](current-affairs-issue-47.md).
+- **Indian fallback** reads the official PIB all-ministry release index, RBI press-release archive and RBI RSS directory. The RBI press-release feed URL is discovered from that directory. Official release IDs unify HTML and feed links, and conflicting timestamps invalidate affected coverage. Date-only listings shortlist the two IST calendar dates that intersect the window. An independent primary fetch must confirm each shortlisted headline and an exact timestamp. PIB fallback requires the complete declared listing plus both boundary dates. RBI fallback requires a descending archive spanning both dates. Missing timestamps, incomplete history, conflicting times or a shortlist exceeding 96 items prevent that adapter from passing. Missing group coverage is recorded as a warning in the immutable review package; it does not block verified stories.
+- **Verify** and **assemble** accept a private JSON path or a trusted command expressed as an argument array. Commands receive the interval, rubric and successful checkpoints on stdin and return JSON on stdout. They run with a minimal environment, a four-minute timeout and capped output. The proposed evidence includes `headline`, `eventAt`, official `sources` with `url`, `supports` and an exact short `excerpt`, and `context` entries with `publishedAt`, `label` and `linkage`. Record the eight rubric components under `scores`, deductions as `penalties: [{ points, reason }]`, and optional editorial `justification`. Scores guide ranking; only inconsistent score arithmetic blocks packaging. Assembly returns the full fields described in [Issue 47 acceptance](current-affairs-issue-47.md).
 - **Primary-source checks** match the selected release URL and timestamp to discovery, independently fetch the cited HTML through bounded HTTPS with redirects disabled, and verify each proposed excerpt against the visible text. Each key fact must occur in an excerpt. Each MCQ answer must occur without its distractors in the cited excerpt. The review records the fetch time and response SHA-256. The current adapter treats the dated announcement as the fresh event. Context, interpretation, question phrasing and entailment still need editorial scrutiny. PDF-only releases, sources without timestamps and JavaScript-only bodies need a supported primary HTML equivalent.
 - **Package** applies the publishing validator and the canonical active, production-eligible, content-eligible PYQ checks. It stores the manuscript, evidence and both the package and publication-source SHA-256 values. Use empty PYQ arrays with an explicit warning when no IDs can be confirmed.
 
@@ -113,3 +113,18 @@ Preview and local deployments keep the action disabled. The Preview review path
 requires an isolated Supabase project and cannot read the production project.
 The interim web review requires the founder to open the private review page.
 Direct scheduled review in ChatGPT remains a separate acceptance requirement.
+
+## 30 November acceptance update
+
+Coverage completeness and score cutoffs are editorial guidance. Missing groups are
+retained as warnings in the exact persisted package. Primary-source excerpts, event
+times, factual support, unambiguous MCQ keys, canonical PYQ eligibility and immutable
+approval remain mandatory. The CLI reads back the exact generated digest and bytes,
+so a concurrent corrected revision cannot silently substitute a different manuscript.
+
+The checked-in systemd timer runs at 09:00 Asia/Kolkata and catches a missed trigger
+on host restart. Install the service and timer from `ops/current-affairs/` on the
+private host after provisioning its manifest and service environment. Enable with
+`systemctl enable --now dp-current-affairs.timer`. This does not disable the existing
+ChatGPT automation. Host installation and a successful authenticated founder approval
+remain required before retiring it.
