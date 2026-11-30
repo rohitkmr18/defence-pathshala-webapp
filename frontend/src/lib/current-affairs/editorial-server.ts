@@ -5,6 +5,8 @@ import { createClient } from "@/lib/supabase/server";
 import { validateEditorialEdition } from "./editorial-validation";
 
 const project = "https://afhwegrxnvgsqbqadvwr.supabase.co";
+// Explicitly isolated acceptance database; never accept an arbitrary preview target.
+const stagingRef = "pxfstrzceyxnweeaydvz";
 
 // A date closes at 03:30 UTC, which is 09:00 IST.
 export function latestClosedEditionDate(now = Date.now()) {
@@ -31,8 +33,11 @@ export function editorialService() {
 
 export function webPublicationEnabled() {
   return process.env.CURRENT_AFFAIRS_WEB_PUBLISH_ENABLED === "true"
-    && process.env.VERCEL_ENV === "production"
-    && process.env.NEXT_PUBLIC_SUPABASE_URL === project
+    && ((process.env.VERCEL_ENV === "production"
+      && process.env.NEXT_PUBLIC_SUPABASE_URL === project)
+      || (process.env.VERCEL_ENV === "preview"
+        && process.env.CURRENT_AFFAIRS_STAGING_PROJECT_REF === stagingRef
+        && process.env.NEXT_PUBLIC_SUPABASE_URL === `https://${stagingRef}.supabase.co`))
     && !!process.env.SUPABASE_SERVICE_ROLE_KEY;
 }
 

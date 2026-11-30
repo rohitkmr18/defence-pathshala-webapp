@@ -1,5 +1,7 @@
 # Current Affairs private editorial workflow
 
+The preferred runner is now GitHub Actions. See the [exact setup and rollout/rollback runbook](current-affairs-rollout.md). Private-host/systemd examples below are optional alternatives.
+
 The reporting interval is half-open, from the previous day’s 09:00 IST through the current day’s 09:00 IST. An event at exactly 09:00 belongs to the following edition. A delayed run takes the original intended edition date. Pass that date explicitly to the runner. A later reporting window can include related explanatory material up to 72 hours old when it is separately labeled and tied to a fresh event.
 
 ## Trusted runner
@@ -76,7 +78,7 @@ The runner uses the existing database and deployment stack. At one maximum-sized
 
 The private-draft CI starts a disposable PostgreSQL 17 container with no published network port. It tests concurrent requests on separate connections, role denials, exact byte preservation, retries and the reference-based publication path. The regular Current Affairs regressions cover signed OIDC identities, the historical bridge, publisher rollback and reader behavior.
 
-A Plus-compatible fallback is to have a trusted, network-enabled operator scheduler run `--today` at the cutoff with the existing server-side storage credentials, then let the founder open the dated authenticated review URL and approve the returned reference once. A public GitHub Actions schedule can run source diagnostics, but must never receive a database key or carry manuscripts in logs or artifacts. Its scheduled OIDC claims differ from the existing issue publication workflow. Scheduled private in-chat retrieval requires separately demonstrated access. An interactive ChatGPT Work browser session may reuse a founder sign-in, subject to site support and session expiry.
+A Plus-compatible fallback is to have a trusted, network-enabled operator scheduler run `--today` at the cutoff with the existing server-side storage credentials, then let the founder open the dated authenticated review URL and approve the returned reference once. The daily GitHub Actions workflow now receives its database key only through the target GitHub environment secret, in the private execution step. It must never carry manuscripts or credentials in logs or artifacts. Its scheduled OIDC claims differ from the existing issue publication workflow. Scheduled private in-chat retrieval requires separately demonstrated access. An interactive ChatGPT Work browser session may reuse a founder sign-in, subject to site support and session expiry.
 
 ## Interim founder web review and scheduled operation
 
@@ -108,8 +110,8 @@ atomic RPC as the GitHub workflow, so newer revisions, duplicate editions and
 ineligible PYQs still fail inside the transaction.
 
 Web publication is off by default. Enable `CURRENT_AFFAIRS_WEB_PUBLISH_ENABLED=true`
-only on the intended production deployment after explicit release approval.
-Preview and local deployments keep the action disabled. The Preview review path
+on production only after explicit release approval, or on the explicitly allowlisted isolated staging preview for acceptance.
+Local deployments keep the action disabled. Preview publication additionally requires `CURRENT_AFFAIRS_STAGING_PROJECT_REF=pxfstrzceyxnweeaydvz` and that exact isolated database URL. The Preview review path
 requires an isolated Supabase project and cannot read the production project.
 The interim web review requires the founder to open the private review page.
 Direct scheduled review in ChatGPT remains a separate acceptance requirement.

@@ -39,7 +39,7 @@ jobs:
             sleep 1
           done
           docker exec dp-ca-ci psql -v ON_ERROR_STOP=1 -U postgres -c 'create role service_role bypassrls; create role authenticated; create role anon;'
-      - run: node --test scripts/test-current-affairs-private-draft.mjs scripts/test-current-affairs-editorial-workflow.mjs
+      - run: node --test scripts/test-current-affairs-private-draft.mjs scripts/test-current-affairs-editorial-workflow.mjs scripts/test-current-affairs-runner.mjs
         env:
           DP_EDITORIAL_TEST_DB: dp-ca-ci
       - if: always()
