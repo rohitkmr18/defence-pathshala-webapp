@@ -70,7 +70,11 @@ test('Maldives President office accepts only the exact HTTPS host with standard 
   p.stories[0].sourceUrl = p.stories[0].mcqs[0].sourceUrl = 'https://presidency.gov.mv/Press/Article/1';
   validateEditorialEdition(approve(p));
 });
-test('Digital Sansad accepts its exact official host and rejects lookalikes', () => {\n  for (const url of ['https://sansad.in/getFile/dms/fetch/official-bill', 'https://www.sansad.in/getFile/BillsTexts/official.pdf']) assert.equal(officialSourceUrl(url), true, url);\n  for (const url of ['http://sansad.in/x', 'https://sansad.in:8443/x', 'https://user@sansad.in/x', 'https://sansad.in.attacker.example/x', 'https://fake-sansad.in/x', 'https://sub.sansad.in/x']) assert.equal(officialSourceUrl(url), false, url);\n});\n\ntest('source URL checks reject lookalike domains, credentials, insecure and arbitrary URLs', () => {
+test('Digital Sansad accepts its exact official host and rejects lookalikes', () => {
+  for (const url of ['https://sansad.in/getFile/dms/fetch/official-bill', 'https://www.sansad.in/getFile/BillsTexts/official.pdf']) assert.equal(officialSourceUrl(url), true, url);
+  for (const url of ['http://sansad.in/x', 'https://sansad.in:8443/x', 'https://user@sansad.in/x', 'https://sansad.in.attacker.example/x', 'https://fake-sansad.in/x', 'https://sub.sansad.in/x']) assert.equal(officialSourceUrl(url), false, url);
+});
+test('source URL checks reject lookalike domains, credentials, insecure and arbitrary URLs', () => {
   for (const url of ['http://pib.gov.in/x', 'https://pib.gov.in.evil.com/x', 'https://user:secret@pib.gov.in/x', 'https://127.0.0.1/x', 'https://example.com/x', 'garbage']) assert.equal(officialSourceUrl(url), false);
   assert.equal(officialSourceUrl('https://pib.gov.in/PressReleasePage.aspx?PRID=1'), true);
   assert.equal(officialSourceUrl('https://unfccc.int/cop31/schedule?date=2026-11-10'), true);
