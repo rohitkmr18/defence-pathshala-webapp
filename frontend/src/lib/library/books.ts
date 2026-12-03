@@ -53,6 +53,42 @@ const range = (from: number, to: number) => Array.from({ length: to - from + 1 }
 
 export const LIBRARY_BOOKS: LibraryBook[] = [
   {
+    slug: "nda-2027-starter-guide",
+    title: "NDA 2027: The Complete Starter Guide",
+    subject: "NDA 2027",
+    kicker: "NDA & NA (I) 2027 · Notification Guide",
+    edition: "NDA & NA Examination (I), 2027 · Dec 2026",
+    description:
+      "Everything to understand before applying for NDA & NA (I) 2027: dates, eligibility, the 394 provisional vacancies, the application steps, exam pattern, syllabus map, SSB stages, a dated preparation roadmap and a pre-submit checklist.",
+    seoTitle: "NDA 2027 Complete Starter Guide: Free eBook on Eligibility, Vacancies, Exam Pattern and Roadmap",
+    seoDescription:
+      "Free NDA & NA (I) 2027 starter guide: 394 provisional vacancies, date-of-birth window, how to apply, written exam pattern, syllabus map, SSB process, a 129-day preparation roadmap and an application checklist. Independent guide; verify against the UPSC notification.",
+    exams: ["NDA"],
+    highlights: ["394 vacancies", "Apply by 22 Dec 2026", "Exam 11 Apr 2027", "Roadmap + checklist"],
+    publishedOn: "2026-12-04",
+    pageCount: 13,
+    readerPages: range(1, 13),
+    pageWidth: 1215,
+    pageHeight: 1720,
+    contentsPage: 3,
+    sections: [
+      { title: "Contents", page: 3 },
+      { title: "NDA 2027 at a glance", detail: "Key facts, dates and the 394-vacancy headline", page: 4 },
+      { title: "Are you eligible?", detail: "Date of birth, qualification, nationality, marital status", page: 5 },
+      { title: "394 vacancies", detail: "Army, Navy, Air Force and Naval Academy, men and women", page: 6 },
+      { title: "How to apply", detail: "Six steps, fee table and the no-correction rule", page: 7 },
+      { title: "The written examination", detail: "Two papers, 900 marks, negative marking", page: 8 },
+      { title: "What to study", detail: "Maths, English and six General Knowledge areas", page: 9 },
+      { title: "SSB and selection", detail: "From written exam to final merit list", page: 10 },
+      { title: "Preparation roadmap", detail: "Four phases to 11 April 2027 and a daily plan", page: 11 },
+      { title: "Before you click submit", detail: "Checklist, exam-day reminders, official links", page: 12 },
+    ],
+    mcqCount: 0,
+    pyqCount: 0,
+    practice: { label: "Practise NDA PYQs", href: "/pyqs/nda" },
+    archives: [{ label: "NDA exam guide", href: "/exams/nda" }],
+  },
+  {
     slug: "computer-ict-decoded",
     title: "Computer & ICT Decoded",
     subject: "Computer & ICT",

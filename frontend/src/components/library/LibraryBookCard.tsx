@@ -24,7 +24,7 @@ export default function LibraryBookCard({ book }: { book: LibraryBook }) {
         <p className="mt-1.5 line-clamp-3 text-sm leading-6 text-slate-600">{book.description}</p>
         <p className="mt-2 inline-flex items-center gap-1.5 text-xs font-semibold text-slate-500">
           <ClipboardCheck className="h-3.5 w-3.5 text-emerald-600" aria-hidden="true" />
-          {book.mcqCount} MCQs with score card · For {book.exams.join(", ")}
+          {book.mcqCount > 0 ? `${book.mcqCount} MCQs with score card · ` : ""}For {book.exams.join(", ")}
         </p>
         <span className="mt-auto inline-flex items-center gap-1.5 pt-3 text-sm font-bold text-blue-700 group-hover:text-blue-600">
           Read free <ArrowRight className="h-4 w-4" aria-hidden="true" />

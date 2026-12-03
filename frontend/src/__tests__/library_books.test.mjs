@@ -47,7 +47,9 @@ test('sections point at reader pages (or 0 = practice) and are in order', () => 
       assert.ok(s.page > prev, `${b.slug}: ${s.title} out of order`);
       prev = s.page;
     }
-    assert.ok(b.sections.some((s) => s.page === 0), `${b.slug} has no practice entry`);
+    // Books with an online MCQ quiz must expose the practice entry; guides without a quiz (mcqCount 0) have none.
+    if (b.mcqCount > 0) assert.ok(b.sections.some((s) => s.page === 0), `${b.slug} has no practice entry`);
+    else assert.ok(!b.sections.some((s) => s.page === 0), `${b.slug} has a practice entry but no MCQs`);
   }
 });
 
@@ -58,7 +60,7 @@ test('hotspots stay inside the page and point at reader pages or the practice', 
     for (const h of spots) {
       assert.ok(h.left >= 0 && h.top >= 0 && h.left + h.width <= 100.01 && h.top + h.height <= 100.01, `${b.slug} p${h.page} out of box`);
       assert.ok(b.readerPages.includes(h.page), `${b.slug}: hotspot on hidden page ${h.page}`);
-      assert.ok(h.href ? /^\/pyq\/[A-Za-z0-9_]+$/.test(h.href) : (h.target === 0 || b.readerPages.includes(h.target)), `${b.slug}: hotspot to hidden page ${h.target}`);
+      assert.ok(h.href ? /^\/(pyq\/[A-Za-z0-9_]+)?$/.test(h.href) : (h.target === 0 || b.readerPages.includes(h.target)), `${b.slug}: hotspot to hidden page ${h.target}`);
     }
   }
 });
@@ -66,6 +68,11 @@ test('hotspots stay inside the page and point at reader pages or the practice', 
 test('quizzes are valid, match book metadata and revise-links land on reader pages', () => {
   for (const b of LIBRARY_BOOKS) {
     const quiz = QUIZZES[b.slug];
+    if (b.mcqCount === 0) {
+      assert.equal(quiz, undefined, `${b.slug} has no MCQs but a quiz is registered`);
+      assert.equal(b.pyqCount, 0);
+      continue;
+    }
     assert.ok(quiz, `${b.slug} has no quiz`);
     assert.deepEqual(validateQuiz(quiz, b.pageCount), []);
     assert.equal(quiz.questions.length, b.mcqCount);

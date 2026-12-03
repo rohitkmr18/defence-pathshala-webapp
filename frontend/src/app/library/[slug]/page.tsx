@@ -37,7 +37,8 @@ export default async function LibraryBookPage({ params }: { params: Promise<{ sl
   const { slug } = await params;
   const book = getLibraryBook(slug);
   const quiz = getLibraryQuiz(slug);
-  if (!book || !quiz) notFound();
+  if (!book) notFound();
+  const hasQuiz = quiz !== null && book.mcqCount > 0;
 
   const jsonLd = {
     "@context": "https://schema.org",
@@ -70,9 +71,11 @@ export default async function LibraryBookPage({ params }: { params: Promise<{ sl
             <a href={`#page-1`} className="inline-flex min-h-11 items-center gap-2 rounded-xl bg-blue-600 px-4 text-sm font-bold text-white hover:bg-blue-500">
               <BookOpen className="h-4 w-4" aria-hidden="true" /> Start reading
             </a>
-            <a href={`#${LIBRARY_QUIZ_ANCHOR}`} className="inline-flex min-h-11 items-center gap-2 rounded-xl border border-slate-200 bg-white px-4 text-sm font-semibold text-slate-700 hover:border-blue-300 hover:text-blue-700">
-              <ClipboardCheck className="h-4 w-4 text-emerald-600" aria-hidden="true" /> Jump to {book.mcqCount} MCQs
-            </a>
+            {hasQuiz && (
+              <a href={`#${LIBRARY_QUIZ_ANCHOR}`} className="inline-flex min-h-11 items-center gap-2 rounded-xl border border-slate-200 bg-white px-4 text-sm font-semibold text-slate-700 hover:border-blue-300 hover:text-blue-700">
+                <ClipboardCheck className="h-4 w-4 text-emerald-600" aria-hidden="true" /> Jump to {book.mcqCount} MCQs
+              </a>
+            )}
           </div>
         </header>
 
@@ -82,7 +85,7 @@ export default async function LibraryBookPage({ params }: { params: Promise<{ sl
           </h2>
           <p className="mt-2 text-sm leading-6 text-slate-600">
             This free {book.subject} revision guide is organised by topic. Open a chapter below to read
-            the corresponding illustrated pages, then use the interactive MCQs to check your understanding.
+            the corresponding illustrated pages{hasQuiz ? ", then use the interactive MCQs to check your understanding" : ""}.
             The chapter list describes the published book; it is not a claim about the official exam syllabus.
           </p>
           <ol className="mt-5 grid gap-3 sm:grid-cols-2">
@@ -98,9 +101,15 @@ export default async function LibraryBookPage({ params }: { params: Promise<{ sl
               ))}
           </ol>
           <p className="mt-5 text-sm leading-6 text-slate-600">
-            After reading, <a href={`#${LIBRARY_QUIZ_ANCHOR}`} className="font-semibold text-blue-700 underline underline-offset-2">
-              attempt the {book.mcqCount} interactive questions
-            </a>. For past-paper preparation, use the linked CDS and CAPF PYQ archives below.
+            {hasQuiz ? (
+              <>
+                After reading, <a href={`#${LIBRARY_QUIZ_ANCHOR}`} className="font-semibold text-blue-700 underline underline-offset-2">
+                  attempt the {book.mcqCount} interactive questions
+                </a>. For past-paper preparation, use the linked CDS and CAPF PYQ archives below.
+              </>
+            ) : (
+              <>This guide has no practice questions. For past-paper preparation, use the linked PYQ archives below.</>
+            )}
           </p>
         </section>
 
@@ -121,13 +130,15 @@ export default async function LibraryBookPage({ params }: { params: Promise<{ sl
           />
         </div>
 
-        <LibraryQuiz
-          quiz={quiz}
-          bookTitle={book.title}
-          pyqCount={book.pyqCount}
-          practice={book.practice}
-          anchorId={LIBRARY_QUIZ_ANCHOR}
-        />
+        {hasQuiz && quiz && (
+          <LibraryQuiz
+            quiz={quiz}
+            bookTitle={book.title}
+            pyqCount={book.pyqCount}
+            practice={book.practice}
+            anchorId={LIBRARY_QUIZ_ANCHOR}
+          />
+        )}
 
         <nav aria-label="Keep practising" className="mx-auto mt-10 max-w-3xl rounded-3xl border border-slate-200 bg-white p-5 shadow-sm sm:p-6">
           <h2 className="text-base font-bold text-slate-950">Keep practising {book.subject}</h2>
