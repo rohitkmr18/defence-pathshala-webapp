@@ -3,6 +3,8 @@ import PublicNavbar from "@/components/public/PublicNavbar";
 import { pageMetadata } from "@/lib/seo-metadata";
 import { loadCdsPublicMocks } from "@/lib/public-mock-inventory";
 import { mockCatalogueHref } from "@/lib/mock/papers";
+import { SITE_URL } from "@/lib/seo-metadata";
+import { serializeJsonLd } from "@/lib/seo-schema";
 
 export const dynamic = "force-dynamic";
 export const metadata = {
@@ -27,8 +29,37 @@ const faqs = [
 
 export default async function CdsMockSearchPage() {
   const tests = await loadCdsPublicMocks();
+  const jsonLd = {
+    "@context": "https://schema.org",
+    "@graph": [
+      {
+        "@type": "BreadcrumbList",
+        itemListElement: [
+          { "@type": "ListItem", position: 1, name: "Mock Tests", item: `${SITE_URL}/mock-tests` },
+          { "@type": "ListItem", position: 2, name: "CDS Mock Tests", item: `${SITE_URL}/mock-tests/cds` },
+        ],
+      },
+      ...(tests && tests.length
+        ? [{
+            "@type": "ItemList",
+            name: "Free CDS full-length mock tests",
+            itemListElement: tests.map((test, i) => ({
+              "@type": "ListItem",
+              position: i + 1,
+              name: test.title,
+              url: `${SITE_URL}${mockCatalogueHref(test.paper_id)}`,
+            })),
+          }]
+        : []),
+      {
+        "@type": "FAQPage",
+        mainEntity: faqs.map(([q, a]) => ({ "@type": "Question", name: q, acceptedAnswer: { "@type": "Answer", text: a } })),
+      },
+    ],
+  };
   return (
     <>
+      <script type="application/ld+json" dangerouslySetInnerHTML={{ __html: serializeJsonLd(jsonLd) }} />
       <PublicNavbar />
       <main className="min-h-screen bg-slate-50 text-slate-900">
         <section className="bg-slate-950 px-4 py-12 text-white sm:px-6 sm:py-20">
