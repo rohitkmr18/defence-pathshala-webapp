@@ -34,7 +34,7 @@ export type MockResultReport = {
   review: {
     questionId: string; position: number; subject: string; difficulty: string; topic: string | null;
     selected: "A" | "B" | "C" | "D" | null; correct: "A" | "B" | "C" | "D"; outcome: MockOutcome; marks: number;
-    markedForReview: boolean; timeSpentSeconds?: number; explanation: string | null; question: MockLearnerQuestion;
+    markedForReview: boolean; timeSpentSeconds?: number; explanation: string | null; sources?: string[]; question: MockLearnerQuestion;
   }[];
 };
 type Filter = "INCORRECT" | "UNANSWERED" | "MARKED" | "CORRECT" | "ALL";
@@ -319,6 +319,14 @@ export default function MockResult({ report, sessionId }: { report: MockResultRe
               <div className="rounded-2xl border border-blue-100 bg-blue-50/50 p-4 text-sm leading-7">
                 <p className="font-bold text-slate-900">Correct answer: {r.correct}{r.selected === null ? " · you skipped this question" : r.selected !== r.correct ? ` · you chose ${r.selected}` : ""}</p>
                 {r.explanation && <p className="mt-1 whitespace-pre-line text-slate-700">{r.explanation}</p>}
+                {!!r.sources?.length && (
+                  <div className="mt-3 border-t border-blue-100 pt-3">
+                    <p className="text-xs font-bold uppercase tracking-wide text-slate-500">Sources</p>
+                    <ol className="mt-1 list-decimal space-y-0.5 pl-5 text-xs leading-5 text-slate-600">
+                      {r.sources.map((src, i) => <li key={i}>{src}</li>)}
+                    </ol>
+                  </div>
+                )}
               </div>
             </article>
           ))}

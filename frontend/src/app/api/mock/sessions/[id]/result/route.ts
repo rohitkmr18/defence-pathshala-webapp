@@ -1,7 +1,7 @@
 import { NextRequest, NextResponse } from "next/server";
 import { mockAdmin, mockUser } from "@/lib/mock/server";
 import { isMockUuid, mockMarks, type MockOption } from "@/lib/mock/engine";
-import { mockExplanationText, sanitizeMockQuestion } from "@/lib/mock/serialize";
+import { mockExplanationSources, mockExplanationText, sanitizeMockQuestion } from "@/lib/mock/serialize";
 import { analyzeMock, mockOutcome } from "@/lib/mock/results";
 
 export const dynamic = "force-dynamic";
@@ -60,6 +60,7 @@ export async function GET(_req: NextRequest, context: Context) {
         markedForReview: response?.marked_for_review ?? false,
         timeSpentSeconds: response?.time_spent_seconds ?? 0,
         explanation: mockExplanationText(key?.explanation),
+        sources: mockExplanationSources(key?.explanation),
         question,
       };
     });

@@ -57,3 +57,12 @@ export function mockExplanationText(value: unknown): string | null {
   return value && typeof value === "object" && !Array.isArray(value) && nonEmpty((value as Record<string, unknown>).text)
     ? (value as { text: string }).text : null;
 }
+
+/** Reference sources for the answer card, released with the explanation after submission only.
+ *  Accepts explanation.sources as an array of 1-6 non-empty strings (each at most 300 characters). */
+export function mockExplanationSources(value: unknown): string[] {
+  if (!value || typeof value !== "object" || Array.isArray(value)) return [];
+  const raw = (value as Record<string, unknown>).sources;
+  if (!Array.isArray(raw)) return [];
+  return raw.filter(nonEmpty).map((x) => x.trim().slice(0, 300)).slice(0, 6);
+}
