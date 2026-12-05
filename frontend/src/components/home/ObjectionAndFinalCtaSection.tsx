@@ -2,127 +2,78 @@
 
 import { useState } from "react";
 import Link from "next/link";
-import {
-  Sparkles,
-  ChevronDown,
-  ArrowRight,
-  HelpCircle,
-} from "lucide-react";
+import { ArrowRight, Check, Plus } from "lucide-react";
+import { trackLearningEvent } from "@/lib/learning-events";
+import { rememberExamMode, rememberPaperChoice } from "@/lib/learner-mode";
+import { FOUNDER } from "@/lib/brand";
 import { HOME_FAQS } from "./homeFaqs";
+import { Eyebrow, Reveal } from "./landing/motion";
+import { examLabel, examLinks, useLandingExam } from "./landing/landingExam";
 
 export default function ObjectionAndFinalCtaSection() {
   const [openFaq, setOpenFaq] = useState<number | null>(0);
-
-  const toggleFaq = (index: number) => {
-    setOpenFaq((prev) => (prev === index ? null : index));
+  const [exam] = useLandingExam();
+  const links = examLinks(exam);
+  const remember = () => {
+    if (links.afcat) rememberExamMode("afcat");
+    else { rememberExamMode(links.nda ? "nda" : "cds"); rememberPaperChoice(links.entryPaper); }
   };
 
   return (
-    <section className="relative overflow-hidden bg-slate-50/70 py-16 sm:py-20 text-slate-900 border-t border-slate-200/80">
-      {/* Background ambient light */}
-      <div className="pointer-events-none absolute left-1/2 top-10 -translate-x-1/2 h-[450px] w-[600px] rounded-full bg-blue-500/5 blur-[120px]" />
-
-      <div className="relative mx-auto max-w-4xl px-4 sm:px-6 lg:px-8">
-        {/* ── 1. FAQ Accordion ────────────────────────────────────────────── */}
-        <div className="mb-14 sm:mb-18">
-          <div className="text-center mb-8 sm:mb-10">
-            <div className="inline-flex items-center gap-1.5 rounded-full border border-blue-200 bg-blue-50 px-3 py-1 text-xs font-bold text-blue-700 shadow-2xs">
-              <HelpCircle className="h-3.5 w-3.5 text-blue-600" />
-              <span>FREQUENTLY ASKED QUESTIONS</span>
-            </div>
-            <h2 className="text-2xl sm:text-3xl font-black text-slate-900 mt-3 tracking-tight">
-              Defence Exam Preparation FAQs
-            </h2>
-            <p className="mt-2 text-xs sm:text-sm text-slate-500 max-w-xl mx-auto">
-              Answers about CDS, CAPF AC, NDA and AFCAT preparation on Defence Pathshala.
-            </p>
+    <>
+      <section aria-labelledby="faq-title" className="bg-white py-20 sm:py-28">
+        <div className="mx-auto grid max-w-6xl gap-10 px-4 sm:px-6 lg:grid-cols-[0.8fr_1.2fr] lg:gap-16">
+          <div className="lg:sticky lg:top-28 lg:self-start">
+            <Reveal><Eyebrow>Questions</Eyebrow></Reveal>
+            <Reveal delay={0.05}><h2 id="faq-title" className="mt-4 text-3xl font-black leading-tight tracking-tight text-ink sm:text-4xl">Defence Exam Preparation FAQs</h2></Reveal>
+            <Reveal delay={0.1}><p className="mt-4 text-base text-slate-600">Answers about CDS, CAPF AC, NDA and AFCAT preparation on Defence Pathshala.</p></Reveal>
           </div>
-
-          <div className="space-y-3">
+          <div className="divide-y divide-slate-200 border-y border-slate-200">
             {HOME_FAQS.map((faq, index) => {
               const isOpen = openFaq === index;
               return (
-                <div
-                  key={faq.question}
-                  className="rounded-2xl border border-slate-200/80 bg-white shadow-2xs overflow-hidden transition-colors"
-                >
-                  <button
-                    type="button"
-                    onClick={() => toggleFaq(index)}
-                    aria-expanded={isOpen}
-                    aria-controls={`home-faq-${index}`}
-                    className="flex w-full items-center justify-between gap-4 p-5 text-left text-sm sm:text-base font-bold text-slate-900 transition hover:text-blue-600 focus:outline-none focus-visible:ring-2 focus-visible:ring-blue-600"
-                  >
+                <div key={faq.question}>
+                  <button type="button" onClick={() => setOpenFaq((prev) => (prev === index ? null : index))} aria-expanded={isOpen} aria-controls={`home-faq-${index}`}
+                    className="flex w-full items-center justify-between gap-4 py-5 text-left text-base font-bold text-ink transition hover:text-blue-700 focus:outline-none focus-visible:ring-2 focus-visible:ring-blue-600 sm:text-lg">
                     <span>{faq.question}</span>
-                    <span
-                      className={`flex h-7 w-7 shrink-0 items-center justify-center rounded-full bg-slate-100 text-slate-600 transition-transform duration-200 ${
-                        isOpen ? "rotate-180 bg-blue-50 text-blue-600" : ""
-                      }`}
-                    >
-                      <ChevronDown className="h-4 w-4" />
-                    </span>
+                    <span className={`flex h-8 w-8 shrink-0 items-center justify-center rounded-full border transition-all duration-300 ${isOpen ? "rotate-45 border-ink bg-ink text-brass-soft" : "border-slate-200 text-slate-500"}`}><Plus className="h-4 w-4" aria-hidden /></span>
                   </button>
-
                   {/* Closed answers stay in the HTML (hidden) so crawlers and AI answer engines can read them. */}
-                  <div id={`home-faq-${index}`} hidden={!isOpen}
-                    className="px-5 pb-5 text-xs sm:text-sm text-slate-600 leading-relaxed border-t border-slate-100 pt-3">
-                    {faq.answer}
-                  </div>
+                  <div id={`home-faq-${index}`} hidden={!isOpen} className="pb-5 pr-12 text-sm leading-relaxed text-slate-600 sm:text-base">{faq.answer}</div>
                 </div>
               );
             })}
           </div>
         </div>
+      </section>
 
-        {/* ── 2. Final Gradient CTA Block ─────────────────────────────────── */}
-        <div className="relative overflow-hidden rounded-3xl border border-blue-900/40 bg-gradient-to-br from-slate-950 via-blue-950 to-slate-900 p-8 sm:p-12 lg:p-14 text-center text-white shadow-2xl">
-          {/* Subtle decorative glow overlay */}
-          <div className="pointer-events-none absolute -top-24 left-1/2 -translate-x-1/2 h-64 w-96 rounded-full bg-blue-500/20 blur-[90px]" />
-          <div className="pointer-events-none absolute -bottom-24 right-1/4 h-56 w-56 rounded-full bg-cyan-500/15 blur-[80px]" />
-
-          <div className="relative z-10 max-w-2xl mx-auto">
-            <div className="inline-flex items-center gap-2 rounded-full border border-blue-400/20 bg-blue-500/10 px-4 py-1.5 text-xs font-bold text-blue-300">
-              <Sparkles className="h-3.5 w-3.5 text-blue-400" />
-              <span>FREE PRACTICE</span>
-            </div>
-
-            <h2 className="mt-5 text-3xl font-black tracking-tight sm:text-4xl text-white">
-              Build Your Next Study Session.
-            </h2>
-
-            <p className="mt-3 text-sm sm:text-base text-slate-300 leading-relaxed">
-              Don&apos;t just solve previous year questions blind.
-              <span className="block font-medium text-white/90">
-                Turn practice and mock results into your next revision strategy.
-              </span>
-            </p>
-
-            <div className="mt-8 flex flex-col sm:flex-row items-center justify-center gap-3 sm:gap-4">
-              <Link
-                href="/dashboard/practice?paper=gs"
-                className="inline-flex h-13 w-full items-center justify-center gap-2 rounded-2xl bg-blue-600 px-6 text-sm sm:text-base font-bold text-white shadow-xl shadow-blue-500/25 transition-all duration-200 hover:bg-blue-500 hover:shadow-blue-500/40 active:scale-95 sm:w-52"
-              >
-                <span>Attempt PYQs</span>
-                <ArrowRight className="h-4 w-4" />
+      <section id="final-cta" aria-labelledby="final-cta-title" className="relative overflow-hidden bg-ink py-20 text-white sm:py-28">
+        <div aria-hidden className="dp-blueprint dp-fade-mask absolute inset-0" />
+        <div aria-hidden className="absolute left-1/2 top-0 h-80 w-[40rem] -translate-x-1/2 rounded-full bg-blue-600/25 blur-[120px]" />
+        <div className="relative mx-auto max-w-3xl px-4 text-center sm:px-6">
+          <Reveal><Eyebrow tone="dark">Your next mission</Eyebrow></Reveal>
+          <Reveal delay={0.05}><h2 id="final-cta-title" className="mt-5 text-4xl font-black leading-tight tracking-tight sm:text-6xl">Your next mock deserves a <span className="bg-gradient-to-r from-blue-300 to-brass-soft bg-clip-text text-transparent">debrief.</span></h2></Reveal>
+          <Reveal delay={0.1}><p className="mx-auto mt-5 max-w-xl text-base leading-relaxed text-slate-300 sm:text-lg">Start decoding {examLabel(exam)} PYQs today. Sign in when you want your analysis saved and your dashboard switched on.</p></Reveal>
+          <Reveal delay={0.15}>
+            <div className="mx-auto mt-9 flex max-w-md flex-col gap-3 sm:flex-row">
+              <Link href={links.primary} onClick={() => { remember(); trackLearningEvent("landing_cta_click", { section: "final", cta: links.afcat ? "afcat_exam_guide" : "decode_pyqs", exam }); }}
+                className="group inline-flex min-h-13 flex-1 items-center justify-center gap-2 rounded-xl bg-blue-600 px-6 py-3.5 font-bold text-white shadow-xl shadow-blue-600/30 transition hover:bg-blue-500">
+                {links.primaryLabel}<ArrowRight className="h-4 w-4 transition-transform group-hover:translate-x-0.5" aria-hidden />
               </Link>
-              <Link
-                href="/dashboard/question-bank?paper=gs"
-                className="inline-flex h-13 w-full items-center justify-center gap-2 rounded-2xl border border-white/20 bg-white/5 px-6 text-sm sm:text-base font-semibold text-white transition hover:bg-white/10 sm:w-52"
-              >
-                <span>Explore PYQs</span>
-                <ArrowRight className="h-4 w-4" />
-              </Link>
+              {links.mocks && (
+                <Link href={links.mocks} onClick={() => trackLearningEvent("landing_cta_click", { section: "final", cta: "dp_mock_tests", exam })}
+                  className="inline-flex min-h-13 flex-1 items-center justify-center rounded-xl border border-white/20 bg-white/5 px-6 py-3.5 font-bold text-white transition hover:bg-white/10">
+                  DP Mock Tests
+                </Link>
+              )}
             </div>
-
-            <p className="mt-4 text-xs font-semibold text-blue-200">Free practice and mock preparation</p>
-
-            {/* Small trust line */}
-            <p className="mt-5 text-xs text-slate-400 font-medium">
-              Built by Rohit Kumar &bull; IIT Kanpur &bull; CAPF AC AIR-163
-            </p>
-          </div>
+          </Reveal>
+          <ul className="mt-6 flex flex-wrap justify-center gap-x-5 gap-y-1 text-xs font-medium text-slate-400">
+            {["Free", "No sign-up to start", "Built by a serving officer"].map((t) => <li key={t} className="inline-flex items-center gap-1.5"><Check className="h-3.5 w-3.5 text-emerald-400" aria-hidden />{t}</li>)}
+          </ul>
+          <p className="mt-8 font-mono text-[11px] uppercase tracking-[0.18em] text-slate-500">{FOUNDER.name} · {FOUNDER.line}</p>
         </div>
-      </div>
-    </section>
+      </section>
+    </>
   );
 }

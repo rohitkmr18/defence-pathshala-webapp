@@ -32,9 +32,19 @@ export const HOME_FAQS: FAQItem[] = [
       "Wherever UPSC has released its official answer key, that key is recorded as the answer. Where it has not, answers are solved independently by advanced AI models, matched against the other published answer keys, and every disagreement is reviewed and settled by the founder. Questions UPSC cancelled are never scored as official PYQs: they are left out of full-paper practice, and some are corrected and offered as clearly labelled DP-adapted questions.",
   },
   {
+    question: "What does the analysis after a mock test show?",
+    answer:
+      "As soon as you submit a Defence Pathshala mock, you get a full debrief: your score under the exact UPSC marking scheme, accuracy, how many questions you attempted, time used and average seconds per question, the marks you lost to negative marking, a subject-wise and difficulty-wise breakdown, a map of every question, and a filtered review of wrong, skipped and marked questions with explanations.",
+  },
+  {
+    question: "What is on my personalised dashboard?",
+    answer:
+      "Your dashboard brings every practice session and mock together. It shows your next recommended action, the weak areas that keep recurring across attempts, your mock score and accuracy trends, the session you can continue, your target exam and year, and a Mistakes Vault where every PYQ you got wrong waits until you understand, re-practise and resolve it.",
+  },
+  {
     question: "Who built Defence Pathshala?",
     answer:
-      "Defence Pathshala was founded by Rohit Kumar, an IIT Kanpur graduate who secured AIR 163 in UPSC CAPF AC and serves as an Assistant Commandant in the Border Security Force. He cleared the CDS written exam four times, and the platform is built around how he prepared for these exams.",
+      "Defence Pathshala was founded by Rohit Kumar, an IIT Kanpur graduate who secured AIR 163 in UPSC CAPF AC. He cleared the CDS written exam four times, and the platform is built around how he prepared for these exams.",
   },
   {
     question: "How should I use PYQs and mock tests to prepare for CDS?",

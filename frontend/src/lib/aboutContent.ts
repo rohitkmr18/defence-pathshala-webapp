@@ -169,11 +169,10 @@ export const defaultAboutContent: AboutPageData = {
     title: "Founder, Defence Pathshala",
     credentials: [
       "IIT Kanpur",
-      "BSF Assistant Commandant",
       "CAPF AC AIR 163",
       "Founder of Defence Pathshala",
     ],
-    bio: "After securing All India Rank 163 in UPSC CAPF AC and serving as a BSF Assistant Commandant after graduating from IIT Kanpur, Rohit combines operational experience with exam-first thinking. He didn't stop at understanding what works—he analyzed hundreds of previous year questions, identified recurring exam patterns, and built Defence Pathshala himself using AI, data analytics, and automation to turn that intelligence into a practical learning platform.",
+    bio: "After graduating from IIT Kanpur and securing All India Rank 163 in UPSC CAPF AC, Rohit combines an engineer's respect for data with exam-first thinking. He didn't stop at understanding what works—he analyzed hundreds of previous year questions, identified recurring exam patterns, and built Defence Pathshala himself using AI, data analytics, and automation to turn that intelligence into a practical learning platform.",
     quote:
       "UPSC Defence exams don't test memory; they test composure, foundational clarity, and disciplined elimination under time pressure. Defence Pathshala was built to give every aspirant that exact edge.",
     image: "/images/rohit-kumar.jpg",

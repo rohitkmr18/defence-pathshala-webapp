@@ -3,124 +3,112 @@ import Link from "next/link";
 import { Suspense } from "react";
 import HomeCurrentAffairs, { CurrentAffairsEntries } from "@/components/home/HomeCurrentAffairs";
 import { latestMonthlyCapsule } from "@/lib/monthly-capsules";
+import { getHomeInsights } from "@/lib/home-insights";
+import { FOUNDER } from "@/lib/brand";
 import HeroSection from "@/components/home/HeroSection";
-import ProductShowcase from "@/components/home/ProductShowcase";
-import FounderCredibility from "@/components/home/FounderCredibility";
 import ObjectionAndFinalCtaSection from "@/components/home/ObjectionAndFinalCtaSection";
 import { HOME_FAQS } from "@/components/home/homeFaqs";
 import DPLogo from "@/components/common/DPLogo";
-import HomeNavMenu from "@/components/home/HomeNavMenu";
-import HomeFreeLibrary from "@/components/home/HomeFreeLibrary";
 import PublicExploreLinks from "@/components/public/PublicExploreLinks";
 import SocialLinks from "@/components/public/SocialLinks";
+import { MotionProvider } from "@/components/home/landing/motion";
+import LandingNav from "@/components/home/landing/LandingNav";
+import ProofStrip from "@/components/home/landing/ProofStrip";
+import DpLoopSection from "@/components/home/landing/DpLoopSection";
+import PyqIntelSection from "@/components/home/landing/PyqIntelSection";
+import DebriefSection from "@/components/home/landing/DebriefSection";
+import CommandCentreSection from "@/components/home/landing/CommandCentreSection";
+import VerificationSection from "@/components/home/landing/VerificationSection";
+import FounderSection from "@/components/home/landing/FounderSection";
+import CoverageMatrix from "@/components/home/landing/CoverageMatrix";
+import StickyMobileCta from "@/components/home/landing/StickyMobileCta";
 
 export const metadata: Metadata = { alternates: { canonical: "/" } };
 
-export default function HomePage() {
+export default async function HomePage() {
   const capsule = latestMonthlyCapsule();
+  const insights = await getHomeInsights();
+  const footer = [
+    { title: "Practice", links: [
+      { href: "/dashboard/practice?paper=gs", label: "Decode PYQs" },
+      { href: "/pyqs/cds", label: "CDS PYQs" },
+      { href: "/pyqs/capf", label: "CAPF PYQs" },
+      { href: "/dashboard", label: "Dashboard" },
+    ] },
+    { title: "Mock tests", links: [
+      { href: "/mock-tests", label: "DP Mock Tests" },
+      { href: "/mock-tests/cds", label: "CDS Mock Tests" },
+      { href: "/mock/capf-p1", label: "CAPF Paper I Mock" },
+      { href: "/afcat", label: "AFCAT Free Mocks" },
+    ] },
+    { title: "Free resources", links: [
+      { href: "/current-affairs", label: "Current Affairs" },
+      ...(capsule ? [{ href: `/current-affairs/monthly/${capsule.edition}`, label: "Monthly Capsule" }] : []),
+      { href: "/library", label: "Free Library" },
+      { href: "/exams/cds", label: "CDS Exam" },
+      { href: "/exams/capf", label: "CAPF Exam" },
+      { href: "/exams/afcat", label: "AFCAT Exam Guide" },
+    ] },
+    { title: "Company", links: [
+      { href: "/about", label: "About" },
+      { href: "/auth/login", label: "Login" },
+    ] },
+  ];
+
   return (
-    <main className="min-h-screen overflow-x-hidden bg-white text-slate-900 selection:bg-blue-600 selection:text-white">
-      {/* ── Navbar ───────────────────────────────────────────────────────── */}
-      <nav className="sticky top-0 z-50 border-b border-slate-200/80 bg-white/90 backdrop-blur-md">
-        <div className="mx-auto flex max-w-7xl items-center justify-between px-4 py-3.5 sm:px-6 lg:px-8">
-          <Link href="/" className="flex items-center gap-2.5 group">
-            <DPLogo className="h-9 w-auto transition-transform group-hover:scale-105" />
-            <span className="text-base font-bold text-slate-900 tracking-tight">
-              Defence Pathshala
-            </span>
-          </Link>
+    <MotionProvider>
+      {/* overflow-x: clip (not hidden) keeps the landing's sticky scroll-story working. */}
+      <main className="min-h-screen bg-white text-slate-900 selection:bg-blue-600 selection:text-white" style={{ overflowX: "clip" }}>
+        <LandingNav />
+        <HeroSection />
+        <ProofStrip proof={insights.proof} />
+        <DpLoopSection />
+        <PyqIntelSection heatmaps={insights.heatmaps} />
+        <DebriefSection />
+        <CommandCentreSection />
+        <VerificationSection />
+        <FounderSection />
+        <Suspense fallback={<CurrentAffairsEntries />}><HomeCurrentAffairs /></Suspense>
+        <CoverageMatrix />
+        <ObjectionAndFinalCtaSection />
+        <script type="application/ld+json" dangerouslySetInnerHTML={{ __html: JSON.stringify({
+          "@context": "https://schema.org", "@type": "FAQPage",
+          mainEntity: HOME_FAQS.map(({ question, answer }) => ({ "@type": "Question", name: question, acceptedAnswer: { "@type": "Answer", text: answer } })),
+        }).replace(/</g, "\\u003c") }} />
 
-          <div className="flex items-center gap-2">
-            <Link
-              href="/auth/login"
-              className="rounded-xl border border-blue-200 bg-blue-50/60 min-h-11 inline-flex items-center px-4 py-2 text-xs sm:text-sm font-semibold text-blue-700 transition hover:bg-blue-100"
-            >
-              Login
-            </Link>
-            <HomeNavMenu />
+        {/* ── Crawlable public hubs: exam, subject, mock and current-affairs links ── */}
+        <PublicExploreLinks className="border-t border-slate-200/80 bg-slate-50" />
+
+        <footer className="bg-ink px-4 pb-28 pt-14 text-slate-400 sm:px-6 lg:pb-12">
+          <div className="mx-auto max-w-6xl">
+            <div className="grid gap-10 lg:grid-cols-[1.2fr_2fr]">
+              <div>
+                <div className="flex items-center gap-2.5">
+                  <span className="rounded-lg bg-white p-1"><DPLogo className="h-7 w-auto" /></span>
+                  <span className="font-bold text-white">Defence Pathshala</span>
+                </div>
+                <p className="mt-4 max-w-xs text-sm leading-relaxed">Free PYQ practice, UPSC-pattern mocks and post-mock analysis for CDS, CAPF AC, NDA and AFCAT.</p>
+                <p className="mt-4 font-mono text-[10px] uppercase leading-relaxed tracking-[0.16em] text-slate-500">Built by {FOUNDER.name}<br />{FOUNDER.line}</p>
+              </div>
+              <div className="grid grid-cols-2 gap-8 sm:grid-cols-4">
+                {footer.map((col) => (
+                  <div key={col.title}>
+                    <p className="font-mono text-[11px] font-semibold uppercase tracking-[0.18em] text-brass-soft">{col.title}</p>
+                    <ul className="mt-3 space-y-2">
+                      {col.links.map((l) => <li key={l.href}><Link href={l.href} className="text-sm transition hover:text-white">{l.label}</Link></li>)}
+                    </ul>
+                  </div>
+                ))}
+              </div>
+            </div>
+            <div className="mt-12 border-t border-white/10 pt-6">
+              <p className="mb-3 text-sm font-semibold text-slate-300">Connect with Defence Pathshala</p>
+              <SocialLinks />
+            </div>
           </div>
-        </div>
-      </nav>
-
-      {/* ── Exam-aware landing hero ────────────────────── */}
-      <HeroSection />
-      <Suspense fallback={<CurrentAffairsEntries />}><HomeCurrentAffairs /></Suspense>
-
-      {/* ── Free Library: free revision eBooks with interactive MCQs ── */}
-      <HomeFreeLibrary />
-
-      {/* ── Screen 2: Product Showcase (Visual Difference & Core Value) ─── */}
-      <ProductShowcase />
-
-      {/* ── Screen 3: Verified Founder Authority & Trust ────────────────── */}
-      <FounderCredibility />
-
-      {/* ── Screen 4: FAQs & High-Converting Final CTA ──────────────────── */}
-      <ObjectionAndFinalCtaSection />
-      <script type="application/ld+json" dangerouslySetInnerHTML={{ __html: JSON.stringify({
-        "@context": "https://schema.org", "@type": "FAQPage",
-        mainEntity: HOME_FAQS.map(({ question, answer }) => ({ "@type": "Question", name: question, acceptedAnswer: { "@type": "Answer", text: answer } })),
-      }).replace(/</g, "\\u003c") }} />
-
-      {/* ── Crawlable public hubs: exam, subject, mock and current-affairs links ── */}
-      <PublicExploreLinks className="border-t border-slate-200/80 bg-slate-50" />
-
-      {/* ── Footer ───────────────────────────────────────────────────────── */}
-      <footer className="border-t border-slate-200/80 bg-white px-4 py-8 sm:px-6 lg:px-8">
-        <div className="mx-auto max-w-7xl flex flex-col items-center justify-between gap-4 text-xs text-slate-500 sm:flex-row">
-          <div className="flex items-center gap-2">
-            <DPLogo className="h-7 w-auto" />
-            <span className="font-semibold text-slate-800">
-              Defence Pathshala
-            </span>
-            <span>&bull; Practice &amp; PYQ Intelligence</span>
-          </div>
-          <div className="flex flex-wrap items-center justify-center gap-x-4 gap-y-2">
-            <Link href="/pyqs/cds" className="hover:text-blue-600 transition">
-              CDS PYQs
-            </Link>
-            <Link href="/pyqs/capf" className="hover:text-blue-600 transition">
-              CAPF PYQs
-            </Link>
-            <Link href="/exams/cds" className="hover:text-blue-600 transition">
-              CDS Exam
-            </Link>
-            <Link href="/exams/capf" className="hover:text-blue-600 transition">
-              CAPF Exam
-            </Link>
-            <Link href="/mock-tests/cds" className="hover:text-blue-600 transition">CDS Mock Tests</Link>
-            <Link href="/mock/capf-p1" className="hover:text-blue-600 transition">CAPF Paper I Mock</Link>
-            <Link href="/mock-tests" className="hover:text-blue-600 transition">All Mock Tests</Link>
-            <Link href="/afcat" className="hover:text-blue-600 transition">
-              AFCAT Free Mocks
-            </Link>
-            <Link href="/current-affairs" className="hover:text-blue-600 transition">
-              Current Affairs
-            </Link>
-            {capsule && (
-              <Link href={`/current-affairs/monthly/${capsule.edition}`} className="hover:text-blue-600 transition">
-                Monthly Capsule
-              </Link>
-            )}
-            <Link href="/about" className="hover:text-blue-600 transition">
-              About
-            </Link>
-            <Link href="/dashboard" className="hover:text-blue-600 transition">
-              Dashboard
-            </Link>
-            <Link href="/dashboard/question-bank?paper=gs" className="hover:text-blue-600 transition">
-              Question Bank
-            </Link>
-            <Link href="/auth/login" className="hover:text-blue-600 transition">
-              Login
-            </Link>
-          </div>
-          <div className="w-full border-t border-slate-200 pt-4 sm:pt-5">
-            <p className="mb-3 text-sm font-semibold text-slate-700">Connect with Defence Pathshala</p>
-            <SocialLinks />
-          </div>
-        </div>
-      </footer>
-    </main>
+        </footer>
+        <StickyMobileCta />
+      </main>
+    </MotionProvider>
   );
 }
