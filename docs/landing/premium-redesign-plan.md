@@ -1,6 +1,6 @@
 # Landing page audit and premium redesign plan
 
-Status: proposal, not implemented. Base: `main` at 2e6c349.
+Status: implemented on branch `claude/nice-galileo-aztxst` (headline: "Every PYQ decoded. Every mock debriefed."; brass accent; founder credentials without the BSF role). Base: `main` at 2e6c349.
 Scope: `frontend/src/app/page.tsx` and `frontend/src/components/home/*`.
 
 ---

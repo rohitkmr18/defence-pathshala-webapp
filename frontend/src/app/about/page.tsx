@@ -213,7 +213,7 @@ export default async function AboutPage() {
                 />
               </div>
               <span className="mt-3.5 inline-block rounded-full border border-blue-200/80 bg-blue-50 px-3.5 py-1 text-xs font-bold tracking-wide text-blue-700 shadow-2xs">
-                BSF AC · AIR 163 · IIT Kanpur
+                CAPF AC AIR 163 · IIT Kanpur
               </span>
             </div>
 

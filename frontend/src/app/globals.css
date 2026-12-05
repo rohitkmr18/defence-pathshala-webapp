@@ -129,3 +129,47 @@ section,
 .mb-safe {
   margin-bottom: var(--safe-bottom);
 }
+
+/* ── Landing brand system: "officer-grade, engineered" ─────────────────────── */
+@theme {
+  --color-ink: #0a1628;
+  --color-ink-2: #0f1f38;
+  --color-ink-3: #16294a;
+  --color-brass: #c9a227;
+  --color-brass-soft: #e3c766;
+  --color-field: #f7f8fa;
+}
+
+/* Blueprint grid: engineering drawing on dark bands. */
+.dp-blueprint {
+  background-image:
+    linear-gradient(to right, rgb(148 163 184 / 0.07) 1px, transparent 1px),
+    linear-gradient(to bottom, rgb(148 163 184 / 0.07) 1px, transparent 1px);
+  background-size: 24px 24px;
+}
+.dp-blueprint-light {
+  background-image:
+    linear-gradient(to right, rgb(15 23 42 / 0.045) 1px, transparent 1px),
+    linear-gradient(to bottom, rgb(15 23 42 / 0.045) 1px, transparent 1px);
+  background-size: 24px 24px;
+}
+.dp-fade-mask {
+  mask-image: radial-gradient(ellipse 80% 70% at 50% 40%, #000 40%, transparent 100%);
+}
+@keyframes dp-contour-drift {
+  from { transform: translate3d(0, 0, 0); }
+  to { transform: translate3d(-120px, 40px, 0); }
+}
+.dp-contour { animation: dp-contour-drift 60s linear infinite alternate; }
+
+/* Protected portrait: no long-press callout, no selection, no drag. */
+.dp-protected {
+  -webkit-touch-callout: none;
+  -webkit-user-select: none;
+  user-select: none;
+  -webkit-user-drag: none;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .dp-contour { animation: none; }
+}
