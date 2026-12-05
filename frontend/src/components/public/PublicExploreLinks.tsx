@@ -76,6 +76,7 @@ export default async function PublicExploreLinks({
             <ul className="mt-3 space-y-2 text-sm">
               <li><Link href="/mock-tests" className="font-semibold text-blue-700 hover:underline">Free defence mock tests</Link></li>
               <li><Link href="/mock-tests/cds" className="font-semibold text-blue-700 hover:underline">CDS Mock Tests</Link></li>
+              <li><Link href="/mock/capf-p1" className="font-semibold text-blue-700 hover:underline">CAPF Paper I Mock Test</Link></li>
               <li>
                 <Link href="/afcat" className="font-semibold text-blue-700 hover:underline">
                   Free AFCAT full mock test with analysis
