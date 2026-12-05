@@ -32,14 +32,6 @@ const eligibility = [
   ["Entries", "AFCAT Entry, NCC Special Entry and GATE Score Entry (Technical) for the 01/2027 cycle."],
 ];
 
-const pattern = [
-  ["General Awareness", "25", "75"],
-  ["Verbal Ability in English", "30", "90"],
-  ["Numerical Ability", "20", "60"],
-  ["Reasoning and Military Aptitude", "25", "75"],
-  ["Total", "100", "300"],
-];
-
 const syllabus = [
   ["General Awareness", "History, Geography, Civics and Polity, Economy, Environment, General Science, Defence and Current Affairs, Awards, Sports and Art and Culture"],
   ["Verbal Ability in English", "Reading comprehension, cloze test, error detection, sentence completion, synonyms and antonyms, idioms and phrases, one-word substitution, sentence rearrangement"],
@@ -144,15 +136,8 @@ export default function AfcatExamGuide() {
 
         <section id="pattern" aria-labelledby="afcat-pattern" className="scroll-mt-24">
           <h2 id="afcat-pattern" className="text-2xl font-bold text-slate-900">AFCAT exam pattern</h2>
-          <div className="mt-4 overflow-x-auto rounded-xl border border-slate-200">
-            <table className="w-full min-w-[480px] text-left text-sm">
-              <caption className="sr-only">AFCAT written test sections, questions and marks</caption>
-              <thead className="bg-slate-100"><tr>{["Section", "Questions", "Marks"].map((x) => <th key={x} scope="col" className="p-4">{x}</th>)}</tr></thead>
-              <tbody>{pattern.map(([k, ...v]) => <tr key={k} className="border-t border-slate-200 align-top"><th scope="row" className={th}>{k}</th>{v.map((x, i) => <td key={i} className={td}>{x}</td>)}</tr>)}</tbody>
-            </table>
-          </div>
-          <p className="mt-3 text-sm leading-6 text-slate-700">
-            The test is online and objective, in English, and lasts 2 hours. A correct answer earns 3 marks, a wrong answer loses 1 mark and unattempted questions carry no penalty.
+          <p className="mt-4 max-w-4xl text-sm leading-7 text-slate-700">
+            The written test is online and objective, in English, with 100 questions for 300 marks in 2 hours, covering General Awareness, Verbal Ability in English, Numerical Ability, and Reasoning and Military Aptitude. A correct answer earns 3 marks, a wrong answer loses 1 mark and unattempted questions carry no penalty.
             Technical branches have historically had a separate 50-question Engineering Knowledge Test; check the notification to see whether it applies to your cycle.
           </p>
         </section>
