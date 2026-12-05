@@ -13,6 +13,8 @@ export interface DecodeTopic {
   questions: number;
   /** Distinct years the topic was asked in. */
   yearsAsked: number;
+  /** The years themselves, ascending, so several exams can be merged. */
+  years: number[];
   lastYear: number;
 }
 
@@ -52,7 +54,7 @@ export function buildDecodeExam(rows: Row[], exam: string): DecodeExam | null {
     .map(([subject, counts]) => ({ subject, counts, total: counts.reduce((a, b) => a + b, 0) }))
     .sort((a, b) => b.total - a.total);
   const topicRows = [...topics.values()]
-    .map((t) => ({ topic: t.topic, subject: t.subject, questions: t.questions, yearsAsked: t.years.size, lastYear: Math.max(...t.years) }))
+    .map((t) => ({ topic: t.topic, subject: t.subject, questions: t.questions, yearsAsked: t.years.size, years: [...t.years].sort((a, b) => a - b), lastYear: Math.max(...t.years) }))
     .sort((a, b) => b.questions - a.questions || b.yearsAsked - a.yearsAsked);
   return {
     exam,
@@ -62,7 +64,7 @@ export function buildDecodeExam(rows: Row[], exam: string): DecodeExam | null {
     totalQuestions: examRows.length,
     topicCount: topicRows.length,
     everyYearTopics: topicRows.filter((t) => t.yearsAsked === years.length).length,
-    topics: topicRows.slice(0, 60),
+    topics: topicRows,
   };
 }
 

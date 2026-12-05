@@ -2,7 +2,7 @@
 
 import { useState } from "react";
 import Link from "next/link";
-import { ArrowRight, Crosshair } from "lucide-react";
+import { ArrowRight, Check, Crosshair } from "lucide-react";
 import type { DecodeExam } from "@/lib/decode-insights";
 import { buildPracticeUrl } from "@/lib/question-filters";
 import type { SeparatePaperTabId } from "@/lib/exam-registry";
@@ -11,16 +11,62 @@ type TopicFilter = "all" | "recurring" | "every";
 
 const RETURN = "/dashboard/question-bank";
 
+/** Combines several exams into one view: years are the union, counts and topics are summed. */
+function mergeExams(list: DecodeExam[]): DecodeExam {
+  if (list.length === 1) return list[0];
+  const years = [...new Set(list.flatMap((e) => e.years))].sort((a, b) => a - b);
+  const subjects = new Map<string, number[]>();
+  const topics = new Map<string, { topic: string; subject: string; questions: number; years: Set<number> }>();
+  for (const e of list) {
+    for (const s of e.subjects) {
+      const counts = subjects.get(s.subject) ?? years.map(() => 0);
+      s.counts.forEach((n, i) => { counts[years.indexOf(e.years[i])] += n; });
+      subjects.set(s.subject, counts);
+    }
+    for (const t of e.topics) {
+      const key = `${t.subject}::${t.topic}`;
+      const m = topics.get(key) ?? { topic: t.topic, subject: t.subject, questions: 0, years: new Set<number>() };
+      m.questions += t.questions;
+      t.years.forEach((y) => m.years.add(y));
+      topics.set(key, m);
+    }
+  }
+  const subjectRows = [...subjects.entries()]
+    .map(([subject, counts]) => ({ subject, counts, total: counts.reduce((a, b) => a + b, 0) }))
+    .sort((a, b) => b.total - a.total);
+  const topicRows = [...topics.values()]
+    .map((t) => ({ topic: t.topic, subject: t.subject, questions: t.questions, yearsAsked: t.years.size, years: [...t.years].sort((a, b) => a - b), lastYear: Math.max(...t.years) }))
+    .sort((a, b) => b.questions - a.questions || b.yearsAsked - a.yearsAsked);
+  return {
+    exam: list.map((e) => e.exam).join(" + "),
+    years,
+    subjects: subjectRows,
+    max: Math.max(1, ...subjectRows.flatMap((s) => s.counts)),
+    totalQuestions: list.reduce((a, e) => a + e.totalQuestions, 0),
+    topicCount: topicRows.length,
+    everyYearTopics: topicRows.filter((t) => t.yearsAsked === years.length).length,
+    topics: topicRows,
+  };
+}
+
 /** Decode landing panel: year × subject heatmap and recurring topics, every cell and row one click from a Drill. */
 export default function DecodeOverview({ exams, paper, paperLabel }: { exams: DecodeExam[]; paper: SeparatePaperTabId | null; paperLabel: string }) {
-  const [examId, setExamId] = useState(exams[0]?.exam ?? "");
+  const [selected, setSelected] = useState<string[]>(exams[0] ? [exams[0].exam] : []);
   const [filter, setFilter] = useState<TopicFilter>("all");
   const [showAll, setShowAll] = useState(false);
-  const data = exams.find((e) => e.exam === examId) ?? exams[0];
-  if (!data) return null;
+  const chosen = exams.filter((e) => selected.includes(e.exam));
+  if (!exams.length) return null;
+  const data = mergeExams(chosen.length ? chosen : [exams[0]]);
+  const examIds = chosen.length ? chosen.map((e) => e.exam) : [exams[0].exam];
+  // Newest year first, as the papers are usually read.
+  const columns = data.years.map((year, i) => ({ year, i })).reverse();
+  const toggleExam = (id: string) => {
+    setShowAll(false);
+    setSelected((cur) => (cur.includes(id) ? (cur.length > 1 ? cur.filter((x) => x !== id) : cur) : [...cur, id]));
+  };
 
   const drill = (extra: { subjects?: string[]; topics?: string[]; years?: number[] }) =>
-    buildPracticeUrl({ exams: [data.exam], ...extra, paper: paper ?? undefined, origin: "decode", returnTo: RETURN });
+    buildPracticeUrl({ exams: examIds, ...extra, paper: paper ?? undefined, origin: "decode", returnTo: RETURN });
 
   const span = data.years.length;
   const half = Math.ceil(span / 2);
@@ -39,13 +85,20 @@ export default function DecodeOverview({ exams, paper, paperLabel }: { exams: De
           Every count below is a real PYQ from the published papers. Click any cell or topic to drill exactly those questions.
         </p>
         {exams.length > 1 && (
-          <div className="mt-5 flex flex-wrap gap-2" role="group" aria-label="Exam">
-            {exams.map((e) => (
-              <button key={e.exam} type="button" aria-pressed={e.exam === data.exam} onClick={() => { setExamId(e.exam); setShowAll(false); }}
-                className={`rounded-full border px-3.5 py-1.5 text-xs font-bold transition ${e.exam === data.exam ? "border-brass bg-brass text-ink" : "border-white/15 bg-white/5 text-slate-200 hover:bg-white/10"}`}>
-                {e.exam}
-              </button>
-            ))}
+          <div className="mt-5" role="group" aria-label="Exams (choose one or more)">
+            <p className="text-[11px] font-semibold uppercase tracking-wider text-slate-400">Exams · pick one or more</p>
+            <div className="mt-2 flex flex-wrap gap-2">
+              {exams.map((e) => {
+                const on = selected.includes(e.exam);
+                return (
+                  <button key={e.exam} type="button" aria-pressed={on} onClick={() => toggleExam(e.exam)}
+                    className={`inline-flex min-h-9 items-center gap-1.5 rounded-full border px-3.5 py-1.5 text-xs font-bold transition ${on ? "border-brass bg-brass text-ink" : "border-white/15 bg-white/5 text-slate-200 hover:bg-white/10"}`}>
+                    {on && <Check className="h-3.5 w-3.5" aria-hidden />}
+                    {e.exam}
+                  </button>
+                );
+              })}
+            </div>
           </div>
         )}
         <dl className="mt-6 grid grid-cols-2 gap-2.5 sm:grid-cols-4">
@@ -73,11 +126,11 @@ export default function DecodeOverview({ exams, paper, paperLabel }: { exams: De
         </div>
         <div className="mt-4 overflow-x-auto">
           <table className="w-full min-w-[560px] border-separate border-spacing-1 text-xs">
-            <caption className="sr-only">{data.exam} questions by subject and year</caption>
+            <caption className="sr-only">{data.exam} questions by subject (rows) and year (columns, newest first)</caption>
             <thead>
               <tr>
-                <th scope="col" className="sticky left-0 z-10 w-40 bg-white text-left font-semibold text-slate-500">Subject</th>
-                {data.years.map((y) => <th key={y} scope="col" className="font-mono font-semibold text-slate-500">{String(y).slice(2)}</th>)}
+                <th scope="col" className="sticky left-0 z-10 w-40 bg-white text-left font-semibold text-slate-500">Year</th>
+                {columns.map(({ year }) => <th key={year} scope="col" className="font-mono font-semibold text-slate-500" title={String(year)}>{String(year).slice(2)}</th>)}
                 <th scope="col" className="text-right font-semibold text-slate-500">Total</th>
               </tr>
             </thead>
@@ -87,7 +140,8 @@ export default function DecodeOverview({ exams, paper, paperLabel }: { exams: De
                   <th scope="row" className="sticky left-0 z-10 max-w-[9rem] truncate bg-white pr-2 text-left font-bold text-slate-800">
                     <Link href={drill({ subjects: [s.subject] })} className="hover:text-blue-700 hover:underline">{s.subject}</Link>
                   </th>
-                  {s.counts.map((count, i) => {
+                  {columns.map(({ i }) => {
+                    const count = s.counts[i];
                     const alpha = count ? 0.15 + 0.85 * (count / data.max) : 0;
                     const label = `${s.subject}, ${data.years[i]}: ${count} question${count === 1 ? "" : "s"}`;
                     return (
