@@ -1,10 +1,13 @@
 import type { Metadata } from "next";
 import MockCatalogue from "@/components/mock/MockCatalogue";
 import PublicNavbar from "@/components/public/PublicNavbar";
+import PublicMockSummary from "@/components/mock/PublicMockSummary";
 import { SITE_URL } from "@/lib/seo-metadata";
 import { serializeJsonLd } from "@/lib/seo-schema";
 
 const BANNER = "https://www.defencepathshala.in/mock/cds-gk-banner.jpg";
+export const dynamic = "force-dynamic";
+
 const TITLE = "CDS GK Full-Length Mock Test (Free, 2027 Pattern)";
 const DESCRIPTION = "120 questions, 2 hours, 100 marks. Sit a full CDS General Knowledge mock with UPSC-pattern marking and instant analysis.";
 
@@ -38,6 +41,7 @@ export default function CdsGkMockCatalogue() {
       <script type="application/ld+json" dangerouslySetInnerHTML={{ __html: serializeJsonLd(JSON_LD) }} />
       <PublicNavbar />
       <MockCatalogue />
+      <PublicMockSummary paper="cds-gk" />
     </>
   );
 }
