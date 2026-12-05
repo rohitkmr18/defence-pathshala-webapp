@@ -1,5 +1,5 @@
 import { unstable_cache } from "next/cache";
-import { getCachedQuestionsMeta, getCdsPaperAvailability } from "@/lib/seo-data";
+import { getCachedQuestionsMeta, getCdsPaperAvailability, getTotalPyqCount } from "@/lib/seo-data";
 import { loadAfcatPublicMocks, loadCapfPublicMocks, loadCdsPublicMocks } from "@/lib/public-mock-inventory";
 
 /**
@@ -100,17 +100,19 @@ export function buildHeatmap(rows: { exam: string; year: number; subject: string
 }
 
 export async function getHomeInsights(): Promise<HomeInsights> {
-  const [rows, cdsPapers, dpMocks] = await Promise.all([
+  const [rows, cdsPapers, dpMocks, bankTotal] = await Promise.all([
     getCachedQuestionsMeta().catch(() => null),
     getCdsPaperAvailability().catch(() => null),
     countMocks().catch(() => null),
+    getTotalPyqCount().catch(() => null),
   ]);
   if (!rows || rows.length === 0) return { proof: null, heatmaps: [] };
 
   const years = rows.map((r) => r.year);
   const topics = new Set(rows.filter((r) => r.topic).map((r) => `${r.exam}::${r.subject}::${r.topic}`));
   const proof: HomeProof = {
-    totalPyqs: rows.length + (cdsPapers ? cdsPapers.english + cdsPapers.maths : 0),
+    // Whole eligible bank (every exam and paper); falls back to the mapped-paper sum if the count fails.
+    totalPyqs: Math.max(bankTotal ?? 0, rows.length + (cdsPapers ? cdsPapers.english + cdsPapers.maths : 0)),
     firstYear: Math.min(...years),
     lastYear: Math.max(...years),
     topics: topics.size,

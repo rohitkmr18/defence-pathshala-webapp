@@ -173,6 +173,22 @@ export const getCachedQuestionsMeta = unstable_cache(
 
 // CDS English and Elementary Mathematics live in separate paper partitions.
 // Do not infer their availability from the GS-only SEO archive.
+/** Exact number of published PYQs across every exam and paper (the whole eligible question bank). */
+export const getTotalPyqCount = unstable_cache(
+  async (): Promise<number> => {
+    const key = serviceRoleKey || process.env.NEXT_PUBLIC_SUPABASE_ANON_KEY;
+    if (!key) throw new Error("PYQ count unavailable");
+    const { count, error } = await createClient(supabaseUrl, key)
+      .from("v_dp_question_intelligence_v2")
+      .select("id", { count: "exact", head: true })
+      .eq("content_eligible", true);
+    if (error || count === null) throw new Error("PYQ count query failed");
+    return count;
+  },
+  ["seo-total-pyq-count-v1"],
+  { revalidate: 3600 }
+);
+
 export const getCdsPaperAvailability = unstable_cache(
   async (): Promise<{ english: number; maths: number }> => {
     const key = serviceRoleKey || process.env.NEXT_PUBLIC_SUPABASE_ANON_KEY;
