@@ -1,5 +1,4 @@
 import Link from "next/link";
-import PublicNavbar from "@/components/public/PublicNavbar";
 import { pageMetadata } from "@/lib/seo-metadata";
 import { loadCdsPublicMocks } from "@/lib/public-mock-inventory";
 import { mockCatalogueHref } from "@/lib/mock/papers";
@@ -60,7 +59,7 @@ export default async function CdsMockSearchPage() {
   return (
     <>
       <script type="application/ld+json" dangerouslySetInnerHTML={{ __html: serializeJsonLd(jsonLd) }} />
-      <PublicNavbar />
+      
       <main className="min-h-screen bg-slate-50 text-slate-900">
         <section className="bg-slate-950 px-4 py-12 text-white sm:px-6 sm:py-20">
           <div className="mx-auto max-w-5xl">

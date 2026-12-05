@@ -5,56 +5,46 @@ import Link from "next/link";
 import { usePathname, useRouter, useSearchParams } from "next/navigation";
 import { authUrl } from "@/lib/auth-redirect";
 import {
-  LayoutDashboard,
-  Database,
-  Newspaper,
-  Shield,
-  ChevronLeft,
-  ChevronRight,
-  LogIn,
-  LogOut,
-  X,
-  RefreshCw,
-  Target,
-  Library,
-  ClipboardCheck,
+  LayoutDashboard, Radar, Crosshair, ClipboardCheck, Vault, Newspaper, Library, Shield,
+  ChevronLeft, ChevronRight, LogIn, LogOut, X, RefreshCw, UserPen,
 } from "lucide-react";
 import type { User as SupabaseUser } from "@supabase/supabase-js";
 import { createClient } from "@/lib/supabase/client";
 import EditTargetModal from "@/components/dashboard/EditTargetModal";
 import ExamModeSwitcher from "./ExamModeSwitcher";
 import { rememberExamMode, useActivePaper, withPaper } from "@/lib/learner-mode";
+import { initialsOf, useProfileName } from "@/lib/use-profile-name";
 import DPLogo from "@/components/common/DPLogo";
 
-type NavItem = { name: string; href: string; icon: typeof LayoutDashboard; isDecodePyqs?: boolean; isDpMocks?: boolean; isAdminItem?: boolean };
+type NavKey = "command" | "decode" | "drill" | "mocks" | "mistakes" | "ca" | "library" | "admin";
+type NavItem = { key: NavKey; name: string; href: string; icon: typeof LayoutDashboard; keepPaper?: boolean };
 
-const baseItems: NavItem[] = [
-  {
-    name: "Dashboard",
-    href: "/dashboard",
-    icon: LayoutDashboard,
-  },
-  {
-    // One entry for the Practice / Explore tabs (opens on Practice); see DecodePyqTabs.
-    name: "Decode PYQs",
-    href: "/dashboard/practice",
-    icon: Database,
-    isDecodePyqs: true,
-  },
-  {
-    name: "Daily Current Affairs",
-    href: "/current-affairs",
-    icon: Newspaper,
-  },
-  {
-    name: "Free Library",
-    href: "/library",
-    icon: Library,
-  },
+const TRAIN: NavItem[] = [
+  { key: "command", name: "Command Centre", href: "/dashboard", icon: LayoutDashboard, keepPaper: true },
+  { key: "decode", name: "Decode", href: "/dashboard/question-bank", icon: Radar, keepPaper: true },
+  { key: "drill", name: "Drill", href: "/dashboard/practice", icon: Crosshair, keepPaper: true },
+  { key: "mocks", name: "Mocks", href: "/mock-tests", icon: ClipboardCheck },
+  { key: "mistakes", name: "Mistakes Vault", href: "/dashboard/mistakes", icon: Vault },
+];
+const READ: NavItem[] = [
+  { key: "ca", name: "Current Affairs", href: "/current-affairs", icon: Newspaper },
+  { key: "library", name: "Library", href: "/library", icon: Library },
 ];
 
-/** The sidebar opens the hub that lists every DP mock (CDS GK, CDS English, AFCAT). */
-const DP_MOCKS_HREF = "/mock-tests";
+/** Which nav item a path belongs to. DP mocks opened from Drill still count as Mocks. */
+export function activeNavKey(pathname: string, params: URLSearchParams): NavKey | null {
+  const under = (p: string) => pathname === p || pathname.startsWith(`${p}/`);
+  if (under("/mock-tests") || under("/mock") || under("/afcat")
+    || (pathname === "/dashboard/practice" && params.get("mode") === "full_paper" && params.get("fp") === "dp")) return "mocks";
+  if (under("/dashboard/question-bank")) return "decode";
+  if (under("/dashboard/practice")) return "drill";
+  if (under("/dashboard/mistakes")) return "mistakes";
+  if (under("/dashboard/admin")) return "admin";
+  if (pathname === "/dashboard") return "command";
+  if (under("/current-affairs") || under("/dashboard/current-affairs")) return "ca";
+  if (under("/library") || under("/learn")) return "library";
+  return null;
+}
 
 interface SidebarProps {
   collapsed?: boolean;
@@ -64,262 +54,120 @@ interface SidebarProps {
   user?: SupabaseUser | null;
 }
 
-export default function DashboardSidebar({
-  collapsed = false,
-  mobile = false,
-  closeMobile,
-  setCollapsed,
-  user,
-}: SidebarProps) {
+export default function DashboardSidebar({ collapsed = false, mobile = false, closeMobile, setCollapsed, user }: SidebarProps) {
   const pathname = usePathname();
   const searchParams = useSearchParams();
   const loginHref = authUrl("/auth/login", `${pathname}${searchParams.size ? `?${searchParams}` : ""}`);
   const router = useRouter();
   const activePaper = useActivePaper();
-  const [editTargetOpen, setEditTargetOpen] = useState(false);
+  const name = useProfileName(user);
+  const [editOpen, setEditOpen] = useState(false);
+  const wide = !collapsed || mobile;
+  const current = activeNavKey(pathname, new URLSearchParams(searchParams.toString()));
 
-  const isAdmin =
-    user?.email?.toLowerCase() === "rohitcool423@gmail.com" ||
-    user?.app_metadata?.role === "admin";
-
-  const decodePyqsActive = pathname.startsWith("/dashboard/question-bank") || pathname.startsWith("/dashboard/practice");
-  const dpMocksActive =
-    pathname.startsWith("/mock-tests") ||
-    pathname.startsWith("/mock/cds-gk") ||
-    pathname.startsWith("/mock/cds-english") ||
-    pathname.startsWith("/mock/capf-p1") ||
-    (pathname === "/dashboard/practice" && searchParams.get("mode") === "full_paper" && searchParams.get("fp") === "dp");
-  const navBase = baseItems.flatMap((item) =>
-    item.isDecodePyqs
-      ? [item, { name: "DP Mock Tests", href: DP_MOCKS_HREF, icon: ClipboardCheck, isDpMocks: true } as NavItem]
-      : [item],
-  );
-  const items = isAdmin
-    ? [
-        ...navBase,
-        {
-          name: "Admin Dataset Sync",
-          href: "/dashboard/admin",
-          icon: RefreshCw,
-          isAdminItem: true,
-        },
-      ]
-    : navBase;
+  const isAdmin = user?.email?.toLowerCase() === "rohitcool423@gmail.com" || user?.app_metadata?.role === "admin";
+  const train = isAdmin ? [...TRAIN, { key: "admin", name: "Admin Dataset Sync", href: "/dashboard/admin", icon: RefreshCw } as NavItem] : TRAIN;
 
   async function handleSignOut() {
-    const supabase = createClient();
-    await supabase.auth.signOut();
+    await createClient().auth.signOut();
     closeMobile?.();
     router.push("/");
     router.refresh();
   }
 
+  const group = (label: string, items: NavItem[]) => (
+    <div>
+      {wide && <p className="mb-1.5 px-3 font-mono text-[10px] font-semibold uppercase tracking-[0.22em] text-slate-500">{label}</p>}
+      <div className="space-y-0.5">
+        {items.map((item) => {
+          const Icon = item.icon;
+          const active = current === item.key;
+          return (
+            <Link key={item.key} href={item.keepPaper ? withPaper(item.href, activePaper) : item.href}
+              onClick={() => closeMobile?.()} title={wide ? undefined : item.name} aria-current={active ? "page" : undefined}
+              className={`group relative flex items-center gap-3 rounded-xl px-3 py-2.5 text-sm transition-colors focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-brass ${
+                active ? "bg-white/[0.08] font-bold text-white" : "font-medium text-slate-300 hover:bg-white/[0.05] hover:text-white"}`}>
+              {active && <span aria-hidden className="absolute inset-y-2 left-0 w-[3px] rounded-r bg-brass" />}
+              <Icon className={`h-[18px] w-[18px] shrink-0 ${active ? "text-brass-soft" : "text-slate-400 group-hover:text-slate-200"}`} aria-hidden />
+              {wide && <span>{item.name}</span>}
+            </Link>
+          );
+        })}
+      </div>
+    </div>
+  );
+
   return (
-    <aside
-      className={`
-        ${mobile ? "w-72" : collapsed ? "w-[72px]" : "w-64"}
-        border-r border-slate-200 bg-white
-        flex flex-col shrink-0
-        ${mobile ? "" : "hidden lg:flex"}
-        transition-all duration-300 ease-out
-        min-h-screen
-      `}
-    >
-      {/* ── Header ──────────────────────────────────────────────────────── */}
-      <div className="relative border-b border-slate-100 p-4">
-        <div className="flex items-center justify-between">
-          {mobile && (
-            <button
-              onClick={closeMobile}
-              className="absolute right-3 top-3 flex h-8 w-8 items-center justify-center rounded-xl border border-slate-200 text-slate-500 hover:bg-slate-50"
-              aria-label="Close navigation"
-            >
-              <X className="h-4 w-4" />
-            </button>
+    <aside className={`${mobile ? "w-72" : collapsed ? "w-[72px]" : "w-64"} ${mobile ? "flex" : "hidden lg:flex"} sticky top-0 h-screen shrink-0 flex-col border-r border-white/5 bg-ink text-white transition-[width] duration-300 ease-out`}>
+      {/* Brand */}
+      <div className="relative flex items-center justify-between border-b border-white/5 px-4 py-4">
+        <Link href="/" className="flex items-center gap-2.5" aria-label="Defence Pathshala home">
+          <DPLogo className="h-9 w-auto" />
+          {wide && (
+            <span className="leading-tight">
+              <span className="block text-sm font-extrabold tracking-tight">Defence Pathshala</span>
+              <span className="block font-mono text-[9px] uppercase tracking-[0.24em] text-brass-soft">PYQ · Mocks · Debrief</span>
+            </span>
           )}
-
-          {!collapsed && (
-            <Link href="/" className="group block">
-              <div className="flex items-center gap-2.5">
-                <DPLogo className="h-9 w-auto transition group-hover:opacity-90" />
-                <div>
-                  <p className="text-[10px] font-bold uppercase tracking-[0.2em] text-slate-400">
-                    Defence Pathshala
-                  </p>
-                  <p className="text-sm font-bold text-slate-900">
-                    PYQ Intelligence
-                  </p>
-                </div>
-              </div>
-            </Link>
-          )}
-
-          {collapsed && !mobile && (
-            <Link
-              href="/"
-              className="group flex items-center justify-center"
-            >
-              <DPLogo className="h-9 w-auto transition group-hover:opacity-90" />
-            </Link>
-          )}
-
-          {!mobile && (
-            <button
-              onClick={() => setCollapsed?.(!collapsed)}
-              className="rounded-lg p-1.5 text-slate-400 transition hover:bg-slate-100 hover:text-slate-700"
-              aria-label={collapsed ? "Expand sidebar" : "Collapse sidebar"}
-            >
-              {collapsed ? (
-                <ChevronRight className="h-4 w-4" />
-              ) : (
-                <ChevronLeft className="h-4 w-4" />
-              )}
-            </button>
-          )}
-        </div>
+        </Link>
+        {mobile ? (
+          <button onClick={closeMobile} className="flex h-8 w-8 items-center justify-center rounded-lg border border-white/10 text-slate-300 hover:bg-white/10" aria-label="Close navigation">
+            <X className="h-4 w-4" />
+          </button>
+        ) : (
+          <button onClick={() => setCollapsed?.(!collapsed)} className="rounded-lg p-1.5 text-slate-400 transition hover:bg-white/10 hover:text-white" aria-label={collapsed ? "Expand sidebar" : "Collapse sidebar"}>
+            {collapsed ? <ChevronRight className="h-4 w-4" /> : <ChevronLeft className="h-4 w-4" />}
+          </button>
+        )}
       </div>
 
-      {/* Exam product switcher — keeps AFCAT outside official UPSC PYQs */}
-      <div className="border-b border-slate-100 px-3 py-3">
-        {collapsed && !mobile ? <Link href="/afcat/dashboard" onClick={() => rememberExamMode("afcat")} title="AFCAT Exam Mode" className="block rounded-lg bg-blue-50 px-2 py-2 text-center text-xs font-bold text-blue-700">AF</Link> : <ExamModeSwitcher />}
+      {/* Exam switcher */}
+      <div className="border-b border-white/5 px-3 py-3">
+        {wide ? <ExamModeSwitcher tone="dark" /> : (
+          <Link href="/afcat/dashboard" onClick={() => rememberExamMode("afcat")} title="AFCAT exam mode" className="block rounded-lg bg-white/10 px-2 py-2 text-center text-xs font-bold text-white">AF</Link>
+        )}
       </div>
 
-      {/* ── Navigation ──────────────────────────────────────────────────── */}
-      <nav className="flex-1 p-3" aria-label="Main navigation">
-        <div className="space-y-1">
-          {items.map((item) => {
-            const Icon = item.icon;
-
-            const isDpMocks = item.isDpMocks === true;
-            const active = isDpMocks
-              ? dpMocksActive
-              : item.isDecodePyqs
-                ? decodePyqsActive && !dpMocksActive
-                : item.href === "/dashboard"
-                  ? pathname === "/dashboard"
-                  : pathname === item.href || pathname.startsWith(`${item.href}/`);
-
-            return (
-              <Link
-                key={item.name}
-                href={isDpMocks ? item.href : withPaper(item.href, activePaper)}
-                onClick={() => closeMobile?.()}
-                title={collapsed && !mobile ? item.name : undefined}
-                className={`flex items-center gap-3 rounded-xl px-3 py-2.5 transition-all duration-150 ${
-                  active
-                    ? "border border-blue-200/80 bg-blue-50 text-blue-700 font-bold shadow-2xs"
-                    : "text-slate-600 hover:bg-slate-50 hover:text-slate-900"
-                }`}
-                aria-current={active ? "page" : undefined}
-              >
-                <Icon
-                  className={`h-5 w-5 shrink-0 ${
-                    active ? "text-blue-600" : "text-slate-500"
-                  }`}
-                />
-
-                {(!collapsed || mobile) && (
-                  <span className="text-sm">{item.name}</span>
-                )}
-              </Link>
-            );
-          })}
-        </div>
+      {/* Navigation */}
+      <nav className="flex-1 space-y-5 overflow-y-auto px-3 py-4" aria-label="Main navigation">
+        {group("Train", train)}
+        {group("Read", READ)}
       </nav>
 
-      <nav aria-label="Secondary navigation" className="border-t border-slate-100 p-3">
-        <Link href="/about" onClick={() => closeMobile?.()} title="About" className="flex items-center gap-3 rounded-xl px-3 py-2.5 text-sm font-semibold text-slate-600 hover:bg-slate-50">
-          <Shield className="h-5 w-5 shrink-0" />{(!collapsed || mobile) && "About"}
+      <nav aria-label="Secondary navigation" className="border-t border-white/5 px-3 py-2">
+        <Link href="/about" onClick={() => closeMobile?.()} title={wide ? undefined : "About"}
+          className={`flex items-center gap-3 rounded-xl px-3 py-2 text-sm font-medium transition-colors ${pathname === "/about" ? "text-white" : "text-slate-400 hover:text-white"}`}>
+          <Shield className="h-[18px] w-[18px] shrink-0" aria-hidden />{wide && "About"}
         </Link>
       </nav>
 
-      {/* ── Auth CTA at bottom ───────────────────────────────────────────── */}
-      {/* ── Auth CTA at bottom ───────────────────────────────────────────── */}
-      {!collapsed ? (
-        <div className="border-t border-slate-100 p-4">
-          {user ? (
-            <div className="space-y-2.5">
-              <div className="flex items-center gap-2.5 rounded-xl border border-blue-100 bg-blue-50/50 p-3">
-                <div className="flex h-8 w-8 shrink-0 items-center justify-center rounded-full bg-blue-600 text-xs font-bold text-white shadow-2xs">
-                  {user.email?.slice(0, 2).toUpperCase() ?? "U"}
-                </div>
-                <div className="min-w-0 flex-1">
-                  <p className="truncate text-xs font-bold text-slate-900">
-                    {user.email?.split("@")[0]}
-                  </p>
-                  <p className="text-[10px] font-semibold text-blue-600">Signed in</p>
-                </div>
-              </div>
-              <button
-                type="button"
-                onClick={() => setEditTargetOpen(true)}
-                className="flex w-full items-center justify-center gap-2 rounded-xl border border-blue-200 bg-blue-50/80 px-3 py-2 text-xs font-bold text-blue-700 shadow-2xs transition hover:bg-blue-100 cursor-pointer"
-              >
-                <Target className="h-3.5 w-3.5" />
-                Edit Target Exams
-              </button>
-              <button
-                onClick={handleSignOut}
-                className="flex w-full items-center justify-center gap-2 rounded-xl border border-slate-200 bg-white px-3 py-2 text-xs font-bold text-slate-700 shadow-2xs transition hover:border-red-200 hover:bg-red-50 hover:text-red-600"
-              >
-                <LogOut className="h-3.5 w-3.5" />
-                Sign out
-              </button>
-            </div>
-          ) : (
-            <Link
-              href={loginHref}
-              className="flex items-center justify-center gap-2 rounded-xl border border-blue-200 bg-blue-50/80 px-4 py-2.5 text-sm font-bold text-blue-700 shadow-2xs transition hover:bg-blue-100"
-            >
-              <LogIn className="h-4 w-4 text-blue-600" />
-              Login to Practice
-            </Link>
-          )}
-        </div>
-      ) : (
-        /* Collapsed Desktop State */
-        <div className="border-t border-slate-100 p-2 flex flex-col items-center gap-2">
-          {user ? (
-            <>
-              <div
-                title={user.email ?? "User"}
-                className="flex h-8 w-8 items-center justify-center rounded-full bg-blue-600 text-xs font-bold text-white shadow-2xs"
-              >
-                {user.email?.slice(0, 2).toUpperCase() ?? "U"}
-              </div>
-              <button
-                onClick={() => setEditTargetOpen(true)}
-                title="Edit Target Exams"
-                className="flex h-8 w-8 items-center justify-center rounded-lg border border-blue-200 bg-blue-50 text-blue-600 hover:bg-blue-100 transition shadow-2xs cursor-pointer"
-              >
-                <Target className="h-3.5 w-3.5" />
-              </button>
-              <button
-                onClick={handleSignOut}
-                title="Sign out"
-                className="flex h-8 w-8 items-center justify-center rounded-lg border border-slate-200 text-slate-500 hover:border-red-200 hover:bg-red-50 hover:text-red-600 transition shadow-2xs"
-              >
-                <LogOut className="h-3.5 w-3.5" />
-              </button>
-            </>
-          ) : (
-            <Link
-              href={loginHref}
-              title="Log in"
-              className="flex h-8 w-8 items-center justify-center rounded-lg border border-blue-200 bg-blue-50 text-blue-600 hover:bg-blue-100 transition shadow-2xs"
-            >
-              <LogIn className="h-3.5 w-3.5" />
-            </Link>
-          )}
-        </div>
-      )}
+      {/* Account */}
+      <div className="border-t border-white/5 p-3">
+        {user ? (
+          <div className={`flex items-center gap-2.5 rounded-xl ${wide ? "bg-white/[0.04] p-2.5" : "flex-col"}`}>
+            <span title={wide ? undefined : name} className="flex h-9 w-9 shrink-0 items-center justify-center rounded-full bg-gradient-to-br from-brass to-brass-soft text-xs font-black text-ink">{initialsOf(name)}</span>
+            {wide && (
+              <span className="min-w-0 flex-1">
+                <span className="block truncate text-sm font-bold">{name}</span>
+                <span className="block truncate text-[11px] text-slate-400">{user.email}</span>
+              </span>
+            )}
+            <span className={`flex ${wide ? "gap-1" : "flex-col gap-1.5"}`}>
+              <button type="button" onClick={() => setEditOpen(true)} title="Profile & targets" aria-label="Edit profile and target exams"
+                className="flex h-8 w-8 items-center justify-center rounded-lg text-slate-300 transition hover:bg-white/10 hover:text-white"><UserPen className="h-4 w-4" /></button>
+              <button type="button" onClick={handleSignOut} title="Sign out" aria-label="Sign out"
+                className="flex h-8 w-8 items-center justify-center rounded-lg text-slate-300 transition hover:bg-red-500/15 hover:text-red-300"><LogOut className="h-4 w-4" /></button>
+            </span>
+          </div>
+        ) : (
+          <Link href={loginHref} title={wide ? undefined : "Log in"}
+            className="flex items-center justify-center gap-2 rounded-xl bg-brass px-3 py-2.5 text-sm font-bold text-ink transition hover:bg-brass-soft">
+            <LogIn className="h-4 w-4" />{wide && "Log in to save progress"}
+          </Link>
+        )}
+      </div>
 
-      {user && (
-        <EditTargetModal
-          isOpen={editTargetOpen}
-          onClose={() => setEditTargetOpen(false)}
-        />
-      )}
+      {user && <EditTargetModal isOpen={editOpen} onClose={() => setEditOpen(false)} />}
     </aside>
   );
 }

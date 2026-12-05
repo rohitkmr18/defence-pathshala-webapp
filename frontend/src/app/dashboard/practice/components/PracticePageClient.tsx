@@ -98,6 +98,8 @@ export default function PracticePageClient() {
   });
 
   const [questionCount, setQuestionCount] = useState<number | null>(null);
+  // How many matching questions one session loads; the player never silently loads a different number.
+  const [setSize, setSetSize] = useState<number>(25);
   const [countLoading, setCountLoading] = useState(false);
 
   // Accordion for question distribution chart
@@ -242,6 +244,7 @@ export default function PracticePageClient() {
         topics: activeFilters.topics,
         subtopics: activeFilters.subtopics,
         difficulties: [],
+        limit: (questionCount ? Math.min(setSize, questionCount) : 0) || undefined,
       },
       {
         mode: sessionStyle,
@@ -253,6 +256,7 @@ export default function PracticePageClient() {
   }
 
   const primaryExam = activeFilters.exams[0] ?? "";
+  const sessionSize = questionCount ? Math.min(setSize, questionCount) : 0;
   const isCtaDisabled = countLoading || questionCount === 0 || questionCount === null;
 
   // Filter summary breadcrumbs
@@ -376,6 +380,16 @@ export default function PracticePageClient() {
 
               {/* Right: Practice Mode Toggle + Primary CTA */}
               <div className="flex flex-wrap items-center gap-3">
+                {/* Questions per session */}
+                <div role="group" aria-label="Questions per session" className="inline-flex rounded-xl border border-slate-200 bg-slate-100 p-0.5 text-xs font-semibold">
+                  {[10, 25, 50, 100].map((n) => (
+                    <button key={n} type="button" aria-pressed={setSize === n} onClick={() => setSetSize(n)}
+                      className={`rounded-lg px-2.5 py-1.5 transition cursor-pointer ${setSize === n ? "bg-white font-bold text-slate-900 shadow-2xs" : "text-slate-600 hover:text-slate-900"}`}>
+                      {n}
+                    </button>
+                  ))}
+                </div>
+
                 {/* Session style segmented toggle */}
                 <div className="inline-flex rounded-xl border border-slate-200 bg-slate-100 p-0.5 text-xs font-semibold">
                   <button
@@ -387,7 +401,7 @@ export default function PracticePageClient() {
                         : "text-slate-600 hover:text-slate-900"
                     }`}
                   >
-                    💡 Instant Learning
+                    Learn · instant feedback
                   </button>
                   <button
                     type="button"
@@ -398,7 +412,7 @@ export default function PracticePageClient() {
                         : "text-slate-600 hover:text-slate-900"
                     }`}
                   >
-                    ⏱️ Timed Exam
+                    Exam · timed
                   </button>
                 </div>
 
@@ -413,12 +427,7 @@ export default function PracticePageClient() {
                       : "bg-blue-600 hover:bg-blue-500 active:scale-[0.98] shadow-blue-600/20"
                   }`}
                 >
-                  <span>Start Practice Session</span>
-                  {questionCount !== null && questionCount > 0 && (
-                    <span className="rounded-full bg-blue-700/60 px-2 py-0.5 text-xs">
-                      {questionCount}
-                    </span>
-                  )}
+                  <span>{sessionSize > 0 ? `Start ${sessionSize}-question drill` : "Start drill"}</span>
                   <ArrowRight className="h-4 w-4" />
                 </button>
               </div>

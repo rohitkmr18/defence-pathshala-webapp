@@ -91,6 +91,19 @@ export default function PracticePersistenceStatus({
     );
   }
 
+  // Routine cloud saves are a quiet chip; only guest mode and failures take a full banner.
+  if (status !== "error" && status !== "local") {
+    const saved = status === "saved";
+    return (
+      <div role="status" className="mb-3 flex justify-end">
+        <span className="inline-flex items-center gap-1.5 rounded-full border border-slate-200 bg-white px-2.5 py-1 text-[11px] font-semibold text-slate-500">
+          <span aria-hidden className={`h-1.5 w-1.5 rounded-full ${saved ? "bg-emerald-500" : "animate-pulse bg-amber-400"}`} />
+          {saved ? "Saved to your account" : "Saving…"}
+        </span>
+      </div>
+    );
+  }
+
   return (
     <div role={status === "error" ? "alert" : "status"} className="mb-4 rounded-xl border border-slate-200 bg-white p-3 text-sm text-slate-700">
       {status === "error" ? "Cloud save failed. Your pending progress is retained on this device. Sign in again if your login expired, then retry."

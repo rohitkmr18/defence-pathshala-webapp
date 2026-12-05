@@ -50,12 +50,12 @@ export default function DifficultyVisualizer({
           <h2 className="mt-2.5 text-xl sm:text-2xl font-black tracking-tight text-slate-900">
             {subjectContext
               ? `${subjectContext} — Difficulty Split`
-              : "Cognitive Rigor & Difficulty Split"}
+              : "Difficulty split"}
           </h2>
           <p className="mt-1 text-xs sm:text-sm text-slate-500">
             {subjectContext
               ? `Categorized difficulty distribution for ${subjectContext} (${totalQuestions} Questions)`
-              : "Categorized by UPSC historical candidate success rates and conceptual depth"}
+              : "Scored with the DP ESAC model: expected knowledge, source accessibility, preparation access and cognitive complexity"}
           </p>
         </div>
 

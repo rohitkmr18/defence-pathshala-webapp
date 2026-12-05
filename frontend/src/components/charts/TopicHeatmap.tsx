@@ -4,13 +4,6 @@ import { useMemo, useState } from "react";
 import Link from "next/link";
 import { motion, AnimatePresence } from "framer-motion";
 import {
-  Cell,
-  Pie,
-  PieChart,
-  ResponsiveContainer,
-  Tooltip,
-} from "recharts";
-import {
   Flame,
   Search,
   ArrowUpRight,
@@ -298,46 +291,18 @@ export default function TopicHeatmap({
                 </p>
               </div>
 
-              <div className="grid gap-4 md:grid-cols-[220px_1fr] md:items-center">
-                <div className="mx-auto h-52 w-full max-w-[220px]">
-                  <ResponsiveContainer width="100%" height="100%">
-                    <PieChart>
-                      <Pie
-                        data={subjectMix}
-                        dataKey="value"
-                        nameKey="name"
-                        innerRadius={58}
-                        outerRadius={88}
-                        paddingAngle={1}
-                        strokeWidth={0}
-                        onClick={(entry) => {
-                          const name = String(entry?.name || "");
-                          if (name) handleSelectSubject(name);
-                        }}
-                      >
-                        {subjectMix.map((subject, index) => (
-                          <Cell
-                            key={subject.name}
-                            fill={subjectMixColors[index % subjectMixColors.length]}
-                            className="cursor-pointer"
-                          />
-                        ))}
-                      </Pie>
-                      <Tooltip
-                        formatter={(value, _name, item) => {
-                          const payload = item?.payload as (SubjectItem & { percent?: number }) | undefined;
-                          const displayValue =
-                            typeof value === "number" || typeof value === "string" ? value : 0;
-                          return [
-                            `${displayValue} Qs · ${payload?.percent ?? 0}%`,
-                            payload?.name || "Subject",
-                          ];
-                        }}
-                      />
-                    </PieChart>
-                  </ResponsiveContainer>
+              <div className="space-y-4">
+                {/* Stacked share bar: plain DOM so it renders without measuring (the old pie could draw blank). */}
+                <div className="flex h-4 w-full overflow-hidden rounded-full bg-slate-200" role="img"
+                  aria-label={subjectMix.map((x) => `${x.name} ${x.percent}%`).join(", ")}>
+                  {subjectMix.map((subject, index) => (
+                    <button key={subject.name} type="button" tabIndex={-1} aria-hidden="true"
+                      title={`${subject.name}: ${subject.value} Qs · ${subject.percent}%`}
+                      onClick={() => handleSelectSubject(subject.name)}
+                      className="h-full cursor-pointer border-r border-white/60 transition-opacity last:border-r-0 hover:opacity-80"
+                      style={{ width: `${subject.percent}%`, backgroundColor: subjectMixColors[index % subjectMixColors.length] }} />
+                  ))}
                 </div>
-
                 <div className="grid grid-cols-2 gap-x-4 gap-y-2 sm:grid-cols-3 lg:grid-cols-5">
                   {subjectMix.map((subject, index) => (
                     <button

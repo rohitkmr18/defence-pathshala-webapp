@@ -17,7 +17,7 @@ Decisions already made: **Drill / Decode** naming; DP mocks are a link-out from 
 | N3 | **Sidebar top is crowded:** exam mode (CDS·CAPF / NDA / AFCAT) and paper (GS / Maths / English) take the first 150 px before any destination. The brand reads "PYQ Intelligence", not Defence Pathshala. |
 | N4 | **Missing destinations:** Mistakes Vault and Learn are not in the sidebar; Mistakes is reachable only from the dashboard. |
 | N5 | Profile shows the email handle ("rohiitk18") and two buttons (Edit target exams, Sign out) permanently; a compact account menu is the norm. |
-| N6 | `/onboarding` for a completed learner redirected to `/afcat/dashboard` after an AFCAT page was visited: the remembered mode leaks into routing. Completed learners should land on `/dashboard`. |
+| N6 | ~~`/onboarding` lands on `/afcat/dashboard` after an AFCAT visit.~~ Checked: intended. The server sends completed learners to `/dashboard`, and the remembered AFCAT mode keeps "Home" inside AFCAT. No change. |
 | N7 | Mobile: hamburger only (bottom bar removed in #249). The drawer copies the desktop sidebar, including both switchers; there is no quick access to Continue or Decode. |
 
 ### 1.2 Dashboard (Command Centre)
@@ -118,8 +118,9 @@ Ordered for maximum visible impact per step; each PR is independently shippable,
 - **Guards kept:** live-paper scope test, analytics events (extend `trackLearningEvent`), existing Playwright suites plus one spec per new view.
 - **Verification per PR:** tsc, eslint (changed files), unit tests for new data helpers, Playwright at 390 and 1440 px on the synthetic fixture, a signed-in check on the Vercel preview, then merge on green CI.
 
-### Open questions (answer before step 2)
+### Decisions (5 Dec 2026)
 
-1. Display name: should the dashboard use a name from the profile (with an edit field in the account menu) rather than the email handle?
-2. Empty sessions: auto-archive sessions with no answers after 7 days, or only add a Discard button?
-3. Bottom bar on mobile: OK to bring back a 4-item bar (Home · Decode · Drill · Mocks) that PR #249 removed?
+1. **Name:** the dashboard and account menu use the profile name; it is editable in "Profile & targets".
+2. **Empty sessions:** sessions with no answers are hidden from the dashboard list after 24 hours, and every listed session gets a Discard action. No schema change.
+3. **Mobile bottom bar:** back, with 4 items: Home · Decode · Drill · Mocks.
+4. **Data fix pending approval:** 2 CAPF-AC questions (2025–26) are tagged "Science" instead of "Science & Technology".

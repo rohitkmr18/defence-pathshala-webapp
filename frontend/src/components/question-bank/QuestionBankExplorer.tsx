@@ -40,10 +40,11 @@ export default function QuestionBankExplorer({ meta }: Props) {
   const context = useMemo(() => parseFiltersFromSearchParams(searchParams), [searchParams]);
   const paperParam = searchParams.get("paper");
   const paper = parseSeparatePaperTab(paperParam);
-  // On a separate paper tab (CDS Maths / English, NDA Maths / GAT) the exam is implied rather than chosen.
+  // Decode never opens empty: with no exam in the URL it shows every paper of the current mode
+  // (on a separate paper tab the exam is implied anyway).
   const selectedExams = useMemo(
-    () => (paper && context.exams.length === 0 ? meta.exams.map((e) => e.value) : context.exams),
-    [paper, context.exams, meta.exams],
+    () => (context.exams.length === 0 ? meta.exams.map((e) => e.value) : context.exams),
+    [context.exams, meta.exams],
   );
   const selectedYears = context.years;
   const selectedCycles = context.cycles;

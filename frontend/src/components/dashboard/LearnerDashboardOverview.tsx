@@ -117,14 +117,16 @@ export default function LearnerDashboardOverview({
 
   return (
     <div className="space-y-6">
-      <section className="relative overflow-hidden rounded-3xl border border-slate-200 bg-gradient-to-br from-slate-950 via-slate-900 to-blue-950 p-6 text-white shadow-lg sm:p-8">
+      <section className="relative isolate overflow-hidden rounded-3xl border border-white/5 bg-ink p-6 text-white shadow-lg sm:p-8">
+        <div aria-hidden className="dp-blueprint dp-fade-mask absolute inset-0 -z-10" />
+        <div aria-hidden className="absolute -right-24 -top-24 -z-10 h-72 w-72 rounded-full bg-blue-600/20 blur-[90px]" />
         <div className="relative z-10">
           <div className="flex flex-wrap items-center justify-between gap-3">
-            <p className="text-xs font-bold uppercase tracking-[0.16em] text-blue-200">
-              Your preparation, your path
+            <p className="font-mono text-[11px] font-semibold uppercase tracking-[0.22em] text-brass-soft">
+              {"// Command Centre"}
             </p>
-            <span className="rounded-full border border-white/15 bg-white/10 px-3 py-1 text-xs font-semibold text-slate-200">
-              {paperTab ? `${examLabel} · ${paperLabel}` : `${targetExams.length ? targetExams.join(" + ") : "Set your target exam"} · ${paperLabel}`}
+            <span className="rounded-full border border-brass/30 bg-brass/10 px-3 py-1 text-xs font-semibold text-brass-soft">
+              {paperTab ? `Viewing ${examLabel} · ${paperLabel}` : `Target: ${targetExams.length ? targetExams.join(" + ") : "set your exam"} · ${paperLabel}`}
             </span>
           </div>
 
@@ -137,7 +139,7 @@ export default function LearnerDashboardOverview({
               : "Every question is a step towards your uniform. Let’s begin."}
           </p>
           <div className="mt-6 border-t border-white/15 pt-5">
-            <p className="text-xs font-bold uppercase tracking-[0.16em] text-blue-200">Next Best Move</p>
+            <p className="font-mono text-[11px] font-semibold uppercase tracking-[0.22em] text-brass-soft">Next best move</p>
             <h2 className="mt-2 max-w-3xl break-words text-2xl font-black tracking-tight line-clamp-2 sm:text-3xl">
               {data.nextBestMove.title}
             </h2>
@@ -187,23 +189,23 @@ export default function LearnerDashboardOverview({
             </h2>
           </div>
           <span className="hidden text-xs font-medium text-slate-500 sm:block">
-            Canonical saved attempts
+            From your saved answers
           </span>
         </div>
 
         <div className="grid grid-cols-2 gap-3 lg:grid-cols-4">
           <MetricCard
             icon={<CheckCircle2 className="h-4 w-4" />}
-            label="Attempts"
+            label="Answers saved"
             value={String(data.overview.attempts)}
-            detail="All saved answers"
+            detail={`${data.overview.uniqueQuestionsSolved} unique PYQs`}
             tone="blue"
           />
           <MetricCard
             icon={<Award className="h-4 w-4" />}
-            label="Score so far"
+            label="Net score"
             value={`${data.overview.scorePercent}%`}
-            detail="Net marks after negative marking"
+            detail="Of maximum marks, after negatives"
             tone="indigo"
             progress={Math.max(0, Math.min(100, data.overview.scorePercent))}
           />

@@ -1,5 +1,4 @@
 import Link from "next/link";
-import PublicNavbar from "@/components/public/PublicNavbar";
 import { pageMetadata, SITE_URL } from "@/lib/seo-metadata";
 import { serializeJsonLd } from "@/lib/seo-schema";
 import { ENGLISH_SAMPLES, GK_SAMPLES, type SampleQuestion } from "@/lib/mock/sample-questions";
@@ -75,7 +74,7 @@ export default function CdsSampleQuestionsPage() {
   return (
     <>
       <script type="application/ld+json" dangerouslySetInnerHTML={{ __html: serializeJsonLd(jsonLd) }} />
-      <PublicNavbar />
+      
       <main className="min-h-screen bg-slate-50 text-slate-900">
         <section className="bg-slate-950 px-4 py-12 text-white sm:px-6 sm:py-16">
           <div className="mx-auto max-w-5xl">

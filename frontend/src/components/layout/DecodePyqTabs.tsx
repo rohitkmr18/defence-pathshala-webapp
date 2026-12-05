@@ -6,8 +6,8 @@ import { usePathname, useSearchParams } from "next/navigation";
 
 /** The two views of the single "Decode PYQs" page. */
 export const DECODE_PYQ_TABS = [
-  { id: "practice", label: "Practice", href: "/dashboard/practice" },
-  { id: "explore", label: "Explore", href: "/dashboard/question-bank" },
+  { id: "practice", label: "Drill", href: "/dashboard/practice" },
+  { id: "explore", label: "Decode", href: "/dashboard/question-bank" },
 ] as const;
 
 /** Only these params describe the learner's exam/paper and survive a tab switch; filters differ per tab. */

@@ -1,5 +1,4 @@
 import Link from "next/link";
-import PublicNavbar from "@/components/public/PublicNavbar";
 import { pageMetadata } from "@/lib/seo-metadata";
 
 export const metadata = {
@@ -8,7 +7,7 @@ export const metadata = {
 };
 
 export default function MockTestsHub() {
-  return <><PublicNavbar /><main className="min-h-screen bg-slate-50 px-4 py-12 text-slate-900 sm:px-6"><div className="mx-auto max-w-5xl">
+  return <><main className="min-h-screen bg-slate-50 px-4 py-12 text-slate-900 sm:px-6"><div className="mx-auto max-w-5xl">
     <h1 className="text-4xl font-black tracking-tight sm:text-5xl">Free defence exam mock tests</h1>
     <p className="mt-4 max-w-2xl leading-7 text-slate-700">Choose your exam, explore currently published full-length mocks and use the post-test analysis to plan your revision.</p>
     <div className="mt-8 grid gap-4 sm:grid-cols-2">
