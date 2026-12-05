@@ -102,6 +102,20 @@ function UserMenu({ user }: { user: SupabaseUser }) {
   );
 }
 
+// ─── Login link (reads the query string, so it waits on its own) ─────────────
+
+function LoginLink() {
+  const pathname = usePathname();
+  const searchParams = useSearchParams();
+  const href = authUrl("/auth/login", `${pathname}${searchParams.size ? `?${searchParams}` : ""}`);
+  return (
+    <Link href={href} className="flex items-center gap-1.5 rounded-xl bg-brass px-3 py-1.5 text-xs font-bold text-ink transition hover:bg-brass-soft">
+      <LogIn className="h-3.5 w-3.5" />
+      Login
+    </Link>
+  );
+}
+
 // ─── Mobile bottom bar ───────────────────────────────────────────────────────
 
 const TABS = [
@@ -149,8 +163,6 @@ function DashboardShellContent({
   const [authLoading, setAuthLoading] = useState(true);
   const pathname = usePathname();
   const showMobileNav = showGlobalMobileNav(pathname);
-  const searchParams = useSearchParams();
-  const loginHref = authUrl("/auth/login", `${pathname}${searchParams.size ? `?${searchParams}` : ""}`);
 
   // Fetch auth state client-side
   useEffect(() => {
@@ -181,11 +193,13 @@ function DashboardShellContent({
   return (
     <div style={{ overflowX: "clip" }} className={`flex min-h-screen max-w-full bg-field ${showMobileNav ? "" : "dp-active-attempt"}`}>
       {/* ── Desktop sidebar ─────────────────────────────────────────────── */}
-      <DashboardSidebar
-        collapsed={collapsed}
-        setCollapsed={setCollapsed}
-        user={user}
-      />
+      <Suspense fallback={<div aria-hidden className={`hidden shrink-0 bg-ink lg:block ${collapsed ? "w-[72px]" : "w-64"}`} />}>
+        <DashboardSidebar
+          collapsed={collapsed}
+          setCollapsed={setCollapsed}
+          user={user}
+        />
+      </Suspense>
 
       {/* ── Mobile sidebar overlay ───────────────────────────────────────── */}
       {mobileOpen && (
@@ -201,12 +215,14 @@ function DashboardShellContent({
           mobileOpen ? "translate-x-0" : "-translate-x-full"
         }`}
       >
-        <DashboardSidebar
-          mobile
-          collapsed={false}
-          closeMobile={() => setMobileOpen(false)}
-          user={user}
-        />
+        <Suspense fallback={null}>
+          <DashboardSidebar
+            mobile
+            collapsed={false}
+            closeMobile={() => setMobileOpen(false)}
+            user={user}
+          />
+        </Suspense>
       </div>
 
       {/* ── Main content ─────────────────────────────────────────────────── */}
@@ -237,13 +253,7 @@ function DashboardShellContent({
             ) : user ? (
               <UserMenu user={user} />
             ) : (
-              <Link
-                href={loginHref}
-                className="flex items-center gap-1.5 rounded-xl bg-brass px-3 py-1.5 text-xs font-bold text-ink transition hover:bg-brass-soft"
-              >
-                <LogIn className="h-3.5 w-3.5" />
-                Login
-              </Link>
+<Suspense fallback={null}><LoginLink /></Suspense>
             )}
           </div>
         </header>
@@ -251,14 +261,17 @@ function DashboardShellContent({
         {/* Page content */}
         <div className="w-full">{children}</div>
       </main>
-      {showMobileNav && <MobileTabBar />}
+      {showMobileNav && <Suspense fallback={null}><MobileTabBar /></Suspense>}
       <LearnerModeKeeper />
     </div>
   );
 }
 
-export default function DashboardShell({ children, publicContent = false }: { children: React.ReactNode; publicContent?: boolean }) {
-  // Static public pages must expose their educational content before hydration.
-  // Private dashboard routes keep the existing empty fallback.
-  return <Suspense fallback={publicContent ? children : null}><DashboardShellContent>{children}</DashboardShellContent></Suspense>;
+/**
+ * The page renders once, in place: only the parts that read the query string (sidebar, login link,
+ * bottom bar) sit in their own Suspense boundaries. Wrapping the whole page in one boundary used to
+ * ship every public page twice in the HTML (fallback copy plus streamed copy).
+ */
+export default function DashboardShell({ children }: { children: React.ReactNode; publicContent?: boolean }) {
+  return <><DashboardShellContent>{children}</DashboardShellContent></>;
 }
