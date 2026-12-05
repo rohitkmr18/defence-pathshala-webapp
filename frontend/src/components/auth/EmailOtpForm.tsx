@@ -5,7 +5,7 @@ import Link from "next/link";
 import { useSearchParams } from "next/navigation";
 import { ArrowRight, Loader2 } from "lucide-react";
 import { createClient } from "@/lib/supabase/client";
-import { requestEmailCode, verifyEmailCode } from "@/lib/email-otp";
+import { requestEmailCode, suggestEmailCorrection, verifyEmailCode } from "@/lib/email-otp";
 
 import { authUrl } from "@/lib/auth-redirect";
 
@@ -18,6 +18,7 @@ export default function EmailOtpForm({ mode = "login" }: { mode?: "login" | "sig
   const [busy, setBusy] = useState(false);
   const [cooldown, setCooldown] = useState(0);
   const inFlight = useRef(false);
+  const emailSuggestion = sentEmail ? null : suggestEmailCorrection(email);
 
   useEffect(() => {
     if (cooldown <= 0) return;
@@ -123,6 +124,12 @@ export default function EmailOtpForm({ mode = "login" }: { mode?: "login" | "sig
           <label htmlFor="email" className="block text-sm font-semibold text-slate-700">Email address</label>
           <input id="email" name="email" type="email" required autoComplete="email" disabled={busy}
             value={email} onChange={(event) => setEmail(event.target.value)} className={inputClass} placeholder="you@example.com" />
+          {emailSuggestion && (
+            <p role="status" className="mt-2 text-xs text-amber-700">
+              Did you mean{" "}
+              <button type="button" onClick={() => setEmail(emailSuggestion)} className="font-semibold underline">{emailSuggestion}</button>?
+            </p>
+          )}
           <p className="mt-2 text-xs text-slate-500">We&apos;ll email you a sign-in code. No password needed.</p>
         </div>
       )}
