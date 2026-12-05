@@ -1,6 +1,6 @@
 /** Papers served by the generic DP mock engine. Adding a paper here is the only switch the
  *  routes and catalogue need; marking, duration and blueprint always come from mock_tests. */
-export const MOCK_PAPER_IDS = ["cds-gk", "cds-english"] as const;
+export const MOCK_PAPER_IDS = ["cds-gk", "cds-english", "capf-p1"] as const;
 export type MockPaperId = (typeof MOCK_PAPER_IDS)[number];
 export const DEFAULT_MOCK_PAPER: MockPaperId = "cds-gk";
 
@@ -27,11 +27,19 @@ export const MOCK_PAPER_COPY: Record<MockPaperId, {
     areas: "Accuracy across Vocabulary, Grammar, Reading and Sentence Organisation",
     signIn: "Create an account or sign in to start and resume your CDS English mock, save answers, and review your performance.",
   },
+  "capf-p1": {
+    label: "CAPF Paper I",
+    badge: "CAPF (AC) Paper I · Full-length mock",
+    headline: "Test your CAPF Paper I readiness.",
+    empty: "No CAPF Paper I mock is published yet.",
+    areas: "Accuracy across Science, History, Geography, Economy, Polity, Environment, Current Affairs and Mental Ability",
+    signIn: "Create an account or sign in to start and resume your CAPF Paper I mock, save answers, and review your performance.",
+  },
 };
 
 /** Paper label used by the shared PYQ analysis engine (mockReviewToPractice). */
 export const MOCK_PRACTICE_PAPER: Record<MockPaperId, string> = {
-  "cds-gk": "General Knowledge", "cds-english": "English",
+  "cds-gk": "General Knowledge", "cds-english": "English", "capf-p1": "General Ability and Intelligence",
 };
 
 /** Catalogue and player URLs. Session pages load by session id, so the paper segment is cosmetic

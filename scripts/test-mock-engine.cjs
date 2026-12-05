@@ -114,3 +114,25 @@ test('learner serializer rejects malformed passages', () => {
     assert.throws(() => S.sanitizeMockQuestion('q', 1, 'R', { text: 'x', passage }, ok), undefined, JSON.stringify(passage)?.slice(0, 40));
   }
 });
+
+test('CAPF marking: +2 and -2/3 stored as 6, 2 and divisor 3 gives 250 marks for 125 questions', () => {
+  const CAPF = { correctPoints: 6, wrongPoints: 2, pointsDivisor: 3 };
+  assert.equal(E.mockMarks(125, 0, CAPF), 250);
+  assert.equal(E.mockMarks(1, 0, CAPF), 2);
+  assert.equal(E.mockMarks(0, 1, CAPF), -0.67);
+  assert.equal(E.mockMarks(57, 29, CAPF), 94.67);
+  assert.equal(E.mockMarks(0, 125, CAPF), -83.33);
+});
+
+test('explanation sources are released as clean strings only', () => {
+  assert.deepEqual(plain(S.mockExplanationSources({ text: 't', sources: [' NCERT Class 11 ', 'PIB release', '', 5, null] })), ['NCERT Class 11', 'PIB release']);
+  assert.deepEqual(plain(S.mockExplanationSources({ text: 't' })), []);
+  assert.deepEqual(plain(S.mockExplanationSources({ sources: 'not an array' })), []);
+  assert.deepEqual(plain(S.mockExplanationSources(null)), []);
+  assert.deepEqual(plain(S.mockExplanationSources(['x'])), []);
+  assert.equal(S.mockExplanationSources({ sources: ['x'.repeat(400)] })[0].length, 300);
+  assert.equal(S.mockExplanationSources({ sources: ['a', 'b', 'c', 'd', 'e', 'f', 'g'] }).length, 6);
+  // The learner question payload never carries sources or the answer key.
+  const q = S.sanitizeMockQuestion('q', 1, 'R', { text: 'x', sources: ['leak'] }, ['a', 'b', 'c', 'd']);
+  assert.equal(JSON.stringify(q).includes('leak'), false);
+});

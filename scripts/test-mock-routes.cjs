@@ -75,7 +75,7 @@ test('POST sessions: only engine papers can be started and the paper id is retur
   const res = await route('sessions').POST(req({ testId: TID }));
   assert.deepEqual([res.status, res.body.paperId], [200, 'cds-english']);
   const inOp = db.calls[0].ops.find((o) => o[0] === 'in');
-  assert.equal(JSON.stringify(inOp), JSON.stringify(['in', 'paper_id', ['cds-gk', 'cds-english']]));
+  assert.equal(JSON.stringify(inOp), JSON.stringify(['in', 'paper_id', ['cds-gk', 'cds-english', 'capf-p1']]));
 });
 test('GET tests: 503 without leaking error details', async () => {
   fresh(); state.results.mock_tests = () => ({ data: null, error: new Error('secret db detail') });
