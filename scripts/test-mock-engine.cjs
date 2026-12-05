@@ -136,3 +136,15 @@ test('explanation sources are released as clean strings only', () => {
   const q = S.sanitizeMockQuestion('q', 1, 'R', { text: 'x', sources: ['leak'] }, ['a', 'b', 'c', 'd']);
   assert.equal(JSON.stringify(q).includes('leak'), false);
 });
+
+test('match-list stems split into two lists; other stems stay plain text', () => {
+  const M = load('frontend/src/lib/mock/match-list.ts');
+  const stem = 'Match List-I with List-II and select the correct answer using the code given below the Lists:\nList-I (Work): A. Baburnama (Tuzuk-i-Baburi); B. Humayun-nama; C. Akbarnama; D. Padshahnama\nList-II (Author): 1. Abul Fazl; 2. Abdul Hamid Lahori; 3. Babur; 4. Gulbadan Begum';
+  const r = plain(M.parseMatchStem(stem));
+  assert.equal(r.left.title, 'List-I (Work)');
+  assert.deepEqual(r.left.items.map((x) => x.label), ['A', 'B', 'C', 'D']);
+  assert.equal(r.left.items[0].text, 'Baburnama (Tuzuk-i-Baburi)');
+  assert.deepEqual(r.right.items.map((x) => x.label), ['1', '2', '3', '4']);
+  assert.equal(M.parseMatchStem('Which of the following is correct?\n1. A\n2. B'), null);
+  assert.equal(M.parseMatchStem('List-I: A. x; B. y\nList-II: 1. p; 2. q'), null);
+});

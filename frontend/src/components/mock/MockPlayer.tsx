@@ -311,7 +311,6 @@ export default function MockPlayer({ sessionId }: { sessionId: string }) {
                     <span>{markLabel}</span>
                   </div>
                   <p className="mb-2 flex flex-wrap items-center gap-2 text-[11px] font-semibold uppercase tracking-wider text-slate-400">
-                    <span className="rounded-full bg-blue-50 px-2 py-0.5 text-blue-700">{question.subject}</span>
                     <span>DP practice question</span>
                   </p>
                   <MockQuestion key={question.id} question={question} selected={current?.selected ?? null} disabled={!active || blocked}

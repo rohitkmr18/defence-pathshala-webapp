@@ -2,6 +2,23 @@
 
 import MathText from "@/components/common/MathText";
 import type { MockLearnerQuestion } from "@/lib/mock/serialize";
+import { parseMatchStem, type MatchList } from "@/lib/mock/match-list";
+
+function MatchColumn({ list }: { list: MatchList }) {
+  return (
+    <div className="min-w-0">
+      <h4 className="mb-2 text-xs font-bold uppercase tracking-wide text-slate-500">{list.title}</h4>
+      <ul className="space-y-2">
+        {list.items.map((it) => (
+          <li key={it.label} className="flex gap-2 text-[15px] leading-6 sm:text-base">
+            <span className="w-5 shrink-0 font-bold text-slate-500">{it.label}.</span>
+            <MathText text={it.text} className="min-w-0 break-words" />
+          </li>
+        ))}
+      </ul>
+    </div>
+  );
+}
 
 /** Renders a learner question. A shared reading passage (English RC) sits above the stem in a
  *  collapsible panel, open by default; statement-type items get a numbered, spaced list; stem text
@@ -16,6 +33,7 @@ export default function MockQuestion({
   correct?: string | null;
 }) {
   const review = correct !== undefined;
+  const match = parseMatchStem(question.stem.text);
   return (
     <fieldset className="min-w-0 rounded-2xl border border-slate-200 bg-white p-4 shadow-sm sm:p-6">
       <legend className="sr-only">Question {question.number}</legend>
@@ -30,7 +48,17 @@ export default function MockQuestion({
         </details>
       )}
       <div className="mb-4 space-y-3 text-base leading-7 text-slate-900 sm:text-lg sm:leading-8">
-        <MathText text={question.stem.text} className="block whitespace-pre-line break-words" />
+        {match ? (
+          <>
+            <MathText text={match.intro} className="block whitespace-pre-line break-words" />
+            <div className="grid grid-cols-2 gap-4 rounded-xl bg-slate-50 p-3 sm:gap-8 sm:p-4" aria-label="Lists to match">
+              <MatchColumn list={match.left} />
+              <MatchColumn list={match.right} />
+            </div>
+          </>
+        ) : (
+          <MathText text={question.stem.text} className="block whitespace-pre-line break-words" />
+        )}
         {question.stem.statements && (
           <ol className="space-y-2 rounded-xl bg-slate-50 p-3 sm:p-4" aria-label="Statements">
             {question.stem.statements.map((s, i) => (
