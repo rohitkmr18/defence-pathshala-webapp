@@ -1,6 +1,7 @@
 "use client";
 
 import { useEffect, useState } from "react";
+import { createPortal } from "react-dom";
 import { useRouter } from "next/navigation";
 import { Target, X, Check, Loader2, Sparkles } from "lucide-react";
 import { getProfile, updateProfile } from "@/lib/profile";
@@ -143,8 +144,11 @@ function TargetEditor({
     }
   };
 
-  return (
-    <div className="fixed inset-0 z-50 flex items-center justify-center p-4 sm:p-6 overflow-y-auto">
+  // Portal to <body>: the sidebar drawer (transform) and mobile top bar (backdrop blur) would otherwise
+  // trap this fixed overlay inside themselves and let page cards paint over it.
+  if (typeof document === "undefined") return null;
+  return createPortal(
+    <div role="dialog" aria-modal="true" aria-label="Profile and targets" className="fixed inset-0 z-[100] flex items-center justify-center overflow-y-auto p-4 sm:p-6">
       {/* Backdrop */}
       <div
         className="fixed inset-0 bg-slate-900/60 backdrop-blur-xs transition-opacity animate-in fade-in"
@@ -314,7 +318,8 @@ function TargetEditor({
           </button>
         </div>
       </div>
-    </div>
+    </div>,
+    document.body,
   );
 }
 

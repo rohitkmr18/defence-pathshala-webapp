@@ -123,4 +123,5 @@ Ordered for maximum visible impact per step; each PR is independently shippable,
 1. **Name:** the dashboard and account menu use the profile name; it is editable in "Profile & targets".
 2. **Empty sessions:** sessions with no answers are hidden from the dashboard list after 24 hours, and every listed session gets a Discard action. No schema change.
 3. **Mobile bottom bar:** back, with 4 items: Home · Decode · Drill · Mocks.
-4. **Data fix pending approval:** 2 CAPF-AC questions (2025–26) are tagged "Science" instead of "Science & Technology".
+4. **Data fix (done 5 Dec 2026):** the 2 CAPF-AC questions tagged "Science" (CAPF_2025_P1_098, CAPF_2026_P1_103) now read "Science & Technology" in `questions.subject`.
+5. **Previews use the staging Supabase project**, so a signed-in preview shows a staging account, not production history. The dashboard reads the same `user_attempts` and `practice_sessions` rows as before; nothing is migrated or deleted.
