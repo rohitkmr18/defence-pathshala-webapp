@@ -1,8 +1,9 @@
 import { Suspense } from "react";
+import DecodePyqTabs from "@/components/layout/DecodePyqTabs";
 import PracticePageClient from "./components/PracticePageClient";
 
 export const metadata = {
-  title: "Targeted Practice – Defence Pathshala",
+  title: "Decode PYQs: Practice – Defence Pathshala",
   description:
     "Create custom PYQ sessions filtered by exam, year, subject and topic. Practice the way the exam demands.",
 };
@@ -11,6 +12,7 @@ export default function PracticePage() {
   return (
     <main className="min-h-screen bg-[#F8FAFC] px-4 py-6 text-slate-900 sm:px-6 sm:py-8 lg:px-10">
       <div className="mx-auto max-w-7xl">
+        <DecodePyqTabs />
         <Suspense
           fallback={
             <div className="h-96 rounded-3xl border border-slate-200 bg-white p-8 animate-pulse flex items-center justify-center">

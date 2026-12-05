@@ -3,10 +3,7 @@
 import { Suspense, useEffect, useState } from "react";
 import { usePathname, useRouter, useSearchParams } from "next/navigation";
 import { authUrl } from "@/lib/auth-redirect";
-import MobileLearningNavigation from "./MobileLearningNavigation";
-import ExamModeSwitcher from "./ExamModeSwitcher";
 import LearnerModeKeeper from "./LearnerModeKeeper";
-import { useActivePaper, withPaper } from "@/lib/learner-mode";
 import { showGlobalMobileNav } from "@/lib/learning-navigation";
 import Link from "next/link";
 import { createClient } from "@/lib/supabase/client";
@@ -118,7 +115,6 @@ function DashboardShellContent({
   const showMobileNav = showGlobalMobileNav(pathname);
   const searchParams = useSearchParams();
   const loginHref = authUrl("/auth/login", `${pathname}${searchParams.size ? `?${searchParams}` : ""}`);
-  const activePaper = useActivePaper();
 
   // Fetch auth state client-side
   useEffect(() => {
@@ -178,7 +174,7 @@ function DashboardShellContent({
       </div>
 
       {/* ── Main content ─────────────────────────────────────────────────── */}
-      <main className={`flex-1 min-w-0 overflow-x-hidden lg:pb-0 ${showMobileNav ? "pb-[calc(5rem+env(safe-area-inset-bottom))]" : "pb-[env(safe-area-inset-bottom)]"}`}>
+      <main className="flex-1 min-w-0 overflow-x-hidden pb-[env(safe-area-inset-bottom)] lg:pb-0">
         {/* Mobile top bar */}
         <header className="sticky top-0 z-30 border-b border-slate-200 bg-white/90 backdrop-blur-nav lg:hidden">
           <div className="flex items-center justify-between px-4 py-3">
@@ -192,7 +188,7 @@ function DashboardShellContent({
             </button>
 
             {/* Brand */}
-            <Link href={withPaper("/dashboard", activePaper)} className="flex items-center gap-2">
+            <Link href="/" className="flex items-center gap-2" aria-label="Defence Pathshala home">
               <DPLogo className="h-8 w-auto" />
               <span className="text-sm font-bold text-slate-900">
                 Defence Pathshala
@@ -214,13 +210,11 @@ function DashboardShellContent({
               </Link>
             )}
           </div>
-          <div className="border-t border-slate-100 px-4 py-2 sm:hidden"><ExamModeSwitcher compact /></div>
         </header>
 
         {/* Page content */}
         <div className="w-full">{children}</div>
       </main>
-      <MobileLearningNavigation pathname={pathname} paper={activePaper} />
       <LearnerModeKeeper />
     </div>
   );
