@@ -90,7 +90,7 @@ test('guest selecting a full paper uses the selected exam/year/cycle in login in
   const Page = load('frontend/src/app/dashboard/practice/components/PracticePageClient.tsx').default;
   function render() { h.begin(); return Page(); }
   let tree = render();
-  const modeButton = elements(tree, n => n.type === 'button').find(n => elements(n, x => x.type === 'span' && x.props.children === 'Full Paper Mock').length);
+  const modeButton = elements(tree, n => n.type === 'button').find(n => elements(n, x => x.type === 'span' && x.props.children === 'Full paper').length);
   modeButton.props.onClick(); tree = render();
   const paper = { exam: 'CDS', year: 2024, cycle: 'II' };
   elements(tree, n => n.type === 'paper-hero')[0].props.onStart(paper);
@@ -121,7 +121,7 @@ function practiceWithFlag(flag, initialSearch = '') {
   const Page = load('frontend/src/app/dashboard/practice/components/PracticePageClient.tsx').default;
   const render = () => { h.begin(); return Page(); };
   let tree = render();
-  const modeButton = elements(tree, n => n.type === 'button').find(n => elements(n, x => x.type === 'span' && x.props.children === 'Full Paper Mock').length);
+  const modeButton = elements(tree, n => n.type === 'button').find(n => elements(n, x => x.type === 'span' && x.props.children === 'Full paper').length);
   modeButton.props.onClick(); tree = render();
   return { render, tree: () => tree, setTree: t => { tree = t; }, getSearch: () => search, restore: () => { global.window = oldWindow; } };
 }

@@ -281,44 +281,31 @@ export default function PracticePageClient() {
         </div>
       )}
 
-      {/* ── Mode Selection Header ─────────────────────────────────────────── */}
-      <div className="flex flex-col gap-3 sm:flex-row sm:items-center sm:justify-between border-b border-slate-200/80 pb-4">
-        <div>
-          <h2 className="text-xl font-black text-slate-900 tracking-tight sm:text-2xl">
-            Choose Your Practice Workflow
-          </h2>
-          <p className="text-xs text-slate-500 sm:text-sm">
-            Select between granular topic mastery and full-length official timed mocks.
-          </p>
-        </div>
-
-        {/* Clean Segmented Tab Switcher */}
-        <div className="flex w-full max-w-sm rounded-2xl border border-slate-200 bg-slate-100/90 p-1 shadow-2xs self-start sm:self-auto">
-          <button
-            type="button"
-            onClick={() => { preserveIntent(activeFilters, sessionStyle, "targeted"); }}
-            className={`flex flex-1 items-center justify-center gap-2 rounded-xl px-4 py-2 text-xs font-bold transition cursor-pointer ${
-              practiceMode === "targeted"
-                ? "bg-white text-blue-600 shadow-xs"
-                : "text-slate-600 hover:text-slate-900"
-            }`}
-          >
-            <Target className="h-4 w-4" />
-            <span>Targeted Practice</span>
-          </button>
-
-          <button
-            type="button"
-            onClick={() => { preserveIntent(activeFilters, sessionStyle, "full-paper"); }}
-            className={`flex flex-1 items-center justify-center gap-2 rounded-xl px-4 py-2 text-xs font-bold transition cursor-pointer ${
-              practiceMode === "full-paper"
-                ? "bg-white text-blue-600 shadow-xs"
-                : "text-slate-600 hover:text-slate-900"
-            }`}
-          >
-            <FileText className="h-4 w-4" />
-            <span>Full Paper Mock</span>
-          </button>
+      {/* ── Header: what Drill is + the two workflows ─────────────────────── */}
+      <div className="relative isolate overflow-hidden rounded-3xl bg-ink p-5 text-white shadow-xl shadow-slate-900/10 sm:p-7">
+        <div aria-hidden className="dp-blueprint dp-fade-mask absolute inset-0 -z-10" />
+        <div aria-hidden className="absolute -right-24 -top-24 -z-10 h-72 w-72 rounded-full bg-blue-600/25 blur-[100px]" />
+        <div className="flex flex-col gap-5 lg:flex-row lg:items-end lg:justify-between">
+          <div>
+            <p className="font-mono text-[11px] font-semibold uppercase tracking-[0.22em] text-brass-soft">{"// Drill"}</p>
+            <h2 className="mt-2 text-3xl font-black tracking-tight">Build your drill</h2>
+            <p className="mt-1.5 max-w-xl text-sm text-slate-300">
+              {practiceMode === "targeted"
+                ? "Pick a subject, narrow to topics if you like, choose how many and start. Counts update as you go."
+                : "Sit a complete past paper under exam timing, with negative marking and a full debrief."}
+            </p>
+          </div>
+          <div role="group" aria-label="Drill type" className="flex w-full rounded-2xl border border-white/10 bg-white/5 p-1 sm:max-w-sm">
+            {([["targeted", "Topic drill", Target], ["full-paper", "Full paper", FileText]] as const).map(([id, label, Icon]) => (
+              <button key={id} type="button" aria-pressed={practiceMode === id}
+                onClick={() => { preserveIntent(activeFilters, sessionStyle, id); }}
+                className={`flex flex-1 items-center justify-center gap-2 rounded-xl px-4 py-2.5 text-sm font-bold transition cursor-pointer ${
+                  practiceMode === id ? "bg-brass text-ink shadow" : "text-slate-300 hover:text-white"}`}>
+                <Icon className="h-4 w-4" />
+                <span>{label}</span>
+              </button>
+            ))}
+          </div>
         </div>
       </div>
 
@@ -337,7 +324,7 @@ export default function PracticePageClient() {
       {practiceMode === "targeted" && (
         <div className="space-y-6">
           {/* Main Progressive Filter Card */}
-          <div className="rounded-3xl border border-slate-200 bg-white p-5 shadow-sm sm:p-7">
+          <div className="rounded-3xl border border-slate-200/80 bg-white p-5 shadow-[0_10px_30px_rgba(15,23,42,0.05)] sm:p-7">
             <PracticeFilters
               key={paperTabParam ?? "gs"}
               paper={paperTabParam}
@@ -346,88 +333,61 @@ export default function PracticePageClient() {
             />
           </div>
 
-          {/* Sticky / Prominent Action & Launch Bar */}
-          <div className="sticky bottom-[calc(5rem+env(safe-area-inset-bottom))] lg:bottom-4 z-20 rounded-3xl border border-slate-200/90 bg-white/95 p-4 shadow-xl backdrop-blur-md sm:p-5">
-            <div className="flex flex-col gap-4 sm:flex-row sm:items-center sm:justify-between">
-              {/* Left: Summary + Live count badge */}
-              <div className="space-y-1">
-                <div className="flex items-center gap-2">
-                  <span className="flex h-2 w-2 rounded-full bg-emerald-500 animate-pulse" />
-                  <p className="text-xs font-bold uppercase tracking-wider text-slate-500">
-                    Ready to practice
-                  </p>
-                  <span className="text-slate-300">·</span>
-                  <span className="text-xs font-semibold text-slate-700 truncate max-w-[280px] sm:max-w-md">
-                    {filterSummary}
-                  </span>
-                </div>
-
-                <div className="flex items-center gap-3">
-                  <div className="flex items-center gap-1.5">
-                    {countLoading ? (
-                      <Loader2 className="h-4 w-4 animate-spin text-blue-600" />
-                    ) : (
-                      <span className="text-2xl font-black text-slate-900">
-                        {questionCount ?? 0}
-                      </span>
-                    )}
-                    <span className="text-xs font-semibold text-slate-500">
-                      Questions Matching Filters
+          {/* How to drill: two clear modes */}
+          <div role="radiogroup" aria-label="How to drill" className="grid gap-3 sm:grid-cols-2">
+            {([
+              ["instant", "Learn", "Answer, then see the right option and the explanation straight away. Best for new topics."],
+              ["attempt", "Exam", "Timed, no hints, UPSC negative marking. Results and analysis at the end."],
+            ] as const).map(([id, title, copy]) => {
+              const on = sessionStyle === id;
+              return (
+                <button key={id} type="button" role="radio" aria-checked={on} onClick={() => { preserveIntent(activeFilters, id); }}
+                  className={`rounded-2xl border p-4 text-left transition cursor-pointer ${on ? "border-ink bg-white shadow-md ring-1 ring-ink" : "border-slate-200 bg-white/70 hover:border-slate-300 hover:bg-white"}`}>
+                  <span className="flex items-center gap-2">
+                    <span aria-hidden className={`flex h-4 w-4 items-center justify-center rounded-full border-2 ${on ? "border-ink" : "border-slate-300"}`}>
+                      {on && <span className="h-2 w-2 rounded-full bg-ink" />}
                     </span>
-                  </div>
+                    <span className="text-sm font-black text-slate-900">{title}</span>
+                  </span>
+                  <span className="mt-1.5 block text-xs leading-relaxed text-slate-600">{copy}</span>
+                </button>
+              );
+            })}
+          </div>
+
+          {/* Sticky start bar: how many, and go */}
+          <div className="sticky bottom-[calc(5rem+env(safe-area-inset-bottom))] lg:bottom-4 z-20 rounded-3xl border border-white/10 bg-ink/95 p-4 text-white shadow-2xl shadow-slate-900/25 backdrop-blur-md sm:p-5">
+            <div className="flex flex-col gap-4 sm:flex-row sm:items-center sm:justify-between">
+              <div className="min-w-0">
+                <div className="flex items-baseline gap-2">
+                  {countLoading ? (
+                    <Loader2 className="h-5 w-5 animate-spin text-brass" />
+                  ) : (
+                    <span className="text-3xl font-black tracking-tight">{(questionCount ?? 0).toLocaleString("en-IN")}</span>
+                  )}
+                  <span className="text-sm font-semibold text-slate-300">questions match</span>
                 </div>
+                <p className="mt-0.5 truncate text-xs text-slate-400">{filterSummary}</p>
               </div>
 
-              {/* Right: Practice Mode Toggle + Primary CTA */}
               <div className="flex flex-wrap items-center gap-3">
-                {/* Questions per session */}
-                <div role="group" aria-label="Questions per session" className="inline-flex rounded-xl border border-slate-200 bg-slate-100 p-0.5 text-xs font-semibold">
+                <div role="group" aria-label="Questions per drill" className="inline-flex rounded-xl border border-white/10 bg-white/5 p-1 text-xs font-semibold">
                   {[10, 25, 50, 100].map((n) => (
                     <button key={n} type="button" aria-pressed={setSize === n} onClick={() => setSetSize(n)}
-                      className={`rounded-lg px-2.5 py-1.5 transition cursor-pointer ${setSize === n ? "bg-white font-bold text-slate-900 shadow-2xs" : "text-slate-600 hover:text-slate-900"}`}>
+                      className={`min-w-10 rounded-lg px-2.5 py-1.5 transition cursor-pointer ${setSize === n ? "bg-white font-bold text-ink" : "text-slate-300 hover:text-white"}`}>
                       {n}
                     </button>
                   ))}
                 </div>
-
-                {/* Session style segmented toggle */}
-                <div className="inline-flex rounded-xl border border-slate-200 bg-slate-100 p-0.5 text-xs font-semibold">
-                  <button
-                    type="button"
-                    onClick={() => { preserveIntent(activeFilters, "instant"); }}
-                    className={`rounded-lg px-3 py-1.5 transition cursor-pointer ${
-                      sessionStyle === "instant"
-                        ? "bg-white font-bold text-slate-900 shadow-2xs"
-                        : "text-slate-600 hover:text-slate-900"
-                    }`}
-                  >
-                    Learn · instant feedback
-                  </button>
-                  <button
-                    type="button"
-                    onClick={() => { preserveIntent(activeFilters, "attempt"); }}
-                    className={`rounded-lg px-3 py-1.5 transition cursor-pointer ${
-                      sessionStyle === "attempt"
-                        ? "bg-white font-bold text-slate-900 shadow-2xs"
-                        : "text-slate-600 hover:text-slate-900"
-                    }`}
-                  >
-                    Exam · timed
-                  </button>
-                </div>
-
-                {/* Single Primary CTA */}
                 <button
                   type="button"
                   onClick={handleStartPractice}
                   disabled={isCtaDisabled}
-                  className={`inline-flex items-center justify-center gap-2 rounded-2xl px-6 py-3.5 text-sm font-bold text-white shadow-md transition cursor-pointer ${
-                    isCtaDisabled
-                      ? "cursor-not-allowed bg-slate-300 shadow-none"
-                      : "bg-blue-600 hover:bg-blue-500 active:scale-[0.98] shadow-blue-600/20"
+                  className={`inline-flex min-h-12 flex-1 items-center justify-center gap-2 rounded-2xl px-6 py-3 text-sm font-black transition cursor-pointer sm:flex-none ${
+                    isCtaDisabled ? "cursor-not-allowed bg-white/10 text-slate-400" : "bg-brass text-ink hover:bg-brass-soft active:scale-[0.98]"
                   }`}
                 >
-                  <span>{sessionSize > 0 ? `Start ${sessionSize}-question drill` : "Start drill"}</span>
+                  <span>{sessionSize > 0 ? `Start ${sessionSize}-question ${sessionStyle === "attempt" ? "exam" : "drill"}` : "Start drill"}</span>
                   <ArrowRight className="h-4 w-4" />
                 </button>
               </div>
@@ -435,20 +395,16 @@ export default function PracticePageClient() {
           </div>
 
           {/* Collapsible Question Distribution Chart */}
-          <div className="rounded-3xl border border-slate-200/90 bg-white">
+          <div className="rounded-3xl border border-slate-200/80 bg-white">
             <button
               type="button"
+              aria-expanded={showDistribution}
               onClick={() => setShowDistribution((prev) => !prev)}
               className="flex w-full items-center justify-between p-5 text-left transition hover:bg-slate-50/60 rounded-3xl cursor-pointer"
             >
               <div className="flex items-center gap-2.5">
-                <BarChart3 className="h-4 w-4 text-blue-600" />
-                <span className="text-sm font-bold text-slate-800">
-                  Historical PYQ Distribution & Year Breakdown
-                </span>
-                <span className="text-xs text-slate-400">
-                  (Explore year-wise recurrence trends)
-                </span>
+                <BarChart3 className="h-4 w-4 text-amber-700" />
+                <span className="text-sm font-bold text-slate-800">How these questions spread across years</span>
               </div>
               <span className="text-slate-400">
                 {showDistribution ? <ChevronUp className="h-4 w-4" /> : <ChevronDown className="h-4 w-4" />}
