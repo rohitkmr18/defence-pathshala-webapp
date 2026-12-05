@@ -64,4 +64,5 @@ node_modules
 
 # Browser acceptance artifacts
 /test-results/
+/frontend/test-results/
 /frontend/playwright-report/
