@@ -93,7 +93,7 @@ Opens already filtered to the sidebar exam and paper, all years.
 3. **Subject cards** keep the yield tiers, with a mini sparkline across years and your accuracy ring; card action: Drill subject, Expand topics.
 4. **Paper anatomy** (replaces the blank pie and the long bars): one compact panel with difficulty split, question formats (statement / match / sequence) and cognitive depth as stacked bars. Each format row has a **"Drill this format"** action and one distinct tip.
 5. Filters live in a slim sticky bar: years (range slider), cycle, subject multi-select, search. Active filters show as removable chips.
-6. Copy fix (E6): "Difficulty is tagged by Defence Pathshala from solution steps and option design" (or the true method), never UPSC success rates.
+6. Copy fix (E6): "Difficulty: DP ESAC model (knowledge, source, preparation access, cognitive load)", never UPSC success rates.
 
 ### 2.4 Drill view (Practice v2)
 
@@ -151,9 +151,11 @@ How each phase is done and checked:
 
 Credit-saving approach: Phase 0 first (biggest user impact for the least work), then 1-2 in one PR, then 3, then 4-5. Screenshots taken only at the end of each phase, at two widths.
 
-### Decisions needed from you
+### Decisions (5 Dec 2026)
 
-1. **Names:** keep "Practice / Explore", or rename to **"Drill / Decode"** (matches the landing's loop)?
-2. **Full papers:** keep DP mocks inside Decode PYQs as a link-out only (recommended), or keep the tab?
-3. **Signed-out access to Decode:** fully open (recommended for SEO and conversion) or partly gated?
-4. **Difficulty method:** how is difficulty actually tagged today, so the copy states it truthfully?
+1. Names: **Drill / Decode**.
+2. DP mocks: link-out from Decode PYQs to the single `/mock-tests` hub.
+3. Decode is **fully open** to signed-out visitors.
+4. Difficulty: DP's **ESAC model** (expected knowledge, source accessibility, accessibility in preparation, cognitive complexity; Easy ≤ 20, Moderate ≤ 50, Hard above). Copy states this, never UPSC success rates.
+
+This spec is step 3 of `docs/premium-webapp-master-plan.md`.
