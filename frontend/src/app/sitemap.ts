@@ -16,6 +16,7 @@ export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
     { url: `${base}/afcat`, changeFrequency: "weekly", priority: 0.9 },
     { url: `${base}/mock-tests`, changeFrequency: "weekly", priority: 0.8 },
     { url: `${base}/mock-tests/cds`, changeFrequency: "weekly", priority: 0.9 },
+    { url: `${base}/mock-tests/cds/sample-questions`, changeFrequency: "monthly", priority: 0.8 },
     { url: `${base}/mock/cds-gk`, changeFrequency: "weekly", priority: 0.8 },
     { url: `${base}/mock/cds-english`, changeFrequency: "weekly", priority: 0.8 },
     { url: `${base}/current-affairs`, changeFrequency: "daily", priority: 0.9 },

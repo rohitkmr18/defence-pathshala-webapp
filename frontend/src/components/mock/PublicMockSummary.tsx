@@ -53,6 +53,7 @@ export default async function PublicMockSummary({ paper }: { paper: CdsPaper }) 
         </p>
         <div className="mt-4 flex flex-wrap gap-4 text-sm font-semibold">
           <Link href="/mock-tests/cds" className="text-blue-700 underline">All CDS mock tests</Link>
+          <Link href="/mock-tests/cds/sample-questions" className="text-blue-700 underline">CDS sample questions with answers</Link>
           <Link href="/pyqs/cds" className="text-blue-700 underline">CDS previous year questions</Link>
           <Link href="/exams/cds" className="text-blue-700 underline">CDS exam guide</Link>
           <Link href={mockCatalogueHref(paper === "cds-gk" ? "cds-english" : "cds-gk")} className="text-blue-700 underline">

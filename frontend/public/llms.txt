@@ -21,6 +21,7 @@ Answers and explanations on Defence Pathshala are prepared and checked by the De
 
 - [All defence mock tests](https://www.defencepathshala.in/mock-tests): free full-length CDS and AFCAT mocks with post-test analysis
 - [CDS mock tests](https://www.defencepathshala.in/mock-tests/cds): free CDS GK and CDS English full mocks (120 questions, 2 hours, 100 marks, UPSC negative marking)
+- [CDS sample questions](https://www.defencepathshala.in/mock-tests/cds/sample-questions): 20 real CDS GK and English previous year questions with answers and explanations
 - [CDS GK mock test](https://www.defencepathshala.in/mock/cds-gk): original full-length CDS General Knowledge mock in the latest UPSC pattern
 - [CDS English mock test](https://www.defencepathshala.in/mock/cds-english): original full-length CDS English mock with passages, 2026 pattern
 - [AFCAT mock tests](https://www.defencepathshala.in/afcat): free full-length AFCAT mocks with analysis
