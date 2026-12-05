@@ -7,7 +7,7 @@ function items(body: string, labels: RegExp): MatchList["items"] | null {
   // Split only where a new "A." / "1." label starts, so ';' inside an item text is kept.
   const parts = body.split(/;\s*(?=[A-D1-6]\.\s)/).map((p) => p.trim()).filter(Boolean);
   const out = parts.map((p) => {
-    const m = /^([A-D1-6])\.\s+(.+)$/s.exec(p);
+    const m = /^([A-D1-6])\.\s+([\s\S]+)$/.exec(p);
     return m && labels.test(m[1]) ? { label: m[1], text: m[2].trim() } : null;
   });
   return out.length >= 2 && out.every((x) => x !== null) ? (out as MatchList["items"]) : null;
