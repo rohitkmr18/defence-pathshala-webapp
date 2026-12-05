@@ -66,62 +66,40 @@ test('question structure parsers handle real statement and matching punctuation 
 });
 
 test('contextual return keeps nested encodings intact and rejects unsafe or unrelated destinations', () => {
-  const { safeLearningReturn, MOBILE_LEARNING_NAV } = createLoader()('frontend/src/lib/learning-navigation.ts');
+  const { safeLearningReturn } = createLoader()('frontend/src/lib/learning-navigation.ts');
   const valid = '/dashboard/question-bank?topic=Rights%26Duties&subtopic=100%25';
   assert.equal(safeLearningReturn(valid), valid);
   assert.equal(safeLearningReturn('/dashboard/mistakes'), '/dashboard/mistakes');
   for (const value of ['https://evil.test', '//evil.test', '/%2f%2fevil.test', '/dashboard/%5cevil', '/auth/login', '/about', '/dashboard/practice/session?resume=true']) {
     assert.equal(safeLearningReturn(value, '/dashboard/practice?exam=CDS'), '/dashboard/practice?exam=CDS');
   }
-  assert.equal(MOBILE_LEARNING_NAV[0].href, '/dashboard');
 });
 
-test('mobile navigation is Home, Explore, Practice with exact destinations and route-only active states', () => {
-  const load = createLoader({ 'next/link': 'a' });
-  const { MOBILE_LEARNING_NAV, isMobileLearningNavActive, showGlobalMobileNav } = load('frontend/src/lib/learning-navigation.ts');
-  const Navigation = load('frontend/src/components/layout/MobileLearningNavigation.tsx').default;
-  assert.deepEqual(Array.from(MOBILE_LEARNING_NAV, item => [item.name, item.href]), [
-    ['Home', '/dashboard'], ['Explore', '/dashboard/question-bank'], ['Practice', '/dashboard/practice'],
+test('Decode PYQs has Practice first and Explore second, and attempt routes keep the attempt shell', () => {
+  const react = { Suspense: 'suspense' };
+  const load = createLoader({ react, 'next/link': 'a',
+    'next/navigation': { usePathname: () => '/dashboard/practice', useSearchParams: () => new URLSearchParams() } });
+  const { DECODE_PYQ_TABS, isDecodePyqPath } = load('frontend/src/components/layout/DecodePyqTabs.tsx');
+  const { showGlobalMobileNav } = load('frontend/src/lib/learning-navigation.ts');
+  assert.deepEqual(Array.from(DECODE_PYQ_TABS, tab => [tab.label, tab.href]), [
+    ['Practice', '/dashboard/practice'], ['Explore', '/dashboard/question-bank'],
   ]);
   for (const [path, expected] of [
-    ['/dashboard', ['Home']], ['/dashboard#performance-coach', ['Home']],
-    ['/dashboard/question-bank', ['Explore']], ['/dashboard/question-bank/topic', ['Explore']],
-    ['/dashboard/practice', ['Practice']], ['/dashboard/practice/configure', ['Practice']],
-    ['/dashboard/practice-other', []], ['/dashboard/other', []],
-  ]) {
-    assert.equal(showGlobalMobileNav(path), true);
-    const tree = Navigation({ pathname: path });
-    const links = elements(tree, n => n.type === 'a');
-    assert.equal(links.length, 3);
-    assert.deepEqual(links.filter(n => n.props['aria-current'] === 'page').map(n => n.props.children[1].props.children), expected);
-    assert.deepEqual(Array.from(MOBILE_LEARNING_NAV).filter(item => isMobileLearningNavActive(item.href, path)).map(item => item.name), expected);
-    for (const link of links) {
-      assert.match(link.props.className, /min-h-14/);
-      assert.equal(link.props.children[0].props['aria-hidden'], 'true');
-    }
-    assert.match(tree.props.className, /safe-area-inset-bottom/);
-    assert.match(tree.props.children.props.className, /grid-cols-3/);
-    for (const link of links) {
-      assert.equal(link.props.className.includes('bg-blue-100'), link.props['aria-current'] === 'page');
-      assert.equal(link.props.className.includes('text-blue-800'), link.props['aria-current'] === 'page');
-    }
-    assert.equal(links[0].props.href, '/dashboard');
-    assert.equal(links[0].props.onNavigate, undefined);
-  }
+    ['/dashboard/practice', true], ['/dashboard/practice/configure', true],
+    ['/dashboard/question-bank', true], ['/dashboard/question-bank/topic', true],
+    ['/dashboard', false], ['/dashboard/practice-other', false], ['/dashboard/other', false],
+  ]) assert.equal(isDecodePyqPath(path), expected, path);
+  for (const path of ['/dashboard', '/dashboard/question-bank', '/dashboard/practice']) assert.equal(showGlobalMobileNav(path), true);
   for (const path of ['/dashboard/practice/session', '/dashboard/practice/session/review',
-    '/dashboard/practice/full-paper', '/dashboard/practice/full-paper/review']) {
-    assert.equal(isMobileLearningNavActive('/dashboard/practice', path), true);
-    assert.equal(showGlobalMobileNav(path), false);
-    assert.equal(Navigation({ pathname: path }), null);
-  }
+    '/dashboard/practice/full-paper', '/dashboard/practice/full-paper/review']) assert.equal(showGlobalMobileNav(path), false);
 });
 
-test('shell reserves the global bar space only on normal pages, leaving attempt scrolling to the document', () => {
+test('shell has no bottom bar and leaves attempt scrolling to the document', () => {
   let path = '/dashboard';
   const react = { Suspense: 'suspense', useState: initial => [initial, () => {}], useEffect() {} };
   const load = createLoader({ react, 'next/link': 'a',
     'next/navigation': { usePathname: () => path, useSearchParams: () => new URLSearchParams() },
-    './MobileLearningNavigation': 'mobile-nav', './DashboardSidebar': 'sidebar', './ExamModeSwitcher': 'exam-switcher',
+    './DashboardSidebar': 'sidebar',
     '@/components/dashboard/EditTargetModal': 'edit-modal',
     './LearnerModeKeeper': 'mode-keeper',
     '@/lib/learner-mode': { useActivePaper: () => null, withPaper: href => href },
@@ -135,8 +113,9 @@ test('shell reserves the global bar space only on normal pages, leaving attempt 
     const attempt = current.endsWith('/session') || current.endsWith('/full-paper');
     assert.equal(tree.props.className.includes('dp-active-attempt'), attempt);
     const main = elements(tree, n => n.type === 'main')[0];
-    assert.equal(main.props.className.includes('5rem'), !attempt);
-    assert.equal(elements(tree, n => n.type === 'mobile-nav')[0].props.pathname, current);
+    assert.equal(main.props.className.includes('5rem'), false);
+    assert.equal(elements(tree, n => n.type === 'mobile-nav').length, 0);
+    assert.equal(elements(tree, n => n.type === 'exam-switcher').length, 0);
   }
 });
 

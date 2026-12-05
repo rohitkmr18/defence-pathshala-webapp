@@ -8,12 +8,13 @@ for (const width of [320, 390, 1440]) {
     const capf = page.getByRole('button', { name: 'CAPF AC', exact: true });
     await capf.focus(); await page.keyboard.press('Enter');
     await expect(capf).toHaveAttribute('aria-pressed', 'true');
-    await expect(page.getByRole('link', { name: 'Start CAPF AC Practice' })).toHaveAttribute('href', /exam=CAPF-AC/);
-    await expect(page.getByRole('region', { name: 'Exam preparation' }).getByRole('link', { name: 'Decode PYQs' })).toHaveAttribute('href', /exam=CAPF-AC/);
+    const heroRegion = page.getByRole('region', { name: 'Exam preparation' });
+    await expect(heroRegion.getByRole('link', { name: 'Decode PYQs' })).toHaveAttribute('href', /\/dashboard\/practice\?.*exam=CAPF-AC/);
+    await expect(heroRegion.getByRole('link', { name: 'DP Mock Tests' })).toHaveAttribute('href', '/mock-tests');
     await page.reload(); await expect(capf).toHaveAttribute('aria-pressed', 'true');
     await page.getByRole('button', { name: 'AFCAT', exact: true }).click();
-    await expect(page.getByRole('link', { name: /Explore AFCAT Mocks/ })).toHaveAttribute('href', '/afcat');
-    await expect(page.getByRole('region', { name: 'Exam preparation' }).getByRole('link')).toHaveCount(1);
+    await expect(page.getByRole('region', { name: 'Exam preparation' }).getByRole('link', { name: 'AFCAT Exam Guide' })).toHaveAttribute('href', '/exams/afcat');
+    await expect(page.getByRole('region', { name: 'Exam preparation' }).getByRole('link', { name: 'DP Mock Tests' })).toHaveAttribute('href', '/mock-tests');
     await page.goBack(); await expect(capf).toHaveAttribute('aria-pressed', 'true');
     await page.getByRole('button', { name: 'CDS', exact: true }).click();
     const hero = page.getByRole('region', { name: 'Exam preparation' });
@@ -31,7 +32,13 @@ for (const width of [320, 390, 1440]) {
     expect(events).toContain('landing_view');
     expect(events).toContain('landing_exam_selection');
     await page.screenshot({ path: `../test-results/landing-refined-${width}.png`, fullPage: true });
-    await expect(page.getByRole('link', { name: 'Start CDS Practice', exact: true })).toHaveAttribute('href', /origin=home&paper=gs&exam=CDS/);
+    await expect(hero.getByRole('link', { name: 'Decode PYQs', exact: true })).toHaveAttribute('href', /practice\?origin=home&paper=gs&exam=CDS/);
+    const ndaButton = page.getByRole('button', { name: 'NDA', exact: true });
+    if (await ndaButton.count()) {
+      await ndaButton.click();
+      await expect(page.getByRole('region', { name: 'Exam preparation' }).getByText('DP Mocks Coming soon')).toBeVisible();
+      await expect(page.getByRole('region', { name: 'Exam preparation' }).getByRole('link', { name: 'DP Mock Tests' })).toHaveCount(0);
+    }
   });
 }
 

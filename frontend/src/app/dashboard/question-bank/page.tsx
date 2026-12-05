@@ -1,9 +1,10 @@
 import { Suspense } from "react";
 import { getQuestionBankMeta } from "@/lib/question-bank";
+import DecodePyqTabs from "@/components/layout/DecodePyqTabs";
 import QuestionBankExplorer from "@/components/question-bank/QuestionBankExplorer";
 
 export const metadata = {
-  title: "Explore PYQs – Defence Pathshala",
+  title: "Decode PYQs: Explore – Defence Pathshala",
   description:
     "Explore UPSC question patterns across exams, years, cycles, subjects, topics and difficulty using the proprietary PYQ Intelligence database.",
 };
@@ -17,6 +18,7 @@ export default async function QuestionBankPage({ searchParams }: { searchParams:
   return (
     <main className="min-h-screen bg-white">
       <div className="mx-auto max-w-7xl px-4 py-6 sm:px-6 sm:py-8 lg:px-10">
+        <DecodePyqTabs />
         <Suspense
           fallback={
             <div className="rounded-3xl border border-slate-200 bg-white p-8 shadow-sm">
