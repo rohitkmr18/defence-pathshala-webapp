@@ -23,7 +23,7 @@ export default async function DashboardPage() {
   const firstName = displayName.trim().split(" ")[0] || "Aspirant";
 
   return (
-    <main className="min-h-screen bg-white">
+    <main className="min-h-screen bg-field">
       <div className="mx-auto max-w-7xl px-4 py-6 sm:px-6 sm:py-8 lg:px-10">
         <Suspense fallback={<div className="h-52 animate-pulse rounded-3xl border border-slate-200 bg-slate-50" />}>
           <LearnerDashboardOverview

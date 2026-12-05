@@ -260,3 +260,27 @@ export async function PATCH(request: NextRequest) {
     return NextResponse.json({ error: errorMessage(err, "Internal Server Error") }, { status: 500 });
   }
 }
+
+/** Discard an unfinished session. Answers already saved stay in the learner's history; completed sessions cannot be discarded. */
+export async function DELETE(request: NextRequest) {
+  try {
+    const userId = await getAuthenticatedUserId();
+    if (!userId) return NextResponse.json({ error: "Sign in again to manage sessions" }, { status: 401 });
+    const sessionId = request.nextUrl.searchParams.get("session_id");
+    if (!sessionId) return NextResponse.json({ error: "Missing session_id" }, { status: 400 });
+    if (!serviceRoleKey) return NextResponse.json({ error: "Session persistence unavailable" }, { status: 503 });
+    const supabase = createClient(supabaseUrl, serviceRoleKey);
+    const { data, error } = await supabase
+      .from("practice_sessions")
+      .delete()
+      .eq("id", sessionId)
+      .eq("user_id", userId)
+      .eq("is_completed", false)
+      .select("id");
+    if (error) return NextResponse.json({ error: "Session could not be discarded" }, { status: 503 });
+    if (!data?.length) return NextResponse.json({ error: "Session not found" }, { status: 404 });
+    return NextResponse.json({ success: true });
+  } catch (err: unknown) {
+    return NextResponse.json({ error: errorMessage(err, "Internal Server Error") }, { status: 500 });
+  }
+}

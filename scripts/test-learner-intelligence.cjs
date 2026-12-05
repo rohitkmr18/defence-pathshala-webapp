@@ -101,6 +101,7 @@ test("unfinished session has absolute recommendation priority", () => {
     sessions: [baseSession],
     corpus: [q("q1", "CDS", "Polity", "Parliament")],
     targetExams: ["CDS"],
+    now: Date.parse("2026-10-04T09:00:00Z"),
   });
   assert.equal(data.nextBestMove.type, "resume_session");
   assert.equal(data.activeSession.id, "session-1");
@@ -295,4 +296,44 @@ test("saved-answer accuracy trend works without mocks and keeps five-answer wind
   assert.equal(data.performanceCoach.recentAccuracies[0], 80);
   assert.equal(data.performanceCoach.recentAccuracies.at(-1), 0);
   assert.equal(data.performanceCoach.recentScores.length, 0);
+});
+
+test("empty sessions older than a day leave the activity list; recent ones stay", () => {
+  const now = Date.parse("2026-10-06T08:00:00Z");
+  const empty = { ...baseSession, current_index: 0, incorrect_count: 0, correct_count: 0 };
+  const data = deriveLearnerIntelligence({
+    attempts: [],
+    sessions: [
+      { ...empty, id: "stale", updated_at: "2026-10-04T08:00:00Z" },
+      { ...empty, id: "fresh", updated_at: "2026-10-06T07:00:00Z" },
+    ],
+    corpus: [q("q1", "CDS", "Polity", "Parliament")],
+    targetExams: ["CDS"],
+    now,
+  });
+  assert.equal(data.recentActivity.map((s) => s.id).join(","), "fresh");
+  assert.equal(data.hiddenEmptySessions, 1);
+  assert.equal(data.activeSession.id, "fresh");
+});
+
+test("practice rhythm counts answer days and a streak that survives an empty today", () => {
+  const now = Date.parse("2026-10-06T08:00:00Z");
+  const data = deriveLearnerIntelligence({
+    attempts: [
+      a("a1", "q1", true, "2026-10-04T08:00:00Z"),
+      a("a2", "q1", false, "2026-10-05T08:00:00Z"),
+      a("a3", "q1", true, "2026-10-05T09:00:00Z"),
+    ],
+    sessions: [],
+    corpus: [q("q1", "CDS", "Polity", "Parliament")],
+    targetExams: ["CDS"],
+    now,
+  });
+  assert.equal(data.rhythm.days.length, 28);
+  assert.equal(data.rhythm.days.at(-1).date, "2026-10-06");
+  assert.equal(data.rhythm.streak, 2);
+  assert.equal(data.rhythm.activeDays, 2);
+  assert.equal(data.rhythm.answersThisWeek, 3);
+  assert.equal(data.subjects[0].subject, "Polity");
+  assert.equal(data.subjects[0].accuracy, 67);
 });

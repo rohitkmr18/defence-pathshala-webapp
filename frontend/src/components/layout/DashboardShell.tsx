@@ -119,7 +119,7 @@ function LoginLink() {
 // ─── Mobile bottom bar ───────────────────────────────────────────────────────
 
 const TABS = [
-  { key: "command", label: "Home", href: "/dashboard", icon: LayoutDashboard, keepPaper: true },
+  { key: "command", label: "Dashboard", href: "/dashboard", icon: LayoutDashboard, keepPaper: true },
   { key: "decode", label: "Decode", href: "/dashboard/question-bank", icon: Radar, keepPaper: true },
   { key: "drill", label: "Drill", href: "/dashboard/practice", icon: Crosshair, keepPaper: true },
   { key: "mocks", label: "Mocks", href: "/mock-tests", icon: ClipboardCheck, keepPaper: false },

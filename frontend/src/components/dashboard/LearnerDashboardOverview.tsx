@@ -4,25 +4,21 @@ import { useEffect, useState } from "react";
 import Link from "next/link";
 import { useSearchParams } from "next/navigation";
 import {
-  ArrowRight,
-  Award,
-  CheckCircle2,
-  Clock3,
-  ChevronDown,
-  ChevronUp,
-  RefreshCcw,
-  Target,
+  ArrowRight, Award, CheckCircle2, ClipboardCheck, Clock3, Crosshair, Flame, Radar,
+  RefreshCcw, Target, Trash2, Vault,
 } from "lucide-react";
 import type { LearnerIntelligence } from "@/lib/learner-intelligence";
 import DpMockTestsCard from "./DpMockTestsCard";
 import MockPerformanceHub from "./MockPerformanceHub";
-import SectionHeader from "@/components/ui/SectionHeader";
 import { paperTabInfo, parseSeparatePaperTab, tabMode } from "@/lib/exam-registry";
 
 interface Props {
   firstName: string;
   targetExams: string[];
 }
+
+/** Full mocks needed before trend and recurring-weakness claims are shown. */
+const MOCK_EVIDENCE = 3;
 
 function formatDuration(seconds: number) {
   if (!seconds) return "0m";
@@ -31,10 +27,15 @@ function formatDuration(seconds: number) {
   return hours ? `${hours}h ${minutes}m` : `${minutes}m`;
 }
 
-export default function LearnerDashboardOverview({
-  firstName,
-  targetExams,
-}: Props) {
+function greeting() {
+  const hour = new Date().getHours();
+  return hour < 12 ? "Good morning" : hour < 17 ? "Good afternoon" : "Good evening";
+}
+
+const card = "rounded-3xl border border-slate-200/80 bg-white p-5 shadow-[0_10px_30px_rgba(15,23,42,0.05)] sm:p-6";
+const eyebrow = "font-mono text-[11px] font-semibold uppercase tracking-[0.2em]";
+
+export default function LearnerDashboardOverview({ firstName, targetExams }: Props) {
   const paperParam = useSearchParams().get("paper");
   const paperTab = parseSeparatePaperTab(paperParam);
   const paperLabel = paperTabInfo(paperTab).paperLabel;
@@ -43,18 +44,17 @@ export default function LearnerDashboardOverview({
   // Never show another paper's numbers while the selected tab is loading.
   const data = loaded && loaded.paper === paperTab ? loaded.data : null;
   const [error, setError] = useState(false);
-  const [activityOpen, setActivityOpen] = useState(true);
   const [showAllSessions, setShowAllSessions] = useState(false);
+  const [confirmDiscard, setConfirmDiscard] = useState<string | null>(null);
+  const [discarding, setDiscarding] = useState<string | null>(null);
+  const [reloadKey, setReloadKey] = useState(0);
 
   useEffect(() => {
     let active = true;
-
     const load = async () => {
       try {
         setError(false);
-        const response = await fetch(`/api/learner-intelligence${paperTab ? `?paper=${paperTab}` : ""}`, {
-          cache: "no-store",
-        });
+        const response = await fetch(`/api/learner-intelligence${paperTab ? `?paper=${paperTab}` : ""}`, { cache: "no-store" });
         if (!response.ok) throw new Error("Learner intelligence unavailable");
         const next = (await response.json()) as LearnerIntelligence;
         if (active) setLoaded({ paper: paperTab, data: next });
@@ -62,9 +62,7 @@ export default function LearnerDashboardOverview({
         if (active) setError(true);
       }
     };
-
     void load();
-
     const refresh = () => void load();
     window.addEventListener("dp_question_attempted", refresh);
     window.addEventListener("dp_practice_session_updated", refresh);
@@ -73,16 +71,27 @@ export default function LearnerDashboardOverview({
       window.removeEventListener("dp_question_attempted", refresh);
       window.removeEventListener("dp_practice_session_updated", refresh);
     };
-  }, [paperTab]);
+  }, [paperTab, reloadKey]);
+
+  async function discard(sessionId: string) {
+    setDiscarding(sessionId);
+    try {
+      const response = await fetch(`/api/practice/session?session_id=${encodeURIComponent(sessionId)}`, { method: "DELETE" });
+      if (response.ok) setReloadKey((key) => key + 1);
+    } finally {
+      setDiscarding(null);
+      setConfirmDiscard(null);
+    }
+  }
 
   if (!data && !error) {
     return (
-      <section
-        aria-label="Loading learner intelligence"
-        className="grid gap-5 animate-pulse"
-      >
-        <div className="h-52 rounded-3xl border border-slate-200 bg-slate-50" />
-        <div className="h-32 rounded-3xl border border-slate-200 bg-slate-50" />
+      <section aria-label="Loading your Command Centre" className="grid animate-pulse gap-5">
+        <div className="h-72 rounded-3xl bg-ink/90" />
+        <div className="grid gap-5 lg:grid-cols-[1.4fr_1fr]">
+          <div className="h-48 rounded-3xl border border-slate-200 bg-white" />
+          <div className="h-48 rounded-3xl border border-slate-200 bg-white" />
+        </div>
       </section>
     );
   }
@@ -90,371 +99,297 @@ export default function LearnerDashboardOverview({
   if (error || !data) {
     return (
       <section className="rounded-3xl border border-amber-200 bg-amber-50 p-6 sm:p-8">
-        <p className="text-xs font-bold uppercase tracking-wider text-amber-700">
-          Preparation intelligence temporarily unavailable
-        </p>
-        <h1 className="mt-2 text-2xl font-black text-slate-900">
-          Hi, {firstName}
-        </h1>
-        <p className="mt-2 max-w-xl text-sm text-slate-600">
-          Your saved attempts are safe. Continue practice while the dashboard
-          read model reconnects.
-        </p>
-        <Link
-          href={
-            targetExams[0]
-              ? `/dashboard/practice?exam=${encodeURIComponent(targetExams[0])}`
-              : "/dashboard/practice"
-          }
-          className="mt-5 inline-flex items-center gap-2 rounded-xl bg-slate-900 px-5 py-3 text-sm font-bold text-white"
-        >
-          Continue Practice
-          <ArrowRight className="h-4 w-4" />
+        <p className="text-xs font-bold uppercase tracking-wider text-amber-700">Preparation intelligence temporarily unavailable</p>
+        <h1 className="mt-2 text-2xl font-black text-slate-900">Hi, {firstName}</h1>
+        <p className="mt-2 max-w-xl text-sm text-slate-600">Your saved attempts are safe. Continue practice while the dashboard reconnects.</p>
+        <Link href={targetExams[0] ? `/dashboard/practice?exam=${encodeURIComponent(targetExams[0])}` : "/dashboard/practice"}
+          className="mt-5 inline-flex items-center gap-2 rounded-xl bg-slate-900 px-5 py-3 text-sm font-bold text-white">
+          Continue Practice <ArrowRight className="h-4 w-4" />
         </Link>
       </section>
     );
   }
 
+  const { overview, rhythm, nextBestMove, performanceCoach: coach } = data;
+  const hasAnswers = overview.attempts > 0;
+  const sessions = showAllSessions ? data.recentActivity : data.recentActivity.slice(0, 4);
+  const maxDay = Math.max(1, ...rhythm.days.map((d) => d.answers));
+  const showCdsMocks = !paperTab && (!targetExams.length || targetExams.includes("CDS"));
+
   return (
-    <div className="space-y-6">
-      <section className="relative isolate overflow-hidden rounded-3xl border border-white/5 bg-ink p-6 text-white shadow-lg sm:p-8">
+    <div className="space-y-5 sm:space-y-6">
+      {/* ── Header: who you are, how you are doing, how regularly ─────────────────────── */}
+      <section className="relative isolate overflow-hidden rounded-3xl bg-ink p-5 text-white shadow-xl shadow-slate-900/10 sm:p-8">
         <div aria-hidden className="dp-blueprint dp-fade-mask absolute inset-0 -z-10" />
-        <div aria-hidden className="absolute -right-24 -top-24 -z-10 h-72 w-72 rounded-full bg-blue-600/20 blur-[90px]" />
-        <div className="relative z-10">
-          <div className="flex flex-wrap items-center justify-between gap-3">
-            <p className="font-mono text-[11px] font-semibold uppercase tracking-[0.22em] text-brass-soft">
-              {"// Command Centre"}
-            </p>
-            <span className="rounded-full border border-brass/30 bg-brass/10 px-3 py-1 text-xs font-semibold text-brass-soft">
-              {paperTab ? `Viewing ${examLabel} · ${paperLabel}` : `Target: ${targetExams.length ? targetExams.join(" + ") : "set your exam"} · ${paperLabel}`}
-            </span>
-          </div>
+        <div aria-hidden className="absolute -right-24 -top-28 -z-10 h-80 w-80 rounded-full bg-blue-600/25 blur-[100px]" />
+        <div aria-hidden className="absolute -bottom-32 left-1/3 -z-10 h-64 w-64 rounded-full bg-brass/10 blur-[90px]" />
 
-          <h1 className="mt-4 break-words text-3xl font-black tracking-tight sm:text-4xl">
-            Welcome back, {firstName.trim() || "Aspirant"}.
-          </h1>
-          <p className="mt-3 text-sm leading-relaxed text-slate-300">
-            {data.overview.attempts > 0
-              ? `${data.overview.attempts} saved answers · ${data.overview.uniqueQuestionsSolved} unique PYQs · ${data.overview.accuracy}% accuracy`
-              : "Every question is a step towards your uniform. Let’s begin."}
-          </p>
-          <div className="mt-6 border-t border-white/15 pt-5">
-            <p className="font-mono text-[11px] font-semibold uppercase tracking-[0.22em] text-brass-soft">Next best move</p>
-            <h2 className="mt-2 max-w-3xl break-words text-2xl font-black tracking-tight line-clamp-2 sm:text-3xl">
-              {data.nextBestMove.title}
-            </h2>
-          </div>
-          <p className="mt-3 max-w-2xl text-sm leading-relaxed text-slate-300 line-clamp-2 sm:text-base">
-            {data.nextBestMove.reason}
-          </p>
-
-          <div className="mt-6 flex flex-wrap items-center gap-3">
-            <Link
-              href={data.nextBestMove.href}
-              className="inline-flex min-h-12 items-center justify-center gap-2 rounded-xl bg-blue-500 px-5 py-3 text-sm font-bold text-white shadow-lg shadow-blue-950/30 transition hover:bg-blue-400"
-            >
-              {data.nextBestMove.type === "resume_session"
-                ? "Resume Practice"
-                : data.nextBestMove.type === "review_mistakes"
-                  ? "Review Mistakes"
-                  : "Start Now"}
-              <ArrowRight className="h-4 w-4" />
-            </Link>
-
-            {data.mistakes.unresolved > 0 &&
-              data.nextBestMove.type !== "review_mistakes" && (
-                <Link
-                  href="/dashboard/mistakes"
-                  className="inline-flex min-h-12 items-center gap-2 rounded-xl border border-white/15 bg-white/10 px-5 py-3 text-sm font-bold text-white transition hover:bg-white/15"
-                >
-                  <RefreshCcw className="h-4 w-4" />
-                  {data.mistakes.unresolved} unresolved mistakes
-                </Link>
-              )}
-          </div>
-        </div>
-      </section>
-
-      {/* DP Mock Tests are CDS GK only. */}
-      {!paperTab && <DpMockTestsCard />}
-
-      <section>
-        <div className="mb-3 flex items-end justify-between gap-4">
-          <div>
-            <p className="text-xs font-bold uppercase tracking-wider text-blue-700">
-              Preparation Snapshot
-            </p>
-            <h2 className="mt-1 text-xl font-black text-slate-900">
-              How you are performing
-            </h2>
-          </div>
-          <span className="hidden text-xs font-medium text-slate-500 sm:block">
-            From your saved answers
+        <div className="flex flex-wrap items-center justify-between gap-3">
+          <p className={`${eyebrow} text-brass-soft`}>{"// Command Centre"}</p>
+          <span className="rounded-full border border-brass/30 bg-brass/10 px-3 py-1 text-xs font-semibold text-brass-soft">
+            {paperTab ? `Viewing ${examLabel} · ${paperLabel}` : `Target: ${targetExams.length ? targetExams.join(" + ") : "set your exam"} · ${paperLabel}`}
           </span>
         </div>
 
-        <div className="grid grid-cols-2 gap-3 lg:grid-cols-4">
-          <MetricCard
-            icon={<CheckCircle2 className="h-4 w-4" />}
-            label="Answers saved"
-            value={String(data.overview.attempts)}
-            detail={`${data.overview.uniqueQuestionsSolved} unique PYQs`}
-            tone="blue"
-          />
-          <MetricCard
-            icon={<Award className="h-4 w-4" />}
-            label="Net score"
-            value={`${data.overview.scorePercent}%`}
-            detail="Of maximum marks, after negatives"
-            tone="indigo"
-            progress={Math.max(0, Math.min(100, data.overview.scorePercent))}
-          />
-          <MetricCard
-            icon={<Target className="h-4 w-4" />}
-            label="Accuracy"
-            value={`${data.overview.accuracy}%`}
-            detail={`${data.overview.correct} correct · ${data.overview.incorrect} incorrect`}
-            tone="emerald"
-            progress={data.overview.accuracy}
-          />
-          <MetricCard
-            icon={<Clock3 className="h-4 w-4" />}
-            label="Practice Time"
-            value={formatDuration(data.overview.practiceTimeSeconds)}
-            detail={`${data.overview.completedSessions} completed sessions`}
-            tone="amber"
-          />
+        <h1 className="mt-4 break-words text-3xl font-black tracking-tight sm:text-4xl">
+          <span suppressHydrationWarning>{greeting()}</span>, {firstName.trim() || "Aspirant"}.
+        </h1>
+        <p className="mt-2 max-w-2xl text-sm leading-relaxed text-slate-300 sm:text-base">
+          {hasAnswers
+            ? `${overview.uniqueQuestionsSolved} unique PYQs answered so far. Here is where you stand and what to do next.`
+            : "Your record starts with the first answer. Ten PYQs are enough for DP to start reading your strengths."}
+        </p>
+
+        <div className="mt-6 grid grid-cols-2 gap-2.5 sm:gap-3 lg:grid-cols-4">
+          <Stat icon={<CheckCircle2 className="h-4 w-4" />} label="Answers saved" value={String(overview.attempts)} basis={`${overview.uniqueQuestionsSolved} unique PYQs`} />
+          <Stat icon={<Target className="h-4 w-4" />} label="Accuracy" value={`${overview.accuracy}%`} basis={`${overview.correct} right · ${overview.incorrect} wrong`} meter={overview.accuracy} />
+          <Stat icon={<Award className="h-4 w-4" />} label="Net score" value={`${overview.scorePercent}%`} basis="Of max marks, after negatives" meter={Math.max(0, overview.scorePercent)} />
+          <Stat icon={<Clock3 className="h-4 w-4" />} label="Practice time" value={formatDuration(overview.practiceTimeSeconds)} basis={`${overview.completedSessions} sessions completed`} />
+        </div>
+
+        <div className="mt-6 flex flex-col gap-3 border-t border-white/10 pt-5 sm:flex-row sm:items-end sm:justify-between">
+          <div>
+            <p className={`${eyebrow} text-slate-400`}>Last 28 days</p>
+            <div className="mt-2 flex h-9 items-end gap-[3px]" role="img"
+              aria-label={`${rhythm.activeDays} active days in the last 28, ${rhythm.answersThisWeek} answers this week`}>
+              {rhythm.days.map((day) => (
+                <span key={day.date} title={`${day.date}: ${day.answers} answer${day.answers === 1 ? "" : "s"}`}
+                  className={`w-2 rounded-sm sm:w-2.5 ${day.answers ? "bg-brass" : "bg-white/10"}`}
+                  style={{ height: day.answers ? `${30 + (70 * day.answers) / maxDay}%` : "22%" }} />
+              ))}
+            </div>
+          </div>
+          <div className="flex flex-wrap gap-x-5 gap-y-1 text-sm">
+            <span className="inline-flex items-center gap-1.5 font-bold text-white">
+              <Flame className={`h-4 w-4 ${rhythm.streak ? "text-brass" : "text-slate-500"}`} />
+              {rhythm.streak} day streak
+            </span>
+            <span className="text-slate-300">{rhythm.activeDays} active days</span>
+            <span className="text-slate-300">{rhythm.answersThisWeek} answers this week</span>
+          </div>
         </div>
       </section>
 
-      <section className="rounded-3xl border border-slate-200 bg-white p-5 shadow-[0_10px_30px_rgba(15,23,42,0.04)] sm:p-7">
-        <div className="flex flex-wrap items-start justify-between gap-3">
-          <div>
-            <p className="text-xs font-bold uppercase tracking-wider text-rose-700">
-              Needs Attention
-            </p>
-            <h2 className="mt-1 text-xl font-black text-slate-900">
-              Highest-impact weak areas
-            </h2>
-          </div>
-          {data.mistakes.unresolved > 0 && (
-            <Link
-              href="/dashboard/mistakes"
-              className="text-sm font-bold text-blue-700 hover:underline"
-            >
-              View mistakes
+      {/* ── One recommendation + quick routes ─────────────────────────────────────────── */}
+      <div className="grid gap-5 lg:grid-cols-[1.45fr_1fr]">
+        <section className={`${card} relative overflow-hidden`}>
+          <span aria-hidden className="absolute inset-y-0 left-0 w-1 bg-brass" />
+          <p className={`${eyebrow} text-amber-700`}>Your next move</p>
+          <h2 className="mt-2 break-words text-2xl font-black tracking-tight text-slate-900 line-clamp-2">{nextBestMove.title}</h2>
+          <p className="mt-2 text-sm leading-relaxed text-slate-600 line-clamp-2">{nextBestMove.reason}</p>
+          <p className="mt-3 inline-flex rounded-full bg-slate-100 px-2.5 py-1 font-mono text-[11px] font-semibold text-slate-600">{nextBestMove.basis}</p>
+          <div className="mt-5 flex flex-wrap items-center gap-3">
+            <Link href={nextBestMove.href}
+              className="inline-flex min-h-12 items-center justify-center gap-2 rounded-xl bg-ink px-5 py-3 text-sm font-bold text-white shadow-lg shadow-slate-900/15 transition hover:bg-slate-800">
+              {nextBestMove.type === "resume_session" ? "Resume" : nextBestMove.type === "review_mistakes" ? "Review mistakes" : "Start now"}
+              <ArrowRight className="h-4 w-4" />
             </Link>
+            {data.mistakes.unresolved > 0 && nextBestMove.type !== "review_mistakes" && (
+              <Link href="/dashboard/mistakes" className="inline-flex min-h-12 items-center gap-2 rounded-xl border border-slate-200 px-4 py-3 text-sm font-bold text-slate-700 transition hover:bg-slate-50">
+                <RefreshCcw className="h-4 w-4" /> {data.mistakes.unresolved} unresolved mistakes
+              </Link>
+            )}
+          </div>
+        </section>
+
+        <section className={card} aria-label="Quick routes">
+          <p className={`${eyebrow} text-slate-500`}>Quick routes</p>
+          <div className="mt-3 grid grid-cols-2 gap-2.5">
+            <Route href="/dashboard/practice" icon={<Crosshair className="h-4 w-4" />} title="Drill" note="Build a timed or learn set" />
+            <Route href="/dashboard/question-bank" icon={<Radar className="h-4 w-4" />} title="Decode" note="What UPSC repeats" />
+            <Route href="/mock-tests" icon={<ClipboardCheck className="h-4 w-4" />} title="Mocks" note="Full papers + debrief" />
+            <Route href="/dashboard/mistakes" icon={<Vault className="h-4 w-4" />} title="Mistakes Vault" note={`${data.mistakes.unresolved} to fix`} />
+          </div>
+        </section>
+      </div>
+
+      {/* ── Weak areas and subject accuracy, side by side ─────────────────────────────── */}
+      <div className="grid gap-5 lg:grid-cols-2">
+        <section className={card}>
+          <div className="flex items-start justify-between gap-3">
+            <div>
+              <p className={`${eyebrow} text-rose-700`}>Needs attention</p>
+              <h2 className="mt-1 text-lg font-black text-slate-900">Weakest high-yield topics</h2>
+            </div>
+            {data.mistakes.unresolved > 0 && <Link href="/dashboard/mistakes" className="text-sm font-bold text-blue-700 hover:underline">Mistakes</Link>}
+          </div>
+          {data.needsAttention.length ? (
+            <ul className="mt-4 space-y-2.5">
+              {data.needsAttention.map((area) => (
+                <li key={`${area.exam}-${area.subject}-${area.topic}`} className="flex items-center justify-between gap-3 rounded-2xl border border-slate-100 bg-slate-50/70 p-3.5">
+                  <div className="min-w-0">
+                    <p className="text-[11px] font-bold uppercase tracking-wider text-slate-500">{area.exam} · {area.subject}</p>
+                    <p className="truncate font-bold text-slate-900">{area.topic}</p>
+                    <p className="text-xs text-slate-500"><span className="font-semibold text-rose-700">{area.accuracy}%</span> over {area.attempts} answers · {area.corpusQuestions} PYQs exist</p>
+                  </div>
+                  <Link href={area.href} className="inline-flex shrink-0 items-center gap-1 rounded-lg bg-ink px-3 py-2 text-xs font-bold text-white hover:bg-slate-800">
+                    Drill 10 <ArrowRight className="h-3.5 w-3.5" />
+                  </Link>
+                </li>
+              ))}
+            </ul>
+          ) : (
+            <Evidence text="DP ranks a weak topic only after three answers in it. Keep drilling and this fills in." />
+          )}
+        </section>
+
+        <section className={card}>
+          <p className={`${eyebrow} text-blue-700`}>By subject</p>
+          <h2 className="mt-1 text-lg font-black text-slate-900">Accuracy where you have practised</h2>
+          {data.subjects.length ? (
+            <ul className="mt-4 space-y-3">
+              {data.subjects.map((row) => (
+                <li key={`${row.exam}-${row.subject}`}>
+                  <div className="flex items-baseline justify-between gap-3 text-sm">
+                    <Link href={row.href} className="truncate font-bold text-slate-800 hover:text-blue-700 hover:underline">{row.subject}
+                      <span className="ml-1.5 text-[11px] font-semibold text-slate-400">{row.exam}</span></Link>
+                    <span className="shrink-0 font-mono text-xs text-slate-500"><b className="text-slate-900">{row.accuracy}%</b> · {row.attempts}</span>
+                  </div>
+                  <div className="mt-1.5 h-2 overflow-hidden rounded-full bg-slate-100" aria-hidden>
+                    <div className={`h-full rounded-full ${row.accuracy >= 70 ? "bg-emerald-500" : row.accuracy >= 45 ? "bg-amber-500" : "bg-rose-500"}`} style={{ width: `${row.accuracy}%` }} />
+                  </div>
+                </li>
+              ))}
+            </ul>
+          ) : (
+            <Evidence text="Subject accuracy appears after your first answers." />
+          )}
+        </section>
+      </div>
+
+      {/* ── Sessions ──────────────────────────────────────────────────────────────────── */}
+      <section className={card}>
+        <div className="flex flex-wrap items-end justify-between gap-2">
+          <div>
+            <p className={`${eyebrow} text-slate-500`}>Sessions</p>
+            <h2 className="mt-1 text-lg font-black text-slate-900">Pick up where you left off</h2>
+          </div>
+          {data.hiddenEmptySessions > 0 && (
+            <p className="text-xs text-slate-500">{data.hiddenEmptySessions} unanswered session{data.hiddenEmptySessions === 1 ? "" : "s"} older than a day hidden</p>
           )}
         </div>
-
-        {data.needsAttention.length ? (
-          <div className="mt-5 grid gap-3 lg:grid-cols-3">
-            {data.needsAttention.map((area) => (
-              <div
-                key={`${area.exam}-${area.subject}-${area.topic}`}
-                className="rounded-2xl border border-slate-200 bg-slate-50/60 p-4"
-              >
-                <p className="text-[11px] font-bold uppercase tracking-wider text-slate-500">
-                  {area.exam} · {area.subject}
-                </p>
-                <h3 className="mt-1 line-clamp-2 font-black text-slate-900">
-                  {area.topic}
-                </h3>
-                <p className="mt-2 text-sm font-semibold text-rose-700">
-                  {area.accuracy}% accuracy · {area.attempts} attempts
-                </p>
-                <p className="mt-1 text-xs text-slate-500">
-                  {area.corpusQuestions} relevant PYQs in the corpus
-                </p>
-                <Link
-                  href={area.href}
-                  className="mt-4 inline-flex items-center gap-1.5 text-sm font-bold text-blue-700 hover:underline"
-                >
-                  Practice 10 PYQs
-                  <ArrowRight className="h-3.5 w-3.5" />
-                </Link>
-              </div>
-            ))}
-          </div>
+        {sessions.length ? (
+          <ul className="mt-4 divide-y divide-slate-100">
+            {sessions.map((session) => {
+              const total = session.totalQuestions || session.answered;
+              const progress = total ? Math.min(100, Math.round((session.answered / total) * 100)) : 0;
+              return (
+                <li key={session.id} className="flex flex-col gap-2 py-3 first:pt-0 last:pb-0 sm:flex-row sm:items-center sm:gap-4">
+                  <div className="min-w-0 flex-1">
+                    <p className="truncate font-bold text-slate-900">{session.title}</p>
+                    <div className="mt-1 flex items-center gap-3">
+                      <div className="h-1.5 w-28 overflow-hidden rounded-full bg-slate-100" aria-hidden>
+                        <div className={`h-full rounded-full ${session.isCompleted ? "bg-emerald-500" : "bg-blue-500"}`} style={{ width: `${session.isCompleted ? 100 : progress}%` }} />
+                      </div>
+                      <p className="text-xs text-slate-500">
+                        {session.answered}/{total} answered · {session.correct} right · {session.incorrect} wrong · {session.mode.replace("_", " ")}
+                      </p>
+                    </div>
+                  </div>
+                  <div className="flex shrink-0 items-center gap-2">
+                    {session.isCompleted ? (
+                      <>
+                        <span className="rounded-full bg-emerald-50 px-2.5 py-1 text-[11px] font-bold text-emerald-700">Completed</span>
+                        {session.analysisHref && <Link href={session.analysisHref} className="rounded-lg px-2 py-1.5 text-xs font-bold text-blue-700 hover:bg-blue-50">Analysis</Link>}
+                      </>
+                    ) : confirmDiscard === session.id ? (
+                      <>
+                        <span className="text-xs text-slate-500">Saved answers stay.</span>
+                        <button type="button" onClick={() => discard(session.id)} disabled={discarding === session.id}
+                          className="rounded-lg bg-rose-600 px-3 py-1.5 text-xs font-bold text-white hover:bg-rose-700 disabled:opacity-60">
+                          {discarding === session.id ? "Discarding…" : "Discard"}
+                        </button>
+                        <button type="button" onClick={() => setConfirmDiscard(null)} className="rounded-lg px-2 py-1.5 text-xs font-bold text-slate-600 hover:bg-slate-100">Keep</button>
+                      </>
+                    ) : (
+                      <>
+                        {session.resumeHref && <Link href={session.resumeHref} className="rounded-lg bg-blue-50 px-3 py-1.5 text-xs font-bold text-blue-700 hover:bg-blue-100">Resume</Link>}
+                        <button type="button" onClick={() => setConfirmDiscard(session.id)} aria-label={`Discard ${session.title}`} title="Discard session"
+                          className="rounded-lg p-1.5 text-slate-400 transition hover:bg-rose-50 hover:text-rose-600">
+                          <Trash2 className="h-4 w-4" />
+                        </button>
+                      </>
+                    )}
+                  </div>
+                </li>
+              );
+            })}
+          </ul>
         ) : (
-          <div className="mt-5 rounded-2xl border border-dashed border-slate-300 bg-slate-50 p-5">
-            <p className="font-bold text-slate-900">
-              More evidence needed for weak-area ranking.
-            </p>
-            <p className="mt-1 text-sm text-slate-600">
-              Complete a few targeted practice sets. DP requires at least three
-              attempts in a topic before calling it a weak area.
-            </p>
-          </div>
+          <Evidence text="Your drills and full papers will appear here." />
+        )}
+        {data.recentActivity.length > 4 && (
+          <button type="button" onClick={() => setShowAllSessions((show) => !show)} aria-expanded={showAllSessions}
+            className="mt-4 w-full rounded-xl border border-slate-200 bg-slate-50 px-4 py-2.5 text-xs font-bold text-slate-700 hover:bg-slate-100">
+            {showAllSessions ? "Show latest 4" : `Show all ${data.recentActivity.length} sessions`}
+          </button>
         )}
       </section>
 
-      <section className="rounded-3xl border border-slate-200 bg-white p-5 shadow-[0_10px_30px_rgba(15,23,42,0.04)] sm:p-7">
-        <button
-          type="button"
-          onClick={() => setActivityOpen((open) => !open)}
-          className="flex w-full items-start justify-between gap-4 text-left"
-          aria-expanded={activityOpen}
-        >
+      {/* ── Mocks: claims only once there is enough evidence ─────────────────────────── */}
+      {showCdsMocks && <DpMockTestsCard />}
+      {coach.mocksCompleted >= MOCK_EVIDENCE ? (
+        <section id="performance-coach" className="scroll-mt-20">
+          <p className={`${eyebrow} text-slate-500`}>Full-paper debrief</p>
+          <h2 className="mb-4 mt-1 text-lg font-black text-slate-900">Mock trajectory across {coach.mocksCompleted} papers</h2>
+          <MockPerformanceHub snapshot={coach} />
+        </section>
+      ) : (
+        <section id="performance-coach" className={`${card} flex flex-col gap-4 sm:flex-row sm:items-center sm:justify-between`}>
           <div>
-            <p className="text-xs font-bold uppercase tracking-wider text-slate-500">
-              Recent Activity
-            </p>
-            <h2 className="mt-1 text-xl font-black text-slate-900">
-              Your practice sessions
+            <p className={`${eyebrow} text-slate-500`}>Full-paper debrief</p>
+            <h2 className="mt-1 text-lg font-black text-slate-900">
+              {coach.mocksCompleted ? `${coach.mocksCompleted} of ${MOCK_EVIDENCE} full papers done` : "No full paper yet"}
             </h2>
-            <p className="mt-1 text-xs text-slate-500">
-              {data.recentActivity.length} session{data.recentActivity.length === 1 ? "" : "s"} opened or attempted
+            <p className="mt-1 max-w-xl text-sm text-slate-600">
+              {coach.mocksCompleted
+                ? `Last: ${coach.lastMockTitle} · ${coach.averageScore} average net marks. Score trend and recurring weak topics unlock after ${MOCK_EVIDENCE} papers.`
+                : `Attempt a timed full paper to get a net score with negatives. Trends unlock after ${MOCK_EVIDENCE} papers.`}
             </p>
-          </div>
-          <span className="mt-1 flex h-9 w-9 shrink-0 items-center justify-center rounded-xl border border-slate-200 bg-slate-50 text-slate-600">
-            {activityOpen ? <ChevronUp className="h-4 w-4" /> : <ChevronDown className="h-4 w-4" />}
-          </span>
-        </button>
-
-        {activityOpen && (data.recentActivity.length ? (
-          <>
-            <div className="mt-4 divide-y divide-slate-100">
-              {(showAllSessions ? data.recentActivity : data.recentActivity.slice(0, 3)).map((session) => (
-                <div
-                  key={session.id}
-                  className="flex flex-col gap-2 py-3 first:pt-0 last:pb-0 sm:flex-row sm:items-center sm:justify-between"
-                >
-                  <div className="min-w-0">
-                    <p className="font-bold text-slate-900">{session.title}</p>
-                    <p className="mt-0.5 text-xs font-medium text-slate-500">
-                      {session.mode.replace("_", " ")} · {session.correct} correct · {session.incorrect} incorrect
-                    </p>
-                  </div>
-                  <div className="flex shrink-0 items-center gap-2">
-                    <span
-                      className={`rounded-full px-2.5 py-1 text-[11px] font-bold ${
-                        session.isCompleted
-                          ? "bg-emerald-50 text-emerald-700"
-                          : "bg-blue-50 text-blue-700"
-                      }`}
-                    >
-                      {session.isCompleted ? "Completed" : "In progress"}
-                    </span>
-                    {session.isCompleted && session.analysisHref ? (
-                      <Link
-                        href={session.analysisHref}
-                        className="text-xs font-bold text-blue-700 hover:underline"
-                      >
-                        View analysis
-                      </Link>
-                    ) : (
-                      <Link
-                        href={`/dashboard/practice/session?resume=true&session_id=${encodeURIComponent(session.id)}&returnTo=%2Fdashboard&origin=dashboard`}
-                        className="text-xs font-bold text-blue-700 hover:underline"
-                      >
-                        Resume
-                      </Link>
-                    )}
-                  </div>
-                </div>
+            <div className="mt-3 flex gap-1.5" aria-hidden>
+              {Array.from({ length: MOCK_EVIDENCE }, (_, i) => (
+                <span key={i} className={`h-1.5 w-10 rounded-full ${i < coach.mocksCompleted ? "bg-brass" : "bg-slate-200"}`} />
               ))}
             </div>
-            {data.recentActivity.length > 3 && (
-              <button
-                type="button"
-                onClick={() => setShowAllSessions((show) => !show)}
-                className="mt-4 flex w-full items-center justify-center gap-2 rounded-xl border border-slate-200 bg-slate-50 px-4 py-2.5 text-xs font-bold text-slate-700 hover:bg-slate-100"
-                aria-expanded={showAllSessions}
-              >
-                {showAllSessions ? "Show latest 3" : `Show all ${data.recentActivity.length} sessions`}
-                {showAllSessions ? <ChevronUp className="h-4 w-4" /> : <ChevronDown className="h-4 w-4" />}
-              </button>
-            )}
-          </>
-        ) : (
-          <p className="mt-4 text-sm text-slate-600">
-            Your completed and in-progress sessions will appear here.
-          </p>
-        ))}
-      </section>
-
-      <section id="performance-coach" className="mt-10 scroll-mt-20">
-        <SectionHeader
-          eyebrow="DP Performance Coach"
-          title="Mock Test Analytics & Diagnostics"
-          description="Durable full-paper performance trajectory, recurring weak spots, and recovery upside across your saved attempts."
-        />
-        <div className="mt-6">
-          <MockPerformanceHub snapshot={data.performanceCoach} />
-        </div>
-      </section>
+          </div>
+          <Link href="/mock-tests" className="inline-flex shrink-0 items-center justify-center gap-2 rounded-xl bg-ink px-5 py-3 text-sm font-bold text-white hover:bg-slate-800">
+            Open Mocks <ArrowRight className="h-4 w-4" />
+          </Link>
+        </section>
+      )}
     </div>
   );
 }
 
-function MetricCard({
-  icon,
-  label,
-  value,
-  detail,
-  tone,
-  progress,
-}: {
-  icon: React.ReactNode;
-  label: string;
-  value: string;
-  detail: string;
-  tone: "blue" | "indigo" | "emerald" | "amber";
-  progress?: number;
-}) {
-  const tones = {
-    blue: {
-      card: "from-blue-50/90 via-white to-white border-blue-100",
-      icon: "bg-blue-100 text-blue-700",
-      value: "text-blue-950",
-      bar: "bg-blue-600",
-    },
-    indigo: {
-      card: "from-indigo-50/90 via-white to-white border-indigo-100",
-      icon: "bg-indigo-100 text-indigo-700",
-      value: "text-indigo-950",
-      bar: "bg-indigo-600",
-    },
-    emerald: {
-      card: "from-emerald-50/90 via-white to-white border-emerald-100",
-      icon: "bg-emerald-100 text-emerald-700",
-      value: "text-emerald-950",
-      bar: "bg-emerald-600",
-    },
-    amber: {
-      card: "from-amber-50/90 via-white to-white border-amber-100",
-      icon: "bg-amber-100 text-amber-700",
-      value: "text-amber-950",
-      bar: "bg-amber-500",
-    },
-  } as const;
-  const style = tones[tone];
-
+function Stat({ icon, label, value, basis, meter }: { icon: React.ReactNode; label: string; value: string; basis: string; meter?: number }) {
   return (
-    <div className={`relative overflow-hidden rounded-2xl border bg-gradient-to-br p-4 shadow-[0_8px_24px_rgba(15,23,42,0.06)] sm:p-5 ${style.card}`}>
-      <div className="flex items-center gap-2.5 text-slate-500">
-        <span className={`flex h-8 w-8 items-center justify-center rounded-xl ${style.icon}`}>
-          {icon}
-        </span>
-        <span className="text-[11px] font-extrabold uppercase tracking-[0.11em]">
-          {label}
-        </span>
-      </div>
-      <p className={`mt-3 text-3xl font-black tracking-tight sm:text-4xl ${style.value}`}>
-        {value}
+    <div className="rounded-2xl border border-white/10 bg-white/[0.05] p-3.5 backdrop-blur-sm sm:p-4">
+      <p className="flex items-center gap-1.5 text-[11px] font-bold uppercase tracking-wider text-slate-400">
+        <span className="text-brass-soft">{icon}</span>{label}
       </p>
-      <p className="mt-1 min-h-8 text-[11px] font-medium leading-4 text-slate-500 sm:text-xs">
-        {detail}
-      </p>
-      {typeof progress === "number" && (
-        <div className="mt-3 h-1.5 overflow-hidden rounded-full bg-slate-200/70" aria-hidden="true">
-          <div
-            className={`h-full rounded-full ${style.bar}`}
-            style={{ width: `${Math.max(0, Math.min(100, progress))}%` }}
-          />
+      <p className="mt-2 text-2xl font-black tracking-tight sm:text-3xl">{value}</p>
+      <p className="mt-0.5 truncate text-[11px] text-slate-400" title={basis}>{basis}</p>
+      {typeof meter === "number" && (
+        <div className="mt-2 h-1 overflow-hidden rounded-full bg-white/10" aria-hidden>
+          <div className="h-full rounded-full bg-brass" style={{ width: `${Math.min(100, meter)}%` }} />
         </div>
       )}
     </div>
   );
+}
+
+function Route({ href, icon, title, note }: { href: string; icon: React.ReactNode; title: string; note: string }) {
+  return (
+    <Link href={href} className="group rounded-2xl border border-slate-200 p-3.5 transition hover:border-slate-300 hover:bg-slate-50">
+      <span className="flex h-8 w-8 items-center justify-center rounded-xl bg-ink text-brass-soft">{icon}</span>
+      <span className="mt-2.5 flex items-center gap-1 text-sm font-black text-slate-900">
+        {title}<ArrowRight className="h-3.5 w-3.5 opacity-0 transition group-hover:translate-x-0.5 group-hover:opacity-100" />
+      </span>
+      <span className="block text-xs text-slate-500">{note}</span>
+    </Link>
+  );
+}
+
+function Evidence({ text }: { text: string }) {
+  return <p className="mt-4 rounded-2xl border border-dashed border-slate-300 bg-slate-50 p-4 text-sm text-slate-600">{text}</p>;
 }
