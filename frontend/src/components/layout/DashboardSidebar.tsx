@@ -106,7 +106,7 @@ export default function DashboardSidebar({ collapsed = false, mobile = false, cl
           {wide && (
             <span className="leading-tight">
               <span className="block text-sm font-extrabold tracking-tight">Defence Pathshala</span>
-              <span className="block font-mono text-[9px] uppercase tracking-[0.24em] text-brass-soft">PYQ · Mocks · Debrief</span>
+              <span className="block whitespace-nowrap font-mono text-[9px] uppercase tracking-[0.16em] text-brass-soft">PYQ · Mocks · Debrief</span>
             </span>
           )}
         </Link>
