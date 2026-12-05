@@ -1,6 +1,6 @@
 # Defence Pathshala
 
-> Defence Pathshala (https://www.defencepathshala.in) is an independent preparation platform for Indian defence entrance exams. It offers UPSC CDS, NDA and CAPF (AC) previous year questions (PYQs) tagged by subject and topic, free CDS GK, CDS English and AFCAT full mock tests, and daily defence-oriented current affairs. It is not affiliated with UPSC or the Indian Air Force.
+> Defence Pathshala (https://www.defencepathshala.in) is an independent preparation platform for Indian defence entrance exams. It offers UPSC CDS, NDA and CAPF (AC) previous year questions (PYQs) tagged by subject and topic, free CDS GK, CDS English, CAPF Paper I and AFCAT full mock tests, and daily defence-oriented current affairs. It is not affiliated with UPSC or the Indian Air Force.
 
 Answers and explanations on Defence Pathshala are prepared and checked by the Defence Pathshala team. They are not presented as official UPSC answer keys unless a question says so. Question counts describe the questions currently in the library, not complete coverage of every official paper.
 
@@ -19,10 +19,11 @@ Answers and explanations on Defence Pathshala are prepared and checked by the De
 
 ## Practice and current affairs
 
-- [All defence mock tests](https://www.defencepathshala.in/mock-tests): free full-length CDS and AFCAT mocks with post-test analysis
+- [All defence mock tests](https://www.defencepathshala.in/mock-tests): free full-length CDS, CAPF Paper I and AFCAT mocks with post-test analysis
 - [CDS mock tests](https://www.defencepathshala.in/mock-tests/cds): free CDS GK and CDS English full mocks (120 questions, 2 hours, 100 marks, UPSC negative marking)
 - [CDS GK mock test](https://www.defencepathshala.in/mock/cds-gk): original full-length CDS General Knowledge mock in the latest UPSC pattern
 - [CDS English mock test](https://www.defencepathshala.in/mock/cds-english): original full-length CDS English mock with passages, 2026 pattern
+- [CAPF AC Paper I mock test](https://www.defencepathshala.in/mock/capf-p1): free full-length CAPF Paper I mock (125 questions, 2 hours, 250 marks, negative marking), with explanations and sources
 - [AFCAT mock tests](https://www.defencepathshala.in/afcat): free full-length AFCAT mocks with analysis
 - [Defence current affairs](https://www.defencepathshala.in/current-affairs): daily and monthly current affairs for defence exams
 - [Library](https://www.defencepathshala.in/library): revision eBooks

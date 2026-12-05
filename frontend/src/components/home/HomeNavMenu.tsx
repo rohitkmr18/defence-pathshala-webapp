@@ -7,6 +7,7 @@ import { Menu, X } from "lucide-react";
 const MENU_LINKS = [
   { href: "/dashboard/practice?paper=gs", label: "Start Practicing Free" },
   { href: "/mock-tests/cds", label: "CDS Mock Tests" },
+  { href: "/mock/capf-p1", label: "CAPF Paper I Mock" },
   { href: "/mock-tests", label: "All Mock Tests" },
   { href: "/library", label: "Free Library" },
   { href: "/current-affairs", label: "Current Affairs" },

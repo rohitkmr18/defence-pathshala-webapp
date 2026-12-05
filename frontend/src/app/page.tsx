@@ -89,6 +89,7 @@ export default function HomePage() {
               CAPF Exam
             </Link>
             <Link href="/mock-tests/cds" className="hover:text-blue-600 transition">CDS Mock Tests</Link>
+            <Link href="/mock/capf-p1" className="hover:text-blue-600 transition">CAPF Paper I Mock</Link>
             <Link href="/mock-tests" className="hover:text-blue-600 transition">All Mock Tests</Link>
             <Link href="/afcat" className="hover:text-blue-600 transition">
               AFCAT Free Mocks
