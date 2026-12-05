@@ -76,7 +76,7 @@ export default function DecodeOverview({ exams, paper, paperLabel }: { exams: De
             <caption className="sr-only">{data.exam} questions by subject and year</caption>
             <thead>
               <tr>
-                <th scope="col" className="w-40 text-left font-semibold text-slate-500">Subject</th>
+                <th scope="col" className="sticky left-0 z-10 w-40 bg-white text-left font-semibold text-slate-500">Subject</th>
                 {data.years.map((y) => <th key={y} scope="col" className="font-mono font-semibold text-slate-500">{String(y).slice(2)}</th>)}
                 <th scope="col" className="text-right font-semibold text-slate-500">Total</th>
               </tr>
@@ -84,7 +84,7 @@ export default function DecodeOverview({ exams, paper, paperLabel }: { exams: De
             <tbody>
               {subjects.map((s) => (
                 <tr key={s.subject}>
-                  <th scope="row" className="truncate pr-2 text-left font-bold text-slate-800">
+                  <th scope="row" className="sticky left-0 z-10 max-w-[9rem] truncate bg-white pr-2 text-left font-bold text-slate-800">
                     <Link href={drill({ subjects: [s.subject] })} className="hover:text-blue-700 hover:underline">{s.subject}</Link>
                   </th>
                   {s.counts.map((count, i) => {
