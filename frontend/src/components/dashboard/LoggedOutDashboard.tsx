@@ -3,7 +3,7 @@ import {
   ArrowRight, CheckCircle2, ClipboardCheck, Flame, Lock, Radar, Target, Vault,
 } from "lucide-react";
 import { authUrl } from "@/lib/auth-redirect";
-import { getTotalPyqCount } from "@/lib/seo-data";
+import { getHomeInsights } from "@/lib/home-insights";
 
 const SIGNUP = authUrl("/auth/signup", "/dashboard");
 const LOGIN = authUrl("/auth/login", "/dashboard");
@@ -17,12 +17,8 @@ const unlocks = [
 
 /** Signed-out view of /dashboard: shows what the Command Centre does and asks for a free account. */
 export default async function LoggedOutDashboard() {
-  let pyqCount: number | null = null;
-  try {
-    pyqCount = await getTotalPyqCount();
-  } catch {
-    pyqCount = null;
-  }
+  // Same published-PYQ figure as the landing page.
+  const pyqCount = await getHomeInsights().then((insights) => insights.proof?.totalPyqs ?? null).catch(() => null);
   const pyqs = pyqCount ? `${pyqCount.toLocaleString("en-IN")} official PYQs` : "Official PYQs";
 
   return (
