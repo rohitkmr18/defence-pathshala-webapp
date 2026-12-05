@@ -22,6 +22,9 @@ import { trackLearningEvent } from "@/lib/learning-events";
 
 import MockCatalogue from "@/components/mock/MockCatalogue";
 import type { MockPaperId } from "@/lib/mock/papers";
+
+/** Full-paper DP mocks offered on the GS tab: CDS GK and CAPF Paper I. */
+const GS_DP_MOCK_PAPERS: readonly MockPaperId[] = ["cds-gk", "capf-p1"];
 import SignInRequiredDialog from "@/components/auth/SignInRequiredDialog";
 import FullPaperHero, { FullPaperDefinition } from "@/components/practice/FullPaperHero";
 import QuestionDistributionChart from "@/components/practice/QuestionDistributionChart";
@@ -479,7 +482,11 @@ export default function PracticePageClient() {
             </div>
           )}
           {dpMocksEnabled && fullPaperTab === "dp" ? (
-            <MockCatalogue key={dpMockPaper ?? "cds-gk"} embedded paper={dpMockPaper ?? "cds-gk"} />
+            dpMockPaper === "cds-gk" ? (
+              <MockCatalogue key="gs-dp" embedded switchable papers={GS_DP_MOCK_PAPERS} paper={searchParams.get("mock") === "capf-p1" ? "capf-p1" : "cds-gk"} />
+            ) : (
+              <MockCatalogue key={dpMockPaper ?? "cds-gk"} embedded paper={dpMockPaper ?? "cds-gk"} />
+            )
           ) : (
             <FullPaperHero
               key={paperTabParam ?? "gs"}

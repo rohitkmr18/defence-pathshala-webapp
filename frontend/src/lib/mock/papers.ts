@@ -9,7 +9,7 @@ export const isMockPaperId = (v: unknown): v is MockPaperId =>
 
 /** Learner-facing copy per paper. No marks or counts here: those are read from the test row. */
 export const MOCK_PAPER_COPY: Record<MockPaperId, {
-  label: string; badge: string; headline: string; empty: string; areas: string; signIn: string;
+  label: string; badge: string; headline: string; empty: string; areas: string; signIn: string; intro: string; pattern: string; related: { href: string; label: string };
 }> = {
   "cds-gk": {
     label: "CDS GK",
@@ -18,6 +18,9 @@ export const MOCK_PAPER_COPY: Record<MockPaperId, {
     empty: "No CDS GK mock is published yet.",
     areas: "Accuracy heatmap across all nine GK areas",
     signIn: "Create an account or sign in to start and resume your CDS GK mock, save answers, and review your performance.",
+    intro: "Original Defence Pathshala questions, not repeated PYQs. Attempt under UPSC CDS exam conditions and see exactly where you lose marks.",
+    pattern: "UPSC CDS pattern · mixed subject order, as in the real paper",
+    related: { href: "/pyqs/cds", label: "Explore CDS PYQs" },
   },
   "cds-english": {
     label: "CDS English",
@@ -26,6 +29,9 @@ export const MOCK_PAPER_COPY: Record<MockPaperId, {
     empty: "No CDS English mock is published yet.",
     areas: "Accuracy across Vocabulary, Grammar, Reading and Sentence Organisation",
     signIn: "Create an account or sign in to start and resume your CDS English mock, save answers, and review your performance.",
+    intro: "Original Defence Pathshala questions, not repeated PYQs. Attempt under UPSC CDS exam conditions and see exactly where you lose marks.",
+    pattern: "UPSC CDS pattern · mixed subject order, as in the real paper",
+    related: { href: "/pyqs/cds", label: "Explore CDS PYQs" },
   },
   "capf-p1": {
     label: "CAPF Paper I",
@@ -34,6 +40,9 @@ export const MOCK_PAPER_COPY: Record<MockPaperId, {
     empty: "No CAPF Paper I mock is published yet.",
     areas: "Accuracy across Science, History, Geography, Economy, Polity, Environment, Current Affairs and Mental Ability",
     signIn: "Create an account or sign in to start and resume your CAPF Paper I mock, save answers, and review your performance.",
+    intro: "Built around UPSC CAPF Paper I patterns and previous-year themes. Attempt under exam conditions and see exactly where you lose marks.",
+    pattern: "UPSC CAPF Paper I pattern · mixed subject order, as in the real paper",
+    related: { href: "/pyqs/capf", label: "Explore CAPF PYQs" },
   },
 };
 

@@ -29,7 +29,7 @@ export function markingLabel(t: Pick<Test, "correct_points" | "wrong_points" | "
   return `+${f(t.correct_points)} / -${f(t.wrong_points)}`;
 }
 
-export default function MockCatalogue({ embedded = false, paper = DEFAULT_MOCK_PAPER, switchable = false }: { embedded?: boolean; paper?: MockPaperId; switchable?: boolean } = {}) {
+export default function MockCatalogue({ embedded = false, paper = DEFAULT_MOCK_PAPER, switchable = false, papers = MOCK_PAPER_IDS }: { embedded?: boolean; paper?: MockPaperId; switchable?: boolean; papers?: readonly MockPaperId[] } = {}) {
   const router = useRouter();
   // Each practice tab shows one paper; `switchable` adds a paper switcher where one surface lists both.
   const [active, setActive] = useState<MockPaperId>(paper);
@@ -84,7 +84,7 @@ export default function MockCatalogue({ embedded = false, paper = DEFAULT_MOCK_P
   }
   const requiresSignIn = /sign in required/i.test(error);
   const signInNext = embedded
-    ? `/dashboard/practice?${active === "cds-english" ? "paper=english&" : ""}mode=full_paper&fp=dp`
+    ? `/dashboard/practice?${active === "cds-english" ? "paper=english&" : ""}mode=full_paper&fp=dp${active === "capf-p1" ? "&mock=capf-p1" : ""}`
     : mockCatalogueHref(active);
   const Shell = embedded ? "div" : "main";
 
@@ -98,7 +98,7 @@ export default function MockCatalogue({ embedded = false, paper = DEFAULT_MOCK_P
           <div className="relative">
             {switchable && (
               <div role="tablist" aria-label="Choose paper" className="mb-4 inline-flex rounded-xl bg-white/10 p-1">
-                {MOCK_PAPER_IDS.map((id) => (
+                {papers.map((id) => (
                   <button key={id} type="button" role="tab" aria-selected={active === id} onClick={() => choosePaper(id)}
                     className={`min-h-10 rounded-lg px-4 text-sm font-bold focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-white ${active === id ? "bg-white text-[#081b35]" : "text-blue-100 hover:bg-white/10"}`}>
                     {MOCK_PAPER_COPY[id].label}
@@ -115,10 +115,10 @@ export default function MockCatalogue({ embedded = false, paper = DEFAULT_MOCK_P
               <h1 className="mt-4 max-w-2xl text-2xl font-black leading-tight tracking-tight sm:text-4xl">{copy.headline}</h1>
             )}
             <p className="mt-3 max-w-2xl text-sm leading-relaxed text-blue-100 sm:text-base">
-              Original Defence Pathshala questions, not repeated PYQs. Attempt under UPSC CDS exam conditions and see exactly where you lose marks.
+              {copy.intro}
             </p>
             <div className="mt-4 grid grid-cols-3 gap-2" aria-label="Mock specifications">
-              {[[primaryTest ? String(primaryTest.expected_questions) : "120", "Questions"], [primaryTest ? String(Math.round(primaryTest.duration_seconds / 60)) : "120", "Minutes"], [primaryTest ? Number(primaryTest.max_marks).toFixed(0) : "100", "Marks"]].map(([value, label]) => (
+              {[[primaryTest ? String(primaryTest.expected_questions) : "–", "Questions"], [primaryTest ? String(Math.round(primaryTest.duration_seconds / 60)) : "–", "Minutes"], [primaryTest ? Number(primaryTest.max_marks).toFixed(0) : "–", "Marks"]].map(([value, label]) => (
                 <div key={label} className="rounded-xl border border-white/10 bg-white/10 px-2 py-3 text-center">
                   <strong className="block text-xl font-black tabular-nums sm:text-2xl">{value}</strong>
                   <span className="text-[11px] font-semibold text-blue-100">{label}</span>
@@ -175,7 +175,7 @@ export default function MockCatalogue({ embedded = false, paper = DEFAULT_MOCK_P
                   </div>
                   <div>
                     <h2 className="text-xl font-extrabold leading-snug tracking-tight sm:text-2xl">{t.title}</h2>
-                    <p className="mt-1 text-sm text-slate-500">UPSC CDS pattern · mixed subject order, as in the real paper</p>
+                    <p className="mt-1 text-sm text-slate-500">{copy.pattern}</p>
                   </div>
                   <dl className="grid grid-cols-3 gap-2 sm:gap-3">
                     {[[String(t.expected_questions), "Questions"], [String(Math.round(t.duration_seconds / 60)) + " min", "Duration"],
@@ -220,8 +220,8 @@ export default function MockCatalogue({ embedded = false, paper = DEFAULT_MOCK_P
         })}
 
         {!embedded && !loading && tests.length > 0 && (
-          <nav aria-label="Related CDS preparation" className="flex flex-wrap gap-3 text-sm font-semibold">
-            <Link href="/pyqs/cds" className="rounded-xl border border-blue-200 bg-white px-4 py-3 text-blue-700 hover:bg-blue-50">Explore CDS PYQs</Link>
+          <nav aria-label={`Related ${copy.label} preparation`} className="flex flex-wrap gap-3 text-sm font-semibold">
+            <Link href={copy.related.href} className="rounded-xl border border-blue-200 bg-white px-4 py-3 text-blue-700 hover:bg-blue-50">{copy.related.label}</Link>
             <Link href="/dashboard/practice" className="rounded-xl border border-blue-200 bg-white px-4 py-3 text-blue-700 hover:bg-blue-50">Practice by subject</Link>
           </nav>
         )}
@@ -233,7 +233,7 @@ export default function MockCatalogue({ embedded = false, paper = DEFAULT_MOCK_P
               <h3 className="text-base font-bold text-slate-900">How it works</h3>
               <ol className="mt-4 space-y-4">
                 {[
-                  { icon: FileCheck2, t: "Read the instructions", d: "Same rules as the UPSC paper: 120 questions, 2 hours, one-third negative marking." },
+                  { icon: FileCheck2, t: "Read the instructions", d: primaryTest ? `Same rules as the UPSC paper: ${primaryTest.expected_questions} questions, ${Math.round(primaryTest.duration_seconds / 3600 * 10) / 10} hours, one-third negative marking.` : "Same rules as the UPSC paper, including one-third negative marking." },
                   { icon: Timer, t: "Attempt in exam conditions", d: "Navigate freely, mark for review, and change answers. Everything saves in the background." },
                   { icon: LineChart, t: "Submit and get your analysis", d: "Score, subject and topic gaps, time per question, and every solution explained." },
                 ].map(({ icon: Icon, t: title, d }, n) => (

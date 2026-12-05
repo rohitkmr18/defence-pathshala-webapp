@@ -1,10 +1,17 @@
 import Link from "next/link";
-import { loadCdsPublicMocks } from "@/lib/public-mock-inventory";
+import { loadCapfPublicMocks, loadCdsPublicMocks } from "@/lib/public-mock-inventory";
 import { MOCK_PAPER_COPY, mockCatalogueHref, type MockPaperId } from "@/lib/mock/papers";
 
-type CdsPaper = Extract<MockPaperId, "cds-gk" | "cds-english">;
+type SummaryPaper = Extract<MockPaperId, "cds-gk" | "cds-english" | "capf-p1">;
 
-const FAQS: Record<CdsPaper, [string, string][]> = {
+const FAQS: Record<SummaryPaper, [string, string][]> = {
+  "capf-p1": [
+    ["Is this CAPF Paper I mock test free?", "Yes. The CAPF (AC) Paper I full mock is free. Sign in to start, resume or review your attempt."],
+    ["What is the CAPF AC Paper I pattern?", "Paper I (General Ability and Intelligence) has 125 multiple-choice questions, 250 marks and a duration of 2 hours. This mock follows that format."],
+    ["Is there negative marking?", "Yes. Each correct answer earns 2 marks and each wrong answer costs one-third of that, so 0.66 marks. Unanswered questions score zero."],
+    ["Are these the actual UPSC questions?", "No. The mock is built around UPSC CAPF Paper I patterns and previous-year themes, with original Defence Pathshala questions. It is not an official UPSC paper."],
+    ["What do I get after the test?", "Your score, subject-wise accuracy, difficulty-wise performance, and an explanation with sources for every question."],
+  ],
   "cds-gk": [
     ["Is this CDS GK mock test free?", "Yes. The CDS GK full mock is free. Sign in to start, resume or review your attempt."],
     ["What is the CDS GK paper pattern?", "The CDS General Knowledge paper has 120 questions, 100 marks and a duration of 2 hours. This mock follows that format."],
@@ -26,9 +33,10 @@ const FAQS: Record<CdsPaper, [string, string][]> = {
  * The interactive catalogue above it loads in the browser; this block is plain HTML in the
  * first response so search engines and AI crawlers can read what the mock is.
  */
-export default async function PublicMockSummary({ paper }: { paper: CdsPaper }) {
-  const all = await loadCdsPublicMocks();
+export default async function PublicMockSummary({ paper }: { paper: SummaryPaper }) {
+  const all = paper === "capf-p1" ? await loadCapfPublicMocks() : await loadCdsPublicMocks();
   const tests = (all ?? []).filter((t) => t.paper_id === paper);
+  const isCapf = paper === "capf-p1";
   const label = MOCK_PAPER_COPY[paper].label;
   const faqs = FAQS[paper];
   return (
@@ -48,17 +56,27 @@ export default async function PublicMockSummary({ paper }: { paper: CdsPaper }) 
           </ul>
         ) : null}
         <p className="mt-4 text-sm leading-6 text-slate-700">
-          Questions are original and written in the latest UPSC pattern. This is independent practice, not an official UPSC paper.
+          {isCapf ? "Built around UPSC CAPF Paper I patterns and previous-year themes, with original questions. This is independent practice, not an official UPSC paper." : "Questions are original and written in the latest UPSC pattern. This is independent practice, not an official UPSC paper."}
           After you submit, review your score, topic-wise accuracy and explanations.
         </p>
         <div className="mt-4 flex flex-wrap gap-4 text-sm font-semibold">
-          <Link href="/mock-tests/cds" className="text-blue-700 underline">All CDS mock tests</Link>
-          <Link href="/mock-tests/cds/sample-questions" className="text-blue-700 underline">CDS sample questions with answers</Link>
-          <Link href="/pyqs/cds" className="text-blue-700 underline">CDS previous year questions</Link>
-          <Link href="/exams/cds" className="text-blue-700 underline">CDS exam guide</Link>
-          <Link href={mockCatalogueHref(paper === "cds-gk" ? "cds-english" : "cds-gk")} className="text-blue-700 underline">
-            {paper === "cds-gk" ? "CDS English mock" : "CDS GK mock"}
-          </Link>
+          {isCapf ? (
+            <>
+              <Link href="/mock-tests" className="text-blue-700 underline">All defence mock tests</Link>
+              <Link href="/pyqs/capf" className="text-blue-700 underline">CAPF previous year questions</Link>
+              <Link href="/exams/capf" className="text-blue-700 underline">CAPF exam guide</Link>
+            </>
+          ) : (
+            <>
+              <Link href="/mock-tests/cds" className="text-blue-700 underline">All CDS mock tests</Link>
+              <Link href="/mock-tests/cds/sample-questions" className="text-blue-700 underline">CDS sample questions with answers</Link>
+              <Link href="/pyqs/cds" className="text-blue-700 underline">CDS previous year questions</Link>
+              <Link href="/exams/cds" className="text-blue-700 underline">CDS exam guide</Link>
+              <Link href={mockCatalogueHref(paper === "cds-gk" ? "cds-english" : "cds-gk")} className="text-blue-700 underline">
+                {paper === "cds-gk" ? "CDS English mock" : "CDS GK mock"}
+              </Link>
+            </>
+          )}
         </div>
       </div>
       <div className="rounded-2xl border border-slate-200 bg-white p-6">

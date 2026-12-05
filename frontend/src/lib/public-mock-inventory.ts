@@ -29,6 +29,19 @@ export async function loadCdsPublicMocks(): Promise<PublicCdsMock[] | null> {
   }
 }
 
+/** Published DP mocks for CAPF (AC) Paper I. */
+export async function loadCapfPublicMocks(): Promise<PublicCdsMock[] | null> {
+  try {
+    const { data, error } = await mockAdmin().from("mock_tests")
+      .select("id,code,title,expected_questions,duration_seconds,max_marks,paper_id")
+      .eq("status", "PUBLISHED").eq("paper_id", "capf-p1").order("code");
+    if (error) throw error;
+    return data ?? [];
+  } catch {
+    return null;
+  }
+}
+
 export async function loadAfcatPublicMocks(): Promise<PublicAfcatMock[] | null> {
   try {
     const { data, error } = await afcatStagingAdmin().from("afcat_tests")
