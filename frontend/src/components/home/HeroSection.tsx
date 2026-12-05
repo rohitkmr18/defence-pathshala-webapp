@@ -31,8 +31,8 @@ export default function HeroSection() {
   // Each UPSC exam opens on its own first paper: CDS/CAPF on GS, NDA on its first live paper.
   const entryPaper = nda ? NDA_ENTRY_TAB : "gs";
   const params = `origin=home&paper=${entryPaper}&exam=${nda ? "NDA" : exam === "capf" ? "CAPF-AC" : "CDS"}`;
-  // Decode PYQs opens on its Practice tab; AFCAT has no UPSC PYQ archive, so it opens the AFCAT home.
-  const decode = afcat ? "/afcat" : `/dashboard/practice?${params}`;
+  // Decode PYQs opens on its Practice tab. AFCAT has no UPSC PYQ archive, so its primary button is the exam guide.
+  const decode = afcat ? "/exams/afcat" : `/dashboard/practice?${params}`;
   // Same hub as the sidebar's DP Mock Tests. NDA has no mocks yet.
   const mocksHref = "/mock-tests";
   function rememberUpscChoice() {
@@ -71,8 +71,8 @@ export default function HeroSection() {
         <div className="mx-auto mt-4 grid max-w-sm gap-2">
           <Link href={decode} onClick={() => {
             intent();
-            trackLearningEvent("home_tile_click", { tile: "decode_pyqs", exam });
-          }} className={`${linkClass} w-full bg-blue-600 text-white hover:bg-blue-500`}>Decode PYQs</Link>
+            trackLearningEvent("home_tile_click", { tile: afcat ? "afcat_exam_guide" : "decode_pyqs", exam });
+          }} className={`${linkClass} w-full bg-blue-600 text-white hover:bg-blue-500`}>{afcat ? "AFCAT Exam Guide" : "Decode PYQs"}</Link>
           {nda ? <span className={`${linkClass} w-full cursor-not-allowed border border-slate-600 bg-slate-800/60 text-slate-400`}>DP Mocks Coming soon</span>
             : <Link href={mocksHref} onClick={() => trackLearningEvent("home_tile_click", { tile: "dp_mock_tests", exam })} className={`${linkClass} w-full border border-blue-400/50 bg-blue-500/10 text-blue-200 hover:bg-blue-500/20`}>DP Mock Tests</Link>}
         </div>
