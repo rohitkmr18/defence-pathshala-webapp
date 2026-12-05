@@ -9,7 +9,7 @@ for (const width of [320, 390, 1440]) {
     await capf.focus(); await page.keyboard.press('Enter');
     await expect(capf).toHaveAttribute('aria-pressed', 'true');
     const heroRegion = page.getByRole('region', { name: 'Exam preparation' });
-    await expect(heroRegion.getByRole('link', { name: 'Decode PYQs' })).toHaveAttribute('href', /\/dashboard\/question-bank\?.*exam=CAPF-AC/);
+    await expect(heroRegion.getByRole('link', { name: 'Decode PYQs' })).toHaveAttribute('href', /\/dashboard\/practice\?.*exam=CAPF-AC/);
     await expect(heroRegion.getByRole('link', { name: 'DP Mock Tests' })).toHaveAttribute('href', '/mock-tests');
     await page.reload(); await expect(capf).toHaveAttribute('aria-pressed', 'true');
     await page.getByRole('button', { name: 'AFCAT', exact: true }).click();
@@ -39,7 +39,7 @@ for (const width of [320, 390, 1440]) {
     expect(events).toContain('landing_view');
     expect(events).toContain('landing_exam_selection');
     await page.screenshot({ path: `../test-results/landing-refined-${width}.png`, fullPage: true });
-    await expect(hero.getByRole('link', { name: 'Decode PYQs', exact: true })).toHaveAttribute('href', /question-bank\?origin=home&paper=gs&exam=CDS/);
+    await expect(hero.getByRole('link', { name: 'Decode PYQs', exact: true })).toHaveAttribute('href', /practice\?origin=home&paper=gs&exam=CDS/);
   });
 }
 

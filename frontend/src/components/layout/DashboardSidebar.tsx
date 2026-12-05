@@ -35,9 +35,9 @@ const baseItems: NavItem[] = [
     icon: LayoutDashboard,
   },
   {
-    // One entry for the Explore / Practice tabs; see DecodePyqTabs.
+    // One entry for the Practice / Explore tabs (opens on Practice); see DecodePyqTabs.
     name: "Decode PYQs",
-    href: "/dashboard/question-bank",
+    href: "/dashboard/practice",
     icon: Database,
     isDecodePyqs: true,
   },
@@ -53,7 +53,6 @@ const baseItems: NavItem[] = [
   },
 ];
 
-/** DP Mock Tests (CDS GK) — only when NEXT_PUBLIC_MOCK_CDS_ENABLED is exactly "true". */
 /** The sidebar opens the hub that lists every DP mock (CDS GK, CDS English, AFCAT). */
 const DP_MOCKS_HREF = "/mock-tests";
 
@@ -83,7 +82,6 @@ export default function DashboardSidebar({
     user?.email?.toLowerCase() === "rohitcool423@gmail.com" ||
     user?.app_metadata?.role === "admin";
 
-  const dpMocksNav = process.env.NEXT_PUBLIC_MOCK_CDS_ENABLED === "true" && !pathname.startsWith("/afcat");
   const decodePyqsActive = pathname.startsWith("/dashboard/question-bank") || pathname.startsWith("/dashboard/practice");
   const dpMocksActive =
     pathname.startsWith("/mock-tests") ||
@@ -91,13 +89,11 @@ export default function DashboardSidebar({
     pathname.startsWith("/mock/cds-english") ||
     pathname.startsWith("/mock/capf-p1") ||
     (pathname === "/dashboard/practice" && searchParams.get("mode") === "full_paper" && searchParams.get("fp") === "dp");
-  const navBase = dpMocksNav
-    ? baseItems.flatMap((item) =>
-        item.href === "/dashboard/question-bank"
-          ? [item, { name: "DP Mock Tests", href: DP_MOCKS_HREF, icon: ClipboardCheck, isDpMocks: true } as NavItem]
-          : [item],
-      )
-    : baseItems;
+  const navBase = baseItems.flatMap((item) =>
+    item.isDecodePyqs
+      ? [item, { name: "DP Mock Tests", href: DP_MOCKS_HREF, icon: ClipboardCheck, isDpMocks: true } as NavItem]
+      : [item],
+  );
   const items = isAdmin
     ? [
         ...navBase,
@@ -198,7 +194,7 @@ export default function DashboardSidebar({
             const active = isDpMocks
               ? dpMocksActive
               : item.isDecodePyqs
-                ? decodePyqsActive && !(dpMocksNav && dpMocksActive)
+                ? decodePyqsActive && !dpMocksActive
                 : item.href === "/dashboard"
                   ? pathname === "/dashboard"
                   : pathname === item.href || pathname.startsWith(`${item.href}/`);

@@ -6,8 +6,8 @@ import { usePathname, useSearchParams } from "next/navigation";
 
 /** The two views of the single "Decode PYQs" page. */
 export const DECODE_PYQ_TABS = [
-  { id: "explore", label: "Explore", href: "/dashboard/question-bank" },
   { id: "practice", label: "Practice", href: "/dashboard/practice" },
+  { id: "explore", label: "Explore", href: "/dashboard/question-bank" },
 ] as const;
 
 /** Only these params describe the learner's exam/paper and survive a tab switch; filters differ per tab. */
@@ -21,7 +21,7 @@ export function isDecodePyqPath(pathname: string): boolean {
 function DecodePyqTabsInner() {
   const pathname = usePathname();
   const searchParams = useSearchParams();
-  const active = pathname.startsWith("/dashboard/practice") ? "practice" : "explore";
+  const active = pathname.startsWith("/dashboard/question-bank") ? "explore" : "practice";
   const hrefFor = (base: string) => {
     const next = new URLSearchParams();
     for (const key of CARRY_PARAMS) {

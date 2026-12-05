@@ -5,7 +5,7 @@ import Link from "next/link";
 import { Menu, X } from "lucide-react";
 
 const MENU_LINKS = [
-  { href: "/dashboard/question-bank?paper=gs", label: "Decode PYQs" },
+  { href: "/dashboard/practice?paper=gs", label: "Decode PYQs" },
   { href: "/mock-tests", label: "DP Mock Tests" },
   { href: "/library", label: "Free Library" },
   { href: "/current-affairs", label: "Current Affairs" },

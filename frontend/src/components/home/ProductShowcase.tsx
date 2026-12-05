@@ -4,7 +4,7 @@ export default function ProductShowcase() {
   const products = [
     { title: "Practice Questions", text: "Build targeted sessions for CDS GK, English and Mathematics, or CAPF AC Paper I. Choose subjects and topics, then review your answers.", href: "/dashboard/practice?paper=gs", action: "Choose your practice" },
     { title: "Full-Length Mock Tests", text: "Attempt timed CDS GK, English and Mathematics and CAPF Paper I previous-year papers, or take original DP mock tests for CDS GK and CDS English. AFCAT written mocks use a separate exam engine.", href: "/dashboard/practice?paper=gs&mode=full_paper", action: "See CDS / CAPF papers" },
-    { title: "Decode PYQs", text: "Explore CDS and CAPF GS questions by subject and topic to understand paper patterns. English and Mathematics practice is available through the CDS paper tabs.", href: "/dashboard/question-bank?paper=gs", action: "Explore question patterns" },
+    { title: "Decode PYQs", text: "Explore CDS and CAPF GS questions by subject and topic to understand paper patterns. English and Mathematics practice is available through the CDS paper tabs.", href: "/dashboard/practice?paper=gs", action: "Explore question patterns" },
   ];
   return <section className="bg-slate-50 px-4 py-10 sm:px-6 sm:py-16" aria-labelledby="products-title"><div className="mx-auto max-w-5xl">
     <h2 id="products-title" className="text-2xl font-black text-slate-900 sm:text-3xl">Prepare with a clear next step.</h2>

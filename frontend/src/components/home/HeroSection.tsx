@@ -31,8 +31,8 @@ export default function HeroSection() {
   // Each UPSC exam opens on its own first paper: CDS/CAPF on GS, NDA on its first live paper.
   const entryPaper = nda ? NDA_ENTRY_TAB : "gs";
   const params = `origin=home&paper=${entryPaper}&exam=${nda ? "NDA" : exam === "capf" ? "CAPF-AC" : "CDS"}`;
-  // Decode PYQs opens on its Explore tab; AFCAT has no UPSC PYQ archive, so it opens the AFCAT home.
-  const decode = afcat ? "/afcat" : `/dashboard/question-bank?${params}`;
+  // Decode PYQs opens on its Practice tab; AFCAT has no UPSC PYQ archive, so it opens the AFCAT home.
+  const decode = afcat ? "/afcat" : `/dashboard/practice?${params}`;
   // Same hub as the sidebar's DP Mock Tests. NDA has no mocks yet.
   const mocksHref = "/mock-tests";
   function rememberUpscChoice() {
