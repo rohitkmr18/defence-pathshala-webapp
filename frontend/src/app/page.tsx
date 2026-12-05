@@ -30,17 +30,16 @@ export default async function HomePage() {
   const insights = await getHomeInsights();
   const footer = [
     { title: "Practice", links: [
-      { href: "/dashboard/practice?paper=gs", label: "Start practising free" },
-      { href: "/dashboard/question-bank?paper=gs", label: "Question Bank" },
+      { href: "/dashboard/practice?paper=gs", label: "Decode PYQs" },
       { href: "/pyqs/cds", label: "CDS PYQs" },
       { href: "/pyqs/capf", label: "CAPF PYQs" },
       { href: "/dashboard", label: "Dashboard" },
     ] },
     { title: "Mock tests", links: [
+      { href: "/mock-tests", label: "DP Mock Tests" },
       { href: "/mock-tests/cds", label: "CDS Mock Tests" },
       { href: "/mock/capf-p1", label: "CAPF Paper I Mock" },
       { href: "/afcat", label: "AFCAT Free Mocks" },
-      { href: "/mock-tests", label: "All Mock Tests" },
     ] },
     { title: "Free resources", links: [
       { href: "/current-affairs", label: "Current Affairs" },
@@ -48,6 +47,7 @@ export default async function HomePage() {
       { href: "/library", label: "Free Library" },
       { href: "/exams/cds", label: "CDS Exam" },
       { href: "/exams/capf", label: "CAPF Exam" },
+      { href: "/exams/afcat", label: "AFCAT Exam Guide" },
     ] },
     { title: "Company", links: [
       { href: "/about", label: "About" },

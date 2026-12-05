@@ -7,7 +7,6 @@ import { authUrl } from "@/lib/auth-redirect";
 import {
   LayoutDashboard,
   Database,
-  Pencil,
   Newspaper,
   Shield,
   ChevronLeft,
@@ -27,26 +26,25 @@ import ExamModeSwitcher from "./ExamModeSwitcher";
 import { rememberExamMode, useActivePaper, withPaper } from "@/lib/learner-mode";
 import DPLogo from "@/components/common/DPLogo";
 
-const baseItems = [
+type NavItem = { name: string; href: string; icon: typeof LayoutDashboard; isDecodePyqs?: boolean; isDpMocks?: boolean; isAdminItem?: boolean };
+
+const baseItems: NavItem[] = [
   {
     name: "Dashboard",
     href: "/dashboard",
     icon: LayoutDashboard,
   },
   {
-    name: "Explore PYQs",
-    href: "/dashboard/question-bank",
+    // One entry for the Practice / Explore tabs (opens on Practice); see DecodePyqTabs.
+    name: "Decode PYQs",
+    href: "/dashboard/practice",
     icon: Database,
+    isDecodePyqs: true,
   },
   {
     name: "Daily Current Affairs",
     href: "/current-affairs",
     icon: Newspaper,
-  },
-  {
-    name: "Practice",
-    href: "/dashboard/practice",
-    icon: Pencil,
   },
   {
     name: "Free Library",
@@ -55,7 +53,6 @@ const baseItems = [
   },
 ];
 
-/** DP Mock Tests (CDS GK) — only when NEXT_PUBLIC_MOCK_CDS_ENABLED is exactly "true". */
 /** The sidebar opens the hub that lists every DP mock (CDS GK, CDS English, AFCAT). */
 const DP_MOCKS_HREF = "/mock-tests";
 
@@ -85,20 +82,18 @@ export default function DashboardSidebar({
     user?.email?.toLowerCase() === "rohitcool423@gmail.com" ||
     user?.app_metadata?.role === "admin";
 
-  const dpMocksNav = process.env.NEXT_PUBLIC_MOCK_CDS_ENABLED === "true" && !pathname.startsWith("/afcat");
+  const decodePyqsActive = pathname.startsWith("/dashboard/question-bank") || pathname.startsWith("/dashboard/practice");
   const dpMocksActive =
     pathname.startsWith("/mock-tests") ||
     pathname.startsWith("/mock/cds-gk") ||
     pathname.startsWith("/mock/cds-english") ||
     pathname.startsWith("/mock/capf-p1") ||
     (pathname === "/dashboard/practice" && searchParams.get("mode") === "full_paper" && searchParams.get("fp") === "dp");
-  const navBase = dpMocksNav
-    ? baseItems.flatMap((item) =>
-        item.href === "/dashboard/practice"
-          ? [item, { name: "DP Mock Tests", href: DP_MOCKS_HREF, icon: ClipboardCheck, isDpMocks: true } as (typeof baseItems)[number] & { isDpMocks?: boolean }]
-          : [item],
-      )
-    : baseItems;
+  const navBase = baseItems.flatMap((item) =>
+    item.isDecodePyqs
+      ? [item, { name: "DP Mock Tests", href: DP_MOCKS_HREF, icon: ClipboardCheck, isDpMocks: true } as NavItem]
+      : [item],
+  );
   const items = isAdmin
     ? [
         ...navBase,
@@ -195,13 +190,14 @@ export default function DashboardSidebar({
           {items.map((item) => {
             const Icon = item.icon;
 
-            const isDpMocks = "isDpMocks" in item && item.isDpMocks === true;
+            const isDpMocks = item.isDpMocks === true;
             const active = isDpMocks
               ? dpMocksActive
-              : item.href === "/dashboard"
-                ? pathname === "/dashboard"
-                : (pathname === item.href || pathname.startsWith(`${item.href}/`)) &&
-                  !(item.href === "/dashboard/practice" && dpMocksNav && dpMocksActive);
+              : item.isDecodePyqs
+                ? decodePyqsActive && !dpMocksActive
+                : item.href === "/dashboard"
+                  ? pathname === "/dashboard"
+                  : pathname === item.href || pathname.startsWith(`${item.href}/`);
 
             return (
               <Link

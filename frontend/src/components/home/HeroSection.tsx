@@ -9,13 +9,11 @@ import { FOUNDER } from "@/lib/brand";
 import { LANDING_EXAMS, examLabel, examLinks, useLandingExam } from "./landing/landingExam";
 import DebriefCard from "./landing/DebriefCard";
 import ProtectedPortrait from "./landing/ProtectedPortrait";
-import { m, useReducedMotion, EASE_OUT } from "./landing/motion";
 
 const focusRing = "focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-blue-400";
 
 export default function HeroSection() {
   const [exam, setExam] = useLandingExam();
-  const reduce = useReducedMotion();
   useEffect(() => { trackLearningEvent("landing_view", { surface: "home" }); }, []);
   const links = examLinks(exam);
 
@@ -26,10 +24,10 @@ export default function HeroSection() {
   function intent() {
     if (links.afcat) rememberExamMode("afcat");
     else rememberUpscChoice();
-    trackLearningEvent("landing_practice_intent", { exam, destination: links.practice });
-    trackLearningEvent("landing_cta_click", { section: "hero", cta: "practice", exam });
+    trackLearningEvent("landing_practice_intent", { exam, destination: links.primary });
+    trackLearningEvent("home_tile_click", { tile: links.afcat ? "afcat_exam_guide" : "decode_pyqs", exam });
+    trackLearningEvent("landing_cta_click", { section: "hero", cta: links.afcat ? "afcat_exam_guide" : "decode_pyqs", exam });
   }
-  const rise = (delay: number) => reduce ? {} : { initial: { opacity: 0, y: 12 }, animate: { opacity: 1, y: 0 }, transition: { duration: 0.55, ease: EASE_OUT, delay } };
 
   return (
     <section aria-label="Exam preparation" className="relative isolate overflow-hidden bg-ink text-white">
@@ -44,18 +42,18 @@ export default function HeroSection() {
 
       <div className="mx-auto grid max-w-6xl items-center gap-10 px-4 pb-14 pt-10 sm:px-6 sm:pb-20 sm:pt-16 lg:grid-cols-[1.08fr_1fr] lg:gap-12 lg:pb-24 lg:pt-20">
         <div className="text-center lg:text-left">
-          <m.p {...rise(0)} className="font-mono text-[11px] font-semibold uppercase tracking-[0.24em] text-brass-soft">
+          <p style={{ animationDelay: "0s" }} className="dp-rise font-mono text-[11px] font-semibold uppercase tracking-[0.24em] text-brass-soft">
             {LANDING_EXAMS.map((item) => examLabel(item.slug)).join(" · ")}
-          </m.p>
-          <m.h1 {...rise(0.06)} className="mt-4 text-[2.1rem] font-black leading-[1.05] tracking-tight min-[375px]:text-[2.4rem] sm:text-6xl lg:text-[4.1rem]">
+          </p>
+          <h1 style={{ animationDelay: "0.06s" }} className="dp-rise mt-4 text-[2.1rem] font-black leading-[1.05] tracking-tight min-[375px]:text-[2.4rem] sm:text-6xl lg:text-[4.1rem]">
             <span className="block text-white">Every PYQ decoded.</span>
             <span className="block bg-gradient-to-r from-blue-300 via-blue-400 to-brass-soft bg-clip-text text-transparent">Every mock debriefed.</span>
-          </m.h1>
-          <m.p {...rise(0.12)} className="mx-auto mt-5 max-w-xl text-[15px] leading-relaxed text-slate-300 sm:text-lg lg:mx-0">
+          </h1>
+          <p style={{ animationDelay: "0.12s" }} className="dp-rise mx-auto mt-5 max-w-xl text-[15px] leading-relaxed text-slate-300 sm:text-lg lg:mx-0">
             Prepare like an officer, analyse like an engineer. Free PYQ practice, UPSC-pattern mocks and a debrief after every attempt that shows where your marks leaked and exactly what to revise next.
-          </m.p>
+          </p>
 
-          <m.fieldset {...rise(0.18)} className="mt-7">
+          <fieldset style={{ animationDelay: "0.18s" }} className="dp-rise mt-7">
             <legend className="mx-auto mb-2.5 font-mono text-[11px] uppercase tracking-[0.2em] text-slate-400 lg:mx-0">Choose your exam</legend>
             <div className={`mx-auto grid max-w-md gap-1.5 rounded-2xl border border-white/10 bg-white/[0.04] p-1.5 lg:mx-0 ${LANDING_EXAMS.length > 3 ? "grid-cols-2 min-[400px]:grid-cols-4" : "grid-cols-3"}`}>
               {LANDING_EXAMS.map((item) => {
@@ -72,40 +70,41 @@ export default function HeroSection() {
                 );
               })}
             </div>
-          </m.fieldset>
+          </fieldset>
 
-          <m.div {...rise(0.24)} className="mx-auto mt-5 flex max-w-md flex-col gap-2.5 sm:flex-row lg:mx-0">
-            <Link href={links.practice} onClick={intent} className={`group inline-flex min-h-12 flex-1 items-center justify-center gap-2 rounded-xl bg-blue-600 px-5 py-3 font-bold text-white shadow-lg shadow-blue-600/30 transition hover:bg-blue-500 ${focusRing}`}>
-              {links.practiceLabel}<ArrowRight className="h-4 w-4 transition-transform group-hover:translate-x-0.5" aria-hidden />
+          <div style={{ animationDelay: "0.24s" }} className="dp-rise mx-auto mt-5 flex max-w-md flex-col gap-2.5 sm:flex-row lg:mx-0">
+            <Link href={links.primary} onClick={intent} className={`group inline-flex min-h-12 flex-1 items-center justify-center gap-2 rounded-xl bg-blue-600 px-5 py-3 font-bold text-white shadow-lg shadow-blue-600/30 transition hover:bg-blue-500 ${focusRing}`}>
+              {links.primaryLabel}<ArrowRight className="h-4 w-4 transition-transform group-hover:translate-x-0.5" aria-hidden />
             </Link>
-            {links.pyqs && (
-              <Link href={links.pyqs} onClick={() => {
-                rememberUpscChoice();
-                trackLearningEvent("home_tile_click", { tile: "decode_pyqs", exam });
-                trackLearningEvent("landing_cta_click", { section: "hero", cta: "decode_pyqs", exam });
+            {links.mocks ? (
+              <Link href={links.mocks} onClick={() => {
+                trackLearningEvent("home_tile_click", { tile: "dp_mock_tests", exam });
+                trackLearningEvent("landing_cta_click", { section: "hero", cta: "dp_mock_tests", exam });
               }} className={`inline-flex min-h-12 flex-1 items-center justify-center rounded-xl border border-white/20 bg-white/5 px-5 py-3 font-bold text-white transition hover:border-white/40 hover:bg-white/10 ${focusRing}`}>
-                Decode PYQs
+                DP Mock Tests
               </Link>
+            ) : (
+              <span className="inline-flex min-h-12 flex-1 cursor-not-allowed items-center justify-center rounded-xl border border-white/10 bg-white/[0.03] px-5 py-3 font-bold text-slate-400">DP Mocks Coming soon</span>
             )}
-          </m.div>
-          <m.ul {...rise(0.3)} className="mx-auto mt-4 flex max-w-md flex-wrap justify-center gap-x-4 gap-y-1 text-xs font-medium text-slate-400 lg:mx-0 lg:justify-start">
+          </div>
+          <ul style={{ animationDelay: "0.3s" }} className="dp-rise mx-auto mt-4 flex max-w-md flex-wrap justify-center gap-x-4 gap-y-1 text-xs font-medium text-slate-400 lg:mx-0 lg:justify-start">
             {["100% free", "No sign-up to start", "Exact UPSC marking"].map((t) => (
               <li key={t} className="inline-flex items-center gap-1.5"><Check className="h-3.5 w-3.5 text-emerald-400" aria-hidden />{t}</li>
             ))}
-          </m.ul>
+          </ul>
 
-          <m.div {...rise(0.36)} className="mx-auto mt-8 flex max-w-md items-center gap-3 rounded-2xl border border-brass/30 bg-gradient-to-r from-brass/10 to-transparent p-3 text-left lg:mx-0">
+          <div style={{ animationDelay: "0.36s" }} className="dp-rise mx-auto mt-8 flex max-w-md items-center gap-3 rounded-2xl border border-brass/30 bg-gradient-to-r from-brass/10 to-transparent p-3 text-left lg:mx-0">
             <ProtectedPortrait className="h-12 w-12 shrink-0 rounded-full ring-2 ring-brass/60" />
             <p className="text-xs leading-snug text-slate-300 sm:text-[13px]">
               <span className="block font-bold text-white">Built by {FOUNDER.shortName}</span>
               <span className="text-brass-soft">CAPF AC AIR 163</span> · <span className="text-brass-soft">IIT Kanpur</span> · CDS ×4
             </p>
-          </m.div>
+          </div>
         </div>
 
-        <m.div {...(reduce ? {} : { initial: { opacity: 0, y: 24, scale: 0.98 }, animate: { opacity: 1, y: 0, scale: 1 }, transition: { duration: 0.7, ease: EASE_OUT, delay: 0.2 } })}>
+        <div style={{ animationDelay: "0.2s" }} className="dp-rise">
           <DebriefCard exam={exam} />
-        </m.div>
+        </div>
       </div>
     </section>
   );

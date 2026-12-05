@@ -9,19 +9,8 @@ export function safeLearningReturn(value: string | null | undefined, fallback = 
     ? safe : fallback;
 }
 
-export const MOBILE_LEARNING_NAV = [
-  { name: "Home", href: "/dashboard" },
-  { name: "Explore", href: "/dashboard/question-bank" },
-  { name: "Practice", href: "/dashboard/practice" },
-] as const;
-
-export function isMobileLearningNavActive(href: string, pathname: string): boolean {
-  const path = pathname.split(/[?#]/)[0];
-  return path === href || (href !== "/dashboard" && path.startsWith(`${href}/`));
-}
-
-/** Attempt URLs keep the session in charge of the mobile bottom interaction zone.
- * This also covers their inline debrief; navigation returns when leaving the route.
+/** Attempt URLs keep the session in charge of the mobile bottom interaction zone (`dp-active-attempt`).
+ * This also covers their inline debrief; the shell styling returns when leaving the route.
  */
 export function showGlobalMobileNav(pathname: string): boolean {
   const path = pathname.split(/[?#]/)[0];

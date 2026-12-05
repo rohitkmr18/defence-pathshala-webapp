@@ -184,10 +184,14 @@ export default function DebriefSection() {
                   <p className="mt-1 text-sm leading-relaxed text-slate-400">{text}</p>
                 </div>
               ))}
-              <Link href={links.mocks} onClick={() => trackLearningEvent("landing_cta_click", { section: "debrief", cta: "free_mock", exam })}
-                className="group inline-flex min-h-12 items-center justify-center gap-2 rounded-xl bg-brass px-5 py-3 font-bold text-ink transition hover:bg-brass-soft sm:col-span-3 lg:col-span-1">
-                Take a free mock <ArrowRight className="h-4 w-4 transition-transform group-hover:translate-x-0.5" aria-hidden />
-              </Link>
+              {links.mocks ? (
+                <Link href={links.mocks} onClick={() => trackLearningEvent("landing_cta_click", { section: "debrief", cta: "dp_mock_tests", exam })}
+                  className="group inline-flex min-h-12 items-center justify-center gap-2 rounded-xl bg-brass px-5 py-3 font-bold text-ink transition hover:bg-brass-soft sm:col-span-3 lg:col-span-1">
+                  DP Mock Tests <ArrowRight className="h-4 w-4 transition-transform group-hover:translate-x-0.5" aria-hidden />
+                </Link>
+              ) : (
+                <span className="inline-flex min-h-12 items-center justify-center rounded-xl border border-white/15 px-5 py-3 font-bold text-slate-400 sm:col-span-3 lg:col-span-1">NDA DP Mocks coming soon</span>
+              )}
             </div>
           </div>
         </Reveal>

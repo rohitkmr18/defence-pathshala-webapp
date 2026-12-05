@@ -16,7 +16,7 @@ export default function FounderSection() {
             <span aria-hidden className="absolute -inset-3 rounded-[2rem] border border-brass/40" />
             <span aria-hidden className="absolute -left-5 -top-5 h-8 w-8 border-l-2 border-t-2 border-brass" />
             <span aria-hidden className="absolute -bottom-5 -right-5 h-8 w-8 border-b-2 border-r-2 border-brass" />
-            <ProtectedPortrait className="aspect-[4/5] w-full rounded-[1.5rem] shadow-2xl ring-1 ring-white/10" position="50% 20%" />
+            <ProtectedPortrait src={FOUNDER.photoKhaki} className="aspect-[4/5] w-full rounded-[1.5rem] shadow-2xl ring-1 ring-white/10" position="45% 30%" />
             <div className="absolute -bottom-4 left-1/2 -translate-x-1/2 whitespace-nowrap rounded-full border border-brass/50 bg-ink px-4 py-1.5 font-mono text-[10px] font-semibold uppercase tracking-[0.2em] text-brass-soft shadow-lg">Founder · Defence Pathshala</div>
           </div>
         </Reveal>

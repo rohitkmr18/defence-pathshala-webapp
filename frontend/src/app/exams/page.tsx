@@ -24,6 +24,12 @@ const exams = [
     hasDetailedGuide: true,
   },
   {
+    slug: "afcat",
+    title: "Air Force Common Admission Test (AFCAT)",
+    description: "Understand AFCAT dates, age limit, graduate eligibility, the 100-question online test, syllabus and AFSB selection.",
+    hasDetailedGuide: true,
+  },
+  {
     slug: "capf",
     title: "CAPF Assistant Commandants",
     description: "Understand CAPF eligibility, two written papers, syllabus, physical tests, selection and preparation resources.",

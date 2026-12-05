@@ -39,7 +39,7 @@ export default function LandingNav() {
         </ul>
         <div className="flex items-center gap-2">
           <Link href="/auth/login" className="inline-flex min-h-11 items-center rounded-xl px-3 text-sm font-semibold text-slate-200 transition hover:text-white">Login</Link>
-          <Link href={examLinks(exam).practice} onClick={() => trackLearningEvent("landing_cta_click", { section: "nav", cta: "start_free", exam })}
+          <Link href={examLinks(exam).primary} onClick={() => trackLearningEvent("landing_cta_click", { section: "nav", cta: "start_free", exam })}
             className="hidden min-h-11 items-center rounded-xl bg-brass px-4 text-sm font-bold text-ink transition hover:bg-brass-soft sm:inline-flex">Start free</Link>
           <HomeNavMenu />
         </div>

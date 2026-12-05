@@ -29,9 +29,9 @@ export default function StickyMobileCta() {
   const links = examLinks(exam);
   return (
     <div aria-hidden={!show} className={`fixed inset-x-0 bottom-0 z-40 border-t border-white/10 bg-ink/95 px-4 pt-3 backdrop-blur-xl transition-transform duration-300 lg:hidden ${show ? "translate-y-0" : "pointer-events-none translate-y-full"}`} style={{ paddingBottom: "calc(0.75rem + var(--safe-bottom))" }}>
-      <Link href={links.practice} tabIndex={show ? 0 : -1} onClick={() => trackLearningEvent("landing_cta_click", { section: "sticky", cta: "practice", exam })}
+      <Link href={links.primary} tabIndex={show ? 0 : -1} onClick={() => trackLearningEvent("landing_cta_click", { section: "sticky", cta: links.afcat ? "afcat_exam_guide" : "decode_pyqs", exam })}
         className="flex min-h-12 items-center justify-center gap-2 rounded-xl bg-blue-600 font-bold text-white">
-        {links.practiceLabel} · Free <ArrowRight className="h-4 w-4" aria-hidden />
+        {links.primaryLabel} · Free <ArrowRight className="h-4 w-4" aria-hidden />
       </Link>
     </div>
   );

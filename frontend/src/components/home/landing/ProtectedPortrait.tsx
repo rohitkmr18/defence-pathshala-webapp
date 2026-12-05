@@ -7,14 +7,14 @@ import { FOUNDER } from "@/lib/brand";
  * no <img> to right-click, long-press, drag, "open image in new tab" or "save image as".
  * (Nothing on the web can stop a screenshot; this removes every built-in open/save route.)
  */
-export default function ProtectedPortrait({ className = "", position = "50% 22%" }: { className?: string; position?: string }) {
+export default function ProtectedPortrait({ className = "", position = "50% 22%", src = FOUNDER.photo }: { className?: string; position?: string; src?: string }) {
   const block = (e: React.SyntheticEvent) => e.preventDefault();
   return (
     <div
       role="img"
       aria-label={`${FOUNDER.name}, founder of Defence Pathshala, in uniform`}
       className={`dp-protected relative overflow-hidden bg-slate-800 bg-cover bg-no-repeat ${className}`}
-      style={{ backgroundImage: `url(${FOUNDER.photo})`, backgroundPosition: position }}
+      style={{ backgroundImage: `url(${src})`, backgroundPosition: position }}
       onContextMenu={block}
       onDragStart={block}
     >

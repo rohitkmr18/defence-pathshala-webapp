@@ -40,19 +40,26 @@ export function useLandingExam(): [string, (slug: string) => void] {
   return [exam, setExam];
 }
 
-/** Practice / PYQ destinations for an exam, preserving the existing URL contract. */
+/**
+ * Landing destinations (PR #249): the primary button is Decode PYQs, which opens the Practice tab
+ * of the combined Practice / Explore page; AFCAT has no UPSC PYQ archive, so its primary is the
+ * AFCAT Exam Guide. The secondary is the DP Mock Tests hub; NDA has no DP mocks yet (null).
+ */
 export function examLinks(exam: string) {
   const afcat = exam === "afcat";
   const nda = exam === "nda";
   const entryPaper = nda ? NDA_ENTRY_TAB : "gs";
   const params = `origin=home&paper=${entryPaper}&exam=${nda ? "NDA" : exam === "capf" ? "CAPF-AC" : "CDS"}`;
+  const decode = `/dashboard/practice?${params}`;
   return {
     afcat,
     nda,
     entryPaper,
-    practice: afcat ? "/afcat" : `/dashboard/practice?${params}`,
-    pyqs: afcat ? null : `/dashboard/question-bank?${params}`,
-    mocks: afcat ? "/afcat" : exam === "capf" ? "/mock/capf-p1" : exam === "nda" ? "/mock-tests" : "/mock-tests/cds",
-    practiceLabel: afcat ? "Explore AFCAT Mocks" : `Start ${examLabel(exam)} Practice`,
+    primary: afcat ? "/exams/afcat" : decode,
+    primaryLabel: afcat ? "AFCAT Exam Guide" : "Decode PYQs",
+    /** Decode PYQs for UPSC exams; null for AFCAT. */
+    pyqs: afcat ? null : decode,
+    /** DP Mock Tests hub; null for NDA ("DP Mocks Coming soon"). */
+    mocks: nda ? null : "/mock-tests",
   };
 }

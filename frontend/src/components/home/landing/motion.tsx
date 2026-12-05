@@ -1,25 +1,32 @@
 "use client";
 
-import { LazyMotion, domAnimation, m, useInView, useReducedMotion, animate } from "framer-motion";
-import { useEffect, useRef, useState, type ReactNode } from "react";
+import { LazyMotion, MotionConfig, domAnimation, m, useInView, useReducedMotion as useMotionReducedMotion, animate } from "framer-motion";
+import { useEffect, useRef, useState, useSyncExternalStore, type ReactNode } from "react";
 
-export { m, useReducedMotion };
+export { m };
+
+const noop = () => () => {};
+/**
+ * Reduced-motion preference that is `false` on the server and during hydration, so server and
+ * client render identical markup; the real preference applies right after hydration.
+ */
+export function useReducedMotion(): boolean {
+  const hydrated = useSyncExternalStore(noop, () => true, () => false);
+  const reduce = useMotionReducedMotion();
+  return hydrated && reduce === true;
+}
 
 export const EASE_OUT = [0.22, 1, 0.36, 1] as const;
 
 /** Loads only the DOM animation feature set (smaller than the full `motion` bundle). */
 export function MotionProvider({ children }: { children: ReactNode }) {
-  return <LazyMotion features={domAnimation} strict>{children}</LazyMotion>;
+  // reducedMotion="user": framer-motion drops transform animations for people who ask for less motion.
+  return <LazyMotion features={domAnimation} strict><MotionConfig reducedMotion="user">{children}</MotionConfig></LazyMotion>;
 }
 
 /** Fade + small rise when the element first enters the viewport. Renders final state under reduced motion. */
 export function Reveal({ children, delay = 0, y = 14, className, as = "div" }: { children: ReactNode; delay?: number; y?: number; className?: string; as?: "div" | "li" | "article" }) {
-  const reduce = useReducedMotion();
   const Comp = as === "li" ? m.li : as === "article" ? m.article : m.div;
-  if (reduce) {
-    const Static = as;
-    return <Static className={className}>{children}</Static>;
-  }
   return (
     <Comp
       className={className}

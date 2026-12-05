@@ -53,17 +53,17 @@ export default function ObjectionAndFinalCtaSection() {
         <div className="relative mx-auto max-w-3xl px-4 text-center sm:px-6">
           <Reveal><Eyebrow tone="dark">Your next mission</Eyebrow></Reveal>
           <Reveal delay={0.05}><h2 id="final-cta-title" className="mt-5 text-4xl font-black leading-tight tracking-tight sm:text-6xl">Your next mock deserves a <span className="bg-gradient-to-r from-blue-300 to-brass-soft bg-clip-text text-transparent">debrief.</span></h2></Reveal>
-          <Reveal delay={0.1}><p className="mx-auto mt-5 max-w-xl text-base leading-relaxed text-slate-300 sm:text-lg">Start with {examLabel(exam)} PYQs today. Sign in when you want your analysis saved and your dashboard switched on.</p></Reveal>
+          <Reveal delay={0.1}><p className="mx-auto mt-5 max-w-xl text-base leading-relaxed text-slate-300 sm:text-lg">Start decoding {examLabel(exam)} PYQs today. Sign in when you want your analysis saved and your dashboard switched on.</p></Reveal>
           <Reveal delay={0.15}>
             <div className="mx-auto mt-9 flex max-w-md flex-col gap-3 sm:flex-row">
-              <Link href={links.practice} onClick={() => { remember(); trackLearningEvent("landing_cta_click", { section: "final", cta: "practice", exam }); }}
+              <Link href={links.primary} onClick={() => { remember(); trackLearningEvent("landing_cta_click", { section: "final", cta: links.afcat ? "afcat_exam_guide" : "decode_pyqs", exam }); }}
                 className="group inline-flex min-h-13 flex-1 items-center justify-center gap-2 rounded-xl bg-blue-600 px-6 py-3.5 font-bold text-white shadow-xl shadow-blue-600/30 transition hover:bg-blue-500">
-                {links.practiceLabel}<ArrowRight className="h-4 w-4 transition-transform group-hover:translate-x-0.5" aria-hidden />
+                {links.primaryLabel}<ArrowRight className="h-4 w-4 transition-transform group-hover:translate-x-0.5" aria-hidden />
               </Link>
-              {links.pyqs && (
-                <Link href={links.pyqs} onClick={() => { remember(); trackLearningEvent("landing_cta_click", { section: "final", cta: "decode_pyqs", exam }); }}
+              {links.mocks && (
+                <Link href={links.mocks} onClick={() => trackLearningEvent("landing_cta_click", { section: "final", cta: "dp_mock_tests", exam })}
                   className="inline-flex min-h-13 flex-1 items-center justify-center rounded-xl border border-white/20 bg-white/5 px-6 py-3.5 font-bold text-white transition hover:bg-white/10">
-                  Decode PYQs
+                  DP Mock Tests
                 </Link>
               )}
             </div>
