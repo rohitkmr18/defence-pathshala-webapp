@@ -15,13 +15,6 @@ for (const width of [320, 390, 1440]) {
     await page.getByRole('button', { name: 'AFCAT', exact: true }).click();
     await expect(page.getByRole('region', { name: 'Exam preparation' }).getByRole('link', { name: 'AFCAT Exam Guide' })).toHaveAttribute('href', '/exams/afcat');
     await expect(page.getByRole('region', { name: 'Exam preparation' }).getByRole('link', { name: 'DP Mock Tests' })).toHaveAttribute('href', '/mock-tests');
-    const ndaButton = page.getByRole('button', { name: 'NDA', exact: true });
-    if (await ndaButton.count()) {
-      await ndaButton.click();
-      await expect(page.getByRole('region', { name: 'Exam preparation' }).getByText('DP Mocks Coming soon')).toBeVisible();
-      await expect(page.getByRole('region', { name: 'Exam preparation' }).getByRole('link', { name: 'DP Mock Tests' })).toHaveCount(0);
-    }
-    await page.getByRole('button', { name: 'AFCAT', exact: true }).click();
     await page.goBack(); await expect(capf).toHaveAttribute('aria-pressed', 'true');
     await page.getByRole('button', { name: 'CDS', exact: true }).click();
     const hero = page.getByRole('region', { name: 'Exam preparation' });
@@ -40,6 +33,12 @@ for (const width of [320, 390, 1440]) {
     expect(events).toContain('landing_exam_selection');
     await page.screenshot({ path: `../test-results/landing-refined-${width}.png`, fullPage: true });
     await expect(hero.getByRole('link', { name: 'Decode PYQs', exact: true })).toHaveAttribute('href', /practice\?origin=home&paper=gs&exam=CDS/);
+    const ndaButton = page.getByRole('button', { name: 'NDA', exact: true });
+    if (await ndaButton.count()) {
+      await ndaButton.click();
+      await expect(page.getByRole('region', { name: 'Exam preparation' }).getByText('DP Mocks Coming soon')).toBeVisible();
+      await expect(page.getByRole('region', { name: 'Exam preparation' }).getByRole('link', { name: 'DP Mock Tests' })).toHaveCount(0);
+    }
   });
 }
 
