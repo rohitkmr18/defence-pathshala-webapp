@@ -71,25 +71,21 @@ function TargetEditor({
   const [initialSelection] = useState(() => ({ exams: initialExams, year: initialYear }));
   const [loading, setLoading] = useState(initialExams.length === 0);
 
-  // The display name is always read fresh so the dashboard greeting can be corrected here.
+  // One profile read: the name is always taken fresh (so the greeting can be corrected here); targets
+  // only when the opener did not pass them in.
   useEffect(() => {
-    let active = true;
-    getProfile().then((profile) => { if (active) setFullName(profile.full_name ?? ""); }).catch(() => {});
-    return () => { active = false; };
-  }, []);
-
-  useEffect(() => {
-    if (initialSelection.exams.length > 0) return;
     let active = true;
     getProfile()
       .then((profile) => {
         if (!active) return;
+        setFullName(profile.full_name ?? "");
+        if (initialSelection.exams.length > 0) return;
         setSelectedExams((profile.target_exams ?? []).map(normalizeExam).filter(Boolean));
         setSelectedYear(profile.target_year ?? null);
         setLoading(false);
       })
       .catch(() => {
-        if (active) setError("Your targets could not be loaded. Close and reopen to retry.");
+        if (active && initialSelection.exams.length === 0) setError("Your targets could not be loaded. Close and reopen to retry.");
       });
     return () => { active = false; };
   }, [initialSelection]);
@@ -144,10 +140,7 @@ function TargetEditor({
     }
   };
 
-  // Portal to <body>: the sidebar drawer (transform) and mobile top bar (backdrop blur) would otherwise
-  // trap this fixed overlay inside themselves and let page cards paint over it.
-  if (typeof document === "undefined") return null;
-  return createPortal(
+  return (
     <div role="dialog" aria-modal="true" aria-label="Profile and targets" className="fixed inset-0 z-[100] flex items-center justify-center overflow-y-auto p-4 sm:p-6">
       {/* Backdrop */}
       <div
@@ -318,12 +311,19 @@ function TargetEditor({
           </button>
         </div>
       </div>
-    </div>,
-    document.body,
+    </div>
   );
 }
 
 // Mount a fresh editor for each opening; parent rerenders cannot reset user edits.
 export default function EditTargetModal(props: EditTargetModalProps) {
-  return props.isOpen ? <TargetEditor {...props} /> : null;
+  return props.isOpen ? <BodyPortal><TargetEditor {...props} /></BodyPortal> : null;
+}
+
+/**
+ * Render into <body>: the sidebar drawer (transform) and mobile top bar (backdrop blur) would otherwise
+ * trap this fixed overlay inside themselves and let page cards paint over it.
+ */
+function BodyPortal({ children }: { children: React.ReactNode }) {
+  return typeof document === "undefined" ? children : createPortal(children, document.body);
 }
