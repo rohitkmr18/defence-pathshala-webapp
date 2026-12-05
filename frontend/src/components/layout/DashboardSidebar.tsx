@@ -90,6 +90,7 @@ export default function DashboardSidebar({
     pathname.startsWith("/mock-tests") ||
     pathname.startsWith("/mock/cds-gk") ||
     pathname.startsWith("/mock/cds-english") ||
+    pathname.startsWith("/mock/capf-p1") ||
     (pathname === "/dashboard/practice" && searchParams.get("mode") === "full_paper" && searchParams.get("fp") === "dp");
   const navBase = dpMocksNav
     ? baseItems.flatMap((item) =>
