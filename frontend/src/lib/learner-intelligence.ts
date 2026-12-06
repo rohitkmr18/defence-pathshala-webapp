@@ -1,4 +1,5 @@
 import { buildPracticeUrl } from "./question-filters";
+import { activeDaySet, istDay, summarizeStreak } from "./streak";
 import { getScoringRules } from "./examScoring";
 import { parseSeparatePaperTab } from "./exam-registry";
 
@@ -139,9 +140,12 @@ export interface LearnerIntelligence {
   /** In-progress sessions with no answers, untouched for 24 hours, are left out of recentActivity. */
   hiddenEmptySessions: number;
   rhythm: {
-    /** Oldest first, one entry per calendar day (UTC) for the last 28 days. */
-    days: Array<{ date: string; answers: number }>;
+    /** Oldest first, one entry per IST calendar day for the last 28 days. `active`: any activity in the app that day. */
+    days: Array<{ date: string; answers: number; active: boolean }>;
+    /** Consecutive active IST days ending today (or yesterday, before today's first visit), uncapped. */
     streak: number;
+    longestStreak: number;
+    activeToday: boolean;
     activeDays: number;
     answersThisWeek: number;
   };
@@ -286,6 +290,8 @@ export function deriveLearnerIntelligence(input: {
   targetExams?: string[];
   /** Clock for session hygiene and the practice rhythm; defaults to now. */
   now?: number;
+  /** Every activity timestamp or IST day (YYYY-MM-DD) across the whole app, for the streak. Defaults to these attempts. */
+  activity?: Iterable<string | number | null | undefined>;
 }): LearnerIntelligence {
   const { attempts, sessions, corpus } = input;
   const targetExams = (input.targetExams || []).filter(Boolean);
@@ -616,25 +622,30 @@ export function deriveLearnerIntelligence(input: {
     }
   }
 
-  // Practice rhythm: answers per UTC day over the last 28 days.
-  const dayKey = (t: number) => new Date(t).toISOString().slice(0, 10);
+  // Practice rhythm: answers per IST day over the last 28 days (this paper tab). The streak and active days
+  // come from every trace of the learner across the app (all papers, mocks, sessions, visits) when given.
   const perDay = new Map<string, number>();
   for (const attempt of attempts) {
     const t = Date.parse(attempt.attempted_at || "");
     if (!Number.isFinite(t)) continue;
-    perDay.set(dayKey(t), (perDay.get(dayKey(t)) || 0) + 1);
+    const day = istDay(t);
+    perDay.set(day, (perDay.get(day) || 0) + 1);
   }
-  const days = Array.from({ length: 28 }, (_, i) => {
-    const date = dayKey(now - (27 - i) * DAY);
-    return { date, answers: perDay.get(date) || 0 };
-  });
-  let streak = 0;
-  // Today without answers yet does not break a streak that ran until yesterday.
-  for (let i = days.length - 1 - (days[days.length - 1].answers ? 0 : 1); i >= 0 && days[i].answers > 0; i--) streak++;
+  const streakSummary = summarizeStreak(
+    activeDaySet(input.activity ?? attempts.map((a) => a.attempted_at)),
+    now,
+  );
+  const days = streakSummary.last28.map(({ date, active }) => ({
+    date,
+    answers: perDay.get(date) || 0,
+    active: active || perDay.has(date),
+  }));
   const rhythm = {
     days,
-    streak,
-    activeDays: days.filter((d) => d.answers > 0).length,
+    streak: streakSummary.current,
+    longestStreak: streakSummary.longest,
+    activeToday: streakSummary.activeToday,
+    activeDays: days.filter((d) => d.active).length,
     answersThisWeek: days.slice(-7).reduce((sum, d) => sum + d.answers, 0),
   };
 

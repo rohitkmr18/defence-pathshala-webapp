@@ -1,6 +1,6 @@
 import { SOCIAL_CHANNELS } from "@/lib/social-links";
 
-function InstagramLogo() {
+export function InstagramLogo() {
   return (
     <svg viewBox="0 0 24 24" className="h-5 w-5 shrink-0" aria-hidden="true">
       <defs>
@@ -19,7 +19,7 @@ function InstagramLogo() {
   );
 }
 
-function YouTubeLogo() {
+export function YouTubeLogo() {
   return (
     <svg viewBox="0 0 24 24" className="h-5 w-5 shrink-0" aria-hidden="true">
       <rect x="0.5" y="4" width="23" height="16" rx="5" fill="#FF0033" />
@@ -28,7 +28,7 @@ function YouTubeLogo() {
   );
 }
 
-function WhatsAppLogo() {
+export function WhatsAppLogo() {
   return (
     <svg viewBox="0 0 24 24" className="h-5 w-5 shrink-0" aria-hidden="true">
       <path fill="#25D366" d="M12 1a11 11 0 0 0-9.5 16.5L1 23l6.1-1.6A11 11 0 1 0 12 1Z" />

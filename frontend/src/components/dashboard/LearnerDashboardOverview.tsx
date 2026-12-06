@@ -153,9 +153,9 @@ export default function LearnerDashboardOverview({ firstName, targetExams }: Pro
             <div className="mt-2 flex h-9 items-end gap-[3px]" role="img"
               aria-label={`${rhythm.activeDays} active days in the last 28, ${rhythm.answersThisWeek} answers this week`}>
               {rhythm.days.map((day) => (
-                <span key={day.date} title={`${day.date}: ${day.answers} answer${day.answers === 1 ? "" : "s"}`}
-                  className={`w-2 rounded-sm sm:w-2.5 ${day.answers ? "bg-brass" : "bg-white/10"}`}
-                  style={{ height: day.answers ? `${30 + (70 * day.answers) / maxDay}%` : "22%" }} />
+                <span key={day.date} title={`${day.date}: ${day.answers ? `${day.answers} answer${day.answers === 1 ? "" : "s"}` : day.active ? "showed up" : "no activity"}`}
+                  className={`w-2 rounded-sm sm:w-2.5 ${day.answers ? "bg-brass" : day.active ? "bg-brass/40" : "bg-white/10"}`}
+                  style={{ height: day.answers ? `${30 + (70 * day.answers) / maxDay}%` : day.active ? "30%" : "22%" }} />
               ))}
             </div>
           </div>
@@ -164,6 +164,9 @@ export default function LearnerDashboardOverview({ firstName, targetExams }: Pro
               <Flame className={`h-4 w-4 ${rhythm.streak ? "text-brass" : "text-slate-500"}`} />
               {rhythm.streak} day streak
             </span>
+            {rhythm.longestStreak > rhythm.streak && (
+              <span className="text-slate-300">Best {rhythm.longestStreak}</span>
+            )}
             <span className="text-slate-300">{rhythm.activeDays} active days</span>
             <span className="text-slate-300">{rhythm.answersThisWeek} answers this week</span>
           </div>

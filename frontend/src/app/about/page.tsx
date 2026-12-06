@@ -1,362 +1,239 @@
 import Image from "next/image";
 import Link from "next/link";
-import {
-  Shield,
-  Target,
-  Sparkles,
-  Database,
-  CheckCircle2,
-  Award,
-  ArrowRight,
-  ExternalLink,
-  MessageSquareHeart,
-  GraduationCap,
-  Milestone,
-  Check,
-  Clock,
-} from "lucide-react";
-import { getAboutContent } from "@/lib/aboutContent";
-import PublicExploreLinks from "@/components/public/PublicExploreLinks";
+import { ArrowRight, ClipboardCheck, Gauge, Layers, Mail, MessageCircleQuestion, Send } from "lucide-react";
+import { SOCIAL_CHANNELS } from "@/lib/social-links";
+import { InstagramLogo, WhatsAppLogo, YouTubeLogo } from "@/components/public/SocialLinks";
 
-export default async function AboutPage() {
-  const content = await getAboutContent();
-  const { hero, mission, vision, whyDifferent, founder, roadmap, feedback } =
-    content;
+const CONTACT_EMAIL = "awareness3600@gmail.com";
+const MAILTO = `mailto:${CONTACT_EMAIL}?subject=${encodeURIComponent("Query from a Defence Pathshala aspirant")}&body=${encodeURIComponent(
+  "Hi Defence Pathshala team,\n\nName:\nTarget exam (CDS / AFCAT / NDA / CAPF):\nAttempt / year:\n\nMy query:\n\n\nThanks!",
+)}`;
+const INSTAGRAM = SOCIAL_CHANNELS.find((c) => c.name === "Instagram")!.href;
 
-  const iconMap: Record<string, typeof Database> = {
-    Database,
-    Sparkles,
-    Award,
-    Target,
-  };
+const eyebrow = "font-mono text-[11px] font-semibold uppercase tracking-[0.22em]";
 
+const PILLARS = [
+  {
+    icon: Layers,
+    title: "Decoded PYQs",
+    body: "A decade of CDS, AFCAT, NDA and CAPF papers, every question tagged by subject, topic and concept, so you see what the exam actually repeats.",
+  },
+  {
+    icon: ClipboardCheck,
+    title: "Mocks with a real debrief",
+    body: "Full-length mocks scored exactly like the exam, then a section-by-section debrief: where marks leaked, where time went, what to fix first.",
+  },
+  {
+    icon: Gauge,
+    title: "A dashboard that keeps you honest",
+    body: "Accuracy by subject, weak topics, mistakes to revisit and a daily streak, so every session starts from what matters most.",
+  },
+];
+
+const JOURNEY = [
+  { when: "2015", title: "Class XII, CBSE", body: "Cleared the boards." },
+  { when: "2015", title: "IIT-JEE & NDA", body: "Qualified both in the same year." },
+  { when: "2015 – 2019", title: "IIT Kanpur", body: "B.Tech, Mechanical Engineering." },
+  { when: "2020", title: "UPSC CAPF (AC)", body: "All India Rank 163." },
+  { when: "2020 – 2021", title: "CDS × 4", body: "Qualified the CDS written exam four times." },
+];
+
+const LOGOS = { Instagram: InstagramLogo, YouTube: YouTubeLogo, "WhatsApp Channel": WhatsAppLogo } as const;
+const CHANNEL_NOTE: Record<string, string> = {
+  Instagram: "Daily questions, exam updates, and DMs for doubts",
+  YouTube: "Strategy sessions and solved papers",
+  "WhatsApp Channel": "Notifications and new releases, straight to your phone",
+};
+
+type Member = {
+  name: string;
+  role: string;
+  focus: string;
+  body: string;
+  photo: string;
+  chips: string[];
+  delay: string;
+};
+
+const TEAM: Member[] = [
+  {
+    name: "Muskan Kaim",
+    role: "Co-founder",
+    focus: "Business · Marketing · Growth",
+    body: "Runs Defence Pathshala day to day: the community, partnerships and the way DP reaches aspirants across the country.",
+    photo: "/team/muskan.jpg",
+    chips: ["Operations", "Community", "Partnerships"],
+    delay: "0ms",
+  },
+  {
+    name: "Rohit Kumar",
+    role: "Co-founder",
+    focus: "Exam method · Question analysis",
+    body: "The exam mind behind the method. He decoded the previous-year papers that the question bank, mocks and debriefs are built on.",
+    photo: "/team/rohit.jpg",
+    chips: ["IIT Kanpur", "UPSC CAPF AC · AIR 163", "CDS written × 4"],
+    delay: "120ms",
+  },
+];
+
+function TeamCard({ member }: { member: Member }) {
+  return (
+    <article
+      className="dp-rise group relative isolate overflow-hidden rounded-[1.75rem] bg-ink text-white shadow-xl shadow-slate-900/15 ring-1 ring-white/10 transition duration-500 hover:-translate-y-1.5 hover:shadow-2xl hover:shadow-slate-900/25 motion-reduce:transition-none motion-reduce:hover:translate-y-0"
+      style={{ animationDelay: member.delay }}
+    >
+      <div className="relative aspect-[4/5] overflow-hidden sm:aspect-[5/6]">
+        <Image
+          src={member.photo}
+          alt={`${member.name}, ${member.role}, Defence Pathshala`}
+          fill
+          sizes="(min-width: 768px) 440px, 100vw"
+          className="object-cover object-top transition duration-700 ease-out group-hover:scale-[1.04] motion-reduce:transition-none motion-reduce:group-hover:scale-100"
+        />
+        <div aria-hidden className="dp-sheen pointer-events-none absolute inset-0" />
+        <div aria-hidden className="absolute inset-x-0 bottom-0 h-1/2 bg-gradient-to-t from-ink via-ink/70 to-transparent" />
+        <div className="absolute inset-x-0 bottom-0 p-5 sm:p-6">
+          <p className={`${eyebrow} text-brass-soft`}>{member.role}</p>
+          <h3 className="mt-1 text-2xl font-black tracking-tight sm:text-3xl">{member.name}</h3>
+          <p className="mt-1 text-sm font-semibold text-slate-300">{member.focus}</p>
+        </div>
+      </div>
+      <div className="space-y-4 p-5 pt-1 sm:p-6 sm:pt-1">
+        <p className="text-sm leading-relaxed text-slate-300 sm:text-[15px]">{member.body}</p>
+        <ul className="flex flex-wrap gap-2">
+          {member.chips.map((chip) => (
+            <li key={chip} className="rounded-full border border-brass/30 bg-brass/10 px-3 py-1 text-xs font-bold text-brass-soft">
+              {chip}
+            </li>
+          ))}
+        </ul>
+      </div>
+      <div aria-hidden className="pointer-events-none absolute inset-0 rounded-[1.75rem] ring-1 ring-inset ring-brass/0 transition duration-500 group-hover:ring-brass/40" />
+    </article>
+  );
+}
+
+export default function AboutPage() {
   return (
     <main className="min-h-screen bg-field pb-24 text-slate-900">
-      <div className="mx-auto max-w-5xl px-4 py-6 sm:px-8 lg:px-10 lg:py-8 space-y-16">
-        {/* 1. Hero Section */}
+      <div className="mx-auto max-w-5xl space-y-16 px-4 py-6 sm:px-8 lg:px-10 lg:py-8">
+        {/* Hero */}
         <section className="relative isolate overflow-hidden rounded-3xl bg-ink p-6 text-white shadow-xl shadow-slate-900/10 sm:p-10">
           <div aria-hidden className="dp-blueprint dp-fade-mask absolute inset-0 -z-10" />
-          {/* Subtle military grid aura */}
-          <div aria-hidden className="absolute -right-16 -top-16 -z-10 h-72 w-72 rounded-full bg-blue-600/25 blur-3xl" />
-          
-          <div className="relative max-w-3xl space-y-6">
-            <p className="font-mono text-[11px] font-semibold uppercase tracking-[0.22em] text-brass-soft">{`// About ${hero.tagline}`}</p>
-
-            <h1 className="text-3xl font-black tracking-tight text-white sm:text-5xl sm:leading-[1.15]">
-              {hero.title}
+          <div aria-hidden className="absolute -right-16 -top-16 -z-10 h-72 w-72 rounded-full bg-brass/15 blur-3xl" />
+          <div className="dp-rise relative max-w-3xl space-y-5">
+            <p className={`${eyebrow} text-brass-soft`}>{"// About Defence Pathshala"}</p>
+            <h1 className="text-3xl font-black tracking-tight sm:text-5xl sm:leading-[1.1]">
+              Built by people who have <span className="text-brass">cleared these exams.</span>
             </h1>
-
-            <p className="text-base font-medium text-slate-300 sm:text-lg">
-              {hero.subtitle}
+            <p className="text-base leading-relaxed text-slate-300 sm:text-lg">
+              Defence Pathshala turns years of previous-year papers into practice that tells you what to study next, for
+              CDS, AFCAT, NDA and CAPF aspirants. Free to start, no coaching-centre noise.
             </p>
-
-            <p className="text-sm leading-relaxed text-slate-400 sm:text-base">
-              {hero.description}
-            </p>
-
-            <div className="flex flex-wrap items-center gap-3 pt-2">
-              <Link
-                href={hero.ctaPrimary.href}
-                className="inline-flex items-center gap-2 rounded-xl bg-brass px-6 py-3.5 text-sm font-black text-ink shadow-lg shadow-black/20 transition hover:bg-brass-soft"
-              >
-                <span>{hero.ctaPrimary.text}</span>
-                <ArrowRight className="h-4 w-4" />
+            <div className="flex flex-wrap gap-3 pt-1">
+              <Link href="/dashboard/question-bank" className="inline-flex items-center gap-2 rounded-xl bg-brass px-5 py-3 text-sm font-black text-ink shadow-lg shadow-black/20 transition hover:bg-brass-soft">
+                Start practising <ArrowRight className="h-4 w-4" aria-hidden />
               </Link>
-
-              <a
-                href={hero.ctaSecondary.href}
-                target="_blank"
-                rel="noreferrer noopener"
-                className="inline-flex items-center gap-2 rounded-xl border border-white/15 bg-white/5 px-6 py-3.5 text-sm font-semibold text-white backdrop-blur-md transition hover:bg-white/10 hover:border-white/30"
-              >
-                <span>{hero.ctaSecondary.text}</span>
-                <ExternalLink className="h-4 w-4 text-slate-400" />
+              <a href="#contact" className="inline-flex items-center gap-2 rounded-xl border border-white/15 px-5 py-3 text-sm font-bold text-white transition hover:bg-white/10">
+                Talk to us
               </a>
             </div>
           </div>
         </section>
 
-        {/* 2. Mission & Vision Grid */}
-        <section className="grid gap-6 md:grid-cols-2">
-          {/* Mission Card */}
-          <div className="flex flex-col justify-between rounded-3xl border border-slate-200 bg-white p-7 shadow-[0_10px_30px_rgba(15,23,42,0.04)] sm:p-8">
-            <div className="space-y-4">
-              <div className="flex items-center gap-2 text-blue-600">
-                <Target className="h-5 w-5" />
-                <span className="text-xs font-bold uppercase tracking-wider">
-                  {mission.label}
-                </span>
-              </div>
-
-              <h2 className="text-xl font-bold tracking-tight text-slate-900 sm:text-2xl">
-                {mission.heading}
-              </h2>
-
-              <p className="text-sm font-semibold leading-relaxed text-blue-950 sm:text-base">
-                &ldquo;{mission.statement}&rdquo;
-              </p>
-
-              <ul className="space-y-2.5 pt-2 text-xs text-slate-600 sm:text-sm">
-                {mission.bulletPoints.map((point, idx) => (
-                  <li key={idx} className="flex items-start gap-2.5">
-                    <CheckCircle2 className="mt-0.5 h-4 w-4 shrink-0 text-blue-600" />
-                    <span>{point}</span>
-                  </li>
-                ))}
-              </ul>
-            </div>
-          </div>
-
-          {/* Vision Card */}
-          <div className="flex flex-col justify-between rounded-3xl border border-slate-200 bg-white p-7 shadow-[0_10px_30px_rgba(15,23,42,0.04)] sm:p-8">
-            <div className="space-y-4">
-              <div className="flex items-center gap-2 text-emerald-600">
-                <Shield className="h-5 w-5" />
-                <span className="text-xs font-bold uppercase tracking-wider">
-                  {vision.label}
-                </span>
-              </div>
-
-              <h2 className="text-xl font-bold tracking-tight text-slate-900 sm:text-2xl">
-                {vision.heading}
-              </h2>
-
-              <p className="text-sm font-semibold leading-relaxed text-emerald-950 sm:text-base">
-                &ldquo;{vision.statement}&rdquo;
-              </p>
-
-              <ul className="space-y-2.5 pt-2 text-xs text-slate-600 sm:text-sm">
-                {vision.bulletPoints.map((point, idx) => (
-                  <li key={idx} className="flex items-start gap-2.5">
-                    <CheckCircle2 className="mt-0.5 h-4 w-4 shrink-0 text-emerald-600" />
-                    <span>{point}</span>
-                  </li>
-                ))}
-              </ul>
-            </div>
-          </div>
-        </section>
-
-        {/* 3. Why We're Different (Feature Cards) */}
-        <section className="space-y-6">
+        {/* What DP does */}
+        <section aria-labelledby="what-heading" className="space-y-6">
           <div className="max-w-2xl">
-            <p className="text-xs font-bold uppercase tracking-wider text-blue-600">
-              Our Core Moat
-            </p>
-            <h2 className="mt-1 text-2xl font-black tracking-tight text-slate-900 sm:text-3xl">
-              {whyDifferent.heading}
-            </h2>
-            <p className="mt-2 text-sm text-slate-600">
-              {whyDifferent.subtitle}
-            </p>
+            <p className={`${eyebrow} text-slate-500`}>What we do</p>
+            <h2 id="what-heading" className="mt-2 text-2xl font-black tracking-tight sm:text-3xl">Study what the exam actually asks.</h2>
           </div>
-
-          <div className="grid gap-5 sm:grid-cols-2 lg:grid-cols-4">
-            {whyDifferent.features.map((feat) => {
-              const Icon = iconMap[feat.iconName] || Shield;
-
-              return (
-                <div
-                  key={feat.id}
-                  className="flex flex-col justify-between rounded-3xl border border-slate-200 bg-white p-6 shadow-xs transition hover:border-blue-300 hover:shadow-md"
-                >
-                  <div className="space-y-3">
-                    <div className="flex items-center justify-between">
-                      <div className="flex h-10 w-10 items-center justify-center rounded-2xl bg-blue-50 text-blue-600">
-                        <Icon className="h-5 w-5" />
-                      </div>
-                      {feat.badge && (
-                        <span className="rounded-full bg-slate-100 px-2.5 py-0.5 text-[11px] font-bold text-slate-700">
-                          {feat.badge}
-                        </span>
-                      )}
-                    </div>
-
-                    <h3 className="text-base font-bold text-slate-900">
-                      {feat.title}
-                    </h3>
-
-                    <p className="text-xs leading-relaxed text-slate-600">
-                      {feat.description}
-                    </p>
-                  </div>
-
-                  {feat.metric && (
-                    <div className="mt-4 border-t border-slate-100 pt-3">
-                      <span className="text-xs font-extrabold text-blue-600">
-                        {feat.metric}
-                      </span>
-                    </div>
-                  )}
-                </div>
-              );
-            })}
+          <div className="grid gap-4 md:grid-cols-3">
+            {PILLARS.map(({ icon: Icon, title, body }, i) => (
+              <div key={title} className="dp-rise rounded-2xl border border-slate-200 bg-white p-5 shadow-sm transition hover:-translate-y-0.5 hover:shadow-md" style={{ animationDelay: `${i * 80}ms` }}>
+                <span className="inline-flex h-10 w-10 items-center justify-center rounded-xl bg-ink text-brass"><Icon className="h-5 w-5" aria-hidden /></span>
+                <h3 className="mt-4 font-black">{title}</h3>
+                <p className="mt-1.5 text-sm leading-relaxed text-slate-600">{body}</p>
+              </div>
+            ))}
           </div>
         </section>
 
-        {/* 4. Founder Section */}
-        <section className="overflow-hidden rounded-3xl border border-slate-200 bg-gradient-to-br from-white via-slate-50/50 to-blue-50/30 p-8 shadow-[0_10px_30px_rgba(15,23,42,0.04)] sm:p-10">
-          <div className="flex flex-col gap-8 md:flex-row md:items-start lg:items-center">
-            {/* Founder Circular Image */}
-            <div className="flex flex-col items-center text-center shrink-0">
-              <div className="relative h-44 w-44 sm:h-52 sm:w-52 overflow-hidden rounded-full border-4 border-white bg-slate-100 shadow-xl ring-4 ring-blue-600/10">
-                <Image
-                  src={founder.image || "/images/rohit-kumar.jpg"}
-                  alt={`${founder.name} - ${founder.title}`}
-                  width={300}
-                  height={300}
-                  priority
-                  className="h-full w-full object-cover rounded-full"
-                />
-              </div>
-              <span className="mt-3.5 inline-block rounded-full border border-blue-200/80 bg-blue-50 px-3.5 py-1 text-xs font-bold tracking-wide text-blue-700 shadow-2xs">
-                CAPF AC AIR 163 · IIT Kanpur
-              </span>
-            </div>
-
-            {/* Founder Bio & Credentials */}
-            <div className="space-y-5 flex-1">
-              <div>
-                <div className="inline-flex items-center gap-1.5 rounded-full bg-blue-50 px-3 py-1 text-xs font-bold uppercase tracking-wider text-blue-700">
-                  <Award className="h-3.5 w-3.5 text-blue-600" />
-                  <span>Leadership & Vision</span>
-                </div>
-                <h2 className="mt-2.5 text-2xl font-black tracking-tight text-slate-900 sm:text-3xl">
-                  {founder.name}
-                </h2>
-                <p className="mt-0.5 text-sm font-semibold text-blue-600 sm:text-base">
-                  {founder.title}
-                </p>
-              </div>
-
-              {/* Credentials Chips */}
-              <div className="flex flex-wrap gap-2">
-                {founder.credentials.map((cred, idx) => (
-                  <span
-                    key={idx}
-                    className="inline-flex items-center gap-1.5 rounded-xl border border-slate-200 bg-white px-3 py-1.5 text-xs font-bold text-slate-800 shadow-2xs"
-                  >
-                    <GraduationCap className="h-3.5 w-3.5 text-blue-600" />
-                    <span>{cred}</span>
-                  </span>
-                ))}
-              </div>
-
-              <p className="text-sm leading-relaxed text-slate-600 sm:text-base">
-                {founder.bio}
-              </p>
-
-              <blockquote className="border-l-4 border-blue-600 bg-white p-4.5 rounded-r-2xl border border-slate-100 text-xs sm:text-sm font-medium italic text-slate-800 shadow-2xs">
-                &ldquo;{founder.quote}&rdquo;
-              </blockquote>
-            </div>
-          </div>
-        </section>
-
-        {/* 5. Product Roadmap (Interactive Timeline) */}
-        <section className="space-y-6">
+        {/* Team */}
+        <section aria-labelledby="team-heading" className="space-y-6">
           <div className="max-w-2xl">
-            <div className="flex items-center gap-2 text-blue-600">
-              <Milestone className="h-4 w-4" />
-              <p className="text-xs font-bold uppercase tracking-wider">
-                Trajectory
-              </p>
-            </div>
-            <h2 className="mt-1 text-2xl font-black tracking-tight text-slate-900 sm:text-3xl">
-              {roadmap.heading}
-            </h2>
-            <p className="mt-2 text-sm text-slate-600">
-              {roadmap.subtitle}
-            </p>
+            <p className={`${eyebrow} text-slate-500`}>The team</p>
+            <h2 id="team-heading" className="mt-2 text-2xl font-black tracking-tight sm:text-3xl">Two people, one job: your selection.</h2>
           </div>
-
-          <div className="grid gap-4 sm:grid-cols-2 lg:grid-cols-4">
-            {roadmap.phases.map((ph, idx) => {
-              const isCompleted = ph.status === "completed";
-              const isCurrent = ph.status === "current";
-
-              return (
-                <div
-                  key={ph.phase}
-                  className={`relative flex flex-col justify-between rounded-3xl border p-6 transition shadow-xs ${
-                    isCurrent
-                      ? "border-blue-400 bg-blue-50/40 shadow-blue-500/10"
-                      : isCompleted
-                      ? "border-emerald-200 bg-white"
-                      : "border-slate-200 bg-slate-50/50 opacity-90"
-                  }`}
-                >
-                  <div className="space-y-3">
-                    <div className="flex items-center justify-between">
-                      <span className="text-xs font-black uppercase tracking-wider text-slate-400">
-                        {ph.phase}
-                      </span>
-                      {isCompleted && (
-                        <span className="inline-flex items-center gap-1 rounded-full bg-emerald-100 px-2 py-0.5 text-[10px] font-bold text-emerald-800">
-                          <Check className="h-3 w-3" />
-                          <span>Shipped</span>
-                        </span>
-                      )}
-                      {isCurrent && (
-                        <span className="inline-flex items-center gap-1 rounded-full bg-blue-100 px-2 py-0.5 text-[10px] font-bold text-blue-800 animate-pulse">
-                          <span>Active Release</span>
-                        </span>
-                      )}
-                      {!isCompleted && !isCurrent && (
-                        <span className="inline-flex items-center gap-1 rounded-full bg-slate-200 px-2 py-0.5 text-[10px] font-semibold text-slate-600">
-                          <Clock className="h-3 w-3" />
-                          <span>Upcoming</span>
-                        </span>
-                      )}
-                    </div>
-
-                    <h3 className="text-base font-bold text-slate-900">
-                      {ph.name}
-                    </h3>
-
-                    <ul className="space-y-2 text-xs text-slate-600">
-                      {ph.highlights.map((hl, i) => (
-                        <li key={i} className="flex items-start gap-1.5">
-                          <span className="mt-1 h-1.5 w-1.5 rounded-full bg-slate-400 shrink-0" />
-                          <span>{hl}</span>
-                        </li>
-                      ))}
-                    </ul>
-                  </div>
-                </div>
-              );
-            })}
+          <div className="grid gap-6 md:grid-cols-2">
+            {TEAM.map((member) => <TeamCard key={member.name} member={member} />)}
           </div>
         </section>
 
-        {/* 6. Feedback Section */}
-        <section className="rounded-3xl border border-blue-200 bg-gradient-to-br from-blue-50/80 via-white to-indigo-50/50 p-8 text-center sm:p-10 shadow-xs">
-          <div className="mx-auto flex h-12 w-12 items-center justify-center rounded-2xl bg-blue-600 text-white shadow-md">
-            <MessageSquareHeart className="h-6 w-6" />
-          </div>
-
-          <h2 className="mt-4 text-2xl font-black tracking-tight text-slate-900 sm:text-3xl">
-            {feedback.heading}
+        {/* Journey */}
+        <section aria-labelledby="journey-heading" className="relative isolate overflow-hidden rounded-3xl bg-ink p-6 text-white shadow-xl shadow-slate-900/10 sm:p-10">
+          <div aria-hidden className="dp-blueprint dp-fade-mask absolute inset-0 -z-10 opacity-60" />
+          <p className={`${eyebrow} text-brass-soft`}>The exam path behind the method</p>
+          <h2 id="journey-heading" className="mt-2 max-w-2xl text-2xl font-black tracking-tight sm:text-3xl">
+            Most exams on this path are the ones DP helps you prepare for.
           </h2>
+          <ol className="relative mt-8 space-y-6 border-l border-brass/30 pl-6 sm:grid sm:grid-cols-5 sm:gap-4 sm:space-y-0 sm:border-l-0 sm:border-t sm:pl-0 sm:pt-6">
+            {JOURNEY.map((step, i) => (
+              <li key={step.title} className="dp-rise relative" style={{ animationDelay: `${i * 90}ms` }}>
+                <span aria-hidden className="absolute -left-[29px] top-1 h-3 w-3 rounded-full bg-brass ring-4 ring-ink sm:-top-[31px] sm:left-0" />
+                <p className="font-mono text-xs font-bold text-brass-soft">{step.when}</p>
+                <p className="mt-1 font-black">{step.title}</p>
+                <p className="mt-0.5 text-sm text-slate-400">{step.body}</p>
+              </li>
+            ))}
+          </ol>
+        </section>
 
-          <p className="mx-auto mt-2 max-w-lg text-sm text-slate-600">
-            {feedback.description}
-          </p>
+        {/* Contact */}
+        <section id="contact" aria-labelledby="contact-heading" className="scroll-mt-24 space-y-6">
+          <div className="max-w-2xl">
+            <p className={`${eyebrow} text-slate-500`}>Contact us</p>
+            <h2 id="contact-heading" className="mt-2 text-2xl font-black tracking-tight sm:text-3xl">Stuck on a question? Ask us.</h2>
+          </div>
 
-          <div className="mt-6">
-            <a
-              href={feedback.ctaUrl}
-              target="_blank"
-              rel="noreferrer noopener"
-              className="inline-flex items-center gap-2 rounded-2xl bg-blue-600 px-6 py-3.5 text-xs font-bold text-white shadow-md transition hover:bg-blue-700 hover:scale-105 active:scale-95"
-            >
-              <span>{feedback.ctaText}</span>
-              <ExternalLink className="h-4 w-4" />
+          <div className="grid gap-4 md:grid-cols-2">
+            <a href={INSTAGRAM} target="_blank" rel="noopener noreferrer" className="group relative isolate overflow-hidden rounded-2xl bg-ink p-6 text-white shadow-lg shadow-slate-900/10 transition hover:-translate-y-0.5">
+              <div aria-hidden className="absolute -right-10 -top-10 -z-10 h-40 w-40 rounded-full bg-[#E1306C]/25 blur-3xl transition group-hover:bg-[#E1306C]/40" />
+              <span className="inline-flex items-center gap-2 text-sm font-bold text-brass-soft"><MessageCircleQuestion className="h-4 w-4" aria-hidden /> Doubts</span>
+              <p className="mt-2 text-xl font-black">DM us on Instagram</p>
+              <p className="mt-1.5 text-sm leading-relaxed text-slate-300">Send the question, or a screenshot of it, to @defencepathshala.in and we will help you work it out.</p>
+              <span className="mt-4 inline-flex items-center gap-2 text-sm font-bold">
+                <InstagramLogo /> Open Instagram <ArrowRight className="h-4 w-4 transition group-hover:translate-x-0.5" aria-hidden />
+              </span>
+            </a>
+            <a href={MAILTO} className="group rounded-2xl border border-slate-200 bg-white p-6 shadow-sm transition hover:-translate-y-0.5 hover:shadow-md">
+              <span className="inline-flex items-center gap-2 text-sm font-bold text-slate-500"><Mail className="h-4 w-4" aria-hidden /> Email</span>
+              <p className="mt-2 text-xl font-black">Write to us</p>
+              <p className="mt-1.5 text-sm leading-relaxed text-slate-600">Feedback, partnerships or anything longer than a DM. Opens a ready-to-send draft.</p>
+              <span className="mt-4 inline-flex items-center gap-2 break-all text-sm font-bold text-ink">
+                <Send className="h-4 w-4 shrink-0" aria-hidden /> {CONTACT_EMAIL}
+              </span>
             </a>
           </div>
+
+          <ul className="grid gap-3 sm:grid-cols-3">
+            {SOCIAL_CHANNELS.map((channel) => {
+              const Logo = LOGOS[channel.name];
+              return (
+                <li key={channel.name}>
+                  <a href={channel.href} target="_blank" rel="noopener noreferrer" aria-label={`Defence Pathshala on ${channel.name} (opens in a new tab)`}
+                    className="flex h-full items-start gap-3 rounded-2xl border border-slate-200 bg-white p-4 shadow-sm transition hover:-translate-y-0.5 hover:border-brass/50 hover:shadow-md">
+                    <Logo />
+                    <span>
+                      <span className="block text-sm font-black">{channel.name}</span>
+                      <span className="mt-0.5 block text-xs leading-snug text-slate-500">{CHANNEL_NOTE[channel.name]}</span>
+                    </span>
+                  </a>
+                </li>
+              );
+            })}
+          </ul>
         </section>
       </div>
-      <PublicExploreLinks className="border-t border-slate-200" />
     </main>
   );
 }
