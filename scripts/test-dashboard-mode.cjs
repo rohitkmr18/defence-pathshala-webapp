@@ -22,6 +22,7 @@ test("dashboard renders learner intelligence for authenticated users", async () 
   const load = createLoader({
     "@/components/dashboard/LearnerDashboardOverview": "learner-dashboard",
     "@/components/dashboard/LoggedOutDashboard": "logged-out-dashboard",
+    "@/components/layout/DecodePyqTabs": "subject-tabs",
     "@/lib/profile-server": {
       getSafeProfile: async () => ({
         user: { email: "aspirant@example.test" },
@@ -32,7 +33,10 @@ test("dashboard renders learner intelligence for authenticated users", async () 
   const DashboardPage = load("frontend/src/app/dashboard/page.tsx").default;
   const tree = await DashboardPage();
   // The overview reads ?paper= (GS / Maths / English), so the page wraps it in <Suspense>.
-  const boundary = tree.props.children.props.children;
+  // The subject tab (GS / Maths / English) sits above the overview, as on Drill and Decode.
+  const children = [].concat(tree.props.children.props.children);
+  assert.equal(children[0].type, "subject-tabs");
+  const boundary = children[1];
   const learner = boundary.props.fallback !== undefined ? boundary.props.children : boundary;
   assert.equal(learner.type, "learner-dashboard");
   assert.equal(learner.props.firstName, "Test");
