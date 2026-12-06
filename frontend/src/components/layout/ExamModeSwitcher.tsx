@@ -16,7 +16,8 @@ function UpscLabel() {
   return <>{paper === "maths" || paper === "english" ? "CDS" : "CDS/CAPF"}</>;
 }
 
-function ModeLinks({ isAfcat, tone }: { isAfcat: boolean; tone: TabTone }) {
+/** Exam tabs. `base` is where CDS/CAPF and NDA open: the dashboard from the sidebar, the current page on Drill/Decode. */
+export function ModeLinks({ isAfcat, tone, base = "/dashboard" }: { isAfcat: boolean; tone: TabTone; base?: string }) {
   const { active: ACTIVE, idle: IDLE } = TAB_TONES[tone];
   const remembered = useRememberedPaper();
   const tabMode = useActiveTabMode();
@@ -27,12 +28,12 @@ function ModeLinks({ isAfcat, tone }: { isAfcat: boolean; tone: TabTone }) {
   const ndaPaper = paperForMode("nda", remembered);
   return (
     <>
-      <Link href={withPaper("/dashboard", cdsPaper)} onClick={() => { rememberExamMode("cds"); if (cdsPaper) rememberPaperChoice(cdsPaper); }}
+      <Link href={withPaper(base, cdsPaper)} onClick={() => { rememberExamMode("cds"); if (cdsPaper) rememberPaperChoice(cdsPaper); }}
         aria-current={isCds ? "page" : undefined} className={`${PAPER_TAB_CLASS} ${isCds ? ACTIVE : IDLE}`}>
         <Suspense fallback="CDS/CAPF"><UpscLabel /></Suspense>
       </Link>
       {ndaModeLive() && (
-        <Link href={withPaper("/dashboard", ndaPaper)} onClick={() => { rememberExamMode("nda"); if (ndaPaper) rememberPaperChoice(ndaPaper); }}
+        <Link href={withPaper(base, ndaPaper)} onClick={() => { rememberExamMode("nda"); if (ndaPaper) rememberPaperChoice(ndaPaper); }}
           aria-current={isNda ? "page" : undefined} className={`${PAPER_TAB_CLASS} ${isNda ? ACTIVE : IDLE}`}>
           NDA
         </Link>
