@@ -21,25 +21,27 @@ type LoadState = "loading" | "signin" | "error" | "ready";
 const date = (v: string | null) => v ? new Date(v).toLocaleDateString("en-IN", { day: "numeric", month: "short", year: "numeric" }) : "Date unavailable";
 const time = (s: number | null | undefined) => s == null ? "Question time unavailable" : s < 60 ? `${s}s recorded` : `${Math.floor(s / 60)}m ${s % 60}s recorded`;
 
+type HistoryResult = { state: "signin"; data: null } | { state: "ready"; data: Dashboard } | { state: "error" };
+async function fetchHistory(): Promise<HistoryResult> {
+  try {
+    const response = await fetch("/api/afcat/dashboard", { cache: "no-store" });
+    if (response.status === 401) return { state: "signin", data: null };
+    if (!response.ok) return { state: "error" };
+    const next = await response.json() as Dashboard;
+    if (!Array.isArray(next.attempts)) throw new Error("Invalid history payload");
+    return { state: "ready", data: next };
+  } catch {
+    return { state: "error" };
+  }
+}
+
 export default function AfcatDashboardClient() {
   const [data, setData] = useState<Dashboard | null>(null);
   const [mocks, setMocks] = useState<AvailableMock[] | null>(null);
   const [state, setState] = useState<LoadState>("loading");
 
-  const reload = useCallback(async () => {
-    setState("loading");
-    try {
-      const response = await fetch("/api/afcat/dashboard", { cache: "no-store" });
-      if (response.status === 401) { setData(null); setState("signin"); return; }
-      if (!response.ok) { setState("error"); return; }
-      const next = await response.json() as Dashboard;
-      if (!Array.isArray(next.attempts)) throw new Error("Invalid history payload");
-      setData(next);
-      setState("ready");
-    } catch {
-      setState("error");
-    }
-  }, []);
+  const apply = useCallback((r: HistoryResult) => { if (r.state !== "error") setData(r.data); setState(r.state); }, []);
+  const reload = () => { setState("loading"); void fetchHistory().then(apply); };
 
   useEffect(() => {
     let active = true;
@@ -47,9 +49,9 @@ export default function AfcatDashboardClient() {
       .then(async r => r.ok ? (await r.json() as { tests: AvailableMock[] }).tests : [])
       .then(v => { if (active) setMocks(Array.isArray(v) ? v : []); })
       .catch(() => { if (active) setMocks([]); });
-    void reload();
+    void fetchHistory().then((r) => { if (active) apply(r); });
     return () => { active = false; };
-  }, [reload]);
+  }, [apply]);
 
   const attempts = data?.attempts ?? [];
   const hasHistory = state === "ready" && attempts.length > 0;

@@ -189,6 +189,7 @@ export default function MockPlayer({ sessionId }: { sessionId: string }) {
   // A rejected save (signed out, time over, session closed) cannot succeed on retry.
   useEffect(() => {
     if (!saveInfo.fatal) return;
+    // eslint-disable-next-line react-hooks/set-state-in-effect -- mirrors the save queue (external) into the banner
     if (/sign in/i.test(saveInfo.fatal)) setError("Sign in required to keep saving your answers");
     else if (/expired|closed/i.test(saveInfo.fatal)) void load().catch(() => {});
     else setError(`${saveInfo.fatal}. Reload the saved attempt; answers not yet saved are kept on this device`);

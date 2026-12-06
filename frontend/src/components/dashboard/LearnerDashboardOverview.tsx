@@ -143,7 +143,7 @@ export default function LearnerDashboardOverview({ firstName, targetExams }: Pro
         <div className="mt-6 grid grid-cols-2 gap-2.5 sm:gap-3 lg:grid-cols-4">
           <Stat icon={<CheckCircle2 className="h-4 w-4" />} label="Answers saved" value={String(overview.attempts)} basis={`${overview.uniqueQuestionsSolved} unique PYQs`} />
           <Stat icon={<Target className="h-4 w-4" />} label="Accuracy" value={`${overview.accuracy}%`} basis={`${overview.correct} right · ${overview.incorrect} wrong`} meter={overview.accuracy} />
-          <Stat icon={<Award className="h-4 w-4" />} label="Net score" value={`${overview.scorePercent}%`} basis="Of max marks, after negatives" meter={Math.max(0, overview.scorePercent)} />
+          <Stat icon={<Award className="h-4 w-4" />} label="Net score" value={`${overview.scorePercent}%`} basis={`Of max marks, after negatives · ${overview.attempts} answers`} meter={Math.max(0, overview.scorePercent)} />
           <Stat icon={<Clock3 className="h-4 w-4" />} label="Practice time" value={formatDuration(overview.practiceTimeSeconds)} basis={`${overview.completedSessions} sessions completed`} />
         </div>
 
@@ -243,10 +243,10 @@ export default function LearnerDashboardOverview({ firstName, targetExams }: Pro
                   <div className="flex items-baseline justify-between gap-3 text-sm">
                     <Link href={row.href} className="truncate font-bold text-slate-800 hover:text-blue-700 hover:underline">{row.subject}
                       <span className="ml-1.5 text-[11px] font-semibold text-slate-400">{row.exam}</span></Link>
-                    <span className="shrink-0 font-mono text-xs text-slate-500"><b className="text-slate-900">{row.accuracy}%</b> · {row.attempts}</span>
+                    <span className="shrink-0 font-mono text-xs text-slate-500"><b className="text-slate-900">{row.accuracy}%</b> · {row.attempts} {row.attempts === 1 ? "answer" : "answers"}{row.attempts < 10 && <span className="ml-1.5 rounded bg-slate-100 px-1.5 py-0.5 font-sans text-[10px] font-bold uppercase tracking-wider text-slate-500" title="Fewer than 10 answers: an early read, not a verdict">Early</span>}</span>
                   </div>
                   <div className="mt-1.5 h-2 overflow-hidden rounded-full bg-slate-100" aria-hidden>
-                    <div className={`h-full rounded-full ${row.accuracy >= 70 ? "bg-emerald-500" : row.accuracy >= 45 ? "bg-amber-500" : "bg-rose-500"}`} style={{ width: `${row.accuracy}%` }} />
+                    <div className={`h-full rounded-full ${row.attempts < 10 ? "opacity-50 " : ""}${row.accuracy >= 70 ? "bg-emerald-500" : row.accuracy >= 45 ? "bg-amber-500" : "bg-rose-500"}`} style={{ width: `${row.accuracy}%` }} />
                   </div>
                 </li>
               ))}

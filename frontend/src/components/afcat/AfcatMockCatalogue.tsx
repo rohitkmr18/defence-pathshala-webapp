@@ -32,30 +32,31 @@ function validMock(value: unknown): value is PublishedMock {
     && Number.isFinite(mock.max_marks);
 }
 
+async function fetchCatalogue(signal?: AbortSignal): Promise<CatalogState> {
+  try {
+    const response = await fetch("/api/afcat/tests", { cache: "no-store", signal });
+    if (!response.ok) throw new Error("Mock catalogue unavailable");
+    const data: unknown = await response.json();
+    if (!data || typeof data !== "object" || !("tests" in data)
+        || !Array.isArray(data.tests) || !data.tests.every(validMock)) {
+      throw new Error("Unexpected catalogue response");
+    }
+    return { status: "ready", tests: data.tests as PublishedMock[] };
+  } catch {
+    return { status: "error" };
+  }
+}
+
 export default function AfcatMockCatalogue({ initialTests = null }: { initialTests?: PublishedMock[] | null } = {}) {
   const [state, setState] = useState<CatalogState>(initialTests === null ? { status: "loading" } : { status: "ready", tests: initialTests });
 
-  const load = useCallback(async (signal?: AbortSignal) => {
-    if (!signal) setState({ status: "loading" });
-    try {
-      const response = await fetch("/api/afcat/tests", { cache: "no-store", signal });
-      if (!response.ok) throw new Error("Mock catalogue unavailable");
-      const data: unknown = await response.json();
-      if (!data || typeof data !== "object" || !("tests" in data)
-          || !Array.isArray(data.tests) || !data.tests.every(validMock)) {
-        throw new Error("Unexpected catalogue response");
-      }
-      if (!signal?.aborted) setState({ status: "ready", tests: data.tests });
-    } catch {
-      if (!signal?.aborted) setState({ status: "error" });
-    }
-  }, []);
+  const load = useCallback((signal?: AbortSignal) => fetchCatalogue(signal).then((next) => { if (!signal?.aborted) setState(next); }), []);
 
   useEffect(() => {
     const controller = new AbortController();
-    void load(controller.signal);
+    void fetchCatalogue(controller.signal).then((next) => { if (!controller.signal.aborted) setState(next); });
     return () => controller.abort();
-  }, [load]);
+  }, []);
 
   return (
     <section id="available-mocks" aria-labelledby="available-mocks-heading" className="scroll-mt-20">
@@ -85,7 +86,7 @@ export default function AfcatMockCatalogue({ initialTests = null }: { initialTes
             <div>
               <h3 className="font-bold text-amber-950">The live mock catalogue could not load</h3>
               <p className="mt-1 text-sm text-amber-900">We cannot confirm which AFCAT mocks are currently available. Retry to check the latest catalogue.</p>
-              <button type="button" onClick={() => void load()} className="mt-4 inline-flex min-h-11 items-center gap-2 rounded-xl border border-amber-400 px-4 py-2 text-sm font-bold text-amber-950 hover:bg-amber-100 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-amber-700">
+              <button type="button" onClick={() => { setState({ status: "loading" }); void load(); }} className="mt-4 inline-flex min-h-11 items-center gap-2 rounded-xl border border-amber-400 px-4 py-2 text-sm font-bold text-amber-950 hover:bg-amber-100 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-amber-700">
                 <RotateCcw className="h-4 w-4" aria-hidden="true" /> Retry
               </button>
             </div>
