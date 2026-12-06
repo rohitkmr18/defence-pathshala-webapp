@@ -1,3 +1,5 @@
+// Needs a build made with NEXT_PUBLIC_SUPABASE_URL=http://127.0.0.1:4557 (public env is fixed at build time),
+// e.g. the isolated-seo build: start scripts/test-support/seo-upstream.cjs, then npm run build --prefix frontend.
 const {spawn}=require('node:child_process');
 const assert=require('node:assert/strict');
 const fs=require('node:fs');
@@ -10,7 +12,7 @@ const app=spawn(process.execPath,['node_modules/next/dist/bin/next','start','--h
   const evidence=[];
   for(const exam of ['cds','capf']) {
    const r=await fetch(`http://127.0.0.1:4558/pyqs/${exam}`);const html=await r.text();assert.equal(r.status,200);
-   assert.ok(html.includes(`https://www.defencepathshala.in/pyqs/${exam}`));assert.ok(html.includes(`seo_${exam}_archive`));assert.ok(html.includes('12'));assert.ok(html.includes('BreadcrumbList'));assert.ok(html.includes('Explore exams and PYQs'));
+   assert.ok(html.includes(`https://www.defencepathshala.in/pyqs/${exam}`));assert.ok(html.includes(`seo_${exam}_archive`));assert.ok(html.includes('12'));assert.ok(html.includes('BreadcrumbList'));assert.ok(html.includes('aria-label="Open menu"'),'public navbar is rendered');
    evidence.push({path:`/pyqs/${exam}`,status:r.status,title:html.match(/<title>(.*?)<\/title>/)?.[1],bytes:html.length});
   }
   for(const path of ['/pyqs/unsupported','/pyqs/cds/9999','/pyqs/cds/not-a-subject']){

@@ -35,6 +35,8 @@ export default function MockCatalogue({ embedded = false, paper = DEFAULT_MOCK_P
   const [active, setActive] = useState<MockPaperId>(paper);
   const copy = MOCK_PAPER_COPY[active];
   const [tests, setTests] = useState<Test[]>([]);
+  const [now, setNow] = useState(() => Date.now());
+  useEffect(() => { const t = window.setInterval(() => setNow(Date.now()), 30000); return () => window.clearInterval(t); }, []);
   const [loading, setLoading] = useState(true);
   const [starting, setStarting] = useState<string | null>(null);
   const [error, setError] = useState("");
@@ -163,7 +165,7 @@ export default function MockCatalogue({ embedded = false, paper = DEFAULT_MOCK_P
           const live = mine.find((a) => a.status === "IN_PROGRESS" && !a.expired);
           const finished = mine.filter((a) => a.result).sort((a, b) => Date.parse(b.result!.completedAt) - Date.parse(a.result!.completedAt));
           const last = finished[0];
-          const minutesLeft = live ? Math.max(0, Math.round((Date.parse(live.deadline) - Date.now()) / 60000)) : 0;
+          const minutesLeft = live ? Math.max(0, Math.round((Date.parse(live.deadline) - now) / 60000)) : 0;
           return (
             <article key={t.id} className="overflow-hidden rounded-3xl border border-slate-200 bg-white shadow-sm">
               <div className="grid gap-6 p-5 sm:p-7 lg:grid-cols-[1.3fr_1fr]">

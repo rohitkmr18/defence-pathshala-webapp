@@ -66,6 +66,7 @@ export default function AfcatLab() {
     [paper, setPaper] = useState<Paper | null>(null);
   const [selectedTestId, setSelectedTestId] = useState<string | null>(null);
   const [signInReturnUrl, setSignInReturnUrl] = useState("/afcat/lab");
+  // eslint-disable-next-line react-hooks/set-state-in-effect -- the URL is browser-only; read once after hydration
   useEffect(() => { setSignInReturnUrl(`/afcat/lab${window.location.search}`); }, []);
   const [index, setIndex] = useState(0),
     [answers, setAnswers] = useState<Record<string, Answer>>({});
@@ -150,6 +151,7 @@ export default function AfcatLab() {
     const id = params.get("session");
     // A selected catalogue item is a filter, not an instruction to start a session.
     // The existing session POST continues to enforce authentication and ownership.
+    // eslint-disable-next-line react-hooks/set-state-in-effect -- browser-only URL, read once after hydration
     setSelectedTestId(id ? null : params.get("testId"));
     (id ? load(id) : api("/api/afcat/tests").then((x) => setTests(x.tests)))
       .catch((e) => setError(e.message))
