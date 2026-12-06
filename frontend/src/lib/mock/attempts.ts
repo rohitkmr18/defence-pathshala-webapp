@@ -9,7 +9,7 @@ export type MockAttempt = {
 };
 
 export const DP_MOCKS_ENABLED = process.env.NEXT_PUBLIC_MOCK_CDS_ENABLED === "true";
-export const DP_MOCKS_HREF = "/dashboard/practice?mode=full_paper&fp=dp";
+export const DP_MOCKS_HREF = "/mock-tests";
 
 /** Learner's DP mock attempts. `attempts` is null while loading; signed-out learners get an empty list. */
 export function useMockAttempts(enabled = DP_MOCKS_ENABLED) {
