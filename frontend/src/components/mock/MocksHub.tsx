@@ -4,7 +4,7 @@ import { useEffect, useMemo, useState } from "react";
 import Link from "next/link";
 import { ArrowRight, BarChart3, CheckCircle2, CircleDashed, Clock, LogIn, PlayCircle, RotateCcw } from "lucide-react";
 import { useMockAttempts, type MockAttempt } from "@/lib/mock/attempts";
-import { MOCK_PAPER_COPY, mockCatalogueHref, mockSessionHref, type MockPaperId } from "@/lib/mock/papers";
+import { mockCatalogueHref, mockSessionHref, type MockPaperId } from "@/lib/mock/papers";
 import { useRememberedExamMode } from "@/lib/learner-mode";
 import { authUrl } from "@/lib/auth-redirect";
 
@@ -157,15 +157,11 @@ function MockTile({ mock, status, loading, tracked }: { mock: HubMock; status?: 
   const completed = status?.completed ?? 0;
   const resume = status?.inProgressHref;
   const button = "inline-flex min-h-10 flex-1 items-center justify-center gap-1.5 rounded-xl px-3 text-xs font-bold transition";
-  const kind = mock.paper ? MOCK_PAPER_COPY[mock.paper].label : "AFCAT";
 
   return (
     <li className={`flex flex-col rounded-2xl border bg-white p-4 shadow-[0_6px_20px_rgba(15,23,42,0.04)] ${resume ? "border-amber-300" : completed ? "border-emerald-200" : "border-slate-200"}`}>
       <div className="flex items-start justify-between gap-2">
-        <div className="min-w-0">
-          <p className="text-[11px] font-bold uppercase tracking-wider text-slate-400">{kind}</p>
-          <p className="font-black leading-snug text-slate-900">{mock.title}</p>
-        </div>
+        <p className="min-w-0 font-black leading-snug text-slate-900">{mock.title}</p>
         {loading ? (
           <span className="h-5 w-16 shrink-0 animate-pulse rounded-full bg-slate-100" aria-hidden />
         ) : resume ? (
