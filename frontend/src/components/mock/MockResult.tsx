@@ -4,18 +4,19 @@ import { useEffect, useMemo, useRef, useState } from "react";
 import ResultHero, { resultActionClass } from "@/components/results/ResultHero";
 import Link from "next/link";
 import {
-  ArrowDownRight, ArrowUpRight, Clock, House, ListChecks, RotateCcw, Target, Timer, TrendingDown,
+  ArrowDownRight, ArrowUpRight, Clock, House, ListChecks, RotateCcw, Target, TrendingDown,
 } from "lucide-react";
 import MockQuestion from "@/components/mock/MockQuestion";
 import NextBestMoveCard from "@/components/practice/analysis/NextBestMoveCard";
 import RecoverableMarksCard from "@/components/practice/analysis/RecoverableMarksCard";
-import SubjectPerformanceCard from "@/components/practice/analysis/SubjectPerformanceCard";
+import { DebriefNav, PaceCard, ScoreStoryCard, SubjectLedgerCard } from "@/components/mock/MockDebrief";
 import TopicHeatmapCard from "@/components/practice/analysis/TopicHeatmapCard";
 import DifficultyBreakdownCard from "@/components/practice/analysis/DifficultyBreakdownCard";
 import MistakePatternsCard from "@/components/practice/analysis/MistakePatternsCard";
 import { computeAnalysisMetrics } from "@/lib/analysis/computeAnalysisMetrics";
 import { saveCompletedMock } from "@/lib/mockHistory";
 import { trackMockFunnel } from "@/lib/mock/funnel";
+import { paceRead, scoreStory, strategyVerdict, subjectLedger } from "@/lib/mock/debrief";
 import { analyzeMockTime, formatMockSeconds, mockReviewToPractice } from "@/lib/mock/analysis";
 import { isMockPaperId, MOCK_PRACTICE_PAPER } from "@/lib/mock/papers";
 import { completedAttempts, DP_MOCKS_HREF, useMockAttempts } from "@/lib/mock/attempts";
@@ -65,7 +66,10 @@ export default function MockResult({ report, sessionId }: { report: MockResultRe
   const metrics = useMemo(() => computeAnalysisMetrics(questions, answers, usedSeconds, "CDS", true), [questions, answers, usedSeconds]);
   const time = useMemo(() => analyzeMockTime(report.review), [report.review]);
   const negativeLoss = s.incorrect_count * per(m.wrongPoints);
-  const skippedPotential = s.unanswered_count * per(m.correctPoints);
+  const story = useMemo(() => scoreStory(report.review, m), [report.review, m]);
+  const verdict = useMemo(() => strategyVerdict(story), [story]);
+  const ledger = useMemo(() => subjectLedger(report.review, m), [report.review, m]);
+  const pace = useMemo(() => paceRead(report.review), [report.review]);
 
   // Previous attempt of the same mock, for a score delta.
   const { attempts } = useMockAttempts();
@@ -100,6 +104,11 @@ export default function MockResult({ report, sessionId }: { report: MockResultRe
     MARKED: report.review.filter((r) => r.markedForReview).length, ALL: report.review.length,
   };
   const jumpTo = (position: number) => { setFocus(position); reviewRef.current?.scrollIntoView({ behavior: "smooth", block: "start" }); };
+  const reviewSubject = (name: string, what: Filter) => { setFocus(null); setSubject(name); setFilter(what); reviewRef.current?.scrollIntoView({ behavior: "smooth", block: "start" }); };
+  const sections = [
+    { id: "story", label: "Score story" }, { id: "subjects", label: "Subjects" }, { id: "map", label: "Question map" },
+    ...(pace && time ? [{ id: "pace", label: "Pace" }] : []), { id: "fix", label: "Fix list" }, { id: "review", label: "Solutions" },
+  ];
   const delta = previous?.result ? s.score - previous.result.score : null;
   const finished = report.completedAt ? new Date(report.completedAt).toLocaleDateString("en-IN", { day: "numeric", month: "short", year: "numeric" }) : null;
 
@@ -135,18 +144,21 @@ export default function MockResult({ report, sessionId }: { report: MockResultRe
         recoverable={metrics.totalRecoverableMarks}
       />
 
-      {/* 2. Where the marks went + question map */}
-      <section aria-label="Question map" className={card}>
+      <DebriefNav items={sections} />
+
+      {/* 2. The score story: waterfall, strategy verdict, what-ifs */}
+      <ScoreStoryCard id="story" story={story} verdict={verdict} recoverable={metrics.totalRecoverableMarks} />
+
+      {/* 3. Subject ledger */}
+      <SubjectLedgerCard id="subjects" rows={ledger} onReview={reviewSubject} />
+
+      {/* 4. Question map */}
+      <section id="map" aria-label="Question map" className={`${card} scroll-mt-32`}>
         <div className="flex flex-wrap items-end justify-between gap-3">
           <div>
             <h3 className="text-lg font-bold text-slate-900">Where your marks went</h3>
             <p className="mt-0.5 text-xs text-slate-500">Every question in paper order. Tap a square to open its solution.</p>
           </div>
-          <dl className="flex gap-4 text-right text-xs">
-            <div><dt className="text-slate-500">Earned</dt><dd className="text-base font-black text-emerald-600">+{(s.correct_count * per(m.correctPoints)).toFixed(2)}</dd></div>
-            <div><dt className="text-slate-500">Negatives</dt><dd className="text-base font-black text-rose-600">−{negativeLoss.toFixed(2)}</dd></div>
-            <div><dt className="text-slate-500">Left on skips</dt><dd className="text-base font-black text-slate-500">{skippedPotential.toFixed(2)}</dd></div>
-          </dl>
         </div>
         <div className="mt-4 flex h-2.5 overflow-hidden rounded-full bg-slate-100" aria-hidden="true">
           <div className="bg-emerald-500" style={{ width: `${(s.correct_count / report.review.length) * 100}%` }} />
@@ -170,7 +182,13 @@ export default function MockResult({ report, sessionId }: { report: MockResultRe
         </div>
       </section>
 
-      {/* 3. Coach + recoverable marks */}
+      {/* 5. Pace and stamina (needs per-question timings; older attempts simply skip it) */}
+      {pace && time && (
+        <PaceCard id="pace" pace={pace} byOutcome={time.byOutcome} slowest={time.slowest} costlyMistakes={time.costlyMistakes} onJump={jumpTo} labels={OUTCOME_LABEL} />
+      )}
+
+      {/* 6. Fix list: coach, recoverable marks, difficulty, topics, mistake patterns */}
+      <div id="fix" className="scroll-mt-32 space-y-6">
       <NextBestMoveCard move={metrics.nextBestMove} />
       <RecoverableMarksCard totalRecoverableMarks={metrics.totalRecoverableMarks} topics={metrics.recoverableTopics}
         answers={answers} scoringRule={metrics.scoringRule} isEligible={metrics.eligibility.hasRecoverableMarks}
@@ -185,62 +203,13 @@ export default function MockResult({ report, sessionId }: { report: MockResultRe
           </div>
         )} />
 
-      {/* 4. Subject and difficulty */}
-      <section aria-label="By subject"><SubjectPerformanceCard subjects={metrics.subjects} isEligible={metrics.eligibility.hasSubjectPerformance} /></section>
       <section aria-label="By difficulty"><DifficultyBreakdownCard difficulties={metrics.difficulties} isEligible={metrics.eligibility.hasDifficulty} /></section>
       <TopicHeatmapCard topics={metrics.topics} isEligible={metrics.eligibility.hasTopicHeatmap} />
       <MistakePatternsCard patterns={metrics.mistakePatterns} isEligible={metrics.eligibility.hasMistakePatterns} />
+      </div>
 
-      {/* 5. Time intelligence (needs per-question timings) */}
-      {time && (
-        <section aria-label="Time analysis" className={card}>
-          <div className="flex items-center gap-2"><Timer className="h-5 w-5 text-blue-600" /><h3 className="text-lg font-bold text-slate-900">Time intelligence</h3></div>
-          <p className="mt-0.5 text-xs text-slate-500">Time on each question while it was on screen. UPSC CDS allows about 60 seconds per question.</p>
-          <div className="mt-5 grid gap-3 sm:grid-cols-3">
-            {time.byOutcome.map((o) => (
-              <div key={o.outcome} className="rounded-2xl border border-slate-200 bg-slate-50/60 p-4">
-                <p className="text-[11px] font-semibold uppercase tracking-wider text-slate-500">{OUTCOME_LABEL[o.outcome]} answers</p>
-                <p className="mt-1 text-2xl font-black tabular-nums text-slate-900">{o.count ? `${o.averageSeconds}s` : "—"}</p>
-                <p className="text-[11px] text-slate-500">average over {o.count} question{o.count === 1 ? "" : "s"}</p>
-              </div>
-            ))}
-          </div>
-          {time.costlyMistakes > 0 && (
-            <p className="mt-4 rounded-2xl border border-amber-200 bg-amber-50 p-3 text-sm text-amber-900">
-              <strong>{time.costlyMistakes} wrong answer{time.costlyMistakes === 1 ? "" : "s"}</strong> took more than 1.5× your average time. Long deliberation that still ends in a guess costs both time and a negative mark — consider skipping sooner.
-            </p>
-          )}
-          <div className="mt-5 grid gap-5 lg:grid-cols-2">
-            <div>
-              <h4 className="text-xs font-bold uppercase tracking-[0.14em] text-slate-500">Time by subject</h4>
-              <ul className="mt-3 space-y-2.5">
-                {time.bySubject.map((x) => (
-                  <li key={x.subject}>
-                    <div className="flex justify-between text-xs"><span className="font-semibold text-slate-800">{x.subject}</span><span className="tabular-nums text-slate-500">{formatMockSeconds(x.seconds)} · {x.averageSeconds}s/q{x.accuracyPercent !== null ? ` · ${x.accuracyPercent}% acc.` : ""}</span></div>
-                    <div className="mt-1 h-1.5 overflow-hidden rounded-full bg-slate-100"><div className="h-full rounded-full bg-blue-500" style={{ width: `${(x.seconds / Math.max(1, time.bySubject[0].seconds)) * 100}%` }} /></div>
-                  </li>
-                ))}
-              </ul>
-            </div>
-            <div>
-              <h4 className="text-xs font-bold uppercase tracking-[0.14em] text-slate-500">Slowest questions</h4>
-              <ul className="mt-3 divide-y divide-slate-100">
-                {time.slowest.map((x) => (
-                  <li key={x.position}>
-                    <button type="button" onClick={() => jumpTo(x.position)} className="flex w-full items-center justify-between gap-2 py-2 text-left text-sm hover:text-blue-700">
-                      <span><strong>Q{x.position}</strong> <span className="text-slate-500">· {x.subject}</span></span>
-                      <span className="flex items-center gap-2"><span className={`rounded-full border px-2 py-0.5 text-[11px] font-semibold ${CHIP[x.outcome]}`}>{OUTCOME_LABEL[x.outcome]}</span><span className="tabular-nums text-slate-600">{formatMockSeconds(x.seconds)}</span></span>
-                    </button>
-                  </li>
-                ))}
-              </ul>
-            </div>
-          </div>
-        </section>
-      )}
-
-      {/* 6. Solutions */}
-      <section ref={reviewRef} aria-label="Question review" className={`${card} scroll-mt-24 space-y-5`}>
+      {/* 7. Solutions */}
+      <section id="review" ref={reviewRef} aria-label="Question review" className={`${card} scroll-mt-32 space-y-5`}>
         <div>
           <h2 className="text-xl font-bold text-slate-900">Review with explanations</h2>
           <p className="mt-0.5 text-xs text-slate-500">Original DP practice questions — not past UPSC papers. Start with your wrong answers.</p>
