@@ -1,4 +1,5 @@
 import Link from "next/link";
+import ContentHero from "@/components/content/ContentHero";
 import { ArrowRight, CalendarDays, FileText, ListChecks } from "lucide-react";
 import { getDailyCurrentAffairsList, type CurrentAffairsPost } from "@/lib/current-affairs";
 import { indiaToday, relativeDayLabel, summariseMonths, weekdayName } from "@/lib/current-affairs-calendar";
@@ -68,14 +69,14 @@ export default async function CurrentAffairsPage() {
   const calendarEditions = posts.map((p) => ({ date: p.date, storyCount: p.storyCount, quizCount: p.quizCount }));
 
   return (
-    <main className="min-h-screen bg-slate-50">
-      <section className="mx-auto max-w-6xl px-4 py-10 sm:px-6 lg:py-14">
-        <div className="mb-8">
-          <p className="text-sm font-semibold uppercase tracking-[0.18em] text-blue-600">Defence Pathshala</p>
-          <h1 className="mt-2 text-3xl font-black tracking-tight text-slate-950 sm:text-4xl">Daily Current Affairs</h1>
-          <p className="mt-3 max-w-2xl text-sm leading-6 text-slate-600 sm:text-base">
-            Exam-focused developments for CDS, CAPF, AFCAT and NDA, converted into concise knowledge objects and daily MCQs.
-          </p>
+    <main className="min-h-screen bg-field">
+      <section className="mx-auto max-w-6xl px-4 py-6 sm:px-6 lg:py-8">
+        <div className="mb-6">
+          <ContentHero
+            eyebrow="Current Affairs"
+            title="Daily Current Affairs"
+            lede="Exam-focused developments for CDS, CAPF, AFCAT and NDA, written as short key facts with daily MCQs."
+          />
         </div>
 
         {posts.length === 0 ? (

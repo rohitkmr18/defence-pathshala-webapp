@@ -1,17 +1,14 @@
-import PublicNavbar from "@/components/public/PublicNavbar";
+import DashboardShell from "@/components/layout/DashboardShell";
 import PublicFooter from "@/components/public/PublicFooter";
 
-export default function PyqsLayout({
-  children,
-}: {
-  children: React.ReactNode;
-}) {
+/** PYQ archive pages live inside the app shell like Exams and Library; content renders before hydration. */
+export default function PyqsLayout({ children }: { children: React.ReactNode }) {
   return (
-    <div className="flex min-h-screen flex-col bg-slate-50/50">
-      <PublicNavbar />
-      <main className="flex-1">{children}</main>
-      <PublicFooter />
-    </div>
+    <DashboardShell publicContent>
+      <div className="flex min-h-screen flex-col bg-field">
+        <div className="flex-1">{children}</div>
+        <PublicFooter />
+      </div>
+    </DashboardShell>
   );
 }
-

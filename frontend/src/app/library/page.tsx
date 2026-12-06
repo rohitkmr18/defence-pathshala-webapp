@@ -1,6 +1,8 @@
 import type { Metadata } from "next";
+import ContentHero from "@/components/content/ContentHero";
+import ReadTabs from "@/components/content/ReadTabs";
 import Link from "next/link";
-import { ArrowRight, BookOpen, Library } from "lucide-react";
+import { ArrowRight, BookOpen } from "lucide-react";
 import LibraryShelf from "@/components/library/LibraryShelf";
 import { booksForExam } from "@/lib/library/books";
 import { MONTHLY_CAPSULES, capsulePageSrc } from "@/lib/monthly-capsules";
@@ -18,18 +20,14 @@ export default function LibraryPage() {
   const capsules = [...MONTHLY_CAPSULES].sort((a, b) => (a.edition < b.edition ? 1 : -1));
 
   return (
-    <main className="min-h-screen bg-slate-50">
-      <section className="mx-auto max-w-5xl px-4 py-8 sm:px-6 lg:py-12">
-        <header>
-          <p className="inline-flex items-center gap-2 text-sm font-semibold uppercase tracking-[0.18em] text-blue-600">
-            <Library className="h-4 w-4" aria-hidden="true" /> Free Library
-          </p>
-          <h1 className="mt-2 text-3xl font-black tracking-tight text-slate-950 sm:text-4xl">Revision eBooks, free to read</h1>
-          <p className="mt-3 max-w-2xl text-sm leading-6 text-slate-600 sm:text-base">
-            Subject-wise eBooks built from UPSC previous-year questions for CDS, CAPF (AC), NDA and AFCAT. Read online, then
-            attempt the practice MCQs at the end for an instant score card and topic-wise analysis. No sign-in needed.
-          </p>
-        </header>
+    <main className="min-h-screen bg-field">
+      <section className="mx-auto max-w-5xl px-4 py-6 sm:px-6 lg:py-8">
+        <ContentHero
+          above={<ReadTabs active="library" />}
+          eyebrow="Library"
+          title="Revision eBooks, free to read"
+          lede="Subject-wise eBooks built from UPSC previous-year questions for CDS, CAPF (AC), NDA and AFCAT. Read online, then attempt the practice MCQs at the end for an instant score card and topic-wise analysis. No sign-in needed."
+        />
 
         <div className="mt-8">
           <h2 className="sr-only">Subject eBooks</h2>

@@ -127,8 +127,8 @@ export const defaultAboutContent: AboutPageData = {
     features: [
       {
         id: "pyq-analysed",
-        title: "1500+ PYQs Analysed",
-        metric: "1500+ Verified",
+        title: "7,000+ PYQs Analysed",
+        metric: "7,000+ Tagged",
         description:
           "Every single past question categorized across subject, topic, subtopic, pattern, and examiner traps with verified keys.",
         badge: "Deep Taxonomy",
@@ -136,19 +136,19 @@ export const defaultAboutContent: AboutPageData = {
       },
       {
         id: "ai-insights",
-        title: "AI-Powered Insights",
-        metric: "Instant Debrief",
+        title: "Instant Debrief",
+        metric: "After every paper",
         description:
-          "Algorithmic post-submission debriefs identifying recoverable marks, topic-level weakness heatmaps, and next best moves.",
-        badge: "Post-Mock AI",
+          "Rule-based debriefs after every paper: net marks with negatives, recoverable marks, weak topics ranked by evidence, and one next move.",
+        badge: "Post-Mock Analysis",
         iconName: "Sparkles",
       },
       {
         id: "current-affairs",
         title: "Daily Current Affairs",
-        metric: "Visual Carousel",
+        metric: "Key Facts + MCQs",
         description:
-          "Curated 7–9 slide daily briefings covering defence exercises, national security doctrines, geopolitics, and science & tech.",
+          "Daily editions of exam-relevant developments as short key facts with MCQs, plus monthly subject-wise capsules.",
         badge: "Exam Focused",
         iconName: "Newspaper",
       },
@@ -188,20 +188,20 @@ export const defaultAboutContent: AboutPageData = {
         status: "completed",
         timeline: "Completed",
         highlights: [
-          "1500+ PYQs digitized with 29-column taxonomy",
+          "7,000+ PYQs digitized with 29-column taxonomy",
           "Subject, topic, difficulty, and theme categorization",
           "Searchable question bank and student onboarding flow",
         ],
       },
       {
         phase: "Phase 2",
-        name: "Targeted Practice & AI Post-Mock Debrief",
+        name: "Targeted Practice & Post-Mock Debrief",
         status: "completed",
         timeline: "Completed",
         highlights: [
           "Interactive question player with instant and test modes",
           "Full paper mock simulator with official CDS & CAPF scoring",
-          "AI debrief: recoverable marks, topic heatmaps & inline review",
+          "Debrief: recoverable marks, topic heatmaps & inline review",
         ],
       },
       {
@@ -210,8 +210,8 @@ export const defaultAboutContent: AboutPageData = {
         status: "current",
         timeline: "Active Release",
         highlights: [
-          "Daily visual slide carousel for high-yield defence affairs",
-          "Newest-first chronological archive with swipeable slide viewer",
+          "Daily key facts and MCQs for high-yield defence affairs",
+          "Newest-first archive, calendar and monthly capsules",
           "Unified dashboard integration and streamlined navigation",
         ],
       },

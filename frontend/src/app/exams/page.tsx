@@ -1,4 +1,5 @@
 import type { Metadata } from "next";
+import ContentHero from "@/components/content/ContentHero";
 import Link from "next/link";
 import Breadcrumbs from "@/components/public/Breadcrumbs";
 import { ArrowRight, BookOpen } from "lucide-react";
@@ -39,18 +40,15 @@ const exams = [
 
 export default function ExaminationsPage() {
   return (
-    <main className="mx-auto max-w-7xl px-4 py-8 sm:px-6 lg:px-8">
+    <main className="mx-auto max-w-7xl px-4 py-6 sm:px-6 lg:px-8 lg:py-8">
       <Breadcrumbs items={[{ label: "Examinations" }]} />
-      <div className="mb-8 max-w-3xl">
-        <h1 className="text-3xl font-extrabold tracking-tight text-slate-900 sm:text-4xl">Defence Examination Guides</h1>
-        <p className="mt-3 text-base leading-7 text-slate-600">
-          Choose an exam to see its available guide and previous-year question resources.
-        </p>
+      <div className="mb-6">
+        <ContentHero eyebrow="Exams" title="Defence Examination Guides" lede="Choose an exam to see its guide and its previous-year question archive." />
       </div>
       <div className="grid gap-5 md:grid-cols-2">
         {exams.map((exam) => (
-          <section key={exam.slug} className="rounded-2xl border border-slate-200 bg-white p-6 shadow-sm sm:p-8">
-            <div className="mb-4 flex h-11 w-11 items-center justify-center rounded-xl bg-blue-50 text-blue-700">
+          <section key={exam.slug} className="rounded-3xl border border-slate-200/80 bg-white p-6 shadow-[0_10px_30px_rgba(15,23,42,0.05)] sm:p-8">
+            <div className="mb-4 flex h-11 w-11 items-center justify-center rounded-2xl bg-ink text-brass-soft">
               <BookOpen aria-hidden="true" className="h-6 w-6" />
             </div>
             <h2 className="text-xl font-bold text-slate-900">{exam.title}</h2>
