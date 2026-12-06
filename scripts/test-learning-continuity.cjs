@@ -75,14 +75,14 @@ test('contextual return keeps nested encodings intact and rejects unsafe or unre
   }
 });
 
-test('Decode PYQs has Practice first and Explore second, and attempt routes keep the attempt shell', () => {
+test('Decode PYQs has Drill first and Decode second, and attempt routes keep the attempt shell', () => {
   const react = { Suspense: 'suspense' };
   const load = createLoader({ react, 'next/link': 'a',
     'next/navigation': { usePathname: () => '/dashboard/practice', useSearchParams: () => new URLSearchParams() } });
   const { DECODE_PYQ_TABS, isDecodePyqPath } = load('frontend/src/components/layout/DecodePyqTabs.tsx');
   const { showGlobalMobileNav } = load('frontend/src/lib/learning-navigation.ts');
   assert.deepEqual(Array.from(DECODE_PYQ_TABS, tab => [tab.label, tab.href]), [
-    ['Practice', '/dashboard/practice'], ['Explore', '/dashboard/question-bank'],
+    ['Drill', '/dashboard/practice'], ['Decode', '/dashboard/question-bank'],
   ]);
   for (const [path, expected] of [
     ['/dashboard/practice', true], ['/dashboard/practice/configure', true],
@@ -94,12 +94,13 @@ test('Decode PYQs has Practice first and Explore second, and attempt routes keep
     '/dashboard/practice/full-paper', '/dashboard/practice/full-paper/review']) assert.equal(showGlobalMobileNav(path), false);
 });
 
-test('shell has no bottom bar and leaves attempt scrolling to the document', () => {
+test('shell shows the 4-item bottom bar outside attempts and leaves attempt scrolling to the document', () => {
   let path = '/dashboard';
   const react = { Suspense: 'suspense', useState: initial => [initial, () => {}], useEffect() {} };
   const load = createLoader({ react, 'next/link': 'a',
     'next/navigation': { usePathname: () => path, useSearchParams: () => new URLSearchParams() },
-    './DashboardSidebar': 'sidebar',
+    './DashboardSidebar': { __esModule: true, default: 'sidebar', activeNavKey: () => null },
+    '@/lib/use-profile-name': { useProfileName: () => 'Aspirant', initialsOf: () => 'AS' },
     '@/components/dashboard/EditTargetModal': 'edit-modal',
     './LearnerModeKeeper': 'mode-keeper',
     '@/lib/learner-mode': { useActivePaper: () => null, withPaper: href => href },
@@ -113,8 +114,9 @@ test('shell has no bottom bar and leaves attempt scrolling to the document', () 
     const attempt = current.endsWith('/session') || current.endsWith('/full-paper');
     assert.equal(tree.props.className.includes('dp-active-attempt'), attempt);
     const main = elements(tree, n => n.type === 'main')[0];
-    assert.equal(main.props.className.includes('5rem'), false);
-    assert.equal(elements(tree, n => n.type === 'mobile-nav').length, 0);
+    // Bottom bar (and the padding that keeps content above it) only outside attempts.
+    assert.equal(main.props.className.includes('4.25rem'), !attempt);
+    assert.equal(elements(tree, n => typeof n.type === 'function' && n.type.name === 'MobileTabBar').length, attempt ? 0 : 1);
     assert.equal(elements(tree, n => n.type === 'exam-switcher').length, 0);
   }
 });

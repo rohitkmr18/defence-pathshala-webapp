@@ -1,6 +1,7 @@
 "use client";
 
 import { useEffect, useState } from "react";
+import { createPortal } from "react-dom";
 import { useRouter } from "next/navigation";
 import { Target, X, Check, Loader2, Sparkles } from "lucide-react";
 import { getProfile, updateProfile } from "@/lib/profile";
@@ -38,7 +39,7 @@ interface EditTargetModalProps {
   onClose: () => void;
   initialExams?: string[];
   initialYear?: number | null;
-  onSuccess?: (updated: { target_exams: string[]; target_year: number | null }) => void;
+  onSuccess?: (updated: { target_exams: string[]; target_year: number | null; full_name?: string }) => void;
 }
 
 function TargetEditor({
@@ -63,24 +64,28 @@ function TargetEditor({
     initialExams.map(normalizeExam).filter(Boolean)
   );
   const [selectedYear, setSelectedYear] = useState<number | null>(initialYear);
+  const [fullName, setFullName] = useState("");
   const [saving, setSaving] = useState(false);
   const [error, setError] = useState<string | null>(null);
 
   const [initialSelection] = useState(() => ({ exams: initialExams, year: initialYear }));
   const [loading, setLoading] = useState(initialExams.length === 0);
 
+  // One profile read: the name is always taken fresh (so the greeting can be corrected here); targets
+  // only when the opener did not pass them in.
   useEffect(() => {
-    if (initialSelection.exams.length > 0) return;
     let active = true;
     getProfile()
       .then((profile) => {
         if (!active) return;
+        setFullName(profile.full_name ?? "");
+        if (initialSelection.exams.length > 0) return;
         setSelectedExams((profile.target_exams ?? []).map(normalizeExam).filter(Boolean));
         setSelectedYear(profile.target_year ?? null);
         setLoading(false);
       })
       .catch(() => {
-        if (active) setError("Your targets could not be loaded. Close and reopen to retry.");
+        if (active && initialSelection.exams.length === 0) setError("Your targets could not be loaded. Close and reopen to retry.");
       });
     return () => { active = false; };
   }, [initialSelection]);
@@ -106,7 +111,9 @@ function TargetEditor({
     setError(null);
 
     try {
+      const name = fullName.trim();
       await updateProfile({
+        ...(name ? { full_name: name } : {}),
         target_exams: selectedExams,
         target_year: selectedYear,
       });
@@ -114,6 +121,7 @@ function TargetEditor({
       const detail = {
         target_exams: selectedExams,
         target_year: selectedYear,
+        ...(name ? { full_name: name } : {}),
       };
 
       if (typeof window !== "undefined") {
@@ -133,7 +141,7 @@ function TargetEditor({
   };
 
   return (
-    <div className="fixed inset-0 z-50 flex items-center justify-center p-4 sm:p-6 overflow-y-auto">
+    <div role="dialog" aria-modal="true" aria-label="Profile and targets" className="fixed inset-0 z-[100] flex items-center justify-center overflow-y-auto p-4 sm:p-6">
       {/* Backdrop */}
       <div
         className="fixed inset-0 bg-slate-900/60 backdrop-blur-xs transition-opacity animate-in fade-in"
@@ -168,10 +176,10 @@ function TargetEditor({
               id="modal-title"
               className="text-lg sm:text-xl font-extrabold tracking-tight text-slate-900 dark:text-white"
             >
-              Modify Target Preparation
+              Profile &amp; targets
             </h2>
             <p className="mt-1 text-xs sm:text-sm text-slate-500 dark:text-slate-400 leading-relaxed">
-              Update your target exams and year anytime. NDA must be selected alone; other exams support multi-select.
+              Your name, target exams and year. NDA must be selected alone; other exams support multi-select.
             </p>
           </div>
         </div>
@@ -184,6 +192,12 @@ function TargetEditor({
 
         {loading && !error && <p role="status" className="mt-4 text-sm text-slate-500">Loading your saved targets…</p>}
         <div className="mt-6 space-y-6">
+          <div>
+            <label htmlFor="profile-name" className="mb-2.5 block text-xs font-bold uppercase tracking-wider text-slate-500 dark:text-slate-400">Your name</label>
+            <input id="profile-name" type="text" value={fullName} maxLength={60} autoComplete="name" disabled={saving}
+              onChange={(e) => setFullName(e.target.value)} placeholder="e.g. Rohit Kumar"
+              className="w-full rounded-xl border border-slate-200 bg-white px-3.5 py-2.5 text-sm font-semibold text-slate-900 outline-none focus:border-blue-500 focus:ring-2 focus:ring-blue-500/20 dark:border-slate-700 dark:bg-slate-900 dark:text-white" />
+          </div>
           {/* Section 1: Exams (Multi-Select) */}
           <div>
             <div className="flex items-center justify-between mb-2.5">
@@ -303,5 +317,13 @@ function TargetEditor({
 
 // Mount a fresh editor for each opening; parent rerenders cannot reset user edits.
 export default function EditTargetModal(props: EditTargetModalProps) {
-  return props.isOpen ? <TargetEditor {...props} /> : null;
+  return props.isOpen ? <BodyPortal><TargetEditor {...props} /></BodyPortal> : null;
+}
+
+/**
+ * Render into <body>: the sidebar drawer (transform) and mobile top bar (backdrop blur) would otherwise
+ * trap this fixed overlay inside themselves and let page cards paint over it.
+ */
+function BodyPortal({ children }: { children: React.ReactNode }) {
+  return typeof document === "undefined" ? children : createPortal(children, document.body);
 }

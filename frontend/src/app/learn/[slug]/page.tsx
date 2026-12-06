@@ -4,6 +4,7 @@ import { notFound } from "next/navigation";
 import { getPublishedKnowledgeArticle, safePracticePath, safeSourceUrl } from "@/lib/knowledge-hub";
 import { pageMetadata, SITE_URL } from "@/lib/seo-metadata";
 import { serializeJsonLd } from "@/lib/seo-schema";
+import ContentHero from "@/components/content/ContentHero";
 
 export const dynamic = "force-dynamic";
 
@@ -42,18 +43,19 @@ export default async function KnowledgeArticlePage({ params }: Props) {
   };
   const practice = safePracticePath(article.related_practice_url);
   return (
-    <main className="min-h-screen bg-white text-slate-950">
+    <main className="min-h-screen bg-field text-slate-950">
       <script type="application/ld+json" dangerouslySetInnerHTML={{ __html: serializeJsonLd(schema) }} />
       <script type="application/ld+json" dangerouslySetInnerHTML={{ __html: serializeJsonLd(breadcrumb) }} />
       <article className="mx-auto max-w-3xl px-4 py-10 sm:px-6">
-        <nav aria-label="Breadcrumb" className="text-sm text-blue-700"><Link href="/">Home</Link> / <Link href="/learn">Learn</Link> / {article.category}</nav>
-        <header className="mt-10">
-          <p className="text-sm font-bold uppercase tracking-widest text-blue-700">{article.category}{article.exam ? ` · ${article.exam}` : ""}</p>
-          <h1 className="mt-3 text-3xl font-black tracking-tight sm:text-5xl">{article.title}</h1>
-          <p className="mt-4 text-lg leading-8 text-slate-700">{article.description}</p>
-          <p className="mt-5 text-sm text-slate-600">By {article.author_name}{article.reviewed_by ? ` · Reviewed by ${article.reviewed_by}` : ""} · Published <time dateTime={article.published_at}>{new Date(article.published_at).toLocaleDateString("en-IN", { timeZone: "UTC", dateStyle: "medium" })}</time></p>
-        </header>
-        <div className="mt-10 space-y-6 leading-8">
+        <ContentHero
+          above={<nav aria-label="Breadcrumb" className="text-xs font-semibold text-slate-400"><Link href="/" className="hover:text-white">Home</Link> / <Link href="/learn" className="hover:text-white">Learn</Link> / <span className="text-slate-300">{article.category}</span></nav>}
+          eyebrow={`${article.category}${article.exam ? ` · ${article.exam}` : ""}`}
+          title={article.title}
+          lede={article.description}
+        >
+          <p className="text-xs text-slate-400">By {article.author_name}{article.reviewed_by ? ` · Reviewed by ${article.reviewed_by}` : ""} · Published <time dateTime={article.published_at}>{new Date(article.published_at).toLocaleDateString("en-IN", { timeZone: "UTC", dateStyle: "medium" })}</time></p>
+        </ContentHero>
+        <div className="mt-8 space-y-6 rounded-3xl border border-slate-200 bg-white p-5 leading-8 shadow-sm sm:p-8">
           {article.blocks.map((block, index) => block.type === "heading"
             ? <h2 key={index} className="pt-5 text-2xl font-bold">{block.text}</h2>
             : block.type === "list"
@@ -64,10 +66,10 @@ export default async function KnowledgeArticlePage({ params }: Props) {
           <h2 className="text-xl font-bold">Sources and references</h2>
           <ul className="mt-3 list-disc space-y-2 pl-5">{sources.map((source) => <li key={source.url}><a href={source.url} rel="noopener noreferrer" target="_blank" className="text-blue-700 underline">{source.label}</a></li>)}</ul>
         </section>}
-        {practice && <aside className="mt-10 rounded-xl bg-blue-50 p-6">
+        {practice && <aside className="mt-10 rounded-3xl border border-brass/30 bg-white p-6 shadow-sm">
           <h2 className="text-lg font-bold">Test your understanding</h2>
           <p className="mt-2">Practise related questions on Defence Pathshala.</p>
-          <Link href={practice} className="mt-4 inline-block font-semibold text-blue-700 underline">Start relevant practice</Link>
+          <Link href={practice} className="mt-4 inline-flex min-h-11 items-center rounded-xl bg-brass px-4 text-sm font-bold text-ink hover:bg-brass-soft">Start relevant practice</Link>
         </aside>}
         <footer className="mt-12 border-t pt-6"><Link href="/learn" className="text-blue-700 underline">Browse more guides</Link></footer>
       </article>

@@ -92,7 +92,7 @@ export async function GET() {
       const r = resultBySession.get(s.id);
       const t = testById.get(s.test_id);
       return {
-        sessionId: s.id, title: t ? afcatMockLabel(t.code, t.title) : "AFCAT mock", status: s.status,
+        sessionId: s.id, testId: s.test_id, title: t ? afcatMockLabel(t.code, t.title) : "AFCAT mock", status: s.status,
         score: r?.score ?? null, maxMarks: r?.max_marks ?? t?.max_marks ?? 300,
         correct: r?.correct_count ?? 0, incorrect: r?.incorrect_count ?? 0, unanswered: r?.unanswered_count ?? 0,
         timeSeconds: s.elapsed_seconds ?? 0, // Legacy field retained; not reliable as question time.
@@ -112,7 +112,7 @@ export async function GET() {
 
     return NextResponse.json({
       attempts,
-      inProgress: inProgress ? { sessionId: inProgress.id, title: (() => { const t = testById.get(inProgress.test_id); return t ? afcatMockLabel(t.code, t.title) : "AFCAT mock"; })() } : null,
+      inProgress: inProgress ? { sessionId: inProgress.id, testId: inProgress.test_id, title: (() => { const t = testById.get(inProgress.test_id); return t ? afcatMockLabel(t.code, t.title) : "AFCAT mock"; })() } : null,
       bestScore: scored.length ? Math.max(...scored.map((a) => a.score as number)) : null,
       averageScore: scored.length ? Math.round(scored.reduce((s, a) => s + (a.score as number), 0) / scored.length) : null,
       sections: review.length ? summarizeAfcatSections(review) : [],

@@ -4,6 +4,7 @@ import Link from "next/link";
 import { notFound } from "next/navigation";
 import { ArrowRight, BookOpen, ClipboardCheck } from "lucide-react";
 import Breadcrumbs from "@/components/public/Breadcrumbs";
+import ContentHero from "@/components/content/ContentHero";
 import EbookPageReader from "@/components/library/EbookPageReader";
 import LibraryQuiz from "@/components/library/LibraryQuiz";
 import { LIBRARY_BOOKS, LIBRARY_QUIZ_ANCHOR, getLibraryBook, libraryOgSrc, libraryPageBase } from "@/lib/library/books";
@@ -51,33 +52,30 @@ export default async function LibraryBookPage({ params }: { params: Promise<{ sl
   };
 
   return (
-    <main className="min-h-screen bg-slate-50">
+    <main className="min-h-screen bg-field">
       <script type="application/ld+json" dangerouslySetInnerHTML={{ __html: serializeJsonLd(bookSchema(book)) }} />
       <script type="application/ld+json" dangerouslySetInnerHTML={{ __html: serializeJsonLd(jsonLd) }} />
       <section className="mx-auto max-w-4xl px-4 py-8 sm:px-6 lg:py-12">
         <Breadcrumbs items={[{ label: "Free Library", href: "/library" }, { label: book.title }]} />
 
-        <header>
-          <p className="text-sm font-semibold uppercase tracking-[0.18em] text-blue-600">{book.kicker} · Free</p>
-          <h1 className="mt-2 text-3xl font-black tracking-tight text-slate-950 sm:text-4xl">{book.title}</h1>
-          <p className="mt-3 max-w-2xl text-sm leading-6 text-slate-600 sm:text-base">{book.description}</p>
-          <ul className="mt-4 flex flex-wrap gap-2">
+        <ContentHero eyebrow={`${book.kicker} · Free`} title={book.title} lede={book.description}>
+          <ul className="flex flex-wrap gap-2">
             {book.highlights.map((h) => (
-              <li key={h} className="rounded-full bg-blue-50 px-3 py-1 text-xs font-semibold text-blue-700">{h}</li>
+              <li key={h} className="rounded-full bg-white/10 px-3 py-1 text-xs font-semibold text-slate-200 ring-1 ring-white/15">{h}</li>
             ))}
           </ul>
-          <p className="mt-3 text-xs font-semibold text-slate-500">For {book.exams.join(" · ")} · {book.edition}</p>
+          <p className="mt-3 text-xs font-semibold text-slate-400">For {book.exams.join(" · ")} · {book.edition}</p>
           <div className="mt-5 flex flex-wrap gap-2">
-            <a href={`#page-1`} className="inline-flex min-h-11 items-center gap-2 rounded-xl bg-blue-600 px-4 text-sm font-bold text-white hover:bg-blue-500">
+            <a href={`#page-1`} className="inline-flex min-h-11 items-center gap-2 rounded-xl bg-brass px-4 text-sm font-bold text-ink hover:bg-brass-soft">
               <BookOpen className="h-4 w-4" aria-hidden="true" /> Start reading
             </a>
             {hasQuiz && (
-              <a href={`#${LIBRARY_QUIZ_ANCHOR}`} className="inline-flex min-h-11 items-center gap-2 rounded-xl border border-slate-200 bg-white px-4 text-sm font-semibold text-slate-700 hover:border-blue-300 hover:text-blue-700">
-                <ClipboardCheck className="h-4 w-4 text-emerald-600" aria-hidden="true" /> Jump to {book.mcqCount} MCQs
+              <a href={`#${LIBRARY_QUIZ_ANCHOR}`} className="inline-flex min-h-11 items-center gap-2 rounded-xl border border-white/20 px-4 text-sm font-semibold text-white hover:bg-white/10">
+                <ClipboardCheck className="h-4 w-4 text-emerald-400" aria-hidden="true" /> Jump to {book.mcqCount} MCQs
               </a>
             )}
           </div>
-        </header>
+        </ContentHero>
 
         <section aria-labelledby="ebook-learning-outline" className="mt-8 rounded-3xl border border-slate-200 bg-white p-5 shadow-sm sm:p-7">
           <h2 id="ebook-learning-outline" className="text-xl font-bold text-slate-950">

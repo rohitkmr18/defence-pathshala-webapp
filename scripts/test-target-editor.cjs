@@ -27,7 +27,7 @@ function harness(profilePromise) {
   function render() {
     cursor = 0;
     let tree = Modal(props);
-    if (typeof tree?.type === 'function') tree = tree.type(tree.props);
+    while (typeof tree?.type === 'function') tree = tree.type(tree.props);
     while (effects.length) effects.shift()();
     return tree;
   }

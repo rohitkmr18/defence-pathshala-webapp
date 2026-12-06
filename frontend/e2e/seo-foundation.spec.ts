@@ -45,7 +45,7 @@ for (const width of [320, 390, 1440]) {
       await expect(page).toHaveURL(url => url.pathname === "/dashboard/practice"
         && url.searchParams.get("exam") === (exam === "cds" ? "CDS" : "CAPF-AC")
         && url.searchParams.get("origin") === `seo_${exam}_archive`);
-      await expect(page.getByRole("heading", { name: "Choose Your Practice Workflow" })).toBeVisible();
+      await expect(page.getByRole("heading", { name: "Build your drill" })).toBeVisible();
     });
   }
 }

@@ -530,9 +530,9 @@ export default function PracticeFilters({
       {/* Reset & Header summary */}
       <div className="flex items-center justify-between border-b border-slate-100 pb-3">
         <div className="flex items-center gap-2">
-          <SlidersHorizontal className="h-4 w-4 text-blue-600" />
-          <span className="text-xs font-bold uppercase tracking-wider text-slate-700">
-            Progressive Practice Configuration
+          <SlidersHorizontal className="h-4 w-4 text-amber-700" />
+          <span className="font-mono text-[11px] font-semibold uppercase tracking-[0.2em] text-slate-600">
+            Build your set
           </span>
         </div>
 
@@ -542,7 +542,7 @@ export default function PracticeFilters({
           className="inline-flex items-center gap-1.5 rounded-lg border border-slate-200 bg-white px-2.5 py-1 text-xs font-medium text-slate-600 shadow-2xs transition hover:bg-slate-50 hover:text-slate-900"
         >
           <RotateCcw className="h-3 w-3" />
-          Reset All
+          Reset
         </button>
       </div>
 
@@ -556,7 +556,7 @@ export default function PracticeFilters({
           <button
             type="button"
             onClick={toggleSelectAllExams}
-            className="text-[11px] font-semibold text-blue-600 hover:text-blue-800"
+            className="text-xs font-semibold text-blue-700 hover:text-blue-900"
           >
             {allExamsSelected ? "Deselect All" : "Select Both Exams"}
           </button>
@@ -570,14 +570,15 @@ export default function PracticeFilters({
                 key={examName}
                 type="button"
                 onClick={() => toggleExam(examName)}
-                className={`flex items-center gap-2 rounded-xl px-4 py-2 text-xs font-bold transition shadow-2xs ${
+                aria-pressed={isSelected}
+                className={`flex min-h-10 items-center gap-2 rounded-xl border px-4 py-2 text-sm font-bold transition ${
                   isSelected
-                    ? "bg-blue-600 text-white shadow-xs"
-                    : "border border-slate-200 bg-white text-slate-700 hover:border-slate-300 hover:bg-slate-50"
+                    ? "border-ink bg-ink text-white shadow-md shadow-slate-900/10"
+                    : "border-slate-200 bg-white text-slate-700 hover:border-slate-300 hover:bg-slate-50"
                 }`}
               >
                 <span>{getExamLabel(examName)}</span>
-                {isSelected && <span className="text-[10px] opacity-80">✓</span>}
+                {isSelected && <span className="text-[11px] text-brass-soft">✓</span>}
               </button>
             );
           })}
@@ -599,13 +600,13 @@ export default function PracticeFilters({
           <button
             type="button"
             onClick={handleSelectAllSubjects}
-            className="text-[11px] font-semibold text-blue-600 hover:text-blue-800"
+            className="text-xs font-semibold text-blue-700 hover:text-blue-900"
           >
             {selectedSubjects.length === availableSubjects.length ? "Clear Subjects" : "All Subjects"}
           </button>
         </div>
 
-        <div className="grid grid-cols-2 gap-2 sm:grid-cols-3 md:grid-cols-5">
+        <div className="grid grid-cols-2 gap-2 sm:grid-cols-3 lg:grid-cols-4 xl:grid-cols-5">
           {availableSubjects.map((sub) => {
             const isSelected = selectedSubjects.includes(sub);
             return (
@@ -613,14 +614,17 @@ export default function PracticeFilters({
                 key={sub}
                 type="button"
                 onClick={() => handleSelectSubject(sub)}
-                className={`flex items-center justify-between rounded-xl p-2.5 text-left text-xs transition border ${
+                aria-pressed={isSelected}
+                className={`flex min-h-14 flex-col items-start justify-center rounded-2xl border px-3 py-2.5 text-left transition ${
                   isSelected
-                    ? "border-blue-600 bg-blue-50/80 font-bold text-blue-900 shadow-2xs"
-                    : "border-slate-200 bg-white font-medium text-slate-700 hover:border-slate-300 hover:bg-slate-50"
+                    ? "border-ink bg-ink text-white shadow-md shadow-slate-900/10"
+                    : "border-slate-200 bg-white text-slate-800 hover:border-slate-300 hover:bg-slate-50"
                 }`}
               >
-                <span className="truncate">{sub}</span>
-                {isSelected && <span className="ml-1 shrink-0 text-blue-600 font-bold">✓</span>}
+                <span className="w-full truncate text-sm font-bold">{sub}</span>
+                <span className={`font-mono text-[11px] ${isSelected ? "text-brass-soft" : "text-slate-500"}`}>
+                  {(availableSubjectWeights.get(sub) ?? 0).toLocaleString("en-IN")} PYQs
+                </span>
               </button>
             );
           })}
@@ -629,10 +633,10 @@ export default function PracticeFilters({
 
       {/* ── 3. TOPIC SELECTOR (Dependent on Subject) ──────────────────────── */}
       {selectedSubjects.length > 0 && availableTopics.length > 0 && (
-        <div className="rounded-2xl border border-slate-100 bg-slate-50/70 p-4 transition">
+        <div className="rounded-2xl border border-slate-200/80 bg-slate-50/70 p-4 transition">
           <div className="mb-2.5 flex items-center justify-between">
             <div className="flex items-center gap-1.5">
-              <BookOpen className="h-3.5 w-3.5 text-blue-600" />
+              <BookOpen className="h-3.5 w-3.5 text-amber-700" />
               <label className="text-xs font-bold uppercase tracking-wider text-slate-700">
                 {paper ? 2 : 3}. Topic in {selectedSubjects.join(", ")}
               </label>
@@ -640,7 +644,7 @@ export default function PracticeFilters({
             <button
               type="button"
               onClick={handleSelectAllTopics}
-              className="text-[11px] font-semibold text-blue-600 hover:text-blue-800"
+              className="text-xs font-semibold text-blue-700 hover:text-blue-900"
             >
               {selectedTopics.length === availableTopics.length ? "Deselect All" : "Select All Topics"}
             </button>
@@ -654,13 +658,15 @@ export default function PracticeFilters({
                   key={top}
                   type="button"
                   onClick={() => handleSelectTopic(top)}
-                  className={`rounded-lg px-3 py-1.5 text-xs transition ${
+                  aria-pressed={isSelected}
+                  className={`inline-flex min-h-9 items-center gap-1.5 rounded-xl border px-3 py-1.5 text-xs transition ${
                     isSelected
-                      ? "bg-blue-600 font-semibold text-white shadow-2xs"
-                      : "border border-slate-200 bg-white font-medium text-slate-700 hover:bg-slate-100"
+                      ? "border-ink bg-ink font-semibold text-white"
+                      : "border-slate-200 bg-white font-medium text-slate-700 hover:bg-slate-100"
                   }`}
                 >
                   {top}
+                  <span className={`font-mono text-[10px] ${isSelected ? "text-brass-soft" : "text-slate-400"}`}>{availableTopicWeights.get(top) ?? 0}</span>
                 </button>
               );
             })}
@@ -714,7 +720,7 @@ export default function PracticeFilters({
                   onClick={() => handleSelectSubtopic(subtop)}
                   className={`flex min-h-12 w-full items-start gap-3 rounded-xl border px-3 py-3 text-left text-sm leading-snug transition focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-blue-600 focus-visible:ring-offset-2 ${
                     isSelected
-                      ? "border-blue-600 bg-blue-50 font-semibold text-blue-900"
+                      ? "border-ink bg-slate-50 font-semibold text-slate-900"
                       : "border-slate-200 bg-white font-medium text-slate-700 hover:border-blue-300 hover:bg-blue-50/50"
                   }`}
                 >
@@ -722,7 +728,7 @@ export default function PracticeFilters({
                     aria-hidden="true"
                     className={`mt-0.5 flex h-5 w-5 shrink-0 items-center justify-center rounded-md border text-xs ${
                       isSelected
-                        ? "border-blue-600 bg-blue-600 text-white"
+                        ? "border-ink bg-ink text-white"
                         : "border-slate-300 bg-white"
                     }`}
                   >
@@ -772,7 +778,7 @@ export default function PracticeFilters({
                 <button
                   type="button"
                   onClick={() => setSelectedYears(selectedYears.length === availableYears.length ? [] : [...availableYears])}
-                  className="text-[11px] font-semibold text-blue-600 hover:text-blue-800"
+                  className="text-xs font-semibold text-blue-700 hover:text-blue-900"
                 >
                   {selectedYears.length === availableYears.length ? "Clear Years" : "All Years"}
                 </button>
@@ -787,7 +793,7 @@ export default function PracticeFilters({
                       onClick={() => setSelectedYears((prev) => prev.includes(yr) ? prev.filter((y) => y !== yr) : [...prev, yr])}
                       className={`rounded-lg px-3 py-1 text-xs transition ${
                         isSelected
-                          ? "bg-blue-600 text-white font-semibold shadow-2xs"
+                          ? "bg-ink text-white font-semibold shadow-2xs"
                           : "border border-slate-200 bg-white text-slate-700 hover:bg-slate-50"
                       }`}
                     >
@@ -812,7 +818,7 @@ export default function PracticeFilters({
                         onClick={() => setSelectedCycles((prev) => prev.includes(cyc) ? prev.filter((c) => c !== cyc) : [...prev, cyc])}
                         className={`rounded-lg px-3 py-1 text-xs transition ${
                           isSelected
-                            ? "bg-blue-600 text-white font-semibold shadow-2xs"
+                            ? "bg-ink text-white font-semibold shadow-2xs"
                             : "border border-slate-200 bg-white text-slate-700 hover:bg-slate-50"
                         }`}
                       >

@@ -31,19 +31,16 @@ export default async function AboutPage() {
   };
 
   return (
-    <main className="min-h-screen bg-slate-50/50 pb-24 text-slate-900">
-      <div className="mx-auto max-w-5xl px-6 py-10 sm:px-8 lg:px-10 lg:py-12 space-y-16">
+    <main className="min-h-screen bg-field pb-24 text-slate-900">
+      <div className="mx-auto max-w-5xl px-4 py-6 sm:px-8 lg:px-10 lg:py-8 space-y-16">
         {/* 1. Hero Section */}
-        <section className="relative overflow-hidden rounded-3xl border border-slate-200 bg-gradient-to-br from-slate-950 via-slate-900 to-blue-950 p-8 text-white shadow-2xl sm:p-12">
+        <section className="relative isolate overflow-hidden rounded-3xl bg-ink p-6 text-white shadow-xl shadow-slate-900/10 sm:p-10">
+          <div aria-hidden className="dp-blueprint dp-fade-mask absolute inset-0 -z-10" />
           {/* Subtle military grid aura */}
-          <div className="absolute -right-16 -top-16 h-72 w-72 rounded-full bg-blue-600/20 blur-3xl" />
-          <div className="absolute -bottom-16 -left-16 h-72 w-72 rounded-full bg-emerald-600/10 blur-3xl" />
-
+          <div aria-hidden className="absolute -right-16 -top-16 -z-10 h-72 w-72 rounded-full bg-blue-600/25 blur-3xl" />
+          
           <div className="relative max-w-3xl space-y-6">
-            <div className="inline-flex items-center gap-2 rounded-full bg-white/10 px-3.5 py-1 text-xs font-bold tracking-wider text-blue-300 backdrop-blur-md">
-              <Shield className="h-3.5 w-3.5 text-blue-400" />
-              <span>{hero.tagline}</span>
-            </div>
+            <p className="font-mono text-[11px] font-semibold uppercase tracking-[0.22em] text-brass-soft">{`// About ${hero.tagline}`}</p>
 
             <h1 className="text-3xl font-black tracking-tight text-white sm:text-5xl sm:leading-[1.15]">
               {hero.title}
@@ -60,7 +57,7 @@ export default async function AboutPage() {
             <div className="flex flex-wrap items-center gap-3 pt-2">
               <Link
                 href={hero.ctaPrimary.href}
-                className="inline-flex items-center gap-2 rounded-2xl bg-blue-600 px-6 py-3.5 text-sm font-bold text-white shadow-lg shadow-blue-600/30 transition hover:bg-blue-500 hover:scale-[1.02] active:scale-[0.98]"
+                className="inline-flex items-center gap-2 rounded-xl bg-brass px-6 py-3.5 text-sm font-black text-ink shadow-lg shadow-black/20 transition hover:bg-brass-soft"
               >
                 <span>{hero.ctaPrimary.text}</span>
                 <ArrowRight className="h-4 w-4" />
@@ -70,7 +67,7 @@ export default async function AboutPage() {
                 href={hero.ctaSecondary.href}
                 target="_blank"
                 rel="noreferrer noopener"
-                className="inline-flex items-center gap-2 rounded-2xl border border-white/20 bg-white/5 px-6 py-3.5 text-sm font-semibold text-white backdrop-blur-md transition hover:bg-white/10 hover:border-white/30"
+                className="inline-flex items-center gap-2 rounded-xl border border-white/15 bg-white/5 px-6 py-3.5 text-sm font-semibold text-white backdrop-blur-md transition hover:bg-white/10 hover:border-white/30"
               >
                 <span>{hero.ctaSecondary.text}</span>
                 <ExternalLink className="h-4 w-4 text-slate-400" />

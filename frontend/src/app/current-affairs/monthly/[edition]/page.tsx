@@ -5,6 +5,7 @@ import { ArrowLeft, BookOpen } from "lucide-react";
 import MonthlyCapsuleReader from "@/components/current-affairs/MonthlyCapsuleReader";
 import { MONTHLY_CAPSULES, capsulePageSrc, getMonthlyCapsule } from "@/lib/monthly-capsules";
 import { pageMetadata } from "@/lib/seo-metadata";
+import ContentHero from "@/components/content/ContentHero";
 
 export const dynamicParams = false;
 
@@ -34,25 +35,22 @@ export default async function MonthlyCapsulePage({ params }: { params: Promise<{
   if (!capsule) notFound();
 
   return (
-    <main className="min-h-screen bg-slate-50">
+    <main className="min-h-screen bg-field">
       <section className="mx-auto max-w-4xl px-4 py-8 sm:px-6 lg:py-12">
         <Link href="/current-affairs" className="inline-flex items-center gap-2 text-sm font-semibold text-slate-600 hover:text-blue-700">
           <ArrowLeft className="h-4 w-4" aria-hidden="true" /> All Current Affairs
         </Link>
 
-        <header className="mt-6">
-          <p className="text-sm font-semibold uppercase tracking-[0.18em] text-blue-600">Monthly Capsule</p>
-          <h1 className="mt-2 text-3xl font-black tracking-tight text-slate-950 sm:text-4xl">{capsule.title}</h1>
-          <p className="mt-3 max-w-2xl text-sm leading-6 text-slate-600 sm:text-base">{capsule.description}</p>
-          <ul className="mt-4 flex flex-wrap gap-2">
+        <div className="mt-6"><ContentHero eyebrow="Monthly Capsule" title={capsule.title} lede={capsule.description}>
+          <ul className="flex flex-wrap gap-2">
             {capsule.highlights.map((h) => (
-              <li key={h} className="rounded-full bg-blue-50 px-3 py-1 text-xs font-semibold text-blue-700">{h}</li>
+              <li key={h} className="rounded-full bg-white/10 px-3 py-1 text-xs font-semibold text-slate-200 ring-1 ring-white/15">{h}</li>
             ))}
           </ul>
-          <p className="mt-4 inline-flex items-center gap-2 text-xs font-medium text-slate-500">
+          <p className="mt-4 inline-flex items-center gap-2 text-xs font-medium text-slate-400">
             <BookOpen className="h-4 w-4" aria-hidden="true" /> Read online on Defence Pathshala. Use Contents to jump to any section.
           </p>
-        </header>
+        </ContentHero></div>
 
         <div className="mt-6">
           <MonthlyCapsuleReader capsule={capsule} />

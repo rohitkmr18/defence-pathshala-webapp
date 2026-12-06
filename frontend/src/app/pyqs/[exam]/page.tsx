@@ -1,4 +1,5 @@
 import { notFound } from "next/navigation";
+import ContentHero from "@/components/content/ContentHero";
 import type { Metadata } from "next";
 import Link from "next/link";
 import {
@@ -12,7 +13,7 @@ import NdaPyqArchive from "@/components/public/NdaPyqArchive";
 import { pageMetadata } from "@/lib/seo-metadata";
 import Breadcrumbs from "@/components/public/Breadcrumbs";
 import PyqEvidenceMatrix from "@/components/public/PyqEvidenceMatrix";
-import { Calendar, ChevronRight, FileText, ArrowRight, Layers } from "lucide-react";
+import { Calendar, ChevronRight, ArrowRight, Layers } from "lucide-react";
 
 interface PageProps {
   params: Promise<{
@@ -94,24 +95,19 @@ export default async function ExamPyqArchivePage({ params }: PageProps) {
         ]}
       />
 
-      {/* Header section */}
       <div className="mb-8">
-        <div className="inline-flex items-center gap-2 rounded-full bg-blue-50 px-3 py-1 text-xs font-semibold text-blue-700 ring-1 ring-inset ring-blue-700/10 mb-3">
-          <FileText className="h-3.5 w-3.5" />
-          UPSC previous year questions
-        </div>
-        <h1 className="text-3xl font-extrabold tracking-tight text-slate-900 sm:text-4xl">
-          {label} PYQs – Previous Year Questions
-        </h1>
-        <p className="mt-3 text-base text-slate-600 sm:text-lg max-w-3xl leading-relaxed">
-          {coverage.slug === "cds" ? "Choose General Knowledge, English or Elementary Mathematics first. Then browse available questions or begin practice." : "Browse Paper I questions by year or subject, review available answers and explanations, and start focused practice."}
-        </p>
-        <div className="mt-5 flex flex-wrap items-center gap-4">
-          <Link href={coverage.slug === "cds" ? "#choose-cds-paper" : practiceHref} className="rounded-xl bg-blue-600 px-5 py-3 text-sm font-bold text-white">{coverage.slug === "cds" ? "Choose CDS paper" : `Start ${label} PYQ practice`}</Link>
-          <Link href={`/exams/${coverage.slug}`} className="text-sm font-semibold text-blue-700">Read the {label} exam guide</Link>
-          {coverage.slug === "cds" && <Link href="/mock-tests/cds" className="text-sm font-semibold text-blue-700 underline">Attempt a free CDS GK mock test</Link>}
-          {coverage.slug === "capf" && <Link href="/mock/capf-p1" className="text-sm font-semibold text-blue-700 underline">Attempt a free CAPF Paper I mock test</Link>}
-        </div>
+        <ContentHero
+          eyebrow="UPSC previous year questions"
+          title={`${label} PYQs – Previous Year Questions`}
+          lede={coverage.slug === "cds" ? "Choose General Knowledge, English or Elementary Mathematics first. Then browse available questions or begin practice." : "Browse Paper I questions by year or subject, review available answers and explanations, and start focused practice."}
+        >
+          <div className="flex flex-wrap items-center gap-x-5 gap-y-3">
+            <Link href={coverage.slug === "cds" ? "#choose-cds-paper" : practiceHref} className="inline-flex min-h-11 items-center rounded-xl bg-brass px-5 text-sm font-black text-ink hover:bg-brass-soft">{coverage.slug === "cds" ? "Choose CDS paper" : `Start ${label} PYQ practice`}</Link>
+            <Link href={`/exams/${coverage.slug}`} className="text-sm font-semibold text-brass-soft hover:underline">Read the {label} exam guide</Link>
+            {coverage.slug === "cds" && <Link href="/mock-tests/cds" className="text-sm font-semibold text-brass-soft underline">Attempt a free CDS GK mock test</Link>}
+            {coverage.slug === "capf" && <Link href="/mock/capf-p1" className="text-sm font-semibold text-brass-soft underline">Attempt a free CAPF Paper I mock test</Link>}
+          </div>
+        </ContentHero>
       </div>
 
       {coverage.slug === "cds" && cdsPapers && (
@@ -124,7 +120,7 @@ export default async function ExamPyqArchivePage({ params }: PageProps) {
               { key: "english", name: "English", count: cdsPapers.english, href: "/dashboard/practice?exam=CDS&paper=english&origin=seo_cds_english" },
               { key: "maths", name: "Elementary Mathematics", count: cdsPapers.maths, href: "/dashboard/practice?exam=CDS&paper=maths&origin=seo_cds_maths" },
             ].map((paper) => (
-              <div key={paper.key} className="flex flex-col justify-between rounded-2xl border border-slate-200 bg-white p-5 shadow-sm">
+              <div key={paper.key} className="flex flex-col justify-between rounded-3xl border border-slate-200/80 bg-white p-5 shadow-[0_10px_30px_rgba(15,23,42,0.05)]">
                 <div>
                   <h3 className="font-bold text-slate-900">{paper.name}</h3>
                   <p className="mt-2 text-sm text-slate-600">

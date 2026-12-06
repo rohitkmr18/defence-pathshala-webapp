@@ -101,6 +101,7 @@ test("unfinished session has absolute recommendation priority", () => {
     sessions: [baseSession],
     corpus: [q("q1", "CDS", "Polity", "Parliament")],
     targetExams: ["CDS"],
+    now: Date.parse("2026-10-04T09:00:00Z"),
   });
   assert.equal(data.nextBestMove.type, "resume_session");
   assert.equal(data.activeSession.id, "session-1");
@@ -295,4 +296,71 @@ test("saved-answer accuracy trend works without mocks and keeps five-answer wind
   assert.equal(data.performanceCoach.recentAccuracies[0], 80);
   assert.equal(data.performanceCoach.recentAccuracies.at(-1), 0);
   assert.equal(data.performanceCoach.recentScores.length, 0);
+});
+
+test("empty sessions older than a day leave the activity list; recent ones stay", () => {
+  const now = Date.parse("2026-10-06T08:00:00Z");
+  const empty = { ...baseSession, current_index: 0, incorrect_count: 0, correct_count: 0 };
+  const data = deriveLearnerIntelligence({
+    attempts: [],
+    sessions: [
+      { ...empty, id: "stale", updated_at: "2026-10-04T08:00:00Z" },
+      { ...empty, id: "fresh", updated_at: "2026-10-06T07:00:00Z" },
+    ],
+    corpus: [q("q1", "CDS", "Polity", "Parliament")],
+    targetExams: ["CDS"],
+    now,
+  });
+  assert.equal(data.recentActivity.map((s) => s.id).join(","), "fresh");
+  assert.equal(data.hiddenEmptySessions, 1);
+  assert.equal(data.activeSession.id, "fresh");
+});
+
+test("practice rhythm counts answer days and a streak that survives an empty today", () => {
+  const now = Date.parse("2026-10-06T08:00:00Z");
+  const data = deriveLearnerIntelligence({
+    attempts: [
+      a("a1", "q1", true, "2026-10-04T08:00:00Z"),
+      a("a2", "q1", false, "2026-10-05T08:00:00Z"),
+      a("a3", "q1", true, "2026-10-05T09:00:00Z"),
+    ],
+    sessions: [],
+    corpus: [q("q1", "CDS", "Polity", "Parliament")],
+    targetExams: ["CDS"],
+    now,
+  });
+  assert.equal(data.rhythm.days.length, 28);
+  assert.equal(data.rhythm.days.at(-1).date, "2026-10-06");
+  assert.equal(data.rhythm.streak, 2);
+  assert.equal(data.rhythm.activeDays, 2);
+  assert.equal(data.rhythm.answersThisWeek, 3);
+  assert.equal(data.subjects[0].subject, "Polity");
+  assert.equal(data.subjects[0].accuracy, 67);
+});
+
+test("full papers report completed count, last/best net score and a newer unfinished attempt", () => {
+  const corpus = [q("q1", "CDS", "Polity", "Parliament"), q("q2", "CDS", "History", "Modern India")];
+  const fp = { exams: ["CDS"], years: [2024], cycles: ["II"] };
+  const sessions = [
+    { ...baseSession, id: "p1", mode: "full_paper", filters: fp, is_completed: true, question_ids: ["q1", "q2"], updated_at: "2026-10-01T10:00:00Z" },
+    { ...baseSession, id: "p2", mode: "full_paper", filters: fp, is_completed: true, question_ids: ["q1", "q2"], updated_at: "2026-10-02T10:00:00Z" },
+    { ...baseSession, id: "p3", mode: "full_paper", filters: fp, is_completed: false, current_index: 1, total_questions: 2, question_ids: ["q1", "q2"], updated_at: "2026-10-03T10:00:00Z" },
+    { ...baseSession, id: "p4", mode: "full_paper", filters: { exams: ["CDS"], years: [2023], cycles: ["I"] }, is_completed: false, current_index: 0, correct_count: 0, incorrect_count: 0, updated_at: "2026-10-03T10:00:00Z" },
+  ];
+  const attempts = [
+    { ...a("a1", "q1", true, "2026-10-01T09:00:00Z", "B"), session_id: "p1" },
+    { ...a("a2", "q2", true, "2026-10-01T09:01:00Z", "B"), session_id: "p1" },
+    { ...a("a3", "q1", false, "2026-10-02T09:00:00Z"), session_id: "p2" },
+    { ...a("a4", "q2", true, "2026-10-02T09:01:00Z", "B"), session_id: "p2" },
+    { ...a("a5", "q1", true, "2026-10-03T09:00:00Z", "B"), session_id: "p3" },
+  ];
+  const data = deriveLearnerIntelligence({ attempts, sessions, corpus, targetExams: ["CDS"] });
+  const paper = data.fullPapers["CDS|2024|II|"];
+  assert.equal(paper.completed, 2);
+  assert.ok(paper.bestScore > paper.lastScore);
+  assert.match(paper.lastAnalysisHref, /full-paper\?.*session_id=p2/);
+  assert.equal(paper.inProgress.answered, 1);
+  assert.match(paper.inProgress.resumeHref, /session_id=p3/);
+  // Opened but never answered: no status worth showing.
+  assert.equal(data.fullPapers["CDS|2023|I|"].inProgress, null);
 });

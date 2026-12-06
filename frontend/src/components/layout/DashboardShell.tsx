@@ -13,8 +13,15 @@ import {
   LogIn,
   LogOut,
   ChevronDown,
-  Target,
+  UserPen,
+  LayoutDashboard,
+  Radar,
+  Crosshair,
+  ClipboardCheck,
 } from "lucide-react";
+import { initialsOf, useProfileName } from "@/lib/use-profile-name";
+import { activeNavKey } from "./DashboardSidebar";
+import { useActivePaper, withPaper } from "@/lib/learner-mode";
 import type { User as SupabaseUser } from "@supabase/supabase-js";
 import EditTargetModal from "@/components/dashboard/EditTargetModal";
 import DPLogo from "@/components/common/DPLogo";
@@ -26,6 +33,7 @@ function UserMenu({ user }: { user: SupabaseUser }) {
   const [editModalOpen, setEditModalOpen] = useState(false);
   const router = useRouter();
   const supabase = createClient();
+  const name = useProfileName(user);
 
   async function handleLogout() {
     await supabase.auth.signOut();
@@ -33,22 +41,18 @@ function UserMenu({ user }: { user: SupabaseUser }) {
     router.refresh();
   }
 
-  const initials =
-    user.email?.slice(0, 2).toUpperCase() ?? "U";
+  const initials = initialsOf(name);
 
   return (
     <div className="relative">
       <button
         onClick={() => setOpen((v) => !v)}
-        className="flex items-center gap-2 rounded-xl border border-slate-200 bg-white px-3 py-1.5 text-sm font-semibold text-slate-700 shadow-sm transition hover:bg-slate-50 focus:outline-none focus-visible:ring-2 focus-visible:ring-blue-500"
+        className="flex items-center gap-1.5 rounded-full border border-white/15 bg-white/5 py-1 pl-1 pr-2 text-sm font-semibold text-white transition hover:bg-white/10 focus:outline-none focus-visible:ring-2 focus-visible:ring-brass"
         aria-label="User menu"
         aria-expanded={open}
       >
-        <span className="flex h-7 w-7 items-center justify-center rounded-full bg-blue-600 text-xs font-bold text-white shadow-2xs">
+        <span className="flex h-7 w-7 items-center justify-center rounded-full bg-gradient-to-br from-brass to-brass-soft text-[11px] font-black text-ink">
           {initials}
-        </span>
-        <span className="hidden sm:block max-w-[120px] truncate">
-          {user.email?.split("@")[0]}
         </span>
         <ChevronDown className={`h-4 w-4 transition-transform ${open ? "rotate-180" : ""}`} />
       </button>
@@ -63,10 +67,8 @@ function UserMenu({ user }: { user: SupabaseUser }) {
           {/* Dropdown */}
           <div className="absolute right-0 top-full z-50 mt-2 w-56 overflow-hidden rounded-2xl border border-slate-200 bg-white shadow-xl">
             <div className="border-b border-slate-100 px-4 py-3">
-              <p className="text-xs font-semibold text-slate-500">Signed in as</p>
-              <p className="mt-0.5 truncate text-sm font-bold text-slate-900">
-                {user.email}
-              </p>
+              <p className="truncate text-sm font-bold text-slate-900">{name}</p>
+              <p className="mt-0.5 truncate text-xs text-slate-500">{user.email}</p>
             </div>
             <div className="p-1 space-y-0.5">
               <button
@@ -77,8 +79,8 @@ function UserMenu({ user }: { user: SupabaseUser }) {
                 }}
                 className="flex w-full items-center gap-2.5 rounded-xl px-3 py-2 text-sm font-semibold text-slate-700 transition hover:bg-slate-50 cursor-pointer"
               >
-                <Target className="h-4 w-4 text-blue-600" />
-                Edit Target Exams
+                <UserPen className="h-4 w-4 text-blue-600" />
+                Profile &amp; targets
               </button>
               <button
                 onClick={handleLogout}
@@ -100,6 +102,54 @@ function UserMenu({ user }: { user: SupabaseUser }) {
   );
 }
 
+// ─── Login link (reads the query string, so it waits on its own) ─────────────
+
+function LoginLink() {
+  const pathname = usePathname();
+  const searchParams = useSearchParams();
+  const href = authUrl("/auth/login", `${pathname}${searchParams.size ? `?${searchParams}` : ""}`);
+  return (
+    <Link href={href} className="flex items-center gap-1.5 rounded-xl bg-brass px-3 py-1.5 text-xs font-bold text-ink transition hover:bg-brass-soft">
+      <LogIn className="h-3.5 w-3.5" />
+      Login
+    </Link>
+  );
+}
+
+// ─── Mobile bottom bar ───────────────────────────────────────────────────────
+
+const TABS = [
+  { key: "command", label: "Dashboard", href: "/dashboard", icon: LayoutDashboard, keepPaper: true },
+  { key: "decode", label: "Decode", href: "/dashboard/question-bank", icon: Radar, keepPaper: true },
+  { key: "drill", label: "Drill", href: "/dashboard/practice", icon: Crosshair, keepPaper: true },
+  { key: "mocks", label: "Mocks", href: "/mock-tests", icon: ClipboardCheck, keepPaper: false },
+] as const;
+
+function MobileTabBar() {
+  const pathname = usePathname();
+  const searchParams = useSearchParams();
+  const paper = useActivePaper();
+  const current = activeNavKey(pathname, new URLSearchParams(searchParams.toString()));
+  return (
+    <nav aria-label="Quick navigation" className="fixed inset-x-0 bottom-0 z-30 border-t border-white/10 bg-ink/95 pb-[env(safe-area-inset-bottom)] backdrop-blur-nav lg:hidden">
+      <div className="mx-auto grid max-w-md grid-cols-4">
+        {TABS.map((tab) => {
+          const Icon = tab.icon;
+          const active = current === tab.key;
+          return (
+            <Link key={tab.key} href={tab.keepPaper ? withPaper(tab.href, paper) : tab.href} aria-current={active ? "page" : undefined}
+              className={`relative flex min-h-[4.25rem] flex-col items-center justify-center gap-1 text-[11px] font-semibold transition-colors ${active ? "text-white" : "text-slate-400 hover:text-white"}`}>
+              {active && <span aria-hidden className="absolute top-0 h-[3px] w-8 rounded-b bg-brass" />}
+              <Icon className={`h-5 w-5 ${active ? "text-brass-soft" : ""}`} aria-hidden />
+              {tab.label}
+            </Link>
+          );
+        })}
+      </div>
+    </nav>
+  );
+}
+
 // ─── Main Shell ───────────────────────────────────────────────────────────────
 
 function DashboardShellContent({
@@ -113,8 +163,6 @@ function DashboardShellContent({
   const [authLoading, setAuthLoading] = useState(true);
   const pathname = usePathname();
   const showMobileNav = showGlobalMobileNav(pathname);
-  const searchParams = useSearchParams();
-  const loginHref = authUrl("/auth/login", `${pathname}${searchParams.size ? `?${searchParams}` : ""}`);
 
   // Fetch auth state client-side
   useEffect(() => {
@@ -143,13 +191,15 @@ function DashboardShellContent({
   }, [pathname]);
 
   return (
-    <div className={`flex min-h-screen max-w-full overflow-x-hidden bg-gray-50 ${showMobileNav ? "" : "dp-active-attempt"}`}>
+    <div style={{ overflowX: "clip" }} className={`flex min-h-screen max-w-full bg-field ${showMobileNav ? "" : "dp-active-attempt"}`}>
       {/* ── Desktop sidebar ─────────────────────────────────────────────── */}
-      <DashboardSidebar
-        collapsed={collapsed}
-        setCollapsed={setCollapsed}
-        user={user}
-      />
+      <Suspense fallback={<div aria-hidden className={`hidden shrink-0 bg-ink lg:block ${collapsed ? "w-[72px]" : "w-64"}`} />}>
+        <DashboardSidebar
+          collapsed={collapsed}
+          setCollapsed={setCollapsed}
+          user={user}
+        />
+      </Suspense>
 
       {/* ── Mobile sidebar overlay ───────────────────────────────────────── */}
       {mobileOpen && (
@@ -165,23 +215,25 @@ function DashboardShellContent({
           mobileOpen ? "translate-x-0" : "-translate-x-full"
         }`}
       >
-        <DashboardSidebar
-          mobile
-          collapsed={false}
-          closeMobile={() => setMobileOpen(false)}
-          user={user}
-        />
+        <Suspense fallback={null}>
+          <DashboardSidebar
+            mobile
+            collapsed={false}
+            closeMobile={() => setMobileOpen(false)}
+            user={user}
+          />
+        </Suspense>
       </div>
 
       {/* ── Main content ─────────────────────────────────────────────────── */}
-      <main className="flex-1 min-w-0 overflow-x-hidden pb-[env(safe-area-inset-bottom)] lg:pb-0">
+      <main style={{ overflowX: "clip" }} className={`min-w-0 flex-1 lg:pb-0 ${showMobileNav ? "pb-[calc(4.25rem+env(safe-area-inset-bottom))]" : "pb-[env(safe-area-inset-bottom)]"}`}>
         {/* Mobile top bar */}
-        <header className="sticky top-0 z-30 border-b border-slate-200 bg-white/90 backdrop-blur-nav lg:hidden">
+        <header className="sticky top-0 z-30 border-b border-white/5 bg-ink/95 text-white backdrop-blur-nav lg:hidden">
           <div className="flex items-center justify-between px-4 py-3">
             {/* Hamburger */}
             <button
               onClick={() => setMobileOpen(true)}
-              className="flex h-9 w-9 items-center justify-center rounded-xl border border-slate-200 text-slate-600 shadow-sm transition hover:bg-slate-50 focus:outline-none focus-visible:ring-2 focus-visible:ring-blue-500"
+              className="flex h-9 w-9 items-center justify-center rounded-xl border border-white/15 text-slate-200 transition hover:bg-white/10 focus:outline-none focus-visible:ring-2 focus-visible:ring-brass"
               aria-label="Open navigation"
             >
               <Menu className="h-5 w-5" />
@@ -190,24 +242,18 @@ function DashboardShellContent({
             {/* Brand */}
             <Link href="/" className="flex items-center gap-2" aria-label="Defence Pathshala home">
               <DPLogo className="h-8 w-auto" />
-              <span className="text-sm font-bold text-slate-900">
+              <span className="text-sm font-extrabold tracking-tight text-white">
                 Defence Pathshala
               </span>
             </Link>
 
             {/* Auth state in top bar */}
             {authLoading ? (
-              <div className="h-8 w-8 rounded-full bg-slate-200 animate-pulse" />
+              <div className="h-8 w-8 rounded-full bg-white/10 animate-pulse" />
             ) : user ? (
               <UserMenu user={user} />
             ) : (
-              <Link
-                href={loginHref}
-                className="flex items-center gap-1.5 rounded-xl border border-blue-200 bg-blue-50 px-3 py-1.5 text-xs font-bold text-blue-700 shadow-2xs transition hover:bg-blue-100"
-              >
-                <LogIn className="h-3.5 w-3.5 text-blue-600" />
-                Login
-              </Link>
+<Suspense fallback={null}><LoginLink /></Suspense>
             )}
           </div>
         </header>
@@ -215,13 +261,17 @@ function DashboardShellContent({
         {/* Page content */}
         <div className="w-full">{children}</div>
       </main>
+      {showMobileNav && <Suspense fallback={null}><MobileTabBar /></Suspense>}
       <LearnerModeKeeper />
     </div>
   );
 }
 
-export default function DashboardShell({ children, publicContent = false }: { children: React.ReactNode; publicContent?: boolean }) {
-  // Static public pages must expose their educational content before hydration.
-  // Private dashboard routes keep the existing empty fallback.
-  return <Suspense fallback={publicContent ? children : null}><DashboardShellContent>{children}</DashboardShellContent></Suspense>;
+/**
+ * The page renders once, in place: only the parts that read the query string (sidebar, login link,
+ * bottom bar) sit in their own Suspense boundaries. Wrapping the whole page in one boundary used to
+ * ship every public page twice in the HTML (fallback copy plus streamed copy).
+ */
+export default function DashboardShell({ children }: { children: React.ReactNode; publicContent?: boolean }) {
+  return <><DashboardShellContent>{children}</DashboardShellContent></>;
 }

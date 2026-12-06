@@ -10,7 +10,7 @@ import {
   Clock3,
 } from "lucide-react";
 import type { PracticeQuestion, PlayerMode, OptionKey } from "@/lib/practice-types";
-import { getCorrectKey } from "@/lib/practice-types";
+import { getCorrectKey, getOptions } from "@/lib/practice-types";
 import ProgressHeader from "./ProgressHeader";
 import QuestionCard from "./QuestionCard";
 import AnswerReveal from "./AnswerReveal";
@@ -231,6 +231,33 @@ export default function QuestionPlayer({
   const showSkip = mode === "attempt" || (mode === "instant" && !isRevealed && !hasAnswer);
   const skipLabel = isLast ? "Skip & Finish" : "Skip Question";
 
+  // ── Keyboard: 1-4 or A-D choose, Enter checks or continues, ←/→ move ──────
+  useEffect(() => {
+    if (!question) return;
+    const available = new Set(getOptions(question).map((option) => option.key));
+    const onKey = (event: KeyboardEvent) => {
+      if (event.metaKey || event.ctrlKey || event.altKey || event.defaultPrevented) return;
+      const target = event.target as HTMLElement | null;
+      if (target && (target.isContentEditable || /^(INPUT|TEXTAREA|SELECT)$/.test(target.tagName))) return;
+      const key = event.key.toUpperCase();
+      const byNumber = ({ "1": "A", "2": "B", "3": "C", "4": "D" } as Record<string, OptionKey>)[key];
+      const option = byNumber ?? (available.has(key as OptionKey) ? (key as OptionKey) : undefined);
+      if (option && available.has(option)) {
+        event.preventDefault();
+        handleSelect(option);
+      } else if (event.key === "Enter" && !(target && target.tagName === "BUTTON")) {
+        if (showCheckAnswerCTA) { event.preventDefault(); void handleCheckAnswer(); }
+        else if (showNextCTA) { event.preventDefault(); handleNext(); }
+      } else if (event.key === "ArrowLeft" && !isFirst) {
+        handlePrev();
+      } else if (event.key === "ArrowRight" && showNextCTA && !isLast) {
+        handleNext();
+      }
+    };
+    window.addEventListener("keydown", onKey);
+    return () => window.removeEventListener("keydown", onKey);
+  }, [question, handleSelect, handleCheckAnswer, handleNext, handlePrev, showCheckAnswerCTA, showNextCTA, isFirst, isLast]);
+
   // ── Guard ───────────────────────────────────────────────────────────────────
   if (!question) {
     return (
@@ -418,6 +445,9 @@ export default function QuestionPlayer({
           )}
         </div>
       </div>
+      <p className="mt-3 hidden text-center text-[11px] text-slate-400 sm:block" aria-hidden>
+        Keys: <kbd className="font-mono">1–4</kbd> choose · <kbd className="font-mono">Enter</kbd> {mode === "instant" ? "check / next" : "next"} · <kbd className="font-mono">←</kbd> <kbd className="font-mono">→</kbd> move
+      </p>
     </div>
   );
 }

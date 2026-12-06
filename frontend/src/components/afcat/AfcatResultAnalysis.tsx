@@ -2,6 +2,8 @@
 
 import { useMemo, useState, type ReactNode } from "react";
 import Link from "next/link";
+import { Clock, ListChecks, Target, TrendingDown } from "lucide-react";
+import ResultHero, { resultActionClass } from "@/components/results/ResultHero";
 import { AfcatContentBlock } from "@/components/afcat/AfcatVisualQuestion";
 import type { AfcatDisplayQuestion } from "@/lib/afcat/visual-types";
 import {
@@ -81,24 +83,6 @@ function Card({ title, children, note }: { title: string; children: ReactNode; n
   );
 }
 
-function ScoreRing({ score, max }: { score: number; max: number }) {
-  const radius = 52, circumference = 2 * Math.PI * radius;
-  const share = max > 0 ? Math.min(1, Math.max(0, score / max)) : 0;
-  return (
-    <div className="relative h-36 w-36 shrink-0">
-      <svg viewBox="0 0 128 128" className="h-full w-full -rotate-90" aria-hidden="true">
-        <circle cx="64" cy="64" r={radius} fill="none" stroke="rgba(255,255,255,.14)" strokeWidth="12" />
-        <circle cx="64" cy="64" r={radius} fill="none" stroke="#60a5fa" strokeWidth="12" strokeLinecap="round"
-          strokeDasharray={`${circumference * share} ${circumference}`} />
-      </svg>
-      <div className="absolute inset-0 flex flex-col items-center justify-center">
-        <span className="text-4xl font-black tabular-nums">{score}</span>
-        <span className="text-xs text-slate-300">out of {max}</span>
-      </div>
-    </div>
-  );
-}
-
 /** Correct / wrong / skipped as one proportional bar. */
 function OutcomeBar({ correct, incorrect, unanswered }: { correct: number; incorrect: number; unanswered: number }) {
   const total = correct + incorrect + unanswered;
@@ -132,6 +116,8 @@ export default function AfcatResultAnalysis({
   const [topicSection, setTopicSection] = useState<AfcatSection | "ALL">("ALL");
   const attempted = summary.correct_count + summary.incorrect_count;
   const accuracy = attempted ? Math.round((summary.correct_count / attempted) * 1000) / 10 : 0;
+  const totalQuestions = summary.correct_count + summary.incorrect_count + summary.unanswered_count;
+  const usedSeconds = Math.round((analysis?.sections ?? []).reduce((sum, x) => sum + (x.timeSeconds || 0), 0));
   const visible = review.filter((row) => {
     if (section !== "ALL" && row.section !== section) return false;
     if (filter === "MARKED") return row.markedForReview;
@@ -159,34 +145,27 @@ export default function AfcatResultAnalysis({
   return (
     <section aria-label="Exam results" className="space-y-4">
       {/* Hero */}
-      <div className="overflow-hidden rounded-3xl bg-gradient-to-br from-[#081b35] to-[#0f2f5c] p-5 text-white shadow-lg sm:p-8">
-        <p className="text-xs font-bold uppercase tracking-[0.16em] text-blue-300">
-          Test complete · {status === "EXPIRED" ? "Time ran out" : "Submitted"}
-        </p>
-        <div className="mt-4 flex flex-col items-center gap-6 sm:flex-row sm:items-center">
-          <ScoreRing score={summary.score} max={summary.max_marks} />
-          <div className="w-full min-w-0 flex-1">
-            <h2 className="text-center text-2xl font-black sm:text-left">{title}</h2>
-            <dl className="mt-4 grid grid-cols-2 gap-2 sm:grid-cols-4">
-              {[
-                ["Correct", `${summary.correct_count}`, `+${summary.correct_count * 3} marks`, "text-emerald-300"],
-                ["Wrong", `${summary.incorrect_count}`, `−${summary.incorrect_count} marks`, "text-rose-300"],
-                ["Skipped", `${summary.unanswered_count}`, "0 marks", "text-slate-300"],
-                ["Accuracy", `${accuracy}%`, `${attempted} attempted`, "text-blue-200"],
-              ].map(([term, value, note, tone]) => (
-                <div key={term} className="rounded-2xl bg-white/10 p-3">
-                  <dt className="text-xs text-slate-300">{term}</dt>
-                  <dd className={`text-2xl font-black tabular-nums ${tone}`}>{value}</dd>
-                  <dd className="text-xs text-slate-300">{note}</dd>
-                </div>
-              ))}
-            </dl>
-          </div>
-        </div>
-        <p className="mt-5 text-xs leading-5 text-slate-300">
-          Scored by the server at +3 correct, −1 wrong, 0 skipped. This is a Defence Pathshala practice mock and does not predict your AFCAT result or cut-off.
-        </p>
-      </div>
+      <ResultHero
+        as="h2"
+        eyebrow={`AFCAT · ${status === "EXPIRED" ? "Time ran out" : "Submitted"}`}
+        title={title ?? "AFCAT mock"}
+        subtitle="Original Defence Pathshala questions on the AFCAT pattern"
+        actions={<>
+          <Link href="/mock-tests" className={resultActionClass.ghost}>All mocks</Link>
+          <Link href="/afcat/dashboard" className={resultActionClass.solid}>AFCAT trends</Link>
+        </>}
+        score={summary.score}
+        max={summary.max_marks}
+        scoringNote="+3 per correct answer, −1 per wrong answer, 0 for skipped."
+        stats={[
+          { label: "Accuracy", value: `${accuracy}%`, hint: "of attempted questions", icon: Target },
+          { label: "Attempted", value: `${attempted}/${totalQuestions}`, hint: `${totalQuestions ? Math.round((attempted / totalQuestions) * 100) : 0}% of the paper`, icon: ListChecks },
+          { label: "Time used", value: usedSeconds ? `${Math.floor(usedSeconds / 60)}m ${usedSeconds % 60}s` : "—", hint: usedSeconds && attempted ? `~${Math.round(usedSeconds / attempted)}s per attempted question` : "of 2h allowed", icon: Clock },
+          { label: "Lost to negatives", value: `−${summary.incorrect_count}`, hint: `${summary.incorrect_count} wrong answers`, icon: TrendingDown },
+        ]}
+        outcome={{ correct: summary.correct_count, incorrect: summary.incorrect_count, skipped: summary.unanswered_count }}
+        note="This is a Defence Pathshala practice mock and does not predict your AFCAT result or cut-off."
+      />
 
       {!analysis ? (
         <p className="rounded-xl border border-slate-200 bg-white p-4 text-sm text-slate-600">

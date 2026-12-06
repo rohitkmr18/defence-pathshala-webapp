@@ -5,12 +5,10 @@ import Link from "next/link";
 import { usePathname } from "next/navigation";
 import { paperForMode, rememberExamMode, rememberPaperChoice, useActivePaper, useActiveTabMode, useRememberedPaper, withPaper } from "@/lib/learner-mode";
 import { ndaModeLive } from "@/lib/exam-registry";
-import PaperTabs, { PAPER_TAB_CLASS, PAPER_TAB_GROUP_CLASS } from "./PaperTabs";
+import PaperTabs, { PAPER_TAB_CLASS, TAB_TONES, type TabTone } from "./PaperTabs";
 
-type ExamModeSwitcherProps = { compact?: boolean };
+type ExamModeSwitcherProps = { compact?: boolean; tone?: TabTone };
 
-const ACTIVE = "bg-white text-blue-700 shadow-sm";
-const IDLE = "text-slate-600 hover:bg-white/70";
 
 /** "CDS" when the CDS Maths or English paper tab is active (CAPF has neither), otherwise "CDS/CAPF". */
 function UpscLabel() {
@@ -18,7 +16,8 @@ function UpscLabel() {
   return <>{paper === "maths" || paper === "english" ? "CDS" : "CDS/CAPF"}</>;
 }
 
-function ModeLinks({ isAfcat }: { isAfcat: boolean }) {
+function ModeLinks({ isAfcat, tone }: { isAfcat: boolean; tone: TabTone }) {
+  const { active: ACTIVE, idle: IDLE } = TAB_TONES[tone];
   const remembered = useRememberedPaper();
   const tabMode = useActiveTabMode();
   const isNda = !isAfcat && tabMode === "nda";
@@ -46,16 +45,16 @@ function ModeLinks({ isAfcat }: { isAfcat: boolean }) {
   );
 }
 
-export default function ExamModeSwitcher({ compact = false }: ExamModeSwitcherProps) {
+export default function ExamModeSwitcher({ compact = false, tone = "light" }: ExamModeSwitcherProps) {
   const pathname = usePathname();
   const isAfcat = pathname === "/afcat" || pathname.startsWith("/afcat/");
   return (
     <nav aria-label="Exam mode" className={compact ? "inline-flex flex-col gap-1.5" : "space-y-2"}>
-      {!compact && <p className="text-[11px] font-semibold uppercase tracking-wider text-slate-500">Exam Mode</p>}
-      <div className={PAPER_TAB_GROUP_CLASS}>
-        <Suspense fallback={null}><ModeLinks isAfcat={isAfcat} /></Suspense>
+      {!compact && <p className={`font-mono text-[10px] font-semibold uppercase tracking-[0.2em] ${tone === "dark" ? "text-slate-400" : "text-slate-500"}`}>Exam</p>}
+      <div className={TAB_TONES[tone].group}>
+        <Suspense fallback={null}><ModeLinks isAfcat={isAfcat} tone={tone} /></Suspense>
       </div>
-      {!isAfcat && <PaperTabs />}
+      {!isAfcat && <PaperTabs tone={tone} />}
     </nav>
   );
 }

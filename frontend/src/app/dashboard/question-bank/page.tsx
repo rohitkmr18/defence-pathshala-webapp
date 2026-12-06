@@ -2,6 +2,9 @@ import { Suspense } from "react";
 import { getQuestionBankMeta } from "@/lib/question-bank";
 import DecodePyqTabs from "@/components/layout/DecodePyqTabs";
 import QuestionBankExplorer from "@/components/question-bank/QuestionBankExplorer";
+import DecodeOverview from "@/components/decode/DecodeOverview";
+import { getDecodeInsights } from "@/lib/decode-insights";
+import { paperTabInfo, parseSeparatePaperTab } from "@/lib/exam-registry";
 
 export const metadata = {
   title: "Decode PYQs: Explore – Defence Pathshala",
@@ -13,12 +16,19 @@ export const dynamic = "force-dynamic";
 
 export default async function QuestionBankPage({ searchParams }: { searchParams: Promise<{ paper?: string | string[] }> }) {
   const { paper } = await searchParams;
-  const meta = await getQuestionBankMeta(Array.isArray(paper) ? paper[0] : paper);
+  const paperValue = Array.isArray(paper) ? paper[0] : paper;
+  const tab = parseSeparatePaperTab(paperValue ?? null);
+  const [meta, insights] = await Promise.all([getQuestionBankMeta(paperValue), getDecodeInsights(tab)]);
 
   return (
-    <main className="min-h-screen bg-white">
+    <main className="min-h-screen bg-field">
       <div className="mx-auto max-w-7xl px-4 py-6 sm:px-6 sm:py-8 lg:px-10">
         <DecodePyqTabs />
+        {insights.length > 0 && (
+          <div className="mb-8">
+            <DecodeOverview key={tab ?? "gs"} exams={insights} paper={tab} paperLabel={paperTabInfo(tab).paperLabel} />
+          </div>
+        )}
         <Suspense
           fallback={
             <div className="rounded-3xl border border-slate-200 bg-white p-8 shadow-sm">
