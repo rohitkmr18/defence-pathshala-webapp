@@ -23,12 +23,11 @@ export default function FounderSection() {
 
         <div>
           <Reveal><Eyebrow tone="dark">Built by an officer</Eyebrow></Reveal>
-          <Reveal delay={0.05}><h2 id="founder-title" className="mt-4 text-3xl font-black leading-tight tracking-tight sm:text-5xl">I built the system I wish I had.</h2></Reveal>
+          <Reveal delay={0.05}><h2 id="founder-title" className="mt-4 text-3xl font-black leading-tight tracking-tight sm:text-5xl">{FOUNDER.message.headline}</h2></Reveal>
           <Reveal delay={0.1}>
             <div className="mt-6 space-y-4 text-base leading-relaxed text-slate-300 sm:text-lg">
-              <p>I prepared for these exams the way most aspirants do: piles of past papers, guesswork about what really mattered, and mock scores that told me how I did but never why.</p>
-              <p>IIT Kanpur taught me to trust data over instinct. Service in uniform taught me that preparation is a drill, run with discipline and reviewed honestly after every attempt. Defence Pathshala brings the two together: every PYQ decoded, every mock debriefed, every next step made clear.</p>
-              <p className="text-white">It is free, because the next officer should not need coaching fees to prepare like one.</p>
+              {FOUNDER.message.paragraphs.map((p) => <p key={p}>{p}</p>)}
+              <p className="text-white">{FOUNDER.message.closing}</p>
             </div>
           </Reveal>
           <Reveal delay={0.15}>

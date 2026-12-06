@@ -9,6 +9,7 @@ import {
   type LearnerQuestionMeta,
   type LearnerSession,
 } from "@/lib/learner-intelligence";
+import { istDay } from "@/lib/streak";
 
 const supabaseUrl =
   process.env.NEXT_PUBLIC_SUPABASE_URL ||
@@ -80,6 +81,45 @@ async function getCorpus(supabase: SupabaseClient): Promise<LearnerQuestionMeta[
   return rows;
 }
 
+type Stamped = Record<string, string | null>;
+
+/**
+ * Every day the learner showed up, across the whole app: mock attempts, AFCAT mocks and app visits.
+ * Each source is optional: a missing table (e.g. the visit log before its migration) just contributes nothing.
+ */
+async function activityTraces(supabase: SupabaseClient, userId: string): Promise<(string | null)[]> {
+  const read = async (table: string, columns: string) => {
+    try {
+      const rows = await paged<Stamped>((from, to) =>
+        supabase.from(table).select(columns).eq("user_id", userId).range(from, to) as unknown as PromiseLike<{
+          data: Stamped[] | null;
+          error: { message: string } | null;
+        }>
+      );
+      return rows.flatMap((row) => Object.values(row));
+    } catch {
+      return [];
+    }
+  };
+  const lists = await Promise.all([
+    read("mock_sessions", "started_at,finished_at"),
+    read("afcat_sessions", "started_at,finished_at"),
+    read("learner_activity_days", "day"),
+  ]);
+  return lists.flat();
+}
+
+/** Opening the dashboard counts as showing up today. Best effort: never blocks the response. */
+async function recordVisit(supabase: SupabaseClient, userId: string): Promise<void> {
+  try {
+    await supabase
+      .from("learner_activity_days")
+      .upsert({ user_id: userId, day: istDay(Date.now()) }, { onConflict: "user_id,day", ignoreDuplicates: true });
+  } catch {
+    // Visit log not migrated yet.
+  }
+}
+
 /** Keep the learner inside the selected paper tab when they follow a dashboard link. */
 function withPaperLinks<T>(value: T, tab: string): T {
   const walk = (node: unknown, key = ""): unknown => {
@@ -115,7 +155,8 @@ export async function GET(request: NextRequest) {
       auth: { persistSession: false, autoRefreshToken: false },
     });
 
-    const [attempts, sessions, corpus, preferenceResult] = await Promise.all([
+    await recordVisit(supabase, userId);
+    const [attempts, sessions, corpus, preferenceResult, extraActivity] = await Promise.all([
       paged<LearnerAttempt>((from, to) =>
         supabase
           .from("user_attempts")
@@ -141,6 +182,7 @@ export async function GET(request: NextRequest) {
         .from("user_exam_preferences")
         .select("exam")
         .eq("user_id", userId),
+      activityTraces(supabase, userId),
     ]);
 
     if (preferenceResult.error) throw new Error(preferenceResult.error.message);
@@ -156,6 +198,13 @@ export async function GET(request: NextRequest) {
       sessions: sessions.filter((s) => (s.question_ids || []).some((id) => scopedIds.has(id))),
       corpus: scopedCorpus,
       targetExams,
+      // The streak is about showing up, so it spans every paper tab, mock and visit, not just this tab.
+      activity: [
+        ...attempts.map((a) => a.attempted_at),
+        ...sessions.flatMap((s) => [s.started_at, s.updated_at, s.completed_at]),
+        ...extraActivity,
+        Date.now(),
+      ],
     });
 
     const tab = parseSeparatePaperTab(request.nextUrl.searchParams.get("paper"));

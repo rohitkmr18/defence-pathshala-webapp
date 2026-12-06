@@ -3,9 +3,9 @@ import DashboardShell from "@/components/layout/DashboardShell";
 import { pageMetadata } from "@/lib/seo-metadata";
 
 export const metadata: Metadata = pageMetadata({
-  title: "About Us | Strategic Intelligence & Officer Mentorship",
+  title: "About Us | The Team Behind Defence Pathshala",
   description:
-    "Learn about Defence Pathshala's mission, vision, data-driven PYQ methodology, roadmap, and leadership.",
+    "Who builds Defence Pathshala, how decoded PYQs, mocks and debriefs help CDS, AFCAT, NDA and CAPF aspirants, and how to reach us for doubts.",
   path: "/about",
 });
 

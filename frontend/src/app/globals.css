@@ -178,3 +178,8 @@ section,
 @keyframes dp-rise { from { opacity: 0; transform: translateY(12px); } to { opacity: 1; transform: none; } }
 .dp-rise { animation: dp-rise 0.55s cubic-bezier(0.22, 1, 0.36, 1) both; }
 @media (prefers-reduced-motion: reduce) { .dp-rise { animation: none; } }
+
+/* Team portraits: a slow brass light sweep across the photo. */
+@keyframes dp-sheen { 0%, 70% { transform: translateX(-120%); } 100% { transform: translateX(120%); } }
+.dp-sheen { background: linear-gradient(105deg, transparent 35%, rgb(227 199 102 / 0.16) 50%, transparent 65%); animation: dp-sheen 6s ease-in-out infinite; }
+@media (prefers-reduced-motion: reduce) { .dp-sheen { animation: none; display: none; } }
