@@ -4,9 +4,12 @@ import { useMemo, useState, type ReactNode } from "react";
 import Link from "next/link";
 import { Clock, ListChecks, Target, TrendingDown } from "lucide-react";
 import ResultHero, { resultActionClass } from "@/components/results/ResultHero";
+import { ScoreStoryCard, StaminaStrip } from "@/components/mock/MockDebrief";
+import { paceRead, scoreStory, strategyVerdict, type DebriefRow } from "@/lib/mock/debrief";
 import { AfcatContentBlock } from "@/components/afcat/AfcatVisualQuestion";
 import type { AfcatDisplayQuestion } from "@/lib/afcat/visual-types";
 import {
+  AFCAT_MARKS,
   AFCAT_PACE_SECONDS,
   AFCAT_SECTIONS,
   afcatOutcome,
@@ -139,6 +142,15 @@ export default function AfcatResultAnalysis({
       target?.scrollIntoView({ behavior: "smooth", block: "start" });
     }, 60);
   };
+  // Debrief rows from the saved review: +3 / −1 / 0.
+  const debriefRows = useMemo<DebriefRow[]>(() => review.map((r) => {
+    const outcome = afcatOutcome(r);
+    return { position: r.position, subject: sectionLabel(r.section), outcome, timeSpentSeconds: r.timeSpentSeconds,
+      marks: outcome === "CORRECT" ? AFCAT_MARKS.correct : outcome === "INCORRECT" ? AFCAT_MARKS.incorrect : 0 };
+  }), [review]);
+  const story = useMemo(() => (debriefRows.length ? scoreStory(debriefRows, { correctPoints: AFCAT_MARKS.correct, wrongPoints: -AFCAT_MARKS.incorrect, pointsDivisor: 1 }) : null), [debriefRows]);
+  const verdict = useMemo(() => (story ? strategyVerdict(story) : null), [story]);
+  const pace = useMemo(() => paceRead(debriefRows), [debriefRows]);
   const topicRows = (analysis?.topics ?? []).filter((t) => topicSection === "ALL" || t.section === topicSection);
   const sectionTimeMax = Math.max(1, ...(analysis?.sections ?? []).map((s) => s.timeSeconds));
 
@@ -186,6 +198,7 @@ export default function AfcatResultAnalysis({
 
           {tab === "OVERVIEW" && (
             <div role="tabpanel" id="afcat-panel-OVERVIEW" aria-labelledby="afcat-tab-OVERVIEW" className="space-y-4">
+              {story && verdict && <ScoreStoryCard id="afcat-story" story={story} verdict={verdict} />}
               <section aria-label="Your next steps" className="rounded-2xl border border-emerald-200 bg-emerald-50 p-4 sm:p-5">
                 <h3 className="mb-3 text-base font-bold text-emerald-950">Your next steps</h3>
                 {analysis.recommendations.length ? (
@@ -375,6 +388,11 @@ export default function AfcatResultAnalysis({
                         })}
                       </div>
                       <div className="mt-1 flex justify-between text-[10px] text-slate-500"><span>Q1</span><span>Q{review.length}</span></div>
+                    </Card>
+                  )}
+                  {pace && (
+                    <Card title="Pace and stamina">
+                      <div className="-mt-5"><StaminaStrip pace={pace} /></div>
                     </Card>
                   )}
                   {analysis.time.slowQuestions.length > 0 && (

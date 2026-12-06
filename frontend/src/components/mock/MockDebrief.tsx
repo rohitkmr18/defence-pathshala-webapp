@@ -9,6 +9,7 @@ type Outcome = "CORRECT" | "INCORRECT" | "UNANSWERED";
 const BAR: Record<Outcome, string> = { CORRECT: "bg-emerald-500", INCORRECT: "bg-rose-500", UNANSWERED: "bg-slate-300" };
 export const debriefCard = "scroll-mt-32 rounded-3xl border border-slate-200 bg-white p-5 shadow-xs sm:p-7";
 const f2 = (n: number) => n.toFixed(2);
+const whole = (n: number) => (Number.isInteger(Math.round(n * 100) / 100) ? String(Math.round(n)) : n.toFixed(2));
 
 export function DebriefHeading({ eyebrow, title, sub, icon: Icon, right }: { eyebrow: string; title: string; sub?: ReactNode; icon: ComponentType<{ className?: string }>; right?: ReactNode }) {
   return (
@@ -50,16 +51,19 @@ const VERDICT: Record<Verdict["tone"], { icon: ComponentType<{ className?: strin
 };
 
 /** Earned → negatives → net as a waterfall against the paper's maximum, the strategy verdict and three what-ifs. */
-export function ScoreStoryCard({ id, story, verdict, recoverable }: { id: string; story: ScoreStory; verdict: Verdict; recoverable: number }) {
+export function ScoreStoryCard({ id, story, verdict, recoverable, recoverableLabel = "Easy & Moderate fixed", recoverableHint = "Wrong or skipped questions you should own" }: {
+  id: string; story: ScoreStory; verdict: Verdict; recoverable?: number; recoverableLabel?: string; recoverableHint?: string;
+}) {
+  const fx = Number.isInteger(story.perCorrect) && Number.isInteger(story.perWrong) ? whole : f2;
   const w = (n: number) => `${Math.max(0, Math.min(100, (n / Math.max(story.max, 0.01)) * 100))}%`;
   const v = VERDICT[verdict.tone];
   const VIcon = v.icon;
   const rows = [
-    { label: "Earned", detail: `${story.correct} correct × ${f2(story.perCorrect)}`, value: `+${f2(story.earned)}`, start: 0, width: story.earned, bar: "bg-emerald-500", text: "text-emerald-700" },
-    { label: "Negatives", detail: `${story.wrong} wrong × ${f2(story.perWrong)}`, value: `−${f2(story.negatives)}`, start: Math.max(0, story.net), width: story.negatives, bar: "bg-rose-500 bg-[repeating-linear-gradient(135deg,transparent_0_4px,rgba(255,255,255,.25)_4px_8px)]", text: "text-rose-700" },
-    { label: "Net score", detail: `of ${f2(story.max)} possible`, value: f2(story.net), start: 0, width: Math.max(0, story.net), bar: "bg-ink", text: "text-slate-900" },
+    { label: "Earned", detail: `${story.correct} correct × ${fx(story.perCorrect)}`, value: `+${fx(story.earned)}`, start: 0, width: story.earned, bar: "bg-emerald-500", text: "text-emerald-700" },
+    { label: "Negatives", detail: `${story.wrong} wrong × ${fx(story.perWrong)}`, value: `−${fx(story.negatives)}`, start: Math.max(0, story.net), width: story.negatives, bar: "bg-rose-500 bg-[repeating-linear-gradient(135deg,transparent_0_4px,rgba(255,255,255,.25)_4px_8px)]", text: "text-rose-700" },
+    { label: "Net score", detail: `of ${fx(story.max)} possible`, value: fx(story.net), start: 0, width: Math.max(0, story.net), bar: "bg-ink", text: "text-slate-900" },
   ];
-  const fixed = Math.min(story.max, story.net + recoverable);
+  const fixed = recoverable !== undefined ? Math.min(story.max, story.net + recoverable) : null;
   return (
     <section id={id} aria-label="Score story" className={debriefCard}>
       <DebriefHeading eyebrow="Debrief" title="The score story" icon={Sparkles} sub="How every mark was won and lost, on the scale of the full paper." />
@@ -77,7 +81,7 @@ export function ScoreStoryCard({ id, story, verdict, recoverable }: { id: string
           </div>
         ))}
         <p className="pl-[6.25rem] text-[11px] text-slate-500 sm:pl-[8.75rem]">
-          {story.skipped} skipped question{story.skipped === 1 ? "" : "s"} · {f2(story.skipped * story.perCorrect)} marks not attempted
+          {story.skipped} skipped question{story.skipped === 1 ? "" : "s"} · {fx(story.skipped * story.perCorrect)} marks not attempted
         </p>
       </div>
 
@@ -90,21 +94,23 @@ export function ScoreStoryCard({ id, story, verdict, recoverable }: { id: string
       </div>
 
       <dl className="mt-4 grid gap-3 sm:grid-cols-3">
-        <WhatIf icon={ShieldCheck} label="With zero negatives" value={f2(story.withoutNegatives)} hint={`Had you left your ${story.wrong} wrong answers blank`} up={story.withoutNegatives - story.net} />
-        <WhatIf icon={Zap} label="Easy & Moderate fixed" value={f2(fixed)} hint="Wrong or skipped questions you should own" up={fixed - story.net} />
-        <WhatIf icon={Gauge} label="Value of one attempt" value={`${story.valuePerAttempt >= 0 ? "+" : "−"}${f2(Math.abs(story.valuePerAttempt))}`} hint={`At ${story.accuracyPercent}% accuracy · break-even is ${story.breakEvenPercent}%`} />
+        <WhatIf icon={ShieldCheck} label="With zero negatives" value={fx(story.withoutNegatives)} hint={`Had you left your ${story.wrong} wrong answers blank`} up={story.withoutNegatives - story.net} fmt={fx} />
+        {fixed !== null
+          ? <WhatIf icon={Zap} label={recoverableLabel} value={fx(fixed)} hint={recoverableHint} up={fixed - story.net} fmt={fx} />
+          : <WhatIf icon={Zap} label="Every attempt right" value={fx(story.attempted * story.perCorrect)} hint={`Your ${story.attempted} attempts, all correct`} up={story.attempted * story.perCorrect - story.net} fmt={fx} />}
+        <WhatIf icon={Gauge} label="Value of one attempt" value={`${story.valuePerAttempt >= 0 ? "+" : "−"}${fx(Math.abs(story.valuePerAttempt))}`} hint={`At ${story.accuracyPercent}% accuracy · break-even is ${story.breakEvenPercent}%`} />
       </dl>
     </section>
   );
 }
 
-function WhatIf({ icon: Icon, label, value, hint, up }: { icon: ComponentType<{ className?: string }>; label: string; value: string; hint: string; up?: number }) {
+function WhatIf({ icon: Icon, label, value, hint, up, fmt = f2 }: { icon: ComponentType<{ className?: string }>; label: string; value: string; hint: string; up?: number; fmt?: (n: number) => string }) {
   return (
     <div className="rounded-2xl border border-slate-200 bg-slate-50/70 p-4">
       <dt className="flex items-center gap-1.5 text-[11px] font-bold uppercase tracking-wider text-slate-500"><Icon className="h-3.5 w-3.5" />{label}</dt>
       <dd className="mt-1 flex items-baseline gap-2">
         <span className="text-2xl font-black tabular-nums text-slate-900">{value}</span>
-        {up !== undefined && up > 0.004 && <span className="text-xs font-bold text-emerald-600">+{f2(up)}</span>}
+        {up !== undefined && up > 0.004 && <span className="text-xs font-bold text-emerald-600">+{fmt(up)}</span>}
       </dd>
       <dd className="text-[11px] leading-4 text-slate-500">{hint}</dd>
     </div>
@@ -156,7 +162,6 @@ export function PaceCard({ id, pace, byOutcome, slowest, costlyMistakes, onJump,
   costlyMistakes: number; onJump: (position: number) => void; labels: Record<Outcome, string>;
 }) {
   const avgTop = `${100 - (pace.averageSeconds / pace.peakSeconds) * 100}%`;
-  const Tone = pace.insight.tone === "steady" ? ShieldCheck : pace.insight.tone === "fatigue" ? BatteryLow : AlertTriangle;
   return (
     <section id={id} aria-label="Time analysis" className={debriefCard}>
       <DebriefHeading eyebrow="Pace & stamina" title="How your time ran" icon={Activity} sub={`Seconds on each question while it was on screen · ${pace.averageSeconds}s average · UPSC CDS allows about 60s.`} />
@@ -174,19 +179,7 @@ export function PaceCard({ id, pace, byOutcome, slowest, costlyMistakes, onJump,
       </div>
       <div className="mt-2 flex justify-between font-mono text-[10px] text-slate-400"><span>Q1</span><span>Q{pace.bars.at(-1)?.position}</span></div>
 
-      <ol className="mt-5 grid grid-cols-2 gap-3 sm:grid-cols-4">
-        {pace.quarters.map((q) => (
-          <li key={q.label} className="rounded-2xl border border-slate-200 p-3.5">
-            <p className="font-mono text-[10px] font-bold uppercase tracking-wider text-slate-400">{q.label}</p>
-            <p className="mt-1 text-xl font-black tabular-nums text-slate-900">{q.accuracyPercent !== null ? `${q.accuracyPercent}%` : "—"}</p>
-            <p className="text-[11px] text-slate-500">accuracy · {q.attempted}/{q.total} attempted · {q.averageSeconds}s/q</p>
-          </li>
-        ))}
-      </ol>
-
-      <p className={`mt-4 flex gap-2.5 rounded-2xl border p-3.5 text-sm leading-6 ${pace.insight.tone === "steady" ? "border-emerald-200 bg-emerald-50 text-emerald-950" : "border-amber-200 bg-amber-50 text-amber-950"}`}>
-        <Tone className="mt-1 h-4 w-4 shrink-0" />{pace.insight.text}
-      </p>
+      <StaminaStrip pace={pace} />
       {costlyMistakes > 0 && (
         <p className="mt-3 flex gap-2.5 rounded-2xl border border-rose-200 bg-rose-50 p-3.5 text-sm leading-6 text-rose-950">
           <AlertTriangle className="mt-1 h-4 w-4 shrink-0" />
@@ -221,5 +214,27 @@ export function PaceCard({ id, pace, byOutcome, slowest, costlyMistakes, onJump,
         </div>
       </div>
     </section>
+  );
+}
+
+/** Accuracy and attempt rate stretch by stretch, with the stamina call. */
+export function StaminaStrip({ pace }: { pace: PaceRead }) {
+  const Tone = pace.insight.tone === "steady" ? ShieldCheck : pace.insight.tone === "fatigue" ? BatteryLow : AlertTriangle;
+  return (
+    <>
+        <ol className="mt-5 grid grid-cols-2 gap-3 sm:grid-cols-4">
+          {pace.quarters.map((q) => (
+            <li key={q.label} className="rounded-2xl border border-slate-200 p-3.5">
+              <p className="font-mono text-[10px] font-bold uppercase tracking-wider text-slate-400">{q.label}</p>
+              <p className="mt-1 text-xl font-black tabular-nums text-slate-900">{q.accuracyPercent !== null ? `${q.accuracyPercent}%` : "—"}</p>
+              <p className="text-[11px] text-slate-500">accuracy · {q.attempted}/{q.total} attempted · {q.averageSeconds}s/q</p>
+            </li>
+          ))}
+        </ol>
+
+        <p className={`mt-4 flex gap-2.5 rounded-2xl border p-3.5 text-sm leading-6 ${pace.insight.tone === "steady" ? "border-emerald-200 bg-emerald-50 text-emerald-950" : "border-amber-200 bg-amber-50 text-amber-950"}`}>
+          <Tone className="mt-1 h-4 w-4 shrink-0" />{pace.insight.text}
+        </p>
+    </>
   );
 }
