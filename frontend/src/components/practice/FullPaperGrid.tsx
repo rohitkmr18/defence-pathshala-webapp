@@ -50,26 +50,24 @@ export default function FullPaperGrid({ paperTab, initialExam, onStart }: Props)
 
   return (
     <section aria-label="Past papers" className="space-y-5">
-      <div className="relative isolate overflow-hidden rounded-3xl bg-ink p-5 text-white shadow-xl shadow-slate-900/10 sm:p-6">
-        <div aria-hidden className="dp-blueprint dp-fade-mask absolute inset-0 -z-10" />
-        <p className="font-mono text-[11px] font-semibold uppercase tracking-[0.22em] text-brass-soft">{"// Full paper"}</p>
-        <h2 className="mt-2 text-2xl font-black tracking-tight">Sit a past paper, exam conditions</h2>
-        <p className="mt-1 max-w-xl text-sm text-slate-300">Timed, every question in the official order, marked with UPSC&apos;s negative marking.</p>
-        {state?.papers && (
-          <p className="mt-4 text-sm font-bold text-white">
-            {done} of {shown.length} done{open ? <span className="text-brass-soft"> · {open} in progress</span> : null}
+      <div className="flex flex-col gap-3 rounded-2xl border border-slate-200 bg-white p-4 sm:flex-row sm:items-center sm:justify-between">
+        <div>
+          <p className="font-black text-slate-900">
+            {state?.papers ? <>{done} of {shown.length} papers done{open ? <span className="text-amber-700"> · {open} in progress</span> : null}</> : <>{shown.length} past papers</>}
           </p>
-        )}
-        {state?.guest && (
-          <Link href={authUrl("/auth/login", pathname)} className="mt-4 inline-flex items-center gap-1.5 text-sm font-bold text-brass-soft hover:underline">
-            <LogIn className="h-4 w-4" /> Sign in to see which papers you have done
-          </Link>
-        )}
+          {state?.guest ? (
+            <Link href={authUrl("/auth/login", pathname)} className="mt-0.5 inline-flex items-center gap-1.5 text-xs font-bold text-blue-700 hover:underline">
+              <LogIn className="h-3.5 w-3.5" /> Sign in to track which papers you have done
+            </Link>
+          ) : (
+            <p className="mt-0.5 text-xs text-slate-500">Timed, in the official order, with negative marking.</p>
+          )}
+        </div>
         {exams.length > 1 && (
-          <div className="mt-4 flex flex-wrap gap-2" role="group" aria-label="Exam">
+          <div className="flex flex-wrap gap-1.5" role="group" aria-label="Exam">
             {["all", ...exams].map((e) => (
               <button key={e} type="button" aria-pressed={exam === e} onClick={() => setExam(e)}
-                className={`min-h-9 rounded-full border px-3.5 py-1.5 text-xs font-bold transition ${exam === e ? "border-brass bg-brass text-ink" : "border-white/15 bg-white/5 text-slate-200 hover:bg-white/10"}`}>
+                className={`min-h-9 rounded-full border px-3.5 py-1.5 text-xs font-bold transition ${exam === e ? "border-ink bg-ink text-white" : "border-slate-200 text-slate-600 hover:bg-slate-50"}`}>
                 {e === "all" ? "All exams" : e}
               </button>
             ))}
@@ -82,7 +80,7 @@ export default function FullPaperGrid({ paperTab, initialExam, onStart }: Props)
           <h3 className="mb-2.5 font-mono text-xs font-bold uppercase tracking-[0.2em] text-slate-500">{year}</h3>
           <ul className="grid gap-3 sm:grid-cols-2 lg:grid-cols-3">
             {shown.filter((p) => p.year === year).map((p) => (
-              <PaperTile key={p.id} paper={p} status={statusOf(p)} loading={!state} onStart={onStart} />
+              <PaperTile key={p.id} paper={p} status={statusOf(p)} loading={!state} tracked={Boolean(state?.papers)} onStart={onStart} />
             ))}
           </ul>
         </div>
@@ -91,7 +89,7 @@ export default function FullPaperGrid({ paperTab, initialExam, onStart }: Props)
   );
 }
 
-function PaperTile({ paper, status, loading, onStart }: { paper: FullPaperDefinition; status: Status; loading: boolean; onStart: (p: FullPaperDefinition) => void }) {
+function PaperTile({ paper, status, loading, tracked, onStart }: { paper: FullPaperDefinition; status: Status; loading: boolean; tracked: boolean; onStart: (p: FullPaperDefinition) => void }) {
   const questions = paper.attemptableQuestions ?? paper.questions;
   const inProgress = status?.inProgress;
   const completed = status?.completed ?? 0;
@@ -108,7 +106,7 @@ function PaperTile({ paper, status, loading, onStart }: { paper: FullPaperDefini
           <span className="inline-flex shrink-0 items-center gap-1 rounded-full bg-amber-100 px-2 py-0.5 text-[11px] font-bold text-amber-800"><Clock className="h-3 w-3" aria-hidden />In progress</span>
         ) : completed ? (
           <span className="inline-flex shrink-0 items-center gap-1 rounded-full bg-emerald-100 px-2 py-0.5 text-[11px] font-bold text-emerald-800"><CheckCircle2 className="h-3 w-3" aria-hidden />Done{completed > 1 ? ` ×${completed}` : ""}</span>
-        ) : (
+        ) : !tracked ? null : (
           <span className="inline-flex shrink-0 items-center gap-1 rounded-full bg-slate-100 px-2 py-0.5 text-[11px] font-bold text-slate-500"><CircleDashed className="h-3 w-3" aria-hidden />Not started</span>
         )}
       </div>
