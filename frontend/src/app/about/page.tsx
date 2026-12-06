@@ -125,7 +125,7 @@ export default function AboutPage() {
           <div className="dp-rise relative max-w-3xl space-y-5">
             <p className={`${eyebrow} text-brass-soft`}>{"// About Defence Pathshala"}</p>
             <h1 className="text-3xl font-black tracking-tight sm:text-5xl sm:leading-[1.1]">
-              Built by people who have <span className="text-brass">cleared these exams.</span>
+              One built the method. One built the mission. <span className="text-brass">Both built it for you.</span>
             </h1>
             <p className="text-base leading-relaxed text-slate-300 sm:text-lg">
               Defence Pathshala turns years of previous-year papers into practice that tells you what to study next, for
