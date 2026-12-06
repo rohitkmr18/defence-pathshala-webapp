@@ -146,6 +146,17 @@ export interface LearnerIntelligence {
     answersThisWeek: number;
   };
   subjects: Array<{ exam: string; subject: string; attempts: number; accuracy: number; href: string }>;
+  /** Status of every full paper the learner has opened, keyed by fullPaperKey(). */
+  fullPapers: Record<string, {
+    /** Completed attempts of this paper. */
+    completed: number;
+    /** Net marks of the latest completed attempt (negatives applied). */
+    lastScore: number | null;
+    bestScore: number | null;
+    lastAnalysisHref: string | null;
+    /** An unfinished attempt newer than the last completed one. */
+    inProgress: null | { answered: number; total: number; resumeHref: string };
+  }>;
   nextBestMove: {
     type: NextBestMoveType;
     title: string;
@@ -154,6 +165,47 @@ export interface LearnerIntelligence {
     /** What the recommendation is based on, shown next to it. */
     basis: string;
   };
+}
+
+/** Where a completed session's analysis opens; full papers reopen in the full-paper view. */
+function analysisHrefFor(s: LearnerSession): string | null {
+  if (!s.is_completed) return null;
+  return (() => {
+            if (s.mode !== "full_paper") {
+              return `/dashboard/practice/session?analysis=true&session_id=${encodeURIComponent(s.id)}&returnTo=%2Fdashboard&origin=dashboard`;
+            }
+            const params = new URLSearchParams({
+              analysis: "true",
+              session_id: s.id,
+              returnTo: "/dashboard",
+              origin: "dashboard",
+            });
+            const filters = s.filters || {};
+            const exams = Array.isArray(filters.exams) ? filters.exams : [];
+            const years = Array.isArray(filters.years) ? filters.years : [];
+            const cycles = Array.isArray(filters.cycles) ? filters.cycles : [];
+            if (exams[0]) params.set("exam", String(exams[0]));
+            if (years[0]) params.set("year", String(years[0]));
+            if (cycles[0]) params.set("cycle", String(cycles[0]));
+            const fullPaperTab = parseSeparatePaperTab(filters.paper);
+            if (fullPaperTab) params.set("paper", fullPaperTab);
+            return `/dashboard/practice/full-paper?${params.toString()}`;
+          })();
+}
+
+/** Identity of a full paper: exam, year, cycle and paper tab ("" when absent). Matches FullPaperDefinition. */
+export function fullPaperKey(p: { exam: string; year: number | string; cycle?: string | null; paperTab?: string | null }): string {
+  return [p.exam, String(p.year), p.cycle || "", p.paperTab || ""].join("|");
+}
+
+function fullPaperKeyOf(s: LearnerSession): string | null {
+  const f = s.filters || {};
+  const first = (k: string) => (Array.isArray(f[k]) ? (f[k] as unknown[])[0] : undefined);
+  const exam = first("exams");
+  const year = first("years");
+  if (!exam || !year) return null;
+  const cycle = first("cycles");
+  return fullPaperKey({ exam: String(exam), year: String(year), cycle: cycle ? String(cycle) : "", paperTab: parseSeparatePaperTab(f.paper) ?? "" });
 }
 
 const pct = (correct: number, total: number) =>
@@ -518,29 +570,7 @@ export function deriveLearnerIntelligence(input: {
       const attemptIncorrect = savedAttempts.filter((attempt) => !attempt.is_correct).length;
       const correct = savedAttempts.length ? attemptCorrect : Math.max(0, Number(s.correct_count || 0));
       const incorrect = savedAttempts.length ? attemptIncorrect : Math.max(0, Number(s.incorrect_count || 0));
-      const analysisHref = s.is_completed
-        ? (() => {
-            if (s.mode !== "full_paper") {
-              return `/dashboard/practice/session?analysis=true&session_id=${encodeURIComponent(s.id)}&returnTo=%2Fdashboard&origin=dashboard`;
-            }
-            const params = new URLSearchParams({
-              analysis: "true",
-              session_id: s.id,
-              returnTo: "/dashboard",
-              origin: "dashboard",
-            });
-            const filters = s.filters || {};
-            const exams = Array.isArray(filters.exams) ? filters.exams : [];
-            const years = Array.isArray(filters.years) ? filters.years : [];
-            const cycles = Array.isArray(filters.cycles) ? filters.cycles : [];
-            if (exams[0]) params.set("exam", String(exams[0]));
-            if (years[0]) params.set("year", String(years[0]));
-            if (cycles[0]) params.set("cycle", String(cycles[0]));
-            const fullPaperTab = parseSeparatePaperTab(filters.paper);
-            if (fullPaperTab) params.set("paper", fullPaperTab);
-            return `/dashboard/practice/full-paper?${params.toString()}`;
-          })()
-        : null;
+      const analysisHref = analysisHrefFor(s);
       return {
         id: s.id,
         title: s.title,
@@ -557,6 +587,34 @@ export function deriveLearnerIntelligence(input: {
           : `/dashboard/practice/session?resume=true&session_id=${encodeURIComponent(s.id)}&returnTo=%2Fdashboard&origin=dashboard`,
       };
     });
+
+  // Full papers: one status per paper, from every full-paper session (hidden or not).
+  const fullPapers: LearnerIntelligence["fullPapers"] = {};
+  for (const s of [...sessions].sort((a, b) => String(a.updated_at).localeCompare(String(b.updated_at)))) {
+    if (s.mode !== "full_paper") continue;
+    const key = fullPaperKeyOf(s);
+    if (!key) continue;
+    const entry = (fullPapers[key] ??= { completed: 0, lastScore: null, bestScore: null, lastAnalysisHref: null, inProgress: null });
+    if (s.is_completed) {
+      const done = attemptsBySession.get(s.id) || [];
+      const meta = metaById.get(done[0]?.question_id || s.question_ids?.[0] || "");
+      const rules = getScoringRules(meta?.exam || key.split("|")[0], meta?.paper ?? null);
+      const right = done.length ? done.filter((a) => a.is_correct).length : Number(s.correct_count || 0);
+      const wrong = done.length ? done.length - right : Number(s.incorrect_count || 0);
+      const score = Math.round((right * rules.correctMarks - wrong * rules.penaltyMarks) * 100) / 100;
+      entry.completed += 1;
+      entry.lastScore = score;
+      entry.bestScore = entry.bestScore === null ? score : Math.max(entry.bestScore, score);
+      entry.lastAnalysisHref = analysisHrefFor(s);
+      entry.inProgress = null;
+    } else if (answeredIn(s) > 0) {
+      entry.inProgress = {
+        answered: answeredIn(s),
+        total: Number(s.total_questions || 0),
+        resumeHref: `/dashboard/practice/session?resume=true&session_id=${encodeURIComponent(s.id)}&returnTo=%2Fdashboard%2Fpractice%3Fmode%3Dfull_paper&origin=practice`,
+      };
+    }
+  }
 
   // Practice rhythm: answers per UTC day over the last 28 days.
   const dayKey = (t: number) => new Date(t).toISOString().slice(0, 10);
@@ -685,6 +743,7 @@ export function deriveLearnerIntelligence(input: {
     hiddenEmptySessions: sessions.length - visibleSessions.length,
     rhythm,
     subjects,
+    fullPapers,
     nextBestMove,
   };
 }

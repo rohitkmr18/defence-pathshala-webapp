@@ -26,7 +26,8 @@ import type { MockPaperId } from "@/lib/mock/papers";
 /** Full-paper DP mocks offered on the GS tab: CDS GK and CAPF Paper I. */
 const GS_DP_MOCK_PAPERS: readonly MockPaperId[] = ["cds-gk", "capf-p1"];
 import SignInRequiredDialog from "@/components/auth/SignInRequiredDialog";
-import FullPaperHero, { FullPaperDefinition } from "@/components/practice/FullPaperHero";
+import type { FullPaperDefinition } from "@/components/practice/FullPaperHero";
+import FullPaperGrid from "@/components/practice/FullPaperGrid";
 import QuestionDistributionChart from "@/components/practice/QuestionDistributionChart";
 import PracticeFilters, { type FilterOverride } from "./PracticeFilters";
 import {
@@ -453,12 +454,11 @@ export default function PracticePageClient() {
               <MockCatalogue key={dpMockPaper ?? "cds-gk"} embedded paper={dpMockPaper ?? "cds-gk"} />
             )
           ) : (
-            <FullPaperHero
+            <FullPaperGrid
               key={paperTabParam ?? "gs"}
               paperTab={paperTabParam ?? undefined}
               onStart={handleStartFullPaper}
               initialExam={primaryExam}
-              initialYear={activeFilters.years[0]}
             />
           )}
         </div>
