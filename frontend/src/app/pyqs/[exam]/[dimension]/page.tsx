@@ -179,33 +179,34 @@ async function YearPageView({
       />
 
       {/* Header card */}
-      <div className="rounded-2xl border border-slate-200/80 bg-white p-6 shadow-sm sm:p-10 mb-8">
-        <div className="inline-flex items-center gap-2 rounded-full bg-blue-50 px-3 py-1 text-xs font-semibold text-blue-700 ring-1 ring-inset ring-blue-700/10 mb-3">
+      <div className="relative isolate mb-8 overflow-hidden rounded-3xl bg-ink p-6 text-white shadow-xl shadow-slate-900/10 sm:p-10">
+        <div aria-hidden className="dp-blueprint dp-fade-mask absolute inset-0 -z-10" />
+        <div className="inline-flex items-center gap-2 rounded-full bg-white/10 px-3 py-1 text-xs font-semibold text-brass-soft ring-1 ring-inset ring-white/15 mb-3">
           <Calendar className="h-3.5 w-3.5" />
           Examination Year {yearNum}
         </div>
-        <h1 className="text-3xl font-extrabold tracking-tight text-slate-900 sm:text-4xl">
+        <h1 className="text-3xl font-extrabold tracking-tight text-white sm:text-4xl">
           {examCoverage.label} {yearNum} Previous Year Questions
         </h1>
-        <p className="mt-3 text-base text-slate-600 sm:text-lg max-w-3xl leading-relaxed">
+        <p className="mt-3 text-base text-slate-300 sm:text-lg max-w-3xl leading-relaxed">
           Browse the available {examCoverage.label} {yearNum} previous year questions by subject. Counts reflect the eligible Defence Pathshala question inventory, not necessarily the complete official paper or answer key.
         </p>
 
         {/* Stats */}
         <div className="mt-6 flex flex-wrap gap-4">
-          <div className="rounded-xl border border-slate-100 bg-slate-50 px-5 py-3">
-            <span className="text-xs font-medium text-slate-500 uppercase tracking-wider">
+          <div className="rounded-xl border border-white/10 bg-white/5 px-5 py-3">
+            <span className="text-xs font-medium text-slate-400 uppercase tracking-wider">
               Total Questions
             </span>
-            <div className="text-2xl font-bold text-slate-900 mt-0.5">
+            <div className="text-2xl font-bold text-white mt-0.5">
               {yearCoverage.totalQuestions}
             </div>
           </div>
-          <div className="rounded-xl border border-slate-100 bg-slate-50 px-5 py-3">
-            <span className="text-xs font-medium text-slate-500 uppercase tracking-wider">
+          <div className="rounded-xl border border-white/10 bg-white/5 px-5 py-3">
+            <span className="text-xs font-medium text-slate-400 uppercase tracking-wider">
               Subjects Tested
             </span>
-            <div className="text-2xl font-bold text-blue-600 mt-0.5">
+            <div className="text-2xl font-bold text-brass-soft mt-0.5">
               {yearCoverage.subjects.length}
             </div>
           </div>
@@ -222,7 +223,7 @@ async function YearPageView({
           </Link>
           <Link
             href={`/exams/${examCoverage.slug}`}
-            className="inline-flex items-center gap-2 rounded-xl border border-slate-300 bg-white px-6 py-3 text-sm font-semibold text-slate-700 hover:bg-slate-50 transition"
+            className="inline-flex items-center gap-2 rounded-xl border border-slate-300 bg-white/5 px-6 py-3 text-sm font-semibold text-slate-200 hover:bg-slate-50 transition"
           >
             Exam Syllabus & Guide
           </Link>
@@ -385,15 +386,16 @@ async function SubjectPageView({
       />
 
       {/* Hero section */}
-      <div className="rounded-2xl border border-slate-200/80 bg-white p-6 shadow-sm sm:p-10 mb-8">
-        <div className="inline-flex items-center gap-2 rounded-full bg-blue-50 px-3 py-1 text-xs font-semibold text-blue-700 ring-1 ring-inset ring-blue-700/10 mb-3">
+      <div className="relative isolate mb-8 overflow-hidden rounded-3xl bg-ink p-6 text-white shadow-xl shadow-slate-900/10 sm:p-10">
+        <div aria-hidden className="dp-blueprint dp-fade-mask absolute inset-0 -z-10" />
+        <div className="inline-flex items-center gap-2 rounded-full bg-white/10 px-3 py-1 text-xs font-semibold text-brass-soft ring-1 ring-inset ring-white/15 mb-3">
           <Award className="h-3.5 w-3.5" />
           UPSC {archive.exam} • {isHistoryPilot ? "GK History Practice" : "Subject Question Archive"}
         </div>
-        <h1 className="text-3xl font-extrabold tracking-tight text-slate-900 sm:text-4xl">
+        <h1 className="text-3xl font-extrabold tracking-tight text-white sm:text-4xl">
           {isCapfPilot ? `CAPF AC ${capfSubjectLabel} Previous Year Questions (PYQs)` : `${archive.exam} ${archive.subject} Previous Year Questions${isHistoryPilot || isCdsScience || isCdsPolity ? " (PYQs)" : ""}`}
         </h1>
-        <p className="mt-3 text-base text-slate-600 sm:text-lg max-w-3xl leading-relaxed">
+        <p className="mt-3 text-base text-slate-300 sm:text-lg max-w-3xl leading-relaxed">
           {isHistoryPilot
             ? `Prepare for CDS GK with ${archive.totalQuestions} History PYQs from ${yearSpanText}. Practise by year or topic, and review recorded answers and explanations where available.`
             : isCdsScience ? `Prepare for CDS GK with ${archive.totalQuestions} Science & Technology (S&T) PYQs from ${yearSpanText}. Browse previous year Science questions by topic and year, with recorded answers and explanations where available.`
@@ -404,44 +406,44 @@ async function SubjectPageView({
 
         {/* Coverage Summary Metrics */}
         <div className="mt-6 grid grid-cols-2 sm:grid-cols-4 gap-4">
-          <div className="rounded-xl border border-slate-100 bg-slate-50 p-4">
-            <span className="text-xs font-medium uppercase tracking-wider text-slate-500">
+          <div className="rounded-xl border border-white/10 bg-white/5 p-4">
+            <span className="text-xs font-medium uppercase tracking-wider text-slate-400">
               Total Questions
             </span>
-            <div className="mt-1 text-2xl font-bold text-slate-900">
+            <div className="mt-1 text-2xl font-bold text-white">
               {archive.totalQuestions}
             </div>
-            <p className="text-xs text-slate-500 mt-0.5">{isHistoryPilot || isCapfPilot || isCdsScience || isCdsPolity ? "Available PYQs" : "Eligible archived questions"}</p>
+            <p className="text-xs text-slate-400 mt-0.5">{isHistoryPilot || isCapfPilot || isCdsScience || isCdsPolity ? "Available PYQs" : "Eligible archived questions"}</p>
           </div>
 
-          <div className="rounded-xl border border-slate-100 bg-slate-50 p-4">
-            <span className="text-xs font-medium uppercase tracking-wider text-slate-500">
+          <div className="rounded-xl border border-white/10 bg-white/5 p-4">
+            <span className="text-xs font-medium uppercase tracking-wider text-slate-400">
               Years Covered
             </span>
-            <div className="mt-1 text-2xl font-bold text-blue-600">
+            <div className="mt-1 text-2xl font-bold text-brass-soft">
               {archive.years.length} Years
             </div>
-            <p className="text-xs text-slate-500 mt-0.5">{yearSpanText}</p>
+            <p className="text-xs text-slate-400 mt-0.5">{yearSpanText}</p>
           </div>
 
-          <div className="rounded-xl border border-slate-100 bg-slate-50 p-4">
-            <span className="text-xs font-medium uppercase tracking-wider text-slate-500">
+          <div className="rounded-xl border border-white/10 bg-white/5 p-4">
+            <span className="text-xs font-medium uppercase tracking-wider text-slate-400">
               Latest Paper
             </span>
-            <div className="mt-1 text-2xl font-bold text-slate-900">
+            <div className="mt-1 text-2xl font-bold text-white">
               {maxYear}
             </div>
-            <p className="text-xs text-slate-500 mt-0.5">Most recent cycle</p>
+            <p className="text-xs text-slate-400 mt-0.5">Most recent cycle</p>
           </div>
 
-          <div className="rounded-xl border border-slate-100 bg-slate-50 p-4">
-            <span className="text-xs font-medium uppercase tracking-wider text-slate-500">
+          <div className="rounded-xl border border-white/10 bg-white/5 p-4">
+            <span className="text-xs font-medium uppercase tracking-wider text-slate-400">
               Oldest Paper
             </span>
-            <div className="mt-1 text-2xl font-bold text-slate-900">
+            <div className="mt-1 text-2xl font-bold text-white">
               {minYear}
             </div>
-            <p className="text-xs text-slate-500 mt-0.5">{isHistoryPilot || isCapfPilot || isCdsScience || isCdsPolity ? "Earliest available year" : "Baseline archive"}</p>
+            <p className="text-xs text-slate-400 mt-0.5">{isHistoryPilot || isCapfPilot || isCdsScience || isCdsPolity ? "Earliest available year" : "Baseline archive"}</p>
           </div>
         </div>
 
@@ -456,7 +458,7 @@ async function SubjectPageView({
           </Link>
           <Link
             href={`/exams/${archive.examSlug}`}
-            className="inline-flex items-center gap-2 rounded-xl border border-slate-300 bg-white px-6 py-3 text-sm font-semibold text-slate-700 hover:bg-slate-50 transition"
+            className="inline-flex items-center gap-2 rounded-xl border border-slate-300 bg-white/5 px-6 py-3 text-sm font-semibold text-slate-200 hover:bg-slate-50 transition"
           >
             {archive.exam} Exam Guide
           </Link>

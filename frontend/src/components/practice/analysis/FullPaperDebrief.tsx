@@ -1,13 +1,14 @@
 "use client";
 
-import { useState, useEffect, useRef } from "react";
+import { useState, useEffect, useMemo, useRef } from "react";
 import type { PracticeQuestion, OptionKey } from "@/lib/practice-types";
 import { computeAnalysisMetrics } from "@/lib/analysis/computeAnalysisMetrics";
 import { saveCompletedMock } from "@/lib/mockHistory";
 import MockDebriefHero from "./MockDebriefHero";
 import NextBestMoveCard from "./NextBestMoveCard";
 import RecoverableMarksCard from "./RecoverableMarksCard";
-import SubjectPerformanceCard from "./SubjectPerformanceCard";
+import { ScoreStoryCard, SubjectLedgerCard } from "@/components/mock/MockDebrief";
+import { scoreStory, strategyVerdict, subjectLedger, type DebriefRow } from "@/lib/mock/debrief";
 import TopicHeatmapCard from "./TopicHeatmapCard";
 import DifficultyBreakdownCard from "./DifficultyBreakdownCard";
 import MistakePatternsCard from "./MistakePatternsCard";
@@ -16,7 +17,7 @@ import RecoveryPlanCard from "./RecoveryPlanCard";
 import QuestionCard from "@/components/practice/player/QuestionCard";
 import AnswerReveal from "@/components/practice/player/AnswerReveal";
 import { getCorrectKey } from "@/lib/practice-types";
-import { Eye } from "lucide-react";
+import { Eye, X } from "lucide-react";
 
 interface FullPaperDebriefProps {
   questions: PracticeQuestion[];
@@ -59,11 +60,32 @@ export default function FullPaperDebrief({
 
   const [showSolutions, setShowSolutions] = useState(false);
   const [solutionFilter, setSolutionFilter] = useState<"all" | "incorrect" | "correct" | "unattempted">("all");
+  const [subjectFilter, setSubjectFilter] = useState<string | null>(null);
+  const solutionsRef = useRef<HTMLDivElement>(null);
+
+  // Score story and subject ledger, from the same answers on this paper's marking rule.
+  const rule = metrics.scoringRule;
+  const debriefRows = useMemo<DebriefRow[]>(() => questions.map((q) => {
+    const selected = answers[q.id];
+    const outcome = !selected ? "UNANSWERED" : selected === getCorrectKey(q) ? "CORRECT" : "INCORRECT";
+    return { position: q.q_num, subject: q.subject || "Other", outcome, marks: outcome === "CORRECT" ? rule.correctMarks : outcome === "INCORRECT" ? -rule.penaltyMarks : 0 };
+  }), [questions, answers, rule]);
+  const marking = useMemo(() => ({ correctPoints: rule.correctMarks, wrongPoints: rule.penaltyMarks, pointsDivisor: 1 }), [rule]);
+  const story = useMemo(() => scoreStory(debriefRows, marking), [debriefRows, marking]);
+  const verdict = useMemo(() => strategyVerdict(story), [story]);
+  const ledger = useMemo(() => subjectLedger(debriefRows, marking), [debriefRows, marking]);
+  const reviewSubject = (subject: string, what: "INCORRECT" | "UNANSWERED") => {
+    setSubjectFilter(subject);
+    setSolutionFilter(what === "INCORRECT" ? "incorrect" : "unattempted");
+    setShowSolutions(true);
+    window.setTimeout(() => solutionsRef.current?.scrollIntoView({ behavior: "smooth", block: "start" }), 60);
+  };
 
   const filteredQuestions = questions.filter((q) => {
     const selected = answers[q.id];
     const correctKey = getCorrectKey(q);
 
+    if (subjectFilter && (q.subject || "Other") !== subjectFilter) return false;
     if (solutionFilter === "correct") return selected && selected === correctKey;
     if (solutionFilter === "incorrect") return selected && selected !== correctKey;
     if (solutionFilter === "unattempted") return !selected;
@@ -80,6 +102,12 @@ export default function FullPaperDebrief({
         isFiltered={false}
       />
 
+      {/* Score story: earned → negatives → net, strategy verdict, what-ifs */}
+      <ScoreStoryCard id="paper-story" story={story} verdict={verdict} recoverable={metrics.totalRecoverableMarks} />
+
+      {/* Subject ledger with a route into each subject's mistakes */}
+      <SubjectLedgerCard id="paper-subjects" rows={ledger} onReview={reviewSubject} />
+
       {/* 2. DP Coach Next Best Move */}
       <NextBestMoveCard move={metrics.nextBestMove} />
 
@@ -90,12 +118,6 @@ export default function FullPaperDebrief({
         answers={answers}
         scoringRule={metrics.scoringRule}
         isEligible={metrics.eligibility.hasRecoverableMarks}
-      />
-
-      {/* 4. Subject Performance */}
-      <SubjectPerformanceCard
-        subjects={metrics.subjects}
-        isEligible={metrics.eligibility.hasSubjectPerformance}
       />
 
       {/* 5. Topic Heatmap */}
@@ -130,7 +152,7 @@ export default function FullPaperDebrief({
       />
 
       {/* 10. Detailed Review Section */}
-      <div className="rounded-3xl border border-slate-200 bg-white p-6 shadow-xs sm:p-8">
+      <div ref={solutionsRef} className="scroll-mt-24 rounded-3xl border border-slate-200 bg-white p-6 shadow-xs sm:p-8">
         <div className="flex flex-wrap items-center justify-between gap-4">
           <div>
             <h2 className="text-xl font-bold text-slate-900">
@@ -174,6 +196,12 @@ export default function FullPaperDebrief({
                 {label}
               </button>
             ))}
+            {subjectFilter && (
+              <button type="button" onClick={() => setSubjectFilter(null)}
+                className="inline-flex items-center gap-1 rounded-full border border-blue-200 bg-blue-50 px-3.5 py-1.5 text-xs font-semibold text-blue-800 hover:bg-blue-100">
+                {subjectFilter}<X className="h-3 w-3" /><span className="sr-only">Show all subjects</span>
+              </button>
+            )}
           </div>
         )}
 
