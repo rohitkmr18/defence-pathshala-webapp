@@ -1,9 +1,10 @@
 "use client";
 
 import { useEffect, useMemo, useRef, useState } from "react";
+import ResultHero, { resultActionClass } from "@/components/results/ResultHero";
 import Link from "next/link";
 import {
-  ArrowDownRight, ArrowUpRight, CheckCircle2, Clock, House, ListChecks, MinusCircle, RotateCcw, Target, Timer, TrendingDown, XCircle,
+  ArrowDownRight, ArrowUpRight, Clock, House, ListChecks, RotateCcw, Target, Timer, TrendingDown,
 } from "lucide-react";
 import MockQuestion from "@/components/mock/MockQuestion";
 import NextBestMoveCard from "@/components/practice/analysis/NextBestMoveCard";
@@ -49,20 +50,6 @@ const CELL: Record<MockOutcome, string> = {
 };
 const signed = (n: number) => `${n >= 0 ? "+" : "−"}${Math.abs(n).toFixed(2)}`;
 const card = "rounded-3xl border border-slate-200 bg-white p-5 shadow-xs sm:p-7";
-
-function ScoreRing({ percent }: { percent: number }) {
-  const r = 52, c = 2 * Math.PI * r, p = Math.max(0, Math.min(100, percent));
-  return (
-    <svg viewBox="0 0 120 120" className="h-32 w-32 shrink-0 sm:h-36 sm:w-36" aria-hidden="true">
-      <circle cx="60" cy="60" r={r} fill="none" stroke="rgba(255,255,255,0.12)" strokeWidth="10" />
-      <circle cx="60" cy="60" r={r} fill="none" stroke="url(#dpRing)" strokeWidth="10" strokeLinecap="round"
-        strokeDasharray={`${(p / 100) * c} ${c}`} transform="rotate(-90 60 60)" />
-      <defs><linearGradient id="dpRing" x1="0" x2="1"><stop offset="0" stopColor="#60a5fa" /><stop offset="1" stopColor="#34d399" /></linearGradient></defs>
-      <text x="60" y="57" textAnchor="middle" className="fill-white text-[22px] font-black">{Math.round(p)}%</text>
-      <text x="60" y="76" textAnchor="middle" className="fill-blue-200 text-[9px] font-semibold uppercase tracking-widest">of max marks</text>
-    </svg>
-  );
-}
 
 export default function MockResult({ report, sessionId }: { report: MockResultReport; sessionId?: string }) {
   const [filter, setFilter] = useState<Filter>("INCORRECT");
@@ -119,60 +106,34 @@ export default function MockResult({ report, sessionId }: { report: MockResultRe
   return (
     <div className="mx-auto max-w-5xl space-y-6 pb-10">
       {/* 1. Score hero */}
-      <section aria-label="Score" className="overflow-hidden rounded-3xl bg-gradient-to-br from-[#081b35] via-[#0b2547] to-[#123a6b] p-5 text-white shadow-xl sm:p-8">
-        <div className="flex flex-wrap items-start justify-between gap-3">
-          <div>
-            <span className="rounded-full bg-white/10 px-3 py-1 text-[11px] font-bold uppercase tracking-[0.16em] text-blue-200">DP Mock Test · Performance Analysis</span>
-            <h2 className="mt-3 text-2xl font-black tracking-tight sm:text-3xl">{report.title}</h2>
-            <p className="mt-1 text-xs text-blue-200 sm:text-sm">
-              {report.status === "EXPIRED" ? "Auto-submitted at time-out" : "Submitted"}{finished ? ` · ${finished}` : ""} · Original DP questions on the UPSC CDS pattern
-            </p>
-          </div>
-          <div className="flex gap-2">
-            <Link href={DP_MOCKS_HREF} className="inline-flex min-h-10 items-center gap-1.5 rounded-xl border border-white/20 px-3.5 text-xs font-semibold text-white hover:bg-white/10"><RotateCcw className="h-3.5 w-3.5" />Reattempt</Link>
-            <Link href="/dashboard" className="inline-flex min-h-10 items-center gap-1.5 rounded-xl bg-white px-3.5 text-xs font-semibold text-slate-900 hover:bg-slate-100"><House className="h-3.5 w-3.5" />Dashboard</Link>
-          </div>
-        </div>
-
-        <div className="mt-6 flex flex-col items-center gap-6 sm:flex-row sm:items-center">
-          <ScoreRing percent={(s.score / s.max_marks) * 100} />
-          <div className="w-full min-w-0 flex-1">
-            <p className="text-[11px] font-bold uppercase tracking-[0.16em] text-blue-300">Net score</p>
-            <p className="mt-1 text-5xl font-black tabular-nums sm:text-6xl" data-testid="score">
-              {s.score.toFixed(2)}<span className="text-2xl font-bold text-blue-200"> / {s.max_marks.toFixed(2)}</span>
-            </p>
-            <p className="mt-2 text-sm text-blue-100">+{per(m.correctPoints).toFixed(2)} per correct answer, −{per(m.wrongPoints).toFixed(2)} per wrong answer, 0 for skipped.</p>
-            {delta !== null && (
-              <p className={`mt-3 inline-flex items-center gap-1.5 rounded-full px-3 py-1 text-xs font-bold ${delta >= 0 ? "bg-emerald-400/15 text-emerald-300" : "bg-rose-400/15 text-rose-300"}`}>
-                {delta >= 0 ? <ArrowUpRight className="h-3.5 w-3.5" /> : <ArrowDownRight className="h-3.5 w-3.5" />}
-                {signed(delta)} vs your previous attempt ({previous!.result!.score.toFixed(2)})
-              </p>
-            )}
-          </div>
-        </div>
-
-        <dl className="mt-7 grid grid-cols-2 gap-3 border-t border-white/10 pt-6 sm:grid-cols-4">
-          {[
-            { label: "Accuracy", value: `${s.accuracyPercent.toFixed(1)}%`, hint: "of attempted questions", icon: Target },
-            { label: "Attempted", value: `${s.attempted}/${report.review.length}`, hint: `${Math.round((s.attempted / report.review.length) * 100)}% of the paper`, icon: ListChecks },
-            { label: "Time used", value: usedSeconds ? formatMockSeconds(usedSeconds) : "—", hint: time ? `~${time.averageSeconds}s per question` : "of 2h allowed", icon: Clock },
-            { label: "Lost to negatives", value: `−${negativeLoss.toFixed(2)}`, hint: `${s.incorrect_count} wrong answers`, icon: TrendingDown },
-          ].map(({ label, value, hint, icon: Icon }) => (
-            <div key={label} className="rounded-2xl bg-white/5 p-3.5 ring-1 ring-white/10">
-              <dt className="flex items-center gap-1.5 text-[11px] font-semibold uppercase tracking-wider text-blue-200"><Icon className="h-3.5 w-3.5" />{label}</dt>
-              <dd className="mt-1 text-2xl font-black tabular-nums">{value}</dd>
-              <dd className="text-[11px] text-blue-200/80">{hint}</dd>
-            </div>
-          ))}
-        </dl>
-
-        <div className="mt-4 flex flex-wrap items-center gap-x-5 gap-y-2 rounded-2xl bg-white/5 px-4 py-3 text-xs ring-1 ring-white/10">
-          <span className="flex items-center gap-1.5"><CheckCircle2 className="h-4 w-4 text-emerald-400" /><strong>{s.correct_count}</strong> Correct</span>
-          <span className="flex items-center gap-1.5"><XCircle className="h-4 w-4 text-rose-400" /><strong>{s.incorrect_count}</strong> Wrong</span>
-          <span className="flex items-center gap-1.5"><MinusCircle className="h-4 w-4 text-slate-300" /><strong>{s.unanswered_count}</strong> Skipped</span>
-          {metrics.totalRecoverableMarks > 0 && <span className="rounded-lg bg-emerald-400/15 px-2.5 py-1 font-semibold text-emerald-300">+{metrics.totalRecoverableMarks} recoverable marks on Easy/Moderate questions</span>}
-        </div>
-      </section>
+      <ResultHero
+        as="h2"
+        eyebrow="DP Mock · Result"
+        title={report.title}
+        subtitle={<>{report.status === "EXPIRED" ? "Auto-submitted at time-out" : "Submitted"}{finished ? ` · ${finished}` : ""} · Original DP questions on the UPSC pattern</>}
+        actions={<>
+          <Link href={DP_MOCKS_HREF} className={resultActionClass.ghost}><RotateCcw className="h-3.5 w-3.5" />Reattempt</Link>
+          <Link href="/dashboard" className={resultActionClass.solid}><House className="h-3.5 w-3.5" />Dashboard</Link>
+        </>}
+        score={s.score}
+        max={s.max_marks}
+        decimals={2}
+        scoringNote={<>+{per(m.correctPoints).toFixed(2)} per correct answer, −{per(m.wrongPoints).toFixed(2)} per wrong answer, 0 for skipped.</>}
+        delta={delta !== null ? (
+          <p className={`inline-flex items-center gap-1.5 rounded-full px-3 py-1 text-xs font-bold ${delta >= 0 ? "bg-emerald-400/15 text-emerald-300" : "bg-rose-400/15 text-rose-300"}`}>
+            {delta >= 0 ? <ArrowUpRight className="h-3.5 w-3.5" /> : <ArrowDownRight className="h-3.5 w-3.5" />}
+            {signed(delta)} vs your previous attempt ({previous!.result!.score.toFixed(2)})
+          </p>
+        ) : undefined}
+        stats={[
+          { label: "Accuracy", value: `${s.accuracyPercent.toFixed(1)}%`, hint: "of attempted questions", icon: Target },
+          { label: "Attempted", value: `${s.attempted}/${report.review.length}`, hint: `${Math.round((s.attempted / report.review.length) * 100)}% of the paper`, icon: ListChecks },
+          { label: "Time used", value: usedSeconds ? formatMockSeconds(usedSeconds) : "—", hint: time ? `~${time.averageSeconds}s per question` : "of 2h allowed", icon: Clock },
+          { label: "Lost to negatives", value: `−${negativeLoss.toFixed(2)}`, hint: `${s.incorrect_count} wrong answers`, icon: TrendingDown },
+        ]}
+        outcome={{ correct: s.correct_count, incorrect: s.incorrect_count, skipped: s.unanswered_count }}
+        recoverable={metrics.totalRecoverableMarks}
+      />
 
       {/* 2. Where the marks went + question map */}
       <section aria-label="Question map" className={card}>
