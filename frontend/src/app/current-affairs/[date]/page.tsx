@@ -46,7 +46,7 @@ export default async function CurrentAffairsDayPage({ params }: { params: Promis
   });
 
   return (
-    <main className="min-h-screen bg-slate-50">
+    <main className="min-h-screen bg-field">
       <script type="application/ld+json" dangerouslySetInnerHTML={{ __html: serializeJsonLd(articleSchema({
         path: `/current-affairs/${post.date}`, headline: post.title, description: post.summary,
         citations: post.stories.flatMap((story) => story.sourceUrl ? [story.sourceUrl] : []),
@@ -57,8 +57,9 @@ export default async function CurrentAffairsDayPage({ params }: { params: Promis
           <ArrowLeft className="h-4 w-4" /> All Current Affairs
         </Link>
 
-        <header className="mt-6 rounded-3xl bg-slate-950 p-6 text-white sm:p-8">
-          <p className="text-sm font-semibold text-blue-300">{post.formattedDate}</p>
+        <header className="relative isolate mt-6 overflow-hidden rounded-3xl bg-ink p-6 text-white shadow-xl shadow-slate-900/10 sm:p-8">
+          <div aria-hidden className="dp-blueprint dp-fade-mask absolute inset-0 -z-10" />
+          <p className="font-mono text-[11px] font-semibold uppercase tracking-[0.22em] text-brass-soft">{`// Daily edition · ${post.formattedDate}`}</p>
           <h1 className="mt-2 text-3xl font-black tracking-tight">{`Daily Current Affairs — ${post.formattedDate}`}</h1>
           {post.summary && <p className="mt-3 max-w-2xl text-sm leading-6 text-slate-300">{post.summary}</p>}
           <div className="mt-5 flex gap-3 text-xs font-semibold text-slate-300">

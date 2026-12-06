@@ -7,6 +7,7 @@ import { formatMonthLabel, isValidMonthKey, monthKeyOf, summariseMonths } from "
 import MonthlyCapsuleCard from "@/components/current-affairs/MonthlyCapsuleCard";
 import { getMonthlyCapsule } from "@/lib/monthly-capsules";
 import { pageMetadata } from "@/lib/seo-metadata";
+import ContentHero from "@/components/content/ContentHero";
 
 export const revalidate = 300;
 
@@ -46,19 +47,19 @@ export default async function CurrentAffairsMonthPage({ params }: { params: Prom
   const capsule = getMonthlyCapsule(month);
 
   return (
-    <main className="min-h-screen bg-slate-50">
+    <main className="min-h-screen bg-field">
       <section className="mx-auto max-w-5xl px-4 py-10 sm:px-6 lg:py-14">
         <Link href="/current-affairs" className="inline-flex items-center gap-2 text-sm font-semibold text-slate-600 hover:text-blue-700">
           <ArrowLeft className="h-4 w-4" aria-hidden="true" /> All Current Affairs
         </Link>
 
-        <header className="mt-6">
-          <p className="text-sm font-semibold uppercase tracking-[0.18em] text-blue-600">Monthly archive</p>
-          <h1 className="mt-2 text-3xl font-black tracking-tight text-slate-950 sm:text-4xl">{`Current Affairs — ${label}`}</h1>
-          <p className="mt-3 text-sm text-slate-600 sm:text-base">
+        <div className="mt-6"><ContentHero
+          eyebrow="Monthly archive"
+          title={`Current Affairs — ${label}`}
+          lede={<>
             {data.posts.length} {data.posts.length === 1 ? "edition" : "editions"} · {stories} stories · {mcqs} MCQs
-          </p>
-        </header>
+          </>}
+        /></div>
 
         {capsule && (
           <div className="mt-8">
