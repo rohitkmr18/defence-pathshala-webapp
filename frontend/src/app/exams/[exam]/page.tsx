@@ -163,58 +163,59 @@ export default async function ExamPublicPage({ params }: PageProps) {
       {coverage.slug !== "cds" && (
         <>
       {/* Shared archive-first hero, retained for other exams only */}
-      <div className="rounded-2xl border border-slate-200/80 bg-white p-6 shadow-sm sm:p-10 mb-8">
-        <div className="inline-flex items-center gap-2 rounded-full bg-blue-50 px-3 py-1 text-xs font-semibold text-blue-700 ring-1 ring-inset ring-blue-700/10 mb-4">
+      <div className="relative isolate mb-8 overflow-hidden rounded-3xl bg-ink p-6 text-white shadow-xl shadow-slate-900/10 sm:p-10">
+        <div aria-hidden className="dp-blueprint dp-fade-mask absolute inset-0 -z-10" />
+        <div className="inline-flex items-center gap-2 rounded-full bg-white/10 px-3 py-1 text-xs font-semibold text-brass-soft ring-1 ring-inset ring-white/15 mb-4">
           <Award className="h-3.5 w-3.5" />
           UPSC Defence Examination Portal
         </div>
-        <h1 className="text-3xl font-extrabold tracking-tight text-slate-900 sm:text-4xl">
+        <h1 className="text-3xl font-extrabold tracking-tight text-white sm:text-4xl">
           {coverage.fullTitle}
         </h1>
-        <p className="mt-4 text-base text-slate-600 leading-relaxed sm:text-lg max-w-3xl">
+        <p className="mt-4 text-base text-slate-300 leading-relaxed sm:text-lg max-w-3xl">
           {coverage.description}
         </p>
 
         {/* Quick stat cards */}
         <div className="mt-8 grid grid-cols-1 gap-4 sm:grid-cols-3">
-          <div className="rounded-xl border border-slate-100 bg-slate-50/80 p-5">
-            <span className="text-xs font-medium uppercase tracking-wider text-slate-500">
+          <div className="rounded-xl border border-white/10 bg-white/5 p-5">
+            <span className="text-xs font-medium uppercase tracking-wider text-slate-400">
               Available PYQ Inventory
             </span>
             <div className="mt-2 flex items-baseline gap-2">
-              <span className="text-3xl font-bold text-slate-900">
+              <span className="text-3xl font-bold text-white">
                 {coverage.totalQuestions.toLocaleString()}
               </span>
-              <span className="text-xs text-slate-500">Questions</span>
+              <span className="text-xs text-slate-400">Questions</span>
             </div>
-            <p className="mt-1 text-xs text-slate-500">Eligible questions in the current archive; not complete paper coverage</p>
+            <p className="mt-1 text-xs text-slate-400">Eligible questions in the current archive; not complete paper coverage</p>
           </div>
 
-          <div className="rounded-xl border border-slate-100 bg-slate-50/80 p-5">
-            <span className="text-xs font-medium uppercase tracking-wider text-slate-500">
+          <div className="rounded-xl border border-white/10 bg-white/5 p-5">
+            <span className="text-xs font-medium uppercase tracking-wider text-slate-400">
               Coverage Timeline
             </span>
             <div className="mt-2 flex items-baseline gap-2">
-              <span className="text-3xl font-bold text-blue-600">
+              <span className="text-3xl font-bold text-brass-soft">
                 {yearSpanText}
               </span>
             </div>
-            <p className="mt-1 text-xs text-slate-500">
+            <p className="mt-1 text-xs text-slate-400">
               {coverage.years.length} years with available questions
             </p>
           </div>
 
-          <div className="rounded-xl border border-slate-100 bg-slate-50/80 p-5">
-            <span className="text-xs font-medium uppercase tracking-wider text-slate-500">
+          <div className="rounded-xl border border-white/10 bg-white/5 p-5">
+            <span className="text-xs font-medium uppercase tracking-wider text-slate-400">
               Syllabus Breadth
             </span>
             <div className="mt-2 flex items-baseline gap-2">
-              <span className="text-3xl font-bold text-slate-900">
+              <span className="text-3xl font-bold text-white">
                 {coverage.subjects.length}
               </span>
-              <span className="text-xs text-slate-500">Key Subjects</span>
+              <span className="text-xs text-slate-400">Key Subjects</span>
             </div>
-            <p className="mt-1 text-xs text-slate-500">Categorized by subject and topic</p>
+            <p className="mt-1 text-xs text-slate-400">Categorized by subject and topic</p>
           </div>
         </div>
 
@@ -229,7 +230,7 @@ export default async function ExamPublicPage({ params }: PageProps) {
           </Link>
           <Link
             href={`/pyqs/${coverage.slug}`}
-            className="inline-flex items-center gap-2 rounded-xl border border-slate-300 bg-white px-6 py-3 text-sm font-semibold text-slate-700 hover:bg-slate-50 transition"
+            className="inline-flex items-center gap-2 rounded-xl border border-slate-300 bg-white/5 px-6 py-3 text-sm font-semibold text-slate-200 hover:bg-slate-50 transition"
           >
             Explore PYQ Archive
             <ChevronRight className="h-4 w-4" />
