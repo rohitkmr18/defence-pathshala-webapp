@@ -289,7 +289,7 @@ export default function PracticePageClient() {
         <div className="flex flex-col gap-5 lg:flex-row lg:items-end lg:justify-between">
           <div>
             <p className="font-mono text-[11px] font-semibold uppercase tracking-[0.22em] text-brass-soft">{"// Drill"}</p>
-            <h2 className="mt-2 text-3xl font-black tracking-tight">Build your drill</h2>
+            <h1 className="mt-2 text-3xl font-black tracking-tight">Build your drill</h1>
             <p className="mt-1.5 max-w-xl text-sm text-slate-300">
               {practiceMode === "targeted"
                 ? "Pick a subject, narrow to topics if you like, choose how many and start. Counts update as you go."
