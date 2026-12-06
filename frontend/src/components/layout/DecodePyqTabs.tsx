@@ -14,7 +14,7 @@ export function isDecodePyqPath(pathname: string): boolean {
 }
 
 /**
- * Subject (paper) switch at the top of Drill and Decode: GS / Maths / English, or NDA Maths / GAT.
+ * Subject (paper) switch at the top of the Command Centre, Drill and Decode: GS / Maths / English, or NDA Maths / GAT.
  * Drill vs Decode is in the main navigation, so it is not repeated here.
  */
 export default function DecodePyqTabs() {
