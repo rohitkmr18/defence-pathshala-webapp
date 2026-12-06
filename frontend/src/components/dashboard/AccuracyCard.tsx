@@ -66,7 +66,7 @@ export default function AccuracyCard({ snapshot }: AccuracyCardProps) {
               Recent Accuracy
             </p>
             <p className="text-xs font-medium text-slate-700">
-              Rolling over recent saved answers
+              Each point is your accuracy over 5 answers, across your last {snapshot.recentAccuracies.length} answers. The trend compares the latest two points.
             </p>
           </div>
           <AccuracyTrendSparkline values={snapshot.recentAccuracies} />
