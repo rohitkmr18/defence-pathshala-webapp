@@ -1,8 +1,9 @@
 import Image from "next/image";
 import Link from "next/link";
-import { ArrowRight, ClipboardCheck, Gauge, Layers, Mail, MessageCircleQuestion, Send } from "lucide-react";
+import { ArrowRight, ClipboardCheck, Gauge, Layers, Mail, MessageCircleQuestion, Quote, Send } from "lucide-react";
 import { SOCIAL_CHANNELS } from "@/lib/social-links";
 import { InstagramLogo, WhatsAppLogo, YouTubeLogo } from "@/components/public/SocialLinks";
+import { FOUNDER } from "@/lib/brand";
 
 const CONTACT_EMAIL = "awareness3600@gmail.com";
 const MAILTO = `mailto:${CONTACT_EMAIL}?subject=${encodeURIComponent("Query from a Defence Pathshala aspirant")}&body=${encodeURIComponent(
@@ -172,10 +173,13 @@ export default function AboutPage() {
         {/* Journey */}
         <section aria-labelledby="journey-heading" className="relative isolate overflow-hidden rounded-3xl bg-ink p-6 text-white shadow-xl shadow-slate-900/10 sm:p-10">
           <div aria-hidden className="dp-blueprint dp-fade-mask absolute inset-0 -z-10 opacity-60" />
-          <p className={`${eyebrow} text-brass-soft`}>The exam path behind the method</p>
+          <p className={`${eyebrow} text-brass-soft`}>Rohit&apos;s journey</p>
           <h2 id="journey-heading" className="mt-2 max-w-2xl text-2xl font-black tracking-tight sm:text-3xl">
-            Most exams on this path are the ones DP helps you prepare for.
+            From Class XII to AIR 163: the exams Rohit cleared.
           </h2>
+          <p className="mt-2 max-w-2xl text-sm text-slate-400 sm:text-base">
+            Most exams on this path are the ones Defence Pathshala helps you prepare for today.
+          </p>
           <ol className="relative mt-8 space-y-6 border-l border-brass/30 pl-6 sm:grid sm:grid-cols-5 sm:gap-4 sm:space-y-0 sm:border-l-0 sm:border-t sm:pl-0 sm:pt-6">
             {JOURNEY.map((step, i) => (
               <li key={step.title} className="dp-rise relative" style={{ animationDelay: `${i * 90}ms` }}>
@@ -186,6 +190,22 @@ export default function AboutPage() {
               </li>
             ))}
           </ol>
+
+          <figure className="dp-rise relative mt-10 overflow-hidden rounded-2xl border border-white/10 bg-white/[0.04] p-6 sm:p-8">
+            <Quote aria-hidden className="absolute -right-2 -top-2 h-24 w-24 rotate-180 text-brass/10" />
+            <p className={`${eyebrow} text-brass-soft`}>A message from Rohit</p>
+            <blockquote className="mt-3">
+              <p className="text-xl font-black leading-snug tracking-tight sm:text-2xl">{FOUNDER.message.headline}</p>
+              <div className="mt-4 space-y-3 text-sm leading-relaxed text-slate-300 sm:text-base">
+                {FOUNDER.message.paragraphs.map((p) => <p key={p}>{p}</p>)}
+                <p className="text-white">{FOUNDER.message.closing}</p>
+              </div>
+            </blockquote>
+            <figcaption className="mt-5">
+              <span aria-hidden className="block font-serif text-2xl italic tracking-tight text-brass-soft">Rohit Kumar</span>
+              <span className="mt-0.5 block text-xs text-slate-400">{FOUNDER.name} · Co-founder, Defence Pathshala</span>
+            </figcaption>
+          </figure>
         </section>
 
         {/* Contact */}

@@ -12,4 +12,13 @@ export const FOUNDER = {
     { label: "CDS written ×4", detail: "Qualified four times" },
   ],
   line: "IIT Kanpur · UPSC CAPF AC AIR 163 · CDS written ×4",
+  /** Rohit's note to aspirants: the landing-page founder section and the About page both show it. */
+  message: {
+    headline: "I built the system I wish I had.",
+    paragraphs: [
+      "I prepared for these exams the way most aspirants do: piles of past papers, guesswork about what really mattered, and mock scores that told me how I did but never why.",
+      "IIT Kanpur taught me to trust data over instinct. Service in uniform taught me that preparation is a drill, run with discipline and reviewed honestly after every attempt. Defence Pathshala brings the two together: every PYQ decoded, every mock debriefed, every next step made clear.",
+    ],
+    closing: "It is free, because the next officer should not need coaching fees to prepare like one.",
+  },
 } as const;
