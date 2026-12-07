@@ -2,7 +2,8 @@
   "$schema": "https://openapi.vercel.sh/vercel.json",
   "git": {
     "deploymentEnabled": {
-      "feat/auth-onboarding-state-model": false
+      "feat/auth-onboarding-state-model": false,
+      "security/r1a-authorization": false
     }
   }
 }

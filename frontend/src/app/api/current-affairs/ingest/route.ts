@@ -1,14 +1,15 @@
 import { NextResponse } from "next/server";
-import { createClient } from "@/lib/supabase/server";
+import { checkIsAdmin, hasSameOrigin } from "@/lib/admin";
 import { createClient as createServiceClient } from "@supabase/supabase-js";
 import { validateEditorialEdition } from "@/lib/current-affairs/editorial-validation";
 
 export async function POST(req: Request) {
-  const supabase = await createClient();
-  const { data: { user }, error } = await supabase.auth.getUser();
-  const adminEmail = process.env.ADMIN_EMAIL ?? process.env.NEXT_PUBLIC_ADMIN_EMAIL;
-  if (error || !user || !adminEmail || user.email?.toLowerCase() !== adminEmail.toLowerCase()) {
-    return NextResponse.json({ error: "Unauthorized" }, { status: 401 });
+  if (!hasSameOrigin(req)) {
+    return NextResponse.json({ error: "Invalid request origin" }, { status: 403 });
+  }
+  const access = await checkIsAdmin();
+  if (!access.isAdmin) {
+    return NextResponse.json({ error: "Admin authorization required" }, { status: access.user ? 403 : 401 });
   }
   const payload: unknown = await req.json().catch(() => null);
   if (!payload || typeof payload !== "object" || Array.isArray(payload)) {
@@ -36,5 +37,6 @@ export async function POST(req: Request) {
       { status: conflict ? 409 : 422 },
     );
   }
+  console.info("current_affairs_human_publication", { actorId: access.user.id, postId: data });
   return NextResponse.json({ success: true, postId: data });
 }

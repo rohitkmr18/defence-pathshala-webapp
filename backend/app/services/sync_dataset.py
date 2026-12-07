@@ -323,6 +323,7 @@ def get_existing_question_ids() -> set[str]:
         res = (
             supabase.table("questions")
             .select("question_id")
+            .order("question_id")
             .range(start, start + page_size - 1)
             .execute()
         )
