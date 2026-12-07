@@ -32,6 +32,9 @@ test("Dashboard AFCAT tab opens its Command Centre; Drill and Decode only offer 
   for (const [tab, path] of [["Drill", "/dashboard/practice"], ["Decode", "/dashboard/question-bank"]]) {
     await mobileNav.getByRole("link", { name: tab, exact: true }).click();
     await expect(page).toHaveURL(new RegExp(`${path}(?:\\?|$)`));
+    // Drill restores its filters on load and then normalizes its own URL.
+    // Wait for that state before testing the next user navigation.
+    if (tab === "Drill") await expect(page).toHaveURL(url => url.searchParams.get("filter_format") === "v2");
     await expect(examTabs.getByRole("link", { name: "NDA", exact: true })).toBeVisible();
     await expect(examTabs.getByRole("link", { name: /CDS/ })).toBeVisible();
     await expect(examTabs.getByRole("link", { name: "AFCAT", exact: true })).toHaveCount(0);
