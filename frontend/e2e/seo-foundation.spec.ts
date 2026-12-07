@@ -363,3 +363,30 @@ test("Phase 5: year-specific subject pages link to the comprehensive archive", a
     await expect(page.locator('link[rel="canonical"]')).toHaveAttribute("href", `https://www.defencepathshala.in/pyqs/${exam}/2026/history`);
   }
 });
+
+test("CDS I 2027 is the primary guide on mobile and the old eligibility is archived", async ({ page, request }) => {
+  await page.setViewportSize({ width: 390, height: 844 });
+  const url = "/exams/cds";
+  const response = await request.get(url);
+  expect(response.status()).toBe(200);
+  const html = await response.text();
+  expect(html).toContain("CDS I 2027: Dates and application");
+  expect(html).toMatch(/datetime="2026-12-22T18:00:00\+05:30"/i);
+  expect(html.indexOf("CDS I 2027: Dates and application")).toBeLessThan(html.indexOf("Archived eligibility: CDS II 2026"));
+
+  await page.goto(url);
+  await expect(page.getByRole("link", { name: "Apply on UPSC" })).toHaveAttribute("href", "https://upsconline.nic.in/");
+  await page.getByRole("link", { name: "Check academy eligibility" }).click();
+  await expect(page).toHaveURL(/#eligibility$/);
+  const current = page.getByRole("region", { name: "CDS I 2027 eligibility table", exact: true });
+  await expect(current.getByRole("row", { name: /Indian Military Academy/ })).toContainText("1 Jan 2004 – 1 Jan 2009");
+  await expect(current.getByRole("row", { name: /Air Force Academy/ })).toContainText("1 Jan 2002 – 1 Jan 2008");
+  await expect(current.getByRole("row", { name: /OTA.*Women/ })).toContainText("1 Jan 2003 – 1 Jan 2009");
+
+  const archive = page.getByText("Archived eligibility: CDS II 2026", { exact: true });
+  const oldTable = page.getByRole("region", { name: "Archived CDS II 2026 eligibility table", includeHidden: true });
+  await expect(oldTable).toBeHidden();
+  await archive.click();
+  await expect(oldTable).toContainText("1 Jul 2003 – 1 Jul 2008");
+  expect(await page.evaluate(() => document.documentElement.scrollWidth <= innerWidth)).toBe(true);
+});
