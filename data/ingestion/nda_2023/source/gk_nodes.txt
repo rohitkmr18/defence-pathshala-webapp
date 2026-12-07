@@ -1,0 +1,262 @@
+Algebra > Binomial Theorem > Coefficients and Middle Terms
+Algebra > Binomial Theorem > Expansion and General Term
+Algebra > Complex Numbers > Algebra of Complex Numbers
+Algebra > Complex Numbers > Cube Roots of Unity
+Algebra > Complex Numbers > Modulus, Argument and Polar Form
+Algebra > Logarithms and Indices > Laws of Indices and Surds
+Algebra > Logarithms and Indices > Laws of Logarithms
+Algebra > Number Systems > Binary and Decimal Systems
+Algebra > Number Systems > Divisibility and Remainders
+Algebra > Permutations and Combinations > Combinations
+Algebra > Permutations and Combinations > Counting Principles
+Algebra > Permutations and Combinations > Permutations
+Algebra > Quadratic Equations and Inequalities > Inequalities
+Algebra > Quadratic Equations and Inequalities > Nature of Roots
+Algebra > Quadratic Equations and Inequalities > Roots and Coefficients
+Algebra > Sequences and Series > Arithmetic Progression
+Algebra > Sequences and Series > Geometric Progression
+Algebra > Sequences and Series > Special Series and Means
+Algebra > Sets, Relations and Functions > Functions: Domain, Range, Composition and Inverse
+Algebra > Sets, Relations and Functions > Relations
+Algebra > Sets, Relations and Functions > Sets and Venn Diagrams
+Analytical Geometry > Circles > Chords and Intersections
+Analytical Geometry > Circles > Equation and Parameters
+Analytical Geometry > Circles > Tangents and Normals
+Analytical Geometry > Conic Sections > Ellipse
+Analytical Geometry > Conic Sections > Hyperbola
+Analytical Geometry > Conic Sections > Parabola
+Analytical Geometry > Coordinate Geometry Basics > Area of Triangle and Polygon
+Analytical Geometry > Coordinate Geometry Basics > Distance and Section Formula
+Analytical Geometry > Coordinate Geometry Basics > Locus
+Analytical Geometry > Straight Lines > Angle between Lines
+Analytical Geometry > Straight Lines > Concurrency and Families of Lines
+Analytical Geometry > Straight Lines > Distance from a Point to a Line
+Analytical Geometry > Straight Lines > Slope and Equations of a Line
+Analytical Geometry > Three-dimensional Geometry > Direction Cosines and Direction Ratios
+Analytical Geometry > Three-dimensional Geometry > Distance and Angle in Space
+Analytical Geometry > Three-dimensional Geometry > Equation of a Plane
+Analytical Geometry > Three-dimensional Geometry > Line in Space
+Current Affairs > Awards, Appointments & Personalities > International Awards
+Current Affairs > Culture & Heritage > Art & Architecture
+Current Affairs > Culture & Heritage > Heritage
+Current Affairs > Culture & Heritage > Literature & Books
+Current Affairs > Culture & Heritage > Performing Arts
+Current Affairs > Defence & Security > Defence Institutions & Agreements
+Current Affairs > Defence & Security > Defence Technology
+Current Affairs > Defence & Security > Internal Security
+Current Affairs > Defence & Security > Military Exercises
+Current Affairs > Defence & Security > Military Operations
+Current Affairs > Economy & Finance > Energy & Strategic Resources
+Current Affairs > Economy & Finance > Infrastructure & Connectivity
+Current Affairs > Environment & Ecology > Biodiversity & Wildlife
+Current Affairs > Environment & Ecology > Climate Change
+Current Affairs > Environment & Ecology > Environmental Governance
+Current Affairs > International Relations > Bilateral Relations
+Current Affairs > International Relations > International Groupings
+Current Affairs > Polity & Governance > Government & Administration
+Current Affairs > Polity & Governance > Government Schemes & Policies
+Current Affairs > Polity & Governance > Important Days & Government Themes
+Current Affairs > Polity & Governance > Reports & Governance Indicators
+Current Affairs > Science & Technology > Digital Technology
+Current Affairs > Science & Technology > Physics & Applied Science
+Current Affairs > Science & Technology > Science Institutions & Programmes
+Current Affairs > Social Sector & Human Development > Education
+Current Affairs > Sports > Cricket
+Current Affairs > Sports > Other Sports
+Differential Calculus > Applications of Derivatives > Increasing and Decreasing Functions
+Differential Calculus > Applications of Derivatives > Maxima and Minima
+Differential Calculus > Applications of Derivatives > Tangents and Normals
+Differential Calculus > Differentiation > Chain, Implicit and Parametric Differentiation
+Differential Calculus > Differentiation > Higher-order Derivatives
+Differential Calculus > Differentiation > Standard Derivatives and Rules
+Differential Calculus > Limits and Continuity > Continuity
+Differential Calculus > Limits and Continuity > Limits
+Economy > Agriculture & Rural Economy > Agricultural Policy
+Economy > Development & Welfare > Economic Institutions & Policy
+Economy > Development & Welfare > Economic Planning
+Economy > Industry & Infrastructure > Manufacturing
+Environment > Environmental Governance > Forestry & Forest Assessment
+Environment > Environmental Pollution > Air Pollution
+Environment > Sustainable Development > Sustainable Development Frameworks
+Geography > Economic Geography > Industrial Geography
+Geography > Economic Geography > Resource Geography
+Geography > Economic Geography > Transport Geography
+Geography > Human Geography > Economic Geography
+Geography > Human Geography > Settlement Geography
+Geography > Indian Geography > Agriculture & Crops
+Geography > Indian Geography > Himalayas, Mountains & Passes
+Geography > Indian Geography > Indian Climate
+Geography > Indian Geography > Indian Drainage
+Geography > Indian Geography > Indian Soils
+Geography > Indian Geography > Indian Vegetation
+Geography > Indian Geography > Physiography of India
+Geography > Indian Geography > Political Geography of India
+Geography > Indian Geography > Resources & Minerals
+Geography > Indian Geography > Transport & Connectivity
+Geography > Physical Geography > Atmospheric Circulation
+Geography > Physical Geography > Biogeography
+Geography > Physical Geography > Climatology
+Geography > Physical Geography > Earth Interior & Geotectonics
+Geography > Physical Geography > Earth Motions & Geographical Coordinates
+Geography > Physical Geography > Geomorphology & Earth Surface Processes
+Geography > Physical Geography > Natural Hazards
+Geography > Physical Geography > Oceanography
+Geography > Physical Geography > Rocks & Minerals
+Geography > Physical Geography > Soil Geography
+Geography > World Geography > World Regional Geography
+Geography > World Geography > World Rivers, Seas & Waterways
+Grammar and Usage > Active and Passive Voice / Direct and Indirect Speech > Narration
+Grammar and Usage > Active and Passive Voice / Direct and Indirect Speech > Voice
+Grammar and Usage > Fill in the Blanks > Articles
+Grammar and Usage > Fill in the Blanks > Conjunctions
+Grammar and Usage > Fill in the Blanks > Prepositions
+Grammar and Usage > Fill in the Blanks > Vocabulary in Context
+Grammar and Usage > Parts of Speech > Word Class
+Grammar and Usage > Sentence Improvement > Grammar Correction
+Grammar and Usage > Spotting Errors > Articles
+Grammar and Usage > Spotting Errors > Subject-Verb Agreement
+Grammar and Usage > Spotting Errors > Tenses
+Grammar and Usage > Spotting Errors > Word Form and Confusables
+History > Ancient History > Indus Valley Civilization
+History > Ancient History > Literature, Science & Inscriptions
+History > Ancient History > Mahajanapadas & Magadha
+History > Ancient History > Post-Mauryan Period
+History > Ancient History > Religious & Philosophical Traditions
+History > Ancient History > South Indian Kingdoms
+History > Art & Culture > Literature & Languages
+History > Art & Culture > Sculpture & Visual Arts
+History > Medieval History > Bhakti & Sufi Traditions
+History > Medieval History > Delhi Sultanate
+History > Medieval History > Literature, Architecture & Arts
+History > Medieval History > Maratha & Sikh Traditions
+History > Medieval History > Mughal Empire
+History > Medieval History > Regional Kingdoms & States
+History > Medieval History > Science, Medicine & Knowledge
+History > Medieval History > Society, Economy & Technology
+History > Medieval History > Vijayanagara & Deccan
+History > Modern History > British Administration & Constitutional Development
+History > Modern History > Colonial Economy
+History > Modern History > European Expansion & Company Rule
+History > Modern History > Gandhian Movements
+History > Modern History > Independence & Partition
+History > Modern History > Indian National Movement
+History > Modern History > Peasant & Tribal Movements
+History > Modern History > Post-Independence India
+History > Modern History > Socio-Religious Reform
+History > World History > Cold War & Decolonization
+History > World History > Economic & Monetary History
+History > World History > Global Intellectual & Cultural History
+History > World History > Industrial Revolution
+History > World History > World Wars & Global Conflict
+Integral Calculus and Differential Equations > Area under Curves > Area between Curve and Axis
+Integral Calculus and Differential Equations > Area under Curves > Area between Curves
+Integral Calculus and Differential Equations > Definite Integrals > Evaluation
+Integral Calculus and Differential Equations > Definite Integrals > Properties of Definite Integrals
+Integral Calculus and Differential Equations > Differential Equations > First-order Solutions
+Integral Calculus and Differential Equations > Differential Equations > Formation
+Integral Calculus and Differential Equations > Differential Equations > Order and Degree
+Integral Calculus and Differential Equations > Indefinite Integration > Integration by Parts
+Integral Calculus and Differential Equations > Indefinite Integration > Standard Forms
+Integral Calculus and Differential Equations > Indefinite Integration > Substitution
+International Relations > International Law & Human Rights > International Human Rights
+International Relations > International Organisations > UN Procedures & Operations
+International Relations > International Organisations > UN System & Multilateral Institutions
+International Relations > International Political Concepts > Non-Aligned Movement
+International Relations > Regional Organisations > Global & Transregional Groupings
+Matrices and Determinants > Determinants > Evaluation and Properties
+Matrices and Determinants > Determinants > Linear Systems and Consistency
+Matrices and Determinants > Determinants > Minors and Cofactors
+Matrices and Determinants > Matrices > Adjoint and Inverse
+Matrices and Determinants > Matrices > Matrix Equations and Powers
+Matrices and Determinants > Matrices > Transpose, Symmetric and Skew-symmetric
+Matrices and Determinants > Matrices > Types and Operations
+Polity > Civic Institutions > Public & Political Institutions
+Polity > Constitutional & Statutory Bodies > Constitutional Bodies
+Polity > Constitutional Framework > Constitutional Structure
+Polity > Elections > Election Commission
+Polity > Elections > Electoral System
+Polity > Elections > Political Parties & Anti-Defection
+Polity > Federalism > Centre-State Relations
+Polity > Governance > Public Administration
+Polity > Legal & Constitutional System > Legal System & Law-Making
+Polity > Legislature > Financial Procedure
+Polity > Legislature > Parliament
+Polity > Legislature > Parliamentary Committees
+Polity > Legislature > Parliamentary Procedure
+Polity > Local Government > Panchayati Raj
+Polity > Political Theory > Political Concepts & Ideologies
+Polity > Rights & Liberties > Freedom
+Polity > Rights & Liberties > Fundamental Rights
+Polity > Union Executive > Attorney General & Constitutional Legal Officers
+Probability > Classical Probability > Addition and Multiplication Rules
+Probability > Classical Probability > Events and Sample Space
+Probability > Conditional Probability > Bayes' Theorem
+Probability > Conditional Probability > Conditional Probability and Independence
+Probability > Probability Distributions > Binomial Distribution
+Probability > Probability Distributions > Random Variable and Expectation
+Reading Comprehension > Cloze Test > Passage-based Blanks
+Reading Comprehension > Comprehension Passages > Factual Detail
+Reading Comprehension > Comprehension Passages > Inference
+Reading Comprehension > Comprehension Passages > Main Idea
+Reading Comprehension > Comprehension Passages > Vocabulary in Context
+Science & Technology > Biology/Life Sciences > Animal Histology & Cell Types
+Science & Technology > Biology/Life Sciences > Biological Classification & Diversity
+Science & Technology > Biology/Life Sciences > Biomolecules, Enzymes & Bioenergetics
+Science & Technology > Biology/Life Sciences > Cytology & Cell Architecture
+Science & Technology > Biology/Life Sciences > Evolutionary Biology & Population Genetics
+Science & Technology > Biology/Life Sciences > Genetics, Molecular Biology & Inheritance
+Science & Technology > Biology/Life Sciences > Human Anatomy & Systemic Physiology
+Science & Technology > Biology/Life Sciences > Human Pathology, Immunology & Deficiency Diseases
+Science & Technology > Biology/Life Sciences > Plant Anatomy, Transport & Physiology
+Science & Technology > Chemistry > Acids, Bases, pH & Commercial Inorganic Salts
+Science & Technology > Chemistry > Atomic Structure, Isotopes & Periodicity
+Science & Technology > Chemistry > Chemical Bonding & Molecular Structure
+Science & Technology > Chemistry > Chemical Composition & Classification
+Science & Technology > Chemistry > Chemical Reactions, Stoichiometry & Energetics
+Science & Technology > Chemistry > Industrial, Materials & Applied Chemistry
+Science & Technology > Chemistry > Metals, Non-Metals & Metallurgy
+Science & Technology > Chemistry > Organic Chemistry & Carbon Compounds
+Science & Technology > Chemistry > Separation Techniques & Purification
+Science & Technology > Chemistry > States of Matter & Phase Behaviour
+Science & Technology > Physics > Atomic, Nuclear & Particle Physics
+Science & Technology > Physics > Classical Mechanics, Motion & Gravitation
+Science & Technology > Physics > Electricity & Electric Circuits
+Science & Technology > Physics > Energy & Power Technologies
+Science & Technology > Physics > Fluid Mechanics & Properties of Fluids
+Science & Technology > Physics > Geometrical & Physical Optics
+Science & Technology > Physics > Magnetism & Electromagnetism
+Science & Technology > Physics > Thermodynamics, Heat & Kinetic Theory
+Science & Technology > Physics > Units, Dimensions & Measurement
+Science & Technology > Physics > Waves, Acoustics & Electromagnetic Spectrum
+Science & Technology > Space Technology & Astronomy > Theoretical Astronomy & Astrophysics
+Sentence Organisation > Ordering of Sentence Parts > Sentence Parts
+Sentence Organisation > Ordering of Sentences in a Passage > Sentence Sequence
+Statistics > Correlation > Correlation Coefficient
+Statistics > Data and Graphical Representation > Frequency Distribution
+Statistics > Data and Graphical Representation > Histogram and Cumulative Frequency
+Statistics > Measures of Central Tendency > Mean
+Statistics > Measures of Central Tendency > Median
+Statistics > Measures of Central Tendency > Mode
+Statistics > Measures of Dispersion > Range and Mean Deviation
+Statistics > Measures of Dispersion > Variance and Standard Deviation
+Trigonometry > Heights and Distances > Angles of Elevation and Depression
+Trigonometry > Inverse Trigonometric Functions > Identities and Simplification
+Trigonometry > Inverse Trigonometric Functions > Principal Values
+Trigonometry > Properties of Triangles > Ratios of Sides and Angles
+Trigonometry > Properties of Triangles > Sine and Cosine Rules
+Trigonometry > Trigonometric Equations > General Solutions
+Trigonometry > Trigonometric Equations > Number of Solutions in an Interval
+Trigonometry > Trigonometric Ratios and Identities > Compound and Multiple Angles
+Trigonometry > Trigonometric Ratios and Identities > Identities and Simplification
+Trigonometry > Trigonometric Ratios and Identities > Standard Angles and Allied Angles
+Vector Algebra > Vectors > Basics and Position Vectors
+Vector Algebra > Vectors > Scalar (Dot) Product
+Vector Algebra > Vectors > Scalar Triple Product
+Vector Algebra > Vectors > Vector (Cross) Product
+Vocabulary > Antonyms > Contextual Meaning
+Vocabulary > Antonyms > Word Meaning
+Vocabulary > Idioms and Phrases > Idiom Meaning
+Vocabulary > Idioms and Phrases > Phrasal Verbs
+Vocabulary > One-word Substitution > One-word Substitution
+Vocabulary > Synonyms > Contextual Meaning
+Vocabulary > Synonyms > Word Meaning
