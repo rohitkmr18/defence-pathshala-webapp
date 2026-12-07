@@ -13,19 +13,21 @@ export const revalidate = 300;
 const PINNED_EDITIONS = 3;
 
 function EditionCard({ post, label, primary }: { post: CurrentAffairsPost; label: string; primary: boolean }) {
-  const headlines = post.stories.slice(0, 3).map((s) => s.headline).filter(Boolean);
+  const headlines = post.stories.slice(0, primary ? 5 : 3).map((s) => s.headline).filter(Boolean);
 
   return (
-    <article className="flex flex-col gap-4 rounded-3xl border border-slate-200 bg-white p-5 shadow-sm sm:p-6">
+    <article className={`flex flex-col gap-4 rounded-3xl border border-slate-200 bg-white p-5 shadow-sm sm:p-6 ${primary ? "lg:col-span-2" : ""}`}>
       <div className="flex items-center justify-between gap-3">
         <span className={`rounded-full px-2.5 py-1 text-xs font-bold ${primary ? "bg-blue-600 text-white" : "bg-blue-50 text-blue-700"}`}>
           {label}
         </span>
-        <span className="inline-flex items-center gap-1 text-xs font-semibold text-slate-500">
+        <time dateTime={post.date} className="inline-flex items-center gap-1 text-xs font-semibold text-slate-500">
           <CalendarDays className="h-3.5 w-3.5" aria-hidden="true" />
           {post.formattedDate}
-        </span>
+        </time>
       </div>
+
+      {primary && <h3 className="text-xl font-black text-slate-950">Latest daily Current Affairs: {post.formattedDate}</h3>}
 
       {headlines.length > 0 ? (
         <ul className="space-y-2.5">
@@ -45,6 +47,7 @@ function EditionCard({ post, label, primary }: { post: CurrentAffairsPost; label
         <span className="inline-flex items-center gap-1"><ListChecks className="h-3.5 w-3.5" aria-hidden="true" />{post.quizCount} MCQs</span>
       </div>
 
+      <div className="mt-auto flex flex-wrap gap-2">
       <Link
         href={`/current-affairs/${post.date}`}
         className={`mt-auto inline-flex min-h-11 items-center justify-center gap-2 rounded-xl px-4 text-sm font-bold transition ${
@@ -53,8 +56,14 @@ function EditionCard({ post, label, primary }: { post: CurrentAffairsPost; label
             : "border border-slate-200 bg-white text-slate-900 hover:border-blue-300 hover:text-blue-700"
         }`}
       >
-        Read edition &amp; quiz <ArrowRight className="h-4 w-4" aria-hidden="true" />
+        {primary ? "Read the latest edition" : "Read edition & quiz"} <ArrowRight className="h-4 w-4" aria-hidden="true" />
       </Link>
+      {primary && post.quizCount > 0 && (
+        <Link href={`/current-affairs/${post.date}#quiz`} className="inline-flex min-h-11 items-center gap-2 rounded-xl border border-blue-200 px-4 text-sm font-bold text-blue-700 hover:bg-blue-50">
+          <ListChecks className="h-4 w-4" aria-hidden="true" /> Take the Current Affairs quiz
+        </Link>
+      )}
+      </div>
     </article>
   );
 }
@@ -73,8 +82,8 @@ export default async function CurrentAffairsPage() {
         <div className="mb-6">
           <ContentHero
             eyebrow="Current Affairs"
-            title="Daily Current Affairs"
-            lede="Exam-focused developments for CDS, CAPF, AFCAT and NDA, written as short key facts with daily MCQs."
+            title="Daily Current Affairs for Defence Exams"
+            lede="Revise news for CDS, CAPF, AFCAT and NDA with exam-focused explanations, links to relevant previous-year questions and a daily Current Affairs quiz."
           />
         </div>
 
@@ -88,7 +97,7 @@ export default async function CurrentAffairsPage() {
           <div className="space-y-6">
             <section aria-labelledby="ca-latest">
               <h2 id="ca-latest" className="sr-only">Latest editions</h2>
-              <div className="grid gap-4 md:grid-cols-2 lg:grid-cols-3">
+              <div className="grid gap-4 md:grid-cols-2 lg:grid-cols-4">
                 {pinned.map((post, i) => (
                   <EditionCard
                     key={post.id}
