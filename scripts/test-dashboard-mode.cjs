@@ -36,6 +36,7 @@ test("dashboard renders learner intelligence for authenticated users", async () 
   // The subject tab (GS / Maths / English) sits above the overview, as on Drill and Decode.
   const children = [].concat(tree.props.children.props.children);
   assert.equal(children[0].type, "subject-tabs");
+  assert.equal(children[0].props.dashboard, true);
   const boundary = children[1];
   const learner = boundary.props.fallback !== undefined ? boundary.props.children : boundary;
   assert.equal(learner.type, "learner-dashboard");
