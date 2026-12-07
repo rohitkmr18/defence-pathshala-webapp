@@ -69,6 +69,7 @@ export default function CapfExamGuide() {
         <div className="mt-5 flex flex-wrap gap-3">
           <Link href="/pyqs/capf" className="inline-flex items-center gap-2 rounded-xl bg-blue-600 px-5 py-3 text-sm font-bold text-white hover:bg-blue-700">Explore CAPF AC PYQs <ArrowRight className="h-4 w-4" /></Link>
           <Link href="/dashboard/practice?exam=CAPF-AC" className="rounded-xl border border-blue-200 px-5 py-3 text-sm font-bold text-blue-700 hover:bg-blue-50">Start practice</Link>
+          <Link href="/mock/capf-p1" className="inline-flex items-center gap-2 rounded-xl border border-blue-200 px-5 py-3 text-sm font-bold text-blue-700 hover:bg-blue-50">Take a free CAPF Paper I mock <ArrowRight className="h-4 w-4" aria-hidden="true" /></Link>
         </div>
       </div>
       <nav aria-label="CAPF guide sections" className="mb-10 rounded-2xl border border-slate-200 bg-slate-50 p-5">
