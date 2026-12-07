@@ -375,6 +375,10 @@ test("CDS I 2027 is the primary guide on mobile and the old eligibility is archi
   expect(html.indexOf("CDS I 2027: Dates and application")).toBeLessThan(html.indexOf("Archived eligibility: CDS II 2026"));
 
   await page.goto(url);
+  await expect(page).toHaveTitle(/CDS I 2027 Exam: Eligibility, Age Limit & Exam Date/);
+  await expect(page.getByRole("heading", { name: "CDS I 2027 Exam Guide", level: 1 })).toBeVisible();
+  const mockLink = page.getByRole("link", { name: "Take a free CDS GK or English mock" });
+  await expect(mockLink).toHaveAttribute("href", "/mock-tests/cds");
   await expect(page.getByRole("link", { name: "Apply on UPSC" })).toHaveAttribute("href", "https://upsconline.nic.in/");
   await page.getByRole("link", { name: "Check academy eligibility" }).click();
   await expect(page).toHaveURL(/#eligibility$/);
