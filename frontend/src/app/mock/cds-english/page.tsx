@@ -1,14 +1,15 @@
 import type { Metadata } from "next";
 import MockCatalogue from "@/components/mock/MockCatalogue";
 import PublicNavbar from "@/components/public/PublicNavbar";
-import PublicMockSummary from "@/components/mock/PublicMockSummary";
+import PublicMockSummary, { PublicMockSample } from "@/components/mock/PublicMockSummary";
+import { loadPublicMockCatalogue } from "@/lib/public-mock-inventory";
 import { SITE_URL } from "@/lib/seo-metadata";
 import { serializeJsonLd } from "@/lib/seo-schema";
 
 export const dynamic = "force-dynamic";
 
 const TITLE = "CDS English Full-Length Mock Test (Free, 2027 Pattern)";
-const DESCRIPTION = "120 questions, 2 hours, 100 marks. Sit a full CDS English mock in the 2026 UPSC pattern with original passages and instant analysis.";
+const DESCRIPTION = "120 questions, 2 hours, 100 marks. Take a free full-length CDS English mock with original passages, UPSC-style negative marking and topic-wise analysis.";
 
 export const metadata: Metadata = {
   title: TITLE,
@@ -29,12 +30,13 @@ const JSON_LD = {
   ],
 };
 
-export default function CdsEnglishMockCatalogue() {
+export default async function CdsEnglishMockCatalogue() {
+  const tests = await loadPublicMockCatalogue("cds-english");
   return (
     <>
       <script type="application/ld+json" dangerouslySetInnerHTML={{ __html: serializeJsonLd(JSON_LD) }} />
       <PublicNavbar />
-      <MockCatalogue paper="cds-english" />
+      <MockCatalogue paper="cds-english" initialTests={tests} sample={<PublicMockSample paper="cds-english" />} />
       <PublicMockSummary paper="cds-english" />
     </>
   );
