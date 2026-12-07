@@ -3,9 +3,9 @@ import DashboardShell from "@/components/layout/DashboardShell";
 import { pageMetadata } from "@/lib/seo-metadata";
 
 export const metadata: Metadata = pageMetadata({
-  title: "Daily Current Affairs for Defence Exams",
+  title: "Daily Current Affairs for Defence Exams: News & Quiz",
   description:
-    "Exam-focused daily current affairs for CDS, CAPF AC, NDA and AFCAT with structured key facts, static linkages and daily MCQs.",
+    "Read daily current affairs for CDS, CAPF, AFCAT and NDA. Revise the latest exam-relevant headlines, try the quiz with explanations and practise linked PYQs.",
   path: "/current-affairs",
 });
 
