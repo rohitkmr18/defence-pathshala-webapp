@@ -13,9 +13,11 @@ import NdaExamGuide from "@/components/public/NdaExamGuide";
 import { BookOpen, Calendar, ChevronRight, CheckCircle2, Award, ArrowRight } from "lucide-react";
 
 
-// CDS guide facts below are based on UPSC CDS-II 2026 Notice 11/2026-CDS-II.
-// Age/date-of-birth rules are cycle-specific. Revalidate against CDS-I 2027 once released.
-const CDS_NOTICE = "https://www.upsc.gov.in/uploads/2026/06/Notif-CDS-II-2026-Engl-200526-1.pdf";
+// CDS I 2027 dates and eligibility: UPSC Notice 04/2027, sections 1–3.
+const CDS_EXAM_PAGE = "https://cms.upsc.gov.in/active-examinations/combined-defence-services-examination-i-2027/";
+const CDS_NOTICE = "https://www.upsc.gov.in/uploads/2026/09/Notif-CDSE-I-27-Engl-02122027.pdf";
+const CDS_APPLY = "https://upsconline.nic.in/";
+const CDS_ARCHIVED_NOTICE = "https://www.upsc.gov.in/uploads/2026/06/Notif-CDS-II-2026-Engl-200526-1.pdf";
 const CDS_CALENDAR = "https://cms.upsc.gov.in/examination-calendar/";
 const CDS_FAQS = [
   { question: "Is Mathematics compulsory for CDS?", answer: "Elementary Mathematics is a written paper for IMA, INA and AFA, but not for the Officers' Training Academy (OTA) written examination." },
@@ -24,12 +26,36 @@ const CDS_FAQS = [
   { question: "What is the selection process after the CDS written exam?", answer: "Candidates who qualify the written examination are considered for the Services Selection Board (SSB) interview, followed by medical fitness assessment and merit-based admission subject to eligibility and vacancies." },
 ];
 const CDS_ACADEMIES = [
-  { name: "Indian Military Academy (IMA)", age: "19–24 years", dob: "1 Jul 2003 – 1 Jul 2008", eligibility: "Unmarried men", qualification: "Recognised university degree or equivalent" },
-  { name: "Indian Naval Academy (INA)", age: "19–24 years", dob: "1 Jul 2003 – 1 Jul 2008", eligibility: "Unmarried men", qualification: "Engineering degree, OR BSc with Physics as core/elective and Physics + Mathematics at 10+2" },
-  { name: "Air Force Academy (AFA)", age: "20–24 years (CPL relaxation may apply)", dob: "1 Jul 2003 – 1 Jul 2007; CPL: 1 Jul 2001 – 1 Jul 2007", eligibility: "Below age 25: unmarried; see notice for married candidates aged 25+", qualification: "Recognised degree with Physics + Mathematics at 10+2, OR Bachelor of Engineering" },
-  { name: "Officers' Training Academy (OTA), Men", age: "19–25 years", dob: "1 Jul 2002 – 1 Jul 2008", eligibility: "Unmarried men", qualification: "Recognised university degree or equivalent" },
-  { name: "Officers' Training Academy (OTA), Women", age: "19–25 years", dob: "1 Jul 2002 – 1 Jul 2008", eligibility: "Unmarried women and specified issueless widows/divorcees who have not remarried", qualification: "Recognised university degree or equivalent" },
+  { name: "Indian Military Academy (IMA)", age: "19–24 years", dob: "1 Jan 2004 – 1 Jan 2009", archivedDob: "1 Jul 2003 – 1 Jul 2008", eligibility: "Unmarried men", qualification: "Recognised university degree or equivalent" },
+  { name: "Indian Naval Academy (INA)", age: "19–24 years", dob: "1 Jan 2004 – 1 Jan 2009", archivedDob: "1 Jul 2003 – 1 Jul 2008", eligibility: "Unmarried men", qualification: "Engineering degree, OR BSc with Physics as core/elective and Physics + Mathematics at 10+2" },
+  { name: "Air Force Academy (AFA)", age: "20–24 years (CPL relaxation may apply)", dob: "1 Jan 2004 – 1 Jan 2008; valid DGCA CPL: 1 Jan 2002 – 1 Jan 2008", archivedDob: "1 Jul 2003 – 1 Jul 2007; CPL: 1 Jul 2001 – 1 Jul 2007", eligibility: "Below age 25: unmarried; see notice for married candidates aged 25+", qualification: "Recognised degree with Physics + Mathematics at 10+2, OR Bachelor of Engineering" },
+  { name: "Officers' Training Academy (OTA), Men", age: "19–25 years", dob: "1 Jan 2003 – 1 Jan 2009", archivedDob: "1 Jul 2002 – 1 Jul 2008", eligibility: "Unmarried men", qualification: "Recognised university degree or equivalent" },
+  { name: "Officers' Training Academy (OTA), Women", age: "19–25 years", dob: "1 Jan 2003 – 1 Jan 2009", archivedDob: "1 Jul 2002 – 1 Jul 2008", eligibility: "Unmarried women and specified issueless widows/divorcees who have not remarried", qualification: "Recognised university degree or equivalent" },
 ];
+
+function CdsEligibilityTable({ archived = false }: { archived?: boolean }) {
+  return (
+    <div className="mt-4 overflow-x-auto rounded-xl border border-slate-200" tabIndex={0}
+      role="region" aria-label={archived ? "Archived CDS II 2026 eligibility table" : "CDS I 2027 eligibility table"}>
+      <table className="min-w-[720px] w-full border-collapse text-left text-sm">
+        <caption className="sr-only">{archived ? "CDS II 2026" : "CDS I 2027"} academy eligibility and qualifications</caption>
+        <thead className="bg-slate-100 text-slate-900">
+          <tr>{["Academy", "Age / date of birth", "Who can apply", "Educational qualification"].map((label) => (
+            <th key={label} scope="col" className="border-b border-slate-200 p-4 font-bold">{label}</th>
+          ))}</tr>
+        </thead>
+        <tbody>{CDS_ACADEMIES.map((academy) => (
+          <tr key={academy.name} className="align-top even:bg-slate-50">
+            <th scope="row" className="border-b border-slate-100 p-4 font-semibold text-slate-900">{academy.name}</th>
+            <td className="border-b border-slate-100 p-4 text-slate-700">{academy.age}<span className="mt-1 block text-xs">{archived ? academy.archivedDob : academy.dob}</span></td>
+            <td className="border-b border-slate-100 p-4 text-slate-700">{academy.eligibility}</td>
+            <td className="border-b border-slate-100 p-4 text-slate-700">{academy.qualification}</td>
+          </tr>
+        ))}</tbody>
+      </table>
+    </div>
+  );
+}
 
 interface PageProps {
   params: Promise<{
@@ -47,7 +73,7 @@ export async function generateMetadata({ params }: PageProps): Promise<Metadata>
 
   const canonicalUrl = `https://www.defencepathshala.in/exams/${coverage.slug}`;
   const title = coverage.slug === "nda" ? "NDA Exam Guide: Eligibility, Age Limit, Pattern & Syllabus" : coverage.slug === "cds" ? "CDS Exam Guide: Eligibility, Age, Syllabus & Pattern" : coverage.slug === "capf" ? "CAPF AC Exam Guide: Eligibility, Syllabus, Pattern & PET" : `${coverage.fullTitle} | Exam Overview & Preparation Resources`;
-  const description = coverage.slug === "nda" ? "UPSC NDA exam guide: NDA 1 2027 dates, age limit, Class 12 eligibility, Mathematics and GAT pattern, negative marking, syllabus and SSB selection, with official UPSC links." : coverage.slug === "cds" ? "Explore UPSC CDS eligibility by academy, age limits, educational qualifications, written exam pattern, syllabus, SSB selection and official sources. Includes CDS PYQs and video." : coverage.slug === "capf" ? "Complete UPSC CAPF AC exam guide: 2026 age and degree eligibility, Paper I and II pattern, syllabus, PET, physical standards, interview and official links." : `${coverage.description} Understand the available year and subject coverage, explore the separate PYQ archive, or start focused practice on Defence Pathshala.`;
+  const description = coverage.slug === "nda" ? "UPSC NDA exam guide: NDA 1 2027 dates, age limit, Class 12 eligibility, Mathematics and GAT pattern, negative marking, syllabus and SSB selection, with official UPSC links." : coverage.slug === "cds" ? "Check UPSC CDS I 2027 application and exam dates, academy-wise age limits and qualifications, plus the CDS syllabus, exam pattern and SSB selection process." : coverage.slug === "capf" ? "Complete UPSC CAPF AC exam guide: 2026 age and degree eligibility, Paper I and II pattern, syllabus, PET, physical standards, interview and official links." : `${coverage.description} Understand the available year and subject coverage, explore the separate PYQ archive, or start focused practice on Defence Pathshala.`;
 
   return {
     title,
@@ -111,7 +137,7 @@ export default async function ExamPublicPage({ params }: PageProps) {
               description: "UPSC CDS eligibility, exam pattern, syllabus, selection process and official sources",
               isPartOf: { "@id": "https://www.defencepathshala.in/#website" },
               about: { "@type": "Thing", name: "Combined Defence Services Examination" },
-              citation: [CDS_NOTICE, CDS_CALENDAR],
+              citation: [CDS_EXAM_PAGE, CDS_NOTICE, CDS_CALENDAR],
             },
             {
               "@type": "BreadcrumbList",
@@ -128,7 +154,21 @@ export default async function ExamPublicPage({ params }: PageProps) {
       )}
 
       {coverage.slug === "cds" && (
-        <section aria-labelledby="cds-guide-heading" className="mb-5">
+        <section aria-labelledby="cds-guide-heading" className="mb-5 space-y-4">
+          <h1 id="cds-guide-heading" className="text-xl font-extrabold tracking-tight text-slate-900 sm:text-2xl">CDS Exam Guide</h1>
+          <section aria-labelledby="cds-current-cycle" className="rounded-2xl border border-blue-200 bg-blue-50 p-4 sm:p-5">
+            <h2 id="cds-current-cycle" className="text-lg font-bold text-slate-900">CDS I 2027: Dates and application</h2>
+            <dl className="mt-3 grid gap-3 text-sm sm:grid-cols-3">
+              <div><dt className="text-slate-600">Apply by</dt><dd className="font-semibold text-slate-900"><time dateTime="2026-12-22T18:00:00+05:30">22 December 2026, 6:00 pm IST</time></dd></div>
+              <div><dt className="text-slate-600">Written examination</dt><dd className="font-semibold text-slate-900"><time dateTime="2027-04-11">11 April 2027</time></dd></div>
+              <div><dt className="text-slate-600">Tentative vacancies</dt><dd className="font-semibold text-slate-900">451</dd></div>
+            </dl>
+            <div className="mt-4 flex flex-wrap gap-x-5 gap-y-2 text-sm font-semibold text-blue-700">
+              <a href="#eligibility" className="underline underline-offset-4">Check academy eligibility</a>
+              <a href={CDS_EXAM_PAGE} target="_blank" rel="noopener noreferrer" className="underline underline-offset-4">Official UPSC notice</a>
+              <a href={CDS_APPLY} target="_blank" rel="noopener noreferrer" className="underline underline-offset-4">Apply on UPSC</a>
+            </div>
+          </section>
           <a
             href="https://www.youtube.com/watch?v=DiBQTWLReGg"
             target="_blank"
@@ -151,12 +191,9 @@ export default async function ExamPublicPage({ params }: PageProps) {
               </span>
             </span>
           </a>
-          <div className="mt-4 flex flex-wrap items-center justify-between gap-3">
-            <h1 id="cds-guide-heading" className="text-xl font-extrabold tracking-tight text-slate-900 sm:text-2xl">CDS Exam Guide</h1>
-            <a href="https://www.youtube.com/watch?v=DiBQTWLReGg" target="_blank" rel="noopener noreferrer" className="inline-flex items-center gap-1 text-sm font-semibold text-blue-700 hover:underline">
-              Watch on YouTube <ArrowRight className="h-4 w-4" />
-            </a>
-          </div>
+          <a href="https://www.youtube.com/watch?v=DiBQTWLReGg" target="_blank" rel="noopener noreferrer" className="mt-3 inline-flex items-center gap-1 text-sm font-semibold text-blue-700 hover:underline">
+            Watch on YouTube <ArrowRight className="h-4 w-4" />
+          </a>
         </section>
       )}
 
@@ -256,22 +293,20 @@ export default async function ExamPublicPage({ params }: PageProps) {
             <p className="mt-3 max-w-4xl leading-7 text-slate-700">
               The Union Public Service Commission (UPSC) conducts the Combined Defence Services (CDS) examination for entry to the Indian Military Academy (IMA), Indian Naval Academy (INA), Air Force Academy (AFA) and Officers' Training Academy (OTA). The selection process combines an objective written examination with an SSB interview and medical assessment.
             </p>
-            <p className="mt-3 max-w-4xl rounded-xl border border-amber-200 bg-amber-50 p-4 text-sm leading-6 text-amber-950">
-              <strong>Cycle-specific information:</strong> The eligibility table below quotes the CDS-II 2026 notification (for courses starting in 2027). These date-of-birth windows must <strong>not</strong> be reused for CDS-I 2027. UPSC's published calendar schedules CDS-I 2027 notification for <strong>2 December 2026</strong> and examination for <strong>11 April 2027</strong>; dates can change.
-            </p>
           </section>
           <section id="eligibility" aria-labelledby="cds-eligibility-title" className="scroll-mt-24">
-            <h2 id="cds-eligibility-title" className="text-2xl font-bold text-slate-900">CDS eligibility: academy-wise comparison</h2>
-            <p className="mt-2 text-sm leading-6 text-slate-600">Age, date-of-birth and marital-status details below apply <strong>only to UPSC CDS-II 2026</strong>. Both endpoints of the stated date-of-birth ranges are inclusive. Check the notification for nationality, special categories and full eligibility requirements.</p>
-            <div className="mt-5 overflow-x-auto rounded-xl border border-slate-200">
-              <table className="min-w-[820px] w-full border-collapse text-left text-sm">
-                <caption className="sr-only">CDS-II 2026 academy eligibility and qualifications</caption>
-                <thead className="bg-slate-100 text-slate-900"><tr>{["Academy","Age / date of birth","Who can apply","Educational qualification"].map(x=><th key={x} scope="col" className="border-b border-slate-200 p-4 font-bold">{x}</th>)}</tr></thead>
-                <tbody>{CDS_ACADEMIES.map((a)=><tr key={a.name} className="align-top even:bg-slate-50"><th scope="row" className="border-b border-slate-100 p-4 font-semibold text-slate-900">{a.name}</th><td className="border-b border-slate-100 p-4 text-slate-700">{a.age}<span className="mt-1 block text-xs">{a.dob}</span></td><td className="border-b border-slate-100 p-4 text-slate-700">{a.eligibility}</td><td className="border-b border-slate-100 p-4 text-slate-700">{a.qualification}</td></tr>)}</tbody>
-              </table>
-            </div>
-            <p className="mt-3 text-sm leading-6 text-slate-600">Final-year/semester candidates can apply subject to UPSC proof-of-passing deadlines. Air Force CPL relaxation and marital-status exceptions require checking the notification in full. Medical fitness is assessed under the relevant armed-forces standards.</p>
-            <a href={CDS_NOTICE} target="_blank" rel="noopener noreferrer" className="mt-3 inline-block text-sm font-semibold text-blue-700 underline">Verify all conditions in the CDS-II 2026 official notification</a>
+            <h2 id="cds-eligibility-title" className="text-2xl font-bold text-slate-900">CDS I 2027 eligibility by academy</h2>
+            <p className="mt-2 text-sm leading-6 text-slate-600">Both endpoints of each birth-date range are inclusive. For AFA, the lower birth-date limit is relaxed only for holders of a valid, current Commercial Pilot Licence issued by DGCA (India).</p>
+            <CdsEligibilityTable />
+            <p className="mt-3 text-sm leading-6 text-slate-600"><strong>Final-year applicants:</strong> Check the notice for the certificate required at SSB and submit proof of passing by 13 November 2027 for AFA, 1 January 2028 for IMA and INA, or 1 April 2028 for OTA.</p>
+            <p className="mt-3 text-sm leading-6 text-slate-600">Check the official notice for nationality, full marital-status and medical conditions, and document rules. Review your application before submitting: UPSC does not allow edits to a submitted application.</p>
+            <a href={CDS_NOTICE} target="_blank" rel="noopener noreferrer" className="mt-3 inline-block text-sm font-semibold text-blue-700 underline">Read UPSC Notice 04/2027 (PDF)</a>
+            <details className="mt-5 rounded-xl border border-slate-200 bg-slate-50 p-4">
+              <summary className="cursor-pointer font-semibold text-slate-900">Archived eligibility: CDS II 2026</summary>
+              <p className="mt-2 text-sm leading-6 text-slate-600">For reference only. Do not use these birth-date windows for CDS I 2027.</p>
+              <CdsEligibilityTable archived />
+              <a href={CDS_ARCHIVED_NOTICE} target="_blank" rel="noopener noreferrer" className="mt-3 inline-block text-sm font-semibold text-blue-700 underline">Archived CDS II 2026 notification (PDF)</a>
+            </details>
           </section>
           <section id="pattern" aria-labelledby="cds-pattern-title" className="scroll-mt-24">
             <h2 id="cds-pattern-title" className="text-2xl font-bold text-slate-900">CDS written exam pattern</h2>
@@ -303,8 +338,8 @@ export default async function ExamPublicPage({ params }: PageProps) {
           </section>
           <section id="official-sources" aria-labelledby="cds-sources-title" className="scroll-mt-24 rounded-xl border border-slate-200 bg-slate-50 p-5">
             <h2 id="cds-sources-title" className="text-xl font-bold text-slate-900">Official UPSC sources</h2>
-            <ul className="mt-3 list-disc space-y-2 pl-5 text-sm text-blue-700"><li><a className="underline" href={CDS_NOTICE} target="_blank" rel="noopener noreferrer">CDS-II 2026 notification — eligibility, pattern, syllabus and medical standards</a></li><li><a className="underline" href={CDS_CALENDAR} target="_blank" rel="noopener noreferrer">UPSC examination calendar — forthcoming CDS dates</a></li><li><a className="underline" href="https://www.upsc.gov.in/examinations/previous-question-papers" target="_blank" rel="noopener noreferrer">Official UPSC previous question papers</a></li></ul>
-            <p className="mt-3 text-xs leading-5 text-slate-600">Guide reviewed against UPSC sources on 23 November 2026. For an application, the current cycle's UPSC notification overrides this educational summary.</p>
+            <ul className="mt-3 list-disc space-y-2 pl-5 text-sm text-blue-700"><li><a className="underline" href={CDS_EXAM_PAGE} target="_blank" rel="noopener noreferrer">UPSC CDS I 2027 examination page</a></li><li><a className="underline" href={CDS_NOTICE} target="_blank" rel="noopener noreferrer">CDS I 2027 notification (PDF): eligibility, pattern, syllabus and medical standards</a></li><li><a className="underline" href={CDS_CALENDAR} target="_blank" rel="noopener noreferrer">UPSC examination calendar — forthcoming CDS dates</a></li><li><a className="underline" href="https://www.upsc.gov.in/examinations/previous-question-papers" target="_blank" rel="noopener noreferrer">Official UPSC previous question papers</a></li></ul>
+            <p className="mt-3 text-xs leading-5 text-slate-600">Guide reviewed against UPSC sources on 7 December 2026. For an application, the current cycle's UPSC notification overrides this educational summary.</p>
           </section>
         </div>
       )}
