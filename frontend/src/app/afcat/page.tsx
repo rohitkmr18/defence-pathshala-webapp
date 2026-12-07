@@ -75,7 +75,7 @@ export default async function AfcatPage() {
             Free AFCAT Mock Test 2027. <span className="text-blue-300">Practice online. Improve with analysis.</span>
           </h1>
           <p className="mt-5 max-w-2xl text-base leading-7 text-slate-200 sm:text-lg">
-            Don&apos;t just attempt AFCAT mocks. Know what to improve. Practice with published full-length tests, return to saved attempts, and learn from detailed score and topic analysis.
+            {publishedMocks?.length ? `Choose from ${publishedMocks.length} free full-length AFCAT ${publishedMocks.length === 1 ? "mock" : "mocks"}.` : "Explore timed AFCAT practice."} See your score, section accuracy and which topics to revise after you submit.
           </p>
           <div className="mt-8 flex flex-col gap-3 sm:flex-row sm:items-center">
             <AfcatCtaLink href="#available-mocks" placement="hero_catalogue"
