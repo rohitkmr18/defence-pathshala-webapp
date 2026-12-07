@@ -17,7 +17,9 @@ function UpscLabel() {
 }
 
 /** Exam tabs. `base` is where CDS/CAPF and NDA open: the dashboard from the sidebar, the current page on Drill/Decode. */
-export function ModeLinks({ isAfcat, tone, base = "/dashboard" }: { isAfcat: boolean; tone: TabTone; base?: string }) {
+export function ModeLinks({ isAfcat, tone, base = "/dashboard", showAfcat = true }: {
+  isAfcat: boolean; tone: TabTone; base?: string; showAfcat?: boolean;
+}) {
   const { active: ACTIVE, idle: IDLE } = TAB_TONES[tone];
   const remembered = useRememberedPaper();
   const tabMode = useActiveTabMode();
@@ -38,10 +40,10 @@ export function ModeLinks({ isAfcat, tone, base = "/dashboard" }: { isAfcat: boo
           NDA
         </Link>
       )}
-      <Link href="/afcat/dashboard" onClick={() => rememberExamMode("afcat")} aria-current={isAfcat ? "page" : undefined}
+      {showAfcat && <Link href="/afcat/dashboard" onClick={() => rememberExamMode("afcat")} aria-current={isAfcat ? "page" : undefined}
         className={`${PAPER_TAB_CLASS} ${isAfcat ? ACTIVE : IDLE}`}>
         AFCAT
-      </Link>
+      </Link>}
     </>
   );
 }
