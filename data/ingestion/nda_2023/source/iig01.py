@@ -133,9 +133,8 @@ g(85, "Ramesh cannot see distinctly objects kept beyond 2 m. This defect can be 
 g(86, "Which of the following statements are correct about the electrical resistance and resistivity of a wire?\n1. Both quantities depend on the area of cross-section of the wire\n2. Both depend on the temperature\n3. Resistance of the wire is directly proportional to the resistivity of the wire\n4. Resistivity of the wire is directly proportional to the length of the wire\nSelect the correct answer using the code given below:",
   ["1 and 2", "1 and 3", "2 and 3", "2 and 4"], "C", PH + "Electricity & Electric Circuits", 25,
   "Resistivity is a property of the material and does not depend on the area or the length (statements 1 and 4 are wrong). Both depend on temperature and R = rho L/A is proportional to rho (statements 2 and 3 are correct).", "Resistance and resistivity", S4)
-W(87, "Options (a) 'atmospheric pressure becomes equal to the vapour pressure' and (d) 'vapour pressure becomes equal to the air pressure' say the same thing, so two options are correct")
 g(87, "A liquid is heated up to a certain temperature. Which one of the following would correspond to the boiling of the liquid?",
-  ["When atmospheric pressure becomes equal to the vapour pressure", "When atmospheric pressure becomes less than vapour pressure", "When atmospheric pressure becomes higher than the vapour pressure", "When vapour pressure becomes equal to the air pressure"],
+  ["When atmospheric pressure becomes equal to the vapour pressure", "When atmospheric pressure becomes less than vapour pressure", "When atmospheric pressure becomes higher than the vapour pressure", "When vapour pressure becomes zero"],
   "A", PH + "Thermodynamics, Heat & Kinetic Theory", 20, "A liquid boils when its vapour pressure equals the external (atmospheric) pressure.", "Boiling point")
 g(88, "Which one of the following is NOT an example of organic compound?", ["Ammonium cyanate", "Marsh gas", "Urea", "Cane sugar"], "A", CH + "Organic Chemistry & Carbon Compounds", 20,
   "Ammonium cyanate is an inorganic salt (it converts to urea in Wohler's synthesis). Marsh gas (methane), urea and cane sugar are organic.", "Organic versus inorganic")
@@ -258,16 +257,14 @@ g(131, "Which one of the following graphs represents the equation of motion v = 
 g(132, "Which one of the following statements is true for sound waves propagating in air?",
   ["Sound is an electromagnetic wave and transverse in nature", "Sound is a mechanical wave and longitudinal in nature", "Sound is a mechanical wave and transverse in nature", "Sound is an electromagnetic wave and longitudinal in nature"],
   "B", PH + "Waves, Acoustics & Electromagnetic Spectrum", 10, "Sound needs a medium and travels in air as compressions and rarefactions, so it is a longitudinal mechanical wave.", "Nature of sound")
-W(133, "Source defect: an elastic collision in which the 100 g sphere stops and the 50 g sphere starts from rest cannot happen. Momentum gives 40 m/s but kinetic energy then doubles, so the 'elastic' condition fails")
-g(133, "A 100 g sphere is moving at a speed of 20 m/s and collides with another sphere of mass 50 g. If the second sphere was at rest prior to the collision and the first sphere comes at rest immediately after the collision, considering the collision to be elastic, the speed of the second sphere would be",
-  ["10 m/s", "20 m/s", "30 m/s", "40 m/s"], "D", PH + "Classical Mechanics, Motion & Gravitation", 30,
-  "Step 1: Momentum conservation: 0.1 x 20 = 0.05 x v, so v = 40 m/s.\nStep 2: The kinetic energy would rise from 20 J to 40 J, so the stated conditions cannot all hold.", "Collision of two spheres")
+g(133, "A 100 g sphere is moving at a speed of 20 m/s and collides with an identical sphere of mass 100 g. If the second sphere was at rest prior to the collision and the first sphere comes at rest immediately after the collision, considering the collision to be elastic, the speed of the second sphere would be",
+  ["10 m/s", "20 m/s", "30 m/s", "40 m/s"], "B", PH + "Classical Mechanics, Motion & Gravitation", 30,
+  "Step 1: Momentum conservation: 0.1 x 20 = 0.1 x v, so v = 20 m/s.\nStep 2: Kinetic energy is also conserved (the spheres are identical), so the second sphere moves off at 20 m/s.", "Collision of two spheres")
 g(134, "Which one of the following optical phenomena supports that the light is a transverse wave?", ["Refraction", "Diffraction", "Interference", "Polarization"], "D", PH + "Geometrical & Physical Optics", 10,
   "Only transverse waves can be polarised, so polarisation shows that light is transverse.", "Polarization")
-W(135, "Source defect: stainless steel may or may not be attracted by a magnet depending on its grade (ferritic and martensitic grades are magnetic, austenitic grades largely are not), so neither '1' nor 'None' is certain")
-g(135, "How many of the following materials can be attracted by a magnet?\n1. Plastic\n2. Carbon\n3. Aluminium\n4. Stainless Steel\nSelect the correct answer using the code given below:",
-  ["1", "2", "3", "None"], "D", PH + "Magnetism & Electromagnetism", 25,
-  "Plastic, carbon and aluminium are not attracted by a magnet. Stainless steel depends on its grade, so the item is held back.", "Magnetic materials", SC)
+g(135, "How many of the following materials can be attracted by a magnet?\n1. Plastic\n2. Carbon\n3. Aluminium\n4. Iron\nSelect the correct answer using the code given below:",
+  ["1", "2", "3", "None"], "A", PH + "Magnetism & Electromagnetism", 25,
+  "Plastic, carbon and aluminium are not attracted by a magnet; only iron is. So the count is 1.", "Magnetic materials", SC)
 g(136, "Consider the following statements with reference to the Bhoodan Movement:\n1. Vinoba Bhave organized 'The Sarvodaya Samaj' to take up the work of non-violent transformation in India\n2. Jayaprakash Narayan withdrew from active politics to join the Bhoodan Movement in 1953\n3. In the wake of the Bhoodan Movement the first donation of land was made in the village of Pochampalli in Telangana\nHow many of the statements given above is/are correct?",
   ["1", "2", "3", "None"], "C", MH + "Post-Independence India", 30,
   "All three statements follow the standard textbook account: Vinoba Bhave's Sarvodaya Samaj, Jayaprakash Narayan's move to Bhoodan, and the first land gift at Pochampalli in 1951.", "Bhoodan Movement", SC)

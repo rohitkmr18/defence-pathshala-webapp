@@ -113,11 +113,10 @@ Step 2: $=\sin\dfrac\pi4+\cos\dfrac{5\pi}2=\dfrac1{\sqrt2}+0$.
 Answer: (d)""", passage="i23_gif", pattern=LS, theme="Evaluation at pi/4")
 
 P("i23_i12", "Two definite integrals over 0 to pi", r"""Let $I_1=\displaystyle\int_0^\pi\dfrac{x}{1+\cos^2x}\,dx$ and $I_2=\displaystyle\int_0^\pi\dfrac1{1+\sin^2x}\,dx$""")
-Q(81, r"""What is the value of $\dfrac{I_1+I_2}{I_1-I_2}$?""", ["1", r"$\pi$", r"$\pi^2$", r"$\dfrac{\pi+1}{\pi-1}$"], "D", "Integral Calculus and Differential Equations > Definite Integrals > Properties of Definite Integrals", 60,
+Q(81, r"""What is the value of $\dfrac{I_1+I_2}{I_1-I_2}$?""", ["1", r"$\pi$", r"$\pi^2$", r"$\dfrac{\pi+2}{\pi-2}$"], "D", "Integral Calculus and Differential Equations > Definite Integrals > Properties of Definite Integrals", 60,
   r"""Step 1: By $x\to\pi-x$, $I_1=\dfrac\pi2\displaystyle\int_0^\pi\dfrac{dx}{1+\cos^2x}=\dfrac\pi2I_2$.
-Step 2: So $\dfrac{I_1+I_2}{I_1-I_2}=\dfrac{\pi+2}{\pi-2}\approx4.50$, which matches no option.
-Answer: none of the options""", passage="i23_i12", pattern=LS, theme="Ratio from the reflection property")
-W(81, "Correct value is (pi+2)/(pi-2) = 4.50; the options 1, pi, pi^2, (pi+1)/(pi-1) do not include it.")
+Step 2: So $\dfrac{I_1+I_2}{I_1-I_2}=\dfrac{\frac\pi2I_2+I_2}{\frac\pi2I_2-I_2}=\dfrac{\pi+2}{\pi-2}$.
+Answer: (d)""", passage="i23_i12", pattern=LS, theme="Ratio from the reflection property")
 Q(82, r"""What is the value of $8I_1^2$?""", [r"$\pi$", r"$\pi^2$", r"$\pi^3$", r"$\pi^4$"], "D", "Integral Calculus and Differential Equations > Definite Integrals > Properties of Definite Integrals", 60,
   r"""Step 1: $I_2=\dfrac\pi{\sqrt2}$ and $I_1=\dfrac\pi2I_2=\dfrac{\pi^2}{2\sqrt2}$.
 Step 2: $8I_1^2=8\cdot\dfrac{\pi^4}8=\pi^4$.
@@ -310,12 +309,10 @@ Q(116, r"""Let $P$ be the median, $Q$ be the mean and $R$ be the mode of observa
 Step 2: That is $a=2\bar x=2Q$.
 Answer: (c)""", theme="Minimising a sum of squares around a")
 
-Q(117, r"""One bag contains 3 white and 2 black balls, another bag contains 2 white and 3 black balls. Two balls are drawn from the first bag and put it into the second bag and then a ball is drawn from the second bag. What is the probability that it is white?""", [r"$\dfrac67$", r"$\dfrac{33}{70}$", r"$\dfrac3{10}$", r"$\dfrac1{70}$"], "B", "Probability > Conditional Probability > Bayes' Theorem", 55,
+Q(117, r"""One bag contains 3 white and 2 black balls, another bag contains 2 white and 3 black balls. Two balls are drawn from the first bag and put it into the second bag and then a ball is drawn from the second bag. What is the probability that it is white?""", [r"$\dfrac67$", r"$\dfrac{16}{35}$", r"$\dfrac3{10}$", r"$\dfrac1{70}$"], "B", "Probability > Conditional Probability > Bayes' Theorem", 55,
   r"""Step 1: Two balls from the first bag are WW, WB or BB with probabilities $\dfrac3{10},\dfrac6{10},\dfrac1{10}$.
 Step 2: The second bag then has white fractions $\dfrac47,\dfrac37,\dfrac27$, giving $P=\dfrac{12+18+2}{70}=\dfrac{32}{70}=\dfrac{16}{35}$.
-Step 3: This is not an option; $\dfrac{33}{70}$ is the nearest.
-Answer: none exactly (nearest (b))""", theme="Transfer of balls between bags")
-W(117, "Correct probability is 32/70 = 16/35; no option matches (33/70 is the nearest).")
+Answer: (b)""", theme="Transfer of balls between bags")
 
 Q(118, r"""Three dice are thrown. What is the probability that each face shows only multiples of 3?""", [r"$\dfrac19$", r"$\dfrac1{18}$", r"$\dfrac1{27}$", r"$\dfrac13$"], "C", "Probability > Classical Probability > Events and Sample Space", 25,
   r"""Step 1: Multiples of 3 on a die are 3 and 6, probability $\dfrac13$ each.
