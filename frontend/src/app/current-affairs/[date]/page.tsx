@@ -63,11 +63,16 @@ export default async function CurrentAffairsDayPage({ params }: { params: Promis
           <p className="font-mono text-[11px] font-semibold uppercase tracking-[0.22em] text-brass-soft">{`// Daily edition · ${post.formattedDate}`}</p>
           <h1 className="mt-2 text-3xl font-black tracking-tight">{`Daily Current Affairs — ${post.formattedDate}`}</h1>
           {post.summary && <p className="mt-3 max-w-2xl text-sm leading-6 text-slate-300">{post.summary}</p>}
-          <div className="mt-5 flex gap-3 text-xs font-semibold text-slate-300">
+          <div className="mt-5 flex flex-wrap gap-3 text-xs font-semibold text-slate-300">
             <span>{post.storyCount} exam-worthy stories</span>
             <span>•</span>
             <span>{questions.length} daily MCQs</span>
           </div>
+          {questions.length > 0 && (
+            <a href="#quiz" className="mt-4 inline-flex min-h-11 items-center gap-2 rounded-xl border border-white/25 px-4 text-sm font-bold text-white hover:bg-white/10">
+              Jump to the Current Affairs quiz <ArrowRight className="h-4 w-4" aria-hidden="true" />
+            </a>
+          )}
         </header>
 
         <div className="mt-8 space-y-5">
