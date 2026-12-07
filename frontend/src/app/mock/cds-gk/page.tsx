@@ -1,7 +1,8 @@
 import type { Metadata } from "next";
 import MockCatalogue from "@/components/mock/MockCatalogue";
 import PublicNavbar from "@/components/public/PublicNavbar";
-import PublicMockSummary from "@/components/mock/PublicMockSummary";
+import PublicMockSummary, { PublicMockSample } from "@/components/mock/PublicMockSummary";
+import { loadPublicMockCatalogue } from "@/lib/public-mock-inventory";
 import { SITE_URL } from "@/lib/seo-metadata";
 import { serializeJsonLd } from "@/lib/seo-schema";
 
@@ -35,12 +36,13 @@ const JSON_LD = {
   ],
 };
 
-export default function CdsGkMockCatalogue() {
+export default async function CdsGkMockCatalogue() {
+  const tests = await loadPublicMockCatalogue("cds-gk");
   return (
     <>
       <script type="application/ld+json" dangerouslySetInnerHTML={{ __html: serializeJsonLd(JSON_LD) }} />
       <PublicNavbar />
-      <MockCatalogue />
+      <MockCatalogue paper="cds-gk" initialTests={tests} sample={<PublicMockSample paper="cds-gk" />} />
       <PublicMockSummary paper="cds-gk" />
     </>
   );

@@ -53,3 +53,23 @@ export async function loadAfcatPublicMocks(): Promise<PublicAfcatMock[] | null> 
     return null;
   }
 }
+
+// Public catalogue metadata only; never select mock items, answers, or unpublished rows.
+export type PublicMockCatalogueTest = PublicMock & {
+  correct_points: number;
+  wrong_points: number;
+  points_divisor: number;
+  blueprint: Record<string, number>;
+};
+
+export async function loadPublicMockCatalogue(paper: MockPaperId): Promise<PublicMockCatalogueTest[] | null> {
+  try {
+    const { data, error } = await mockAdmin().from("mock_tests")
+      .select("id,code,title,expected_questions,duration_seconds,max_marks,correct_points,wrong_points,points_divisor,blueprint")
+      .eq("status", "PUBLISHED").eq("paper_id", paper).order("code");
+    if (error) throw error;
+    return data ?? [];
+  } catch {
+    return null;
+  }
+}

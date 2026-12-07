@@ -1,7 +1,8 @@
 import type { Metadata } from "next";
 import MockCatalogue from "@/components/mock/MockCatalogue";
 import PublicNavbar from "@/components/public/PublicNavbar";
-import PublicMockSummary from "@/components/mock/PublicMockSummary";
+import PublicMockSummary, { PublicMockSample } from "@/components/mock/PublicMockSummary";
+import { loadPublicMockCatalogue } from "@/lib/public-mock-inventory";
 import { SITE_URL } from "@/lib/seo-metadata";
 import { serializeJsonLd } from "@/lib/seo-schema";
 
@@ -29,12 +30,13 @@ const JSON_LD = {
   ],
 };
 
-export default function CapfPaperOneMockCatalogue() {
+export default async function CapfPaperOneMockCatalogue() {
+  const tests = await loadPublicMockCatalogue("capf-p1");
   return (
     <>
       <script type="application/ld+json" dangerouslySetInnerHTML={{ __html: serializeJsonLd(JSON_LD) }} />
       <PublicNavbar />
-      <MockCatalogue paper="capf-p1" />
+      <MockCatalogue paper="capf-p1" initialTests={tests} sample={<PublicMockSample paper="capf-p1" />} />
       <PublicMockSummary paper="capf-p1" />
     </>
   );
