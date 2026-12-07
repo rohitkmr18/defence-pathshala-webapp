@@ -1,6 +1,7 @@
 "use client";
 
-import { useEffect, useMemo, useRef, useState } from "react";
+import { useEffect, useMemo, useRef, useState, type ReactNode } from "react";
+import type { PublicMockCatalogueTest } from "@/lib/public-mock-inventory";
 import Link from "next/link";
 import { useRouter } from "next/navigation";
 import {
@@ -11,11 +12,7 @@ import SignInRequiredDialog from "@/components/auth/SignInRequiredDialog";
 import { useMockAttempts, type MockAttempt } from "@/lib/mock/attempts";
 import { DEFAULT_MOCK_PAPER, MOCK_PAPER_COPY, MOCK_PAPER_IDS, mockCatalogueHref, mockSessionHref, type MockPaperId } from "@/lib/mock/papers";
 
-type Test = {
-  id: string; code: string; title: string; duration_seconds: number; expected_questions: number;
-  correct_points: number; wrong_points: number; points_divisor: number; max_marks: number | string;
-  blueprint: Record<string, number>;
-};
+type Test = PublicMockCatalogueTest;
 
 async function api(url: string, init?: RequestInit) {
   const response = await fetch(url, { ...init, cache: "no-store", signal: AbortSignal.timeout(20000) });
@@ -29,15 +26,15 @@ export function markingLabel(t: Pick<Test, "correct_points" | "wrong_points" | "
   return `+${f(t.correct_points)} / -${f(t.wrong_points)}`;
 }
 
-export default function MockCatalogue({ embedded = false, paper = DEFAULT_MOCK_PAPER, switchable = false, papers = MOCK_PAPER_IDS }: { embedded?: boolean; paper?: MockPaperId; switchable?: boolean; papers?: readonly MockPaperId[] } = {}) {
+export default function MockCatalogue({ embedded = false, paper = DEFAULT_MOCK_PAPER, switchable = false, papers = MOCK_PAPER_IDS, initialTests = null, sample }: { initialTests?: Test[] | null; sample?: ReactNode; embedded?: boolean; paper?: MockPaperId; switchable?: boolean; papers?: readonly MockPaperId[] } = {}) {
   const router = useRouter();
   // Each practice tab shows one paper; `switchable` adds a paper switcher where one surface lists both.
   const [active, setActive] = useState<MockPaperId>(paper);
   const copy = MOCK_PAPER_COPY[active];
-  const [tests, setTests] = useState<Test[]>([]);
+  const [tests, setTests] = useState<Test[]>(initialTests ?? []);
   const [now, setNow] = useState(() => Date.now());
   useEffect(() => { const t = window.setInterval(() => setNow(Date.now()), 30000); return () => window.clearInterval(t); }, []);
-  const [loading, setLoading] = useState(true);
+  const [loading, setLoading] = useState(initialTests === null);
   const [starting, setStarting] = useState<string | null>(null);
   const [error, setError] = useState("");
   const [briefing, setBriefing] = useState<Test | null>(null);
@@ -46,9 +43,19 @@ export default function MockCatalogue({ embedded = false, paper = DEFAULT_MOCK_P
   const { attempts } = useMockAttempts(true);
 
   useEffect(() => {
-    api(`/api/mock/tests?paper=${active}`).then((x) => { setTests(x.tests); trackMockFunnel("mock_catalogue_view", { count: x.tests.length, paper_id: active }, `catalogue:${active}`); })
-      .catch((e) => setError(e.message)).finally(() => setLoading(false));
-  }, [active]);
+    let cancelled = false;
+    api(`/api/mock/tests?paper=${active}`)
+      .then((x) => {
+        if (cancelled) return;
+        setTests(x.tests);
+        trackMockFunnel("mock_catalogue_view", { count: x.tests.length, paper_id: active }, `catalogue:${active}`);
+      })
+      .catch((e) => {
+        if (!cancelled && !(active === paper && initialTests?.length)) setError(e.message);
+      })
+      .finally(() => { if (!cancelled) setLoading(false); });
+    return () => { cancelled = true; };
+  }, [active, initialTests, paper]);
   useEffect(() => { if (briefing) dialog.current?.showModal(); }, [briefing]);
   function choosePaper(id: MockPaperId) {
     if (id === active) return;
@@ -227,6 +234,8 @@ export default function MockCatalogue({ embedded = false, paper = DEFAULT_MOCK_P
             <Link href="/dashboard/practice" className="rounded-xl border border-blue-200 bg-white px-4 py-3 text-blue-700 hover:bg-blue-50">Practice by subject</Link>
           </nav>
         )}
+
+        {sample}
 
         {/* How it works + what you get */}
         {!loading && tests.length > 0 && (
