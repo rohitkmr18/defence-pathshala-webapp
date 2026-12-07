@@ -14,7 +14,6 @@ const PINNED_EDITIONS = 3;
 
 function EditionCard({ post, label, primary }: { post: CurrentAffairsPost; label: string; primary: boolean }) {
   const headlines = post.stories.slice(0, 3).map((s) => s.headline).filter(Boolean);
-  const more = Math.max(0, post.storyCount - headlines.length);
 
   return (
     <article className="flex flex-col gap-4 rounded-3xl border border-slate-200 bg-white p-5 shadow-sm sm:p-6">
@@ -42,7 +41,7 @@ function EditionCard({ post, label, primary }: { post: CurrentAffairsPost; label
       )}
 
       <div className="flex flex-wrap gap-x-4 gap-y-1 text-xs font-semibold text-slate-500">
-        <span>{post.storyCount} stories{more > 0 ? ` · ${more} more inside` : ""}</span>
+        <span>{post.storyCount} stories</span>
         <span className="inline-flex items-center gap-1"><ListChecks className="h-3.5 w-3.5" aria-hidden="true" />{post.quizCount} MCQs</span>
       </div>
 
