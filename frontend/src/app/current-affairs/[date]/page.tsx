@@ -7,6 +7,7 @@ import { getAdjacentDays, getCurrentAffairsByDate } from "@/lib/current-affairs"
 import EditorialMarkdown from "@/components/current-affairs/EditorialMarkdown";
 import { storyDisplayMarkdown } from "@/lib/current-affairs/story-display";
 import CurrentAffairsQuiz from "@/components/current-affairs/CurrentAffairsQuiz";
+import DpScoreBadge from "@/components/current-affairs/DpScoreBadge";
 import CurrentAffairsEditionTracker from "@/components/current-affairs/CurrentAffairsEditionTracker";
 import { pageMetadata } from "@/lib/seo-metadata";
 
@@ -77,9 +78,7 @@ export default async function CurrentAffairsDayPage({ params }: { params: Promis
                   {story.subject ? (
                     <span className="rounded-full bg-blue-50 px-2.5 py-1 text-xs font-bold text-blue-700">{story.subject}</span>
                   ) : <span />}
-                  <span className="rounded-full bg-slate-100 px-2.5 py-1 text-[11px] font-bold text-slate-600">
-                    DP Score {story.dpScore ?? "—"}/100
-                  </span>
+                  <DpScoreBadge score={story.dpScore ?? null} />
                 </div>
                 <h2 className="mt-4 text-xl font-black leading-snug text-slate-950">{story.storyNumber}. {story.headline}</h2>
                 {!story.editorialMarkdown && story.summary && <p className="mt-2 text-sm leading-6 text-slate-600">{story.summary}</p>}
