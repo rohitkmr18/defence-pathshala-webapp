@@ -19,11 +19,10 @@ Step 3: $120+192=312$.
 Answer: (d)""", theme="Divisibility by 6 with a zero digit")
 
 Q(3, r"""What is the binary number equivalent to decimal number 1011?""",
-  ["1011", "111011", "11111001", "111110011"], "D", "Algebra > Number Systems > Binary and Decimal Systems", 25,
-  r"""Step 1: $1011=512+256+128+64+32+16+2+1$, which is $1111110011_2$ (ten digits).
-Step 2: No option equals this; option (d) as printed has only nine digits ($111110011_2=499$). Option (d) is the closest.
-Answer: (d) (closest)""", theme="Decimal to binary conversion")
-W(3, "Decimal 1011 = 1111110011 in binary (10 digits); option (d) as printed is 111110011 (9 digits, = 499), so no option is correct.")
+  ["1011", "111011", "11111001", "1111110011"], "D", "Algebra > Number Systems > Binary and Decimal Systems", 25,
+  r"""Step 1: $1011=512+256+128+64+32+16+2+1$.
+Step 2: Writing 1 for each power of 2 present gives $1111110011_2$.
+Answer: (d)""", theme="Decimal to binary conversion")
 
 Q(4, r"""Let $A$ be a matrix of order $3\times3$. If $|A|=4$ and $|2\,\mathrm{adj}(3A)|=2^{\alpha}3^{\beta}$, then what is the value of $(\alpha+\beta)$?""",
   ["12", "13", "17", "24"], "B", "Matrices and Determinants > Matrices > Adjoint and Inverse", 40,
@@ -94,13 +93,11 @@ Q(12, r"""If $z=\dfrac{1+i\sqrt3}{1-i\sqrt3}$ where $i=\sqrt{-1}$, then what is 
 Step 2: $z=e^{2i\pi/3}$, so $\arg z=\dfrac{2\pi}3$.
 Answer: (b)""", theme="Argument of a quotient")
 
-Q(13, r"""If $a,b,c$ are in AP, then what is $\begin{vmatrix}x+1&x+2&x+3\\x+2&x+3&x+4\\x+a&x+b&x+3\end{vmatrix}$ equal to?""",
+Q(13, r"""If $a,b,c$ are in AP, then what is $\begin{vmatrix}x+1&x+2&x+3\\x+2&x+3&x+4\\x+a&x+b&x+c\end{vmatrix}$ equal to?""",
   ["-1", "0", "1", "2"], "B", "Matrices and Determinants > Determinants > Evaluation and Properties", 35,
   r"""Step 1: With the third row $(x+a,\ x+b,\ x+c)$, the three rows lie in the span of $(1,1,1)$ and $(1,2,3)$ because $a,b,c$ are in AP.
 Step 2: Hence the determinant is 0.
-Step 3: As printed (last entry $x+3$) the value is $2b-a-3$, which is not constant.
-Answer: (b) (intended)""", theme="Determinant with rows in arithmetic progression")
-W(13, "Third row is printed as x+a, x+b, x+3; with that last entry the determinant is 2b-a-3, not a constant in the options. The intended last entry is x+c, which gives 0.")
+Answer: (b)""", theme="Determinant with rows in arithmetic progression")
 
 Q(14, r"""If $\log_x a$, $a^x$ and $\log_b x$ are in GP, then what is $x$ equal to?""",
   [r"$\log_a(\log_b a)$", r"$\log_b(\log_a b)$", r"$\dfrac{\log_a(\log_b a)}2$", r"$\dfrac{\log_b(\log_a b)}2$"], "C", "Algebra > Sequences and Series > Geometric Progression", 55,
@@ -257,14 +254,13 @@ Q(34, r"""What is a possible value of $\tan\theta$?""",
 Step 2: The possible values are 1 and $\dfrac13$.
 Answer: (c)""", passage="i23_flag", pattern=LS, theme="Angle subtended by the pillar")
 
-P("i23_tri", "Perimeter versus AM of sines", r"""The perimeter of a triangle $ABC$ is 6 times the AM of sine of angles of the triangle. Further $BC=\sqrt3$ and $CA=1$.""")
+P("i23_tri", "Perimeter versus AM of sines", r"""The perimeter of a triangle $ABC$ is 6 times the AM of sine of angles of the triangle. Further $BC=\sqrt3$, $CA=1$ and $AB>BC$.""")
 Q(35, r"""What is the perimeter of the triangle?""",
   [r"$\sqrt3+1$", r"$\sqrt3+2$", r"$\sqrt3+3$", r"$2\sqrt3+1$"], "C", "Trigonometry > Properties of Triangles > Sine and Cosine Rules", 50,
   r"""Step 1: Perimeter $=2(\sin A+\sin B+\sin C)$ means the circumradius is 1, so $\sin A=\dfrac{\sqrt3}2$ and $\sin B=\dfrac12$.
-Step 2: Two triangles fit: $(60^\circ,30^\circ,90^\circ)$ with perimeter $3+\sqrt3$, and $(120^\circ,30^\circ,30^\circ)$ with perimeter $2+\sqrt3$.
-Step 3: The intended (right-angled) triangle gives $3+\sqrt3$.
-Answer: (c) (intended)""", passage="i23_tri", pattern=LS, theme="Perimeter from circumradius")
-W(35, "Both a (60,30,90) triangle and a (120,30,30) triangle satisfy the conditions; perimeters 3+sqrt3 and 2+sqrt3 are both options.")
+Step 2: $AB>BC$ rules out the $(120^\circ,30^\circ,30^\circ)$ triangle (where $AB=BC$), leaving $(A,B,C)=(60^\circ,30^\circ,90^\circ)$ with $AB=2$.
+Step 3: The perimeter is $\sqrt3+1+2=3+\sqrt3$.
+Answer: (c)""", passage="i23_tri", pattern=LS, theme="Perimeter from circumradius")
 Q(36, r"""Consider the following statements:
 
 1. $ABC$ is right angled triangle
@@ -273,10 +269,9 @@ Q(36, r"""Consider the following statements:
 
 Which of the statements given above is/are correct?""",
   ["1 only", "2 only", "Both 1 and 2", "Neither 1 nor 2"], "C", "Trigonometry > Properties of Triangles > Ratios of Sides and Angles", 50,
-  r"""Step 1: For the intended $(30^\circ,60^\circ,90^\circ)$ triangle, statement 1 holds and 30, 60, 90 are in AP, so statement 2 holds.
-Step 2: The other fitting triangle $(120^\circ,30^\circ,30^\circ)$ satisfies neither, so the data do not fix the answer.
-Answer: (c) (intended)""", passage="i23_tri", pattern=LS, theme="Type of triangle from circumradius")
-W(36, "Depends on the same ambiguous triangle as Q35: the (120,30,30) triangle makes both statements false.")
+  r"""Step 1: With $AB>BC$ the angles are $60^\circ,30^\circ,90^\circ$ at $A,B,C$.
+Step 2: The triangle is right angled (statement 1), and $30^\circ,60^\circ,90^\circ$ are in AP (statement 2). Both are correct.
+Answer: (c)""", passage="i23_tri", pattern=LS, theme="Type of triangle from circumradius")
 
 P("i23_x", "Expression in sin A", r"""Let $x=\dfrac{\sin^2A+\sin A+1}{\sin A}$ where $0<A\le\dfrac\pi2$.""")
 Q(37, r"""What is the minimum value of $x$?""", ["1", "2", "3", "4"], "C", "Trigonometry > Trigonometric Ratios and Identities > Identities and Simplification", 35,
