@@ -21,7 +21,7 @@ import {
 } from "lucide-react";
 import { initialsOf, useProfileName } from "@/lib/use-profile-name";
 import { activeNavKey } from "./DashboardSidebar";
-import { useActivePaper, withPaper } from "@/lib/learner-mode";
+import { useActivePaper, useRememberedExamMode, withPaper } from "@/lib/learner-mode";
 import type { User as SupabaseUser } from "@supabase/supabase-js";
 import EditTargetModal from "@/components/dashboard/EditTargetModal";
 import DPLogo from "@/components/common/DPLogo";
@@ -129,6 +129,7 @@ function MobileTabBar() {
   const pathname = usePathname();
   const searchParams = useSearchParams();
   const paper = useActivePaper();
+  const afcatMode = useRememberedExamMode() === "afcat" || pathname === "/afcat/dashboard";
   const current = activeNavKey(pathname, new URLSearchParams(searchParams.toString()));
   return (
     <nav aria-label="Quick navigation" className="fixed inset-x-0 bottom-0 z-30 border-t border-white/10 bg-ink/95 pb-[env(safe-area-inset-bottom)] backdrop-blur-nav lg:hidden">
@@ -137,7 +138,7 @@ function MobileTabBar() {
           const Icon = tab.icon;
           const active = current === tab.key;
           return (
-            <Link key={tab.key} href={tab.keepPaper ? withPaper(tab.href, paper) : tab.href} aria-current={active ? "page" : undefined}
+            <Link key={tab.key} href={tab.key === "command" && afcatMode ? "/afcat/dashboard" : tab.keepPaper ? withPaper(tab.href, paper) : tab.href} aria-current={active ? "page" : undefined}
               className={`relative flex min-h-[4.25rem] flex-col items-center justify-center gap-1 text-[11px] font-semibold transition-colors ${active ? "text-white" : "text-slate-400 hover:text-white"}`}>
               {active && <span aria-hidden className="absolute top-0 h-[3px] w-8 rounded-b bg-brass" />}
               <Icon className={`h-5 w-5 ${active ? "text-brass-soft" : ""}`} aria-hidden />

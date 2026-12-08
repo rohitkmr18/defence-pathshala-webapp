@@ -12,7 +12,7 @@ import type { User as SupabaseUser } from "@supabase/supabase-js";
 import { createClient } from "@/lib/supabase/client";
 import EditTargetModal from "@/components/dashboard/EditTargetModal";
 import ExamModeSwitcher from "./ExamModeSwitcher";
-import { rememberExamMode, useActivePaper, withPaper } from "@/lib/learner-mode";
+import { rememberExamMode, useActivePaper, useRememberedExamMode, withPaper } from "@/lib/learner-mode";
 import { initialsOf, useProfileName } from "@/lib/use-profile-name";
 import DPLogo from "@/components/common/DPLogo";
 
@@ -34,6 +34,7 @@ const READ: NavItem[] = [
 /** Which nav item a path belongs to. DP mocks opened from Drill still count as Mocks. */
 export function activeNavKey(pathname: string, params: URLSearchParams): NavKey | null {
   const under = (p: string) => pathname === p || pathname.startsWith(`${p}/`);
+  if (pathname === "/afcat/dashboard") return "command";
   if (under("/mock-tests") || under("/mock") || under("/afcat")
     || (pathname === "/dashboard/practice" && params.get("mode") === "full_paper" && params.get("fp") === "dp")) return "mocks";
   if (under("/dashboard/question-bank")) return "decode";
@@ -61,6 +62,7 @@ export default function DashboardSidebar({ collapsed = false, mobile = false, cl
   const loginHref = authUrl("/auth/login", `${pathname}${searchParams.size ? `?${searchParams}` : ""}`);
   const router = useRouter();
   const activePaper = useActivePaper();
+  const afcatMode = useRememberedExamMode() === "afcat" || pathname === "/afcat/dashboard";
   const name = useProfileName(user);
   const [editOpen, setEditOpen] = useState(false);
   const wide = !collapsed || mobile;
@@ -83,7 +85,7 @@ export default function DashboardSidebar({ collapsed = false, mobile = false, cl
           const Icon = item.icon;
           const active = current === item.key;
           return (
-            <Link key={item.key} href={item.keepPaper ? withPaper(item.href, activePaper) : item.href}
+            <Link key={item.key} href={item.key === "command" && afcatMode ? "/afcat/dashboard" : item.keepPaper ? withPaper(item.href, activePaper) : item.href}
               onClick={() => closeMobile?.()} title={wide ? undefined : item.name} aria-current={active ? "page" : undefined}
               className={`group relative flex items-center gap-3 rounded-xl px-3 py-2.5 text-sm transition-colors focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-brass ${
                 active ? "bg-white/[0.08] font-bold text-white" : "font-medium text-slate-300 hover:bg-white/[0.05] hover:text-white"}`}>

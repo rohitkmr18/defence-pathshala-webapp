@@ -1,4 +1,5 @@
 import Link from "next/link";
+import DecodePyqTabs from "@/components/layout/DecodePyqTabs";
 import {
   ArrowRight, CheckCircle2, ClipboardCheck, Flame, Lock, Radar, Target, Vault,
 } from "lucide-react";
@@ -23,6 +24,9 @@ export default async function LoggedOutDashboard() {
 
   return (
     <main className="min-h-screen bg-field">
+      <div className="mx-auto max-w-7xl px-4 pt-6 sm:px-6 lg:px-10">
+        <DecodePyqTabs dashboard showSubjects={false} />
+      </div>
       <section className="relative isolate overflow-hidden bg-ink text-white">
         <div aria-hidden className="dp-blueprint dp-fade-mask absolute inset-0 -z-10" />
         <div aria-hidden className="absolute -right-32 -top-32 -z-10 h-96 w-96 rounded-full bg-blue-600/25 blur-[110px]" />

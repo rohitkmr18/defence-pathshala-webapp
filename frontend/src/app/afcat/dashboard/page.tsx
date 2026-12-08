@@ -1,4 +1,4 @@
-import Link from "next/link";
+import DecodePyqTabs from "@/components/layout/DecodePyqTabs";
 import type { Metadata } from "next";
 import AfcatDashboardClient from "./AfcatDashboardClient";
 
@@ -10,17 +10,11 @@ export const metadata: Metadata = {
 
 export default function AfcatDashboardPage() {
   return (
-    <main className="min-h-screen bg-slate-50 text-slate-900">
-      <div className="mx-auto max-w-5xl px-4 py-8 sm:px-6">
-        <div className="mb-6 flex flex-wrap items-end justify-between gap-3">
-          <div>
-            <p className="text-xs font-bold uppercase tracking-[0.16em] text-blue-700">AFCAT</p>
-            <h1 className="text-3xl font-black tracking-tight">Your AFCAT dashboard</h1>
-          </div>
-          <Link href="/afcat" className="text-sm font-bold text-blue-700 hover:underline">All AFCAT mocks →</Link>
-        </div>
+    <div className="min-h-screen bg-field text-slate-900">
+      <div className="mx-auto max-w-7xl px-4 py-6 sm:px-6 sm:py-8 lg:px-10">
+        <DecodePyqTabs dashboard isAfcat />
         <AfcatDashboardClient />
       </div>
-    </main>
+    </div>
   );
 }

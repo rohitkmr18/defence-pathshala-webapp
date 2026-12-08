@@ -59,7 +59,34 @@ export default function AfcatDashboardClient() {
   // The catalogue is a separate action, not proof that a learner has never attempted a mock.
   const publishedMock = mocks?.[0] ?? null;
 
+  const best = attempts.find(a => a.score != null && a.score === data?.bestScore);
+  const answered = mostRecent ? mostRecent.correct + mostRecent.incorrect : 0;
+  const stats = [
+    ["Finalized mocks", state === "ready" ? String(attempts.length) : "—"],
+    ["Best score", best ? `${best.score}/${best.maxMarks}` : "—"],
+    ["Latest score", mostRecent ? `${mostRecent.score}/${mostRecent.maxMarks}` : "—"],
+    ["Latest accuracy", mostRecent && answered ? `${Math.round(100 * mostRecent.correct / answered)}%` : "—"],
+  ];
+
   return <div className="min-w-0 space-y-6">
+    <section aria-labelledby="afcat-dashboard-title" className="relative isolate overflow-hidden rounded-3xl bg-ink p-5 text-white shadow-xl shadow-slate-900/10 sm:p-8">
+      <div aria-hidden className="dp-blueprint dp-fade-mask absolute inset-0 -z-10" />
+      <div className="flex flex-wrap items-center justify-between gap-3">
+        <p className="font-mono text-[11px] font-bold uppercase tracking-[0.2em] text-brass-soft">{"// Command Centre"}</p>
+        <span className="rounded-full border border-brass/30 bg-brass/10 px-3 py-1 text-xs font-semibold text-brass-soft">Viewing AFCAT</span>
+      </div>
+      <h1 id="afcat-dashboard-title" className="mt-4 text-3xl font-black tracking-tight sm:text-4xl">Your AFCAT dashboard</h1>
+      <p className="mt-2 text-sm leading-6 text-slate-300">Track your mock scores, review weak areas, and pick up where you left off.</p>
+      <dl className="mt-5 grid grid-cols-2 gap-2.5 sm:grid-cols-4" aria-label="AFCAT progress summary">
+        {stats.map(([label, value]) => (
+          <div key={label} className="rounded-2xl border border-white/10 bg-white/5 px-3 py-3 sm:px-4">
+            <dt className="text-xs font-semibold text-slate-300">{label}</dt>
+            <dd className="mt-1 text-xl font-black tabular-nums text-white sm:text-2xl">{value}</dd>
+          </div>
+        ))}
+      </dl>
+    </section>
+
     {state === "loading" && <section role="status" className="rounded-2xl border border-slate-200 bg-white p-6 text-sm text-slate-600">
       Loading your saved AFCAT attempts and performance…
     </section>}
