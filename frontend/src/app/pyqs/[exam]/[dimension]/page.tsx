@@ -12,6 +12,8 @@ import {
   topicToSlug,
 } from "@/lib/seo-data";
 import Breadcrumbs from "@/components/public/Breadcrumbs";
+import PyqPracticeStarter from "@/components/public/PyqPracticeStarter";
+import { PYQ_HISTORY_ORIGIN, PYQ_HISTORY_PATH } from "@/lib/pyq-practice-pilot";
 import {
   Calendar,
   ChevronRight,
@@ -386,7 +388,7 @@ async function SubjectPageView({
       />
 
       {/* Hero section */}
-      <div className="relative isolate mb-8 overflow-hidden rounded-3xl bg-ink p-6 text-white shadow-xl shadow-slate-900/10 sm:p-10">
+      <div className="relative isolate mb-8 flex flex-col items-start overflow-hidden rounded-3xl bg-ink p-6 text-white shadow-xl shadow-slate-900/10 sm:p-10">
         <div aria-hidden className="dp-blueprint dp-fade-mask absolute inset-0 -z-10" />
         <div className="inline-flex items-center gap-2 rounded-full bg-white/10 px-3 py-1 text-xs font-semibold text-brass-soft ring-1 ring-inset ring-white/15 mb-3">
           <Award className="h-3.5 w-3.5" />
@@ -405,7 +407,7 @@ async function SubjectPageView({
         </p>
 
         {/* Coverage Summary Metrics */}
-        <div className="mt-6 grid grid-cols-2 sm:grid-cols-4 gap-4">
+        <div className={`mt-6 grid w-full grid-cols-2 gap-4 sm:grid-cols-4 ${isHistoryPilot ? "order-last" : ""}`}>
           <div className="rounded-xl border border-white/10 bg-white/5 p-4">
             <span className="text-xs font-medium uppercase tracking-wider text-slate-400">
               Total Questions
@@ -450,7 +452,7 @@ async function SubjectPageView({
         {/* Action Button */}
         <div className="mt-8 flex flex-wrap gap-4">
           <Link
-            href={`/dashboard/practice?exam=${encodeURIComponent(archive.exam)}&subject=${encodeURIComponent(archive.subject)}${paperParam}`}
+            href={isHistoryPilot ? "#pyq-starter-title" : `/dashboard/practice?exam=${encodeURIComponent(archive.exam)}&subject=${encodeURIComponent(archive.subject)}${paperParam}`}
             className="inline-flex items-center gap-2 rounded-xl bg-blue-600 px-6 py-3 text-sm font-semibold text-white shadow-md shadow-blue-600/20 hover:bg-blue-500 transition active:scale-95"
           >
             {isHistoryPilot ? "Start Free History Practice" : isCdsScience || isCdsPolity ? `Start Free ${archive.subject} Practice` : isCapfPilot ? `Start Free ${capfSubjectLabel} Practice` : `Practice ${archive.subject} Drills Free`}
@@ -464,6 +466,11 @@ async function SubjectPageView({
           </Link>
         </div>
       </div>
+
+      {isHistoryPilot && (
+        <PyqPracticeStarter exam={archive.exam} subject={archive.subject} paper="gs"
+          origin={PYQ_HISTORY_ORIGIN} returnTo={PYQ_HISTORY_PATH} questions={archive.questions} />
+      )}
 
       {/* Year-Wise Subject Matrix Section (Reverse Internal Link Path) */}
       <section className="mb-10">

@@ -9,9 +9,11 @@ import type { PracticeQuestion } from "@/lib/practice-types";
 export default function PracticePersistenceStatus({
   questions = [],
   variant = "default",
+  quietGuest = false,
 }: {
   questions?: PracticeQuestion[];
   variant?: "default" | "exam";
+  quietGuest?: boolean;
 }) {
   const [status, setStatus] = useState<string>();
   const [retrying, setRetrying] = useState(false);
@@ -107,6 +109,7 @@ export default function PracticePersistenceStatus({
   return (
     <div role={status === "error" ? "alert" : "status"} className="mb-4 rounded-xl border border-slate-200 bg-white p-3 text-sm text-slate-700">
       {status === "error" ? "Cloud save failed. Your pending progress is retained on this device. Sign in again if your login expired, then retry."
+        : status === "local" && quietGuest ? "Guest practice · progress stays on this device."
         : status === "local" ? (
           <span>
             Practicing as a guest.{" "}

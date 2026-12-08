@@ -85,6 +85,15 @@ export default function FilteredAttemptDebrief({
         isFiltered={true}
       />
 
+      {guestSaveHref && (
+        <section aria-label="Save this practice set" className="flex flex-wrap items-center justify-between gap-3 rounded-2xl border border-blue-200 bg-blue-50 p-4 sm:px-6">
+          <p className="max-w-md text-sm text-slate-700">Your results are on this device. Sign in if you want this set in your dashboard.</p>
+          <Link href={guestSaveHref} className="inline-flex min-h-11 items-center justify-center gap-2 rounded-xl bg-blue-700 px-4 text-sm font-bold text-white transition hover:bg-blue-800 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-blue-700">
+            <LogIn aria-hidden className="h-4 w-4" /> Save my progress
+          </Link>
+        </section>
+      )}
+
       {/* 2. Next Best Move */}
       <NextBestMoveCard move={metrics.nextBestMove} />
 
@@ -205,15 +214,7 @@ export default function FilteredAttemptDebrief({
             <House className="h-4 w-4" />
             Go to Home
           </Link>
-          {guestSaveHref && (
-            <Link
-              href={guestSaveHref}
-              className="inline-flex flex-1 items-center justify-center gap-2 rounded-2xl bg-blue-600 px-5 py-3 text-center text-sm font-bold text-white shadow-sm transition hover:bg-blue-500"
-            >
-              <LogIn className="h-4 w-4" />
-              Log in to save & personalise dashboard
-            </Link>
-          )}
+
         </div>
       </section>
     </div>

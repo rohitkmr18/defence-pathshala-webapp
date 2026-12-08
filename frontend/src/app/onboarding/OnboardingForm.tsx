@@ -2,6 +2,8 @@
 
 import { useRef, useState, type FormEvent } from "react";
 import Link from "next/link";
+import { trackLearningEvent } from "@/lib/learning-events";
+import { PYQ_HISTORY_ORIGIN } from "@/lib/pyq-practice-pilot";
 import { ArrowRight, Check, CheckCircle2, Compass, GraduationCap, Shield, Sparkles, Target } from "lucide-react";
 import type { Profile } from "@/lib/profile/types";
 import { authUrl, safeAuthNext } from "@/lib/auth-redirect";
@@ -45,7 +47,12 @@ export default function OnboardingForm({ profile, next }: { profile: Profile; ne
         target_exams: selectedExams,
       });
       // Request fresh server state instead of following a prefetched redirect.
-      window.location.replace(safeAuthNext(next));
+      const destination = safeAuthNext(next);
+      const target = new URL(destination, "https://dp.invalid");
+      if (target.pathname === "/dashboard/practice/session" && target.searchParams.get("origin") === PYQ_HISTORY_ORIGIN) {
+        trackLearningEvent("practice_onboarding_complete", { origin: PYQ_HISTORY_ORIGIN });
+      }
+      window.location.replace(destination);
     } catch (cause) {
       setError(cause instanceof Error ? cause.message : "Your setup was not saved. Please retry.");
       busy.current = false;
@@ -71,7 +78,7 @@ export default function OnboardingForm({ profile, next }: { profile: Profile; ne
               One goal.<br /><span className="text-blue-400">A smarter route.</span>
             </h2>
             <p className="max-w-sm text-base leading-7 text-slate-300">
-              Tell us where you're headed. We'll tailor your question practice, exam intelligence and progress tracking around your goals.
+              Tell us where you&apos;re headed. We&apos;ll tailor your question practice, exam intelligence and progress tracking around your goals.
             </p>
             <div className="space-y-4 border-t border-white/10 pt-6 text-sm text-slate-200">
               <p className="flex items-center gap-3"><CheckCircle2 className="h-5 w-5 shrink-0 text-blue-400" /> Targeted PYQ practice</p>

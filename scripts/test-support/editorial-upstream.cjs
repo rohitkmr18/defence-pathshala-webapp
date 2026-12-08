@@ -8,6 +8,12 @@ const question = { id: '11111111-1111-4111-a111-111111111111', question_id: 'CDS
   q_num: 11, paper: 'General Knowledge', subject: 'Economy', topic: 'Synthetic', opt_a: 'One', opt_b: 'Two', opt_c: 'Three', opt_d: 'Four',
   final_opt: 'B', official_opt: 'B', llm_opt: 'B', explanation: 'Synthetic answer explanation: two is B.',
   content_version: 1, content_status: 'VERIFIED', content_eligible: true };
+const historyPilot = Array.from({ length: 100 }, (_, i) => ({
+  ...question, id: `55555555-5555-4555-a555-${String(i + 1).padStart(12, '0')}`,
+  question_id: `CDS_II_2026_GK_${String(i + 21).padStart(3, '0')}`, q_num: i + 21,
+  question: `Synthetic History question ${i + 1}: which option is two?`,
+  subject: 'History', topic: 'Modern History',
+}));
 const sessions = new Map(); const attempts = new Map();
 let complete = true; let eligible = true;
 const post = { id: '33333333-3333-4333-a333-333333333333', date: p.date, title: p.title, summary: p.summary,
@@ -43,7 +49,9 @@ http.createServer(async (req, res) => {
   if (table === 'current_affairs_posts') rows = [post];
   if (table === 'profiles') rows = [{ id: userId, full_name: 'Synthetic Learner', target_year: 2030, onboarding_completed: complete }];
   if (table === 'user_exam_preferences') rows = [{ user_id: userId, exam: 'CDS' }];
-  if (table === 'v_dp_question_intelligence_v2') rows = eligible ? [question] : [];
+  // Keep the History inventory stable: landing/Decode can prime the shared Next.js
+  // cache before the pilot test starts. The eligibility switch is for the editorial PYQ only.
+  if (table === 'v_dp_question_intelligence_v2') rows = eligible ? [question, ...historyPilot] : historyPilot.slice();
   const store = table === 'practice_sessions' ? sessions : table === 'user_attempts' ? attempts : null;
   if (store) {
     if (req.method === 'POST') {
@@ -55,9 +63,11 @@ http.createServer(async (req, res) => {
     if (['select', 'order', 'limit', 'on_conflict'].includes(key)) continue;
     if (condition.startsWith('eq.')) rows = rows.filter(row => String(row[key]) === condition.slice(3));
     if (condition.startsWith('in.')) rows = rows.filter(row => condition.slice(4, -1).split(',').map(v => v.replace(/^"|"$/g, '')).includes(String(row[key])));
+    if (condition.startsWith('ilike.')) rows = rows.filter(row => String(row[key]).toLowerCase() === condition.slice(6).toLowerCase());
     if (condition.startsWith('lt.')) rows = rows.filter(row => String(row[key]) < condition.slice(3));
     if (condition.startsWith('gt.')) rows = rows.filter(row => String(row[key]) > condition.slice(3));
   }
+  if (url.searchParams.has('limit')) rows = rows.slice(0, Number(url.searchParams.get('limit')));
   if (store && req.method === 'PATCH') rows = rows.map(row => { const next = { ...row, ...body }; store.set(row.id, next); return next; });
   if (url.searchParams.get('select') === 'date') rows = rows.map(row => ({ date: row.date }));
   if (req.headers.accept?.includes('vnd.pgrst.object')) return send(rows[0] ?? null);
