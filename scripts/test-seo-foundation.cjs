@@ -93,3 +93,30 @@ test('Knowledge Hub outage fails sitemap closed',async()=>{
  const load=createLoader({'@/lib/seo-data':{getAllEligibleSeoRoutes:async()=>[]},'@/lib/knowledge-hub':{getPublishedKnowledgeInventory:async()=>{throw Error('knowledge upstream unavailable')}},'@/lib/current-affairs-sitemap':{getPublishedCurrentAffairsEditions:async()=>[],toLastModified:()=>undefined}});
  await assert.rejects(load('frontend/src/app/sitemap.ts').default(),/knowledge upstream unavailable/);
 });
+
+test('official NDA exam guide stays available without NDA practice inventory', async () => {
+  let availability = [];
+  const load = createLoader({
+    'next/navigation': { notFound() { throw Error('unexpected 404'); } },
+    '@/components/public/NdaExamGuide': 'NdaExamGuide',
+    '@/components/public/CapfExamGuide': 'CapfExamGuide',
+    '@/lib/seo-data': {
+      slugToExam: slug => slug === 'nda' ? 'NDA' : null,
+      getExamCoverage: () => { throw Error('NDA metadata must not require inventory'); },
+      getNdaPaperAvailability: async () => availability,
+    },
+  });
+  const route = load('frontend/src/app/exams/[exam]/page.tsx');
+  const params = Promise.resolve({ exam: 'nda' });
+  const meta = await route.generateMetadata({ params });
+  assert.equal(meta.alternates.canonical, 'https://www.defencepathshala.in/exams/nda');
+  assert.match(meta.title, /NDA Exam Pattern 2027/);
+  const page = await route.default({ params });
+  assert.equal(page.type, 'NdaExamGuide');
+  assert.equal(page.props.mathsAvailable, false);
+  assert.equal(page.props.gatAvailable, false);
+  availability = [{ tab: 'nda-gat', count: 1 }];
+  const partial = await route.default({ params });
+  assert.equal(partial.props.mathsAvailable, false);
+  assert.equal(partial.props.gatAvailable, true);
+});

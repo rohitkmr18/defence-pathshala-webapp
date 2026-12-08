@@ -5,11 +5,13 @@ import Image from "next/image";
 import {
   slugToExam,
   getExamCoverage,
+  getNdaPaperAvailability,
   examToSlug,
 } from "@/lib/seo-data";
 import Breadcrumbs from "@/components/public/Breadcrumbs";
 import CapfExamGuide from "@/components/public/CapfExamGuide";
 import NdaExamGuide from "@/components/public/NdaExamGuide";
+import { CDS_GUIDE_SNIPPET, NDA_GUIDE_SNIPPET } from "@/lib/exam-guide-snippets";
 import { BookOpen, Calendar, ChevronRight, CheckCircle2, Award, ArrowRight } from "lucide-react";
 
 
@@ -20,6 +22,12 @@ const CDS_APPLY = "https://upsconline.nic.in/";
 const CDS_ARCHIVED_NOTICE = "https://www.upsc.gov.in/uploads/2026/06/Notif-CDS-II-2026-Engl-200526-1.pdf";
 const CDS_CALENDAR = "https://cms.upsc.gov.in/examination-calendar/";
 const CDS_FAQS = [
+  { question: "What qualification is required for CDS I 2027?", answer: "IMA and OTA accept a recognised university degree or equivalent. INA accepts an engineering degree, or a BSc with Physics as a core or elective subject plus Physics and Maths at Class 12 level. AFA accepts a recognised degree with Physics and Maths at Class 12 level, or a Bachelor of Engineering." },
+  { question: "Can a BA or BCom graduate apply for CDS without Class 12 Maths?", answer: "A recognised BA or BCom can meet the education requirement for IMA or OTA, provided you meet their other eligibility rules. It does not meet the INA requirement. For AFA, a non-BE degree must be backed by Physics and Mathematics at Class 12 level." },
+  { question: "What is the CDS I 2027 age limit for IMA, INA, AFA and OTA?", answer: "The date-of-birth windows are inclusive: IMA and INA, 1 January 2004 to 1 January 2009; AFA, 1 January 2004 to 1 January 2008; OTA, 1 January 2003 to 1 January 2009. AFA candidates with a valid current DGCA commercial pilot licence may qualify from 1 January 2002, subject to the notification." },
+  { question: "Can women apply for CDS I 2027, and which academy can they choose?", answer: "Yes. Under the CDS I 2027 notice, women applying through CDS can choose the Officers’ Training Academy (OTA), Chennai, for Short Service Commission (Non-Technical). The UPSC notice sets the education, age and marital-status conditions." },
+  { question: "What is the CDS written exam pattern for IMA, INA, AFA and OTA?", answer: "IMA, INA and AFA have three objective papers: English, General Knowledge and Elementary Mathematics, for 300 marks in total. OTA has English and General Knowledge only, for 200 marks. Each paper lasts two hours and carries 100 marks." },
+  { question: "When is the CDS I 2027 exam, and what is the last date to apply?", answer: "UPSC lists the CDS I 2027 written exam for 11 April 2027. The application deadline is 22 December 2026 at 6:00 pm IST." },
   { question: "Is Mathematics compulsory for CDS?", answer: "Elementary Mathematics is a written paper for IMA, INA and AFA, but not for the Officers' Training Academy (OTA) written examination." },
   { question: "Can final-year graduates apply for CDS?", answer: "Yes, eligible candidates in their final year or semester may apply, subject to the certificate and degree-proof deadlines in the specific UPSC notification." },
   { question: "Does CDS have negative marking?", answer: "Yes. For an incorrect objective answer, UPSC deducts one-third of the marks assigned to that question. Unanswered questions have no penalty." },
@@ -67,14 +75,19 @@ export async function generateMetadata({ params }: PageProps): Promise<Metadata>
   const { exam } = await params;
   const examDb = slugToExam(exam);
   if (!examDb) return {};
+  if (examDb === "NDA") return guideMetadata("nda", NDA_GUIDE_SNIPPET.title, NDA_GUIDE_SNIPPET.description);
 
   const coverage = await getExamCoverage(examDb);
   if (!coverage) return {};
 
-  const canonicalUrl = `https://www.defencepathshala.in/exams/${coverage.slug}`;
-  const title = coverage.slug === "nda" ? "NDA Exam Guide: Eligibility, Age Limit, Pattern & Syllabus" : coverage.slug === "cds" ? "CDS I 2027 Exam: Eligibility, Age Limit & Exam Date" : coverage.slug === "capf" ? "CAPF AC Exam Guide: Eligibility, Syllabus, Pattern & PET" : `${coverage.fullTitle} | Exam Overview & Preparation Resources`;
-  const description = coverage.slug === "nda" ? "UPSC NDA exam guide: NDA 1 2027 dates, age limit, Class 12 eligibility, Mathematics and GAT pattern, negative marking, syllabus and SSB selection, with official UPSC links." : coverage.slug === "cds" ? "Check CDS I 2027 eligibility and date-of-birth limits for IMA, INA, AFA and OTA, the application deadline, written exam date and official UPSC notice." : coverage.slug === "capf" ? "Complete UPSC CAPF AC exam guide: 2026 age and degree eligibility, Paper I and II pattern, syllabus, PET, physical standards, interview and official links." : `${coverage.description} Understand the available year and subject coverage, explore the separate PYQ archive, or start focused practice on Defence Pathshala.`;
+  const title = coverage.slug === "cds" ? CDS_GUIDE_SNIPPET.title : coverage.slug === "capf" ? "CAPF AC Exam Guide: Eligibility, Syllabus, Pattern & PET" : `${coverage.fullTitle} | Exam Overview & Preparation Resources`;
+  const description = coverage.slug === "cds" ? CDS_GUIDE_SNIPPET.description : coverage.slug === "capf" ? "Complete UPSC CAPF AC exam guide: 2026 age and degree eligibility, Paper I and II pattern, syllabus, PET, physical standards, interview and official links." : `${coverage.description} Understand the available year and subject coverage, explore the separate PYQ archive, or start focused practice on Defence Pathshala.`;
 
+  return guideMetadata(coverage.slug, title, description);
+}
+
+function guideMetadata(slug: string, title: string, description: string): Metadata {
+  const canonicalUrl = `https://www.defencepathshala.in/exams/${slug}`;
   return {
     title,
     description,
@@ -104,13 +117,20 @@ export default async function ExamPublicPage({ params }: PageProps) {
     notFound();
   }
 
+  // The official NDA guide is editorial content, not a question archive.
+  // Keep it accessible in environments where neither NDA paper is seeded.
+  if (examDb === "NDA") {
+    const papers = await getNdaPaperAvailability().catch(() => []);
+    return <NdaExamGuide mathsAvailable={papers.some(p => p.tab === "nda-maths" && p.count > 0)}
+      gatAvailable={papers.some(p => p.tab === "nda-gat" && p.count > 0)} />;
+  }
+
   const coverage = await getExamCoverage(examDb);
   if (!coverage) {
     notFound();
   }
 
   if (coverage.slug === "capf") return <CapfExamGuide />;
-  if (coverage.slug === "nda") return <NdaExamGuide />;
 
   const minYear = Math.min(...coverage.years.map((y) => y.year));
   const maxYear = Math.max(...coverage.years.map((y) => y.year));
@@ -133,8 +153,8 @@ export default async function ExamPublicPage({ params }: PageProps) {
               "@type": "WebPage",
               "@id": "https://www.defencepathshala.in/exams/cds#webpage",
               url: "https://www.defencepathshala.in/exams/cds",
-              name: "CDS I 2027 Exam: Eligibility, Age Limit & Exam Date",
-              description: "UPSC CDS I 2027 eligibility, academy-wise date-of-birth limits, written exam date, syllabus and official sources",
+              name: CDS_GUIDE_SNIPPET.title,
+              description: CDS_GUIDE_SNIPPET.description,
               isPartOf: { "@id": "https://www.defencepathshala.in/#website" },
               about: { "@type": "Thing", name: "Combined Defence Services Examination" },
               citation: [CDS_EXAM_PAGE, CDS_NOTICE, CDS_CALENDAR],
@@ -156,6 +176,7 @@ export default async function ExamPublicPage({ params }: PageProps) {
       {coverage.slug === "cds" && (
         <section aria-labelledby="cds-guide-heading" className="mb-5 space-y-4">
           <h1 id="cds-guide-heading" className="text-xl font-extrabold tracking-tight text-slate-900 sm:text-2xl">CDS I 2027 Exam Guide</h1>
+          <p className="max-w-3xl text-sm leading-6 text-slate-700 sm:text-base">Check which CDS academy accepts your degree, the exact age limits for IMA, INA, AFA and OTA, and which written papers you need to take.</p>
           <section aria-labelledby="cds-current-cycle" className="rounded-2xl border border-blue-200 bg-blue-50 p-4 sm:p-5">
             <h2 id="cds-current-cycle" className="text-lg font-bold text-slate-900">CDS I 2027: Dates and application</h2>
             <dl className="mt-3 grid gap-3 text-sm sm:grid-cols-3">
@@ -165,6 +186,7 @@ export default async function ExamPublicPage({ params }: PageProps) {
             </dl>
             <div className="mt-4 flex flex-wrap gap-x-5 gap-y-2 text-sm font-semibold text-blue-700">
               <a href="#eligibility" className="underline underline-offset-4">Check academy eligibility</a>
+              <a href="#pattern" className="underline underline-offset-4">See written exam pattern</a>
               <a href={CDS_EXAM_PAGE} target="_blank" rel="noopener noreferrer" className="underline underline-offset-4">Official UPSC notice</a>
               <a href={CDS_APPLY} target="_blank" rel="noopener noreferrer" className="underline underline-offset-4">Apply on UPSC</a>
             </div>
@@ -341,7 +363,8 @@ export default async function ExamPublicPage({ params }: PageProps) {
           </section>
           <section id="cds-faq" aria-labelledby="cds-faq-title" className="scroll-mt-24">
             <h2 id="cds-faq-title" className="text-2xl font-bold text-slate-900">Frequently asked questions</h2>
-            <div className="mt-4 space-y-3">{CDS_FAQS.map(f=><details key={f.question} className="group rounded-xl border border-slate-200 bg-white p-4"><summary className="cursor-pointer font-semibold text-slate-900 focus-visible:outline focus-visible:outline-2 focus-visible:outline-blue-600">{f.question}</summary><p className="mt-3 text-sm leading-6 text-slate-700">{f.answer}</p></details>)}</div>
+            <p className="mt-2 text-sm text-slate-600">Eligibility and dates below refer to CDS I 2027. <a href={CDS_NOTICE} className="font-semibold text-blue-700 underline">Read the official UPSC notification</a>.</p>
+            <div className="mt-4 space-y-3">{CDS_FAQS.map((f, index)=><details open={index === 0} key={f.question} className="group rounded-xl border border-slate-200 bg-white p-4"><summary className="cursor-pointer font-semibold text-slate-900 focus-visible:outline focus-visible:outline-2 focus-visible:outline-blue-600">{f.question}</summary><p className="mt-3 text-sm leading-6 text-slate-700">{f.answer}</p></details>)}</div>
           </section>
           <section id="official-sources" aria-labelledby="cds-sources-title" className="scroll-mt-24 rounded-xl border border-slate-200 bg-slate-50 p-5">
             <h2 id="cds-sources-title" className="text-xl font-bold text-slate-900">Official UPSC sources</h2>

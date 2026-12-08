@@ -66,6 +66,18 @@ test("NDA archive and guide: SSR, canonical, FAQ schema and paper-scoped practic
   await expect(page.locator('a[href*="/dashboard/practice"][href*="subject=Vocabulary"]').first()).toHaveAttribute("href", /paper=nda-gat/);
   await page.goto("/exams/nda");
   await expect(page.locator("h1")).toContainText("NDA Exam Guide");
+  await expect(page).toHaveTitle(/NDA Exam Pattern 2027: Maths, GAT & Eligibility/);
+  const currentNda = page.getByRole("region", { name: "NDA I 2027: Dates and age limit" });
+  await expect(currentNda.locator('time[datetime="2026-12-22T18:00:00+05:30"]')).toBeVisible();
+  await expect(currentNda.getByText("1 July 2008 to 1 July 2011, inclusive")).toBeVisible();
+  await expect(currentNda.getByRole("link", { name: "See Maths and GAT exam pattern" })).toHaveAttribute("href", "#pattern");
+  await expect(currentNda.getByRole("link", { name: "Official UPSC notice" })).toHaveAttribute("href", /active-examinations/);
+  const ndaFaq = page.locator("#faq");
+  await expect(ndaFaq.getByText("What is the NDA exam pattern?", { exact: true })).toBeVisible();
+  const noMaths = ndaFaq.locator("details").filter({ hasText: "Can I apply for NDA without Maths in Class 12?" });
+  await noMaths.locator("summary").click();
+  await expect(noMaths.locator("p")).toContainText("still takes the written Mathematics paper");
+  await expect(ndaFaq.getByRole("link", { name: "Read the official UPSC notification" })).toHaveAttribute("href", /Notif-NDANA-I-27/);
   await expect(page.locator('link[rel="canonical"]')).toHaveAttribute("href", "https://www.defencepathshala.in/exams/nda");
   const sitemap = await (await request.get("/sitemap.xml")).text();
   for (const path of ["/pyqs/nda", "/exams/nda", "/pyqs/nda/trigonometry"]) expect(sitemap).toContain(`https://www.defencepathshala.in${path}</loc>`);
@@ -375,8 +387,14 @@ test("CDS I 2027 is the primary guide on mobile and the old eligibility is archi
   expect(html.indexOf("CDS I 2027: Dates and application")).toBeLessThan(html.indexOf("Archived eligibility: CDS II 2026"));
 
   await page.goto(url);
-  await expect(page).toHaveTitle(/CDS I 2027 Exam: Eligibility, Age Limit & Exam Date/);
+  await expect(page).toHaveTitle(/CDS Exam 2027: Eligibility, Qualification & Age Limit/);
   await expect(page.getByRole("heading", { name: "CDS I 2027 Exam Guide", level: 1 })).toBeVisible();
+  const cdsFaq = page.locator("#cds-faq");
+  await expect(cdsFaq.getByText("What qualification is required for CDS I 2027?", { exact: true })).toBeVisible();
+  const pattern = cdsFaq.locator("details").filter({ hasText: "What is the CDS written exam pattern for IMA, INA, AFA and OTA?" });
+  await pattern.locator("summary").click();
+  await expect(pattern.locator("p")).toContainText("OTA has English and General Knowledge only");
+  await expect(cdsFaq.getByRole("link", { name: "Read the official UPSC notification" })).toHaveAttribute("href", /Notif-CDSE-I-27/);
   const mockLink = page.getByRole("link", { name: "Take a free CDS GK or English mock" });
   await expect(mockLink).toHaveAttribute("href", "/mock-tests/cds");
   await expect(page.getByRole("link", { name: "Apply on UPSC" })).toHaveAttribute("href", "https://upsconline.nic.in/");
