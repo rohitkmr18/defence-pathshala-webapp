@@ -36,6 +36,9 @@ const maths = [
 
 const faqs = [
   { q: "What is the NDA exam pattern?", a: "The UPSC NDA written examination has two objective papers of 2½ hours each: Mathematics (120 questions, 300 marks) and the General Ability Test (150 questions, 600 marks). Candidates who qualify are called for the SSB interview, which carries 900 marks, for a total of 1,800 marks." },
+  { q: "What is the NDA exam syllabus for Maths and GAT?", a: "NDA Mathematics covers algebra, trigonometry, coordinate geometry, calculus, vectors, statistics and probability. GAT covers English and General Knowledge, including science, history, geography and current events. The UPSC notice lists the full syllabus." },
+  { q: "Can Class 11 or Class 12 students apply for NDA I 2027?", a: "Class 12 students can apply while appearing for their qualifying exam, subject to UPSC's proof-of-passing deadline. Class 11 students cannot apply for NDA I 2027." },
+  { q: "Can I apply for NDA without Maths in Class 12?", a: "Yes, for the Army wing if you meet the other eligibility rules. The Navy and Air Force wings and Indian Naval Academy entry require Physics, Chemistry and Mathematics at Class 12 level. Every NDA candidate, including Army applicants, still takes the written Mathematics paper." },
   { q: "Is there negative marking in NDA?", a: "Yes. One-third of the marks for a question is deducted for each wrong answer: 0.83 marks in Mathematics (2.5 marks per question) and 1.33 marks in the General Ability Test (4 marks per question). Unanswered questions carry no penalty." },
   { q: "What is the NDA age limit?", a: "For NDA I 2027, eligible candidates must be born from 1 July 2008 to 1 July 2011, inclusive. Check the exact dates in the UPSC notice for other cycles." },
   { q: "Can girls apply for NDA?", a: "Yes. Unmarried women can apply for NDA I 2027 if they meet the age, educational and other conditions in the UPSC notice." },
@@ -54,7 +57,7 @@ const schema = {
       description: NDA_GUIDE_SNIPPET.description,
       citation: [examPage, notice, calendar],
       about: { "@type": "Thing", name: "UPSC National Defence Academy and Naval Academy Examination" },
-      dateModified: "2026-11-24",
+      dateModified: "2026-12-08",
     },
     { "@type": "BreadcrumbList", itemListElement: [
       { "@type": "ListItem", position: 1, name: "Home", item: `${base}/` },
@@ -206,7 +209,8 @@ export default function NdaExamGuide({ mathsAvailable, gatAvailable }: { mathsAv
 
         <section id="faq" aria-labelledby="nda-faq" className="scroll-mt-24">
           <h2 id="nda-faq" className="text-2xl font-bold text-slate-900">Frequently asked questions</h2>
-          <div className="mt-4 space-y-3">{faqs.map((f) => <details key={f.q} className="rounded-xl border border-slate-200 bg-white p-4"><summary className="cursor-pointer font-semibold text-slate-900">{f.q}</summary><p className="mt-3 text-sm leading-6 text-slate-700">{f.a}</p></details>)}</div>
+          <p className="mt-2 text-sm text-slate-600">Eligibility and dates below refer to NDA I 2027. <a href={notice} className="font-semibold text-blue-700 underline">Read the official UPSC notification</a>.</p>
+          <div className="mt-4 space-y-3">{faqs.map((f, index) => <details open={index === 0} key={f.q} className="rounded-xl border border-slate-200 bg-white p-4"><summary className="cursor-pointer font-semibold text-slate-900">{f.q}</summary><p className="mt-3 text-sm leading-6 text-slate-700">{f.a}</p></details>)}</div>
         </section>
 
         <section id="sources" aria-labelledby="nda-sources" className="scroll-mt-24 rounded-xl border border-slate-200 bg-slate-50 p-5">
