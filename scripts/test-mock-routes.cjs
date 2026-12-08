@@ -36,7 +36,10 @@ const mocks = {
     mockUser: async () => state.user,
   },
 };
-const load = createLoader(mocks);
+// Exercise the real wallet gate under production-like settings, without inheriting
+// host env (or credentials) from the Actions process. Wallet RPC must stay idle.
+mocks['@/lib/wallet/server'] = { walletRPC: async () => { throw new Error('wallet must stay disabled in this route suite'); } };
+const load = createLoader(mocks, { process: { env: { NODE_ENV: 'production', DP_WALLET_LOCAL_REVIEW: 'true' } } });
 const route = (p) => load(`frontend/src/app/api/mock/${p}/route.ts`);
 const ctx = (id = SID) => ({ params: Promise.resolve({ id }) });
 const req = (body) => ({ json: async () => { if (body === undefined) throw new Error('no body'); return body; } });
