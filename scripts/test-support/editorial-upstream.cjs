@@ -14,7 +14,6 @@ const historyPilot = Array.from({ length: 100 }, (_, i) => ({
   question: `Synthetic History question ${i + 1}: which option is two?`,
   subject: 'History', topic: 'Modern History',
 }));
-let includeHistoryPilot = false;
 const sessions = new Map(); const attempts = new Map();
 let complete = true; let eligible = true;
 const post = { id: '33333333-3333-4333-a333-333333333333', date: p.date, title: p.title, summary: p.summary,
@@ -40,7 +39,7 @@ http.createServer(async (req, res) => {
   if (req.method === 'OPTIONS') return res.end();
   const send = data => res.end(JSON.stringify(data));
   if (url.pathname === '/__qa') {
-    if (req.method === 'POST') { complete = body.complete ?? true; eligible = body.eligible ?? true; includeHistoryPilot = body.historyPilot ?? false; sessions.clear(); attempts.clear(); }
+    if (req.method === 'POST') { complete = body.complete ?? true; eligible = body.eligible ?? true; sessions.clear(); attempts.clear(); }
     return send({ complete, eligible, attempts: [...attempts.values()], sessions: [...sessions.values()] });
   }
   if (url.pathname === '/auth/v1/user') return send({ id: userId, aud: 'authenticated', role: 'authenticated',
@@ -50,7 +49,9 @@ http.createServer(async (req, res) => {
   if (table === 'current_affairs_posts') rows = [post];
   if (table === 'profiles') rows = [{ id: userId, full_name: 'Synthetic Learner', target_year: 2030, onboarding_completed: complete }];
   if (table === 'user_exam_preferences') rows = [{ user_id: userId, exam: 'CDS' }];
-  if (table === 'v_dp_question_intelligence_v2') rows = eligible ? [question, ...(includeHistoryPilot ? historyPilot : [])] : [];
+  // Keep the History inventory stable: landing/Decode can prime the shared Next.js
+  // cache before the pilot test starts. The eligibility switch is for the editorial PYQ only.
+  if (table === 'v_dp_question_intelligence_v2') rows = eligible ? [question, ...historyPilot] : historyPilot.slice();
   const store = table === 'practice_sessions' ? sessions : table === 'user_attempts' ? attempts : null;
   if (store) {
     if (req.method === 'POST') {

@@ -5,7 +5,7 @@ const landing = "/pyqs/cds/history";
 const userId = "22222222-2222-4222-a222-222222222222";
 
 test("CDS History offers full guest sets, then resumes the completed set after sign-in", async ({ page, request, context }) => {
-  await request.post(upstream, { data: { historyPilot: true } });
+  await request.post(upstream, { data: {} });
   await page.goto(landing);
   const starter = page.getByRole("region", { name: "Practise CDS History" });
   await expect(starter.getByText(/CDS · 2026 · II · General Knowledge/)).toBeVisible();
@@ -56,12 +56,12 @@ test("CDS History offers full guest sets, then resumes the completed set after s
     expires_in: 3600, token_type: "bearer", user: { id: userId, user_metadata: {} } };
   await context.addCookies([{ name: "sb-127-auth-token", value: `base64-${Buffer.from(JSON.stringify(session)).toString("base64url")}`,
     domain: "127.0.0.1", path: "/" }]);
-  await request.post(upstream, { data: { historyPilot: true, complete: false } });
+  await request.post(upstream, { data: { complete: false } });
   await page.goto("/auth/continue?next=" + encodeURIComponent(next));
   await expect(page).toHaveURL(/\/onboarding\?/);
   expect(new URL(page.url()).searchParams.get("next")).toBe(next);
 
-  await request.post(upstream, { data: { historyPilot: true, complete: true } });
+  await request.post(upstream, { data: { complete: true } });
   await page.route("**/api/practice/finalize", r => r.fulfill({ status: 503, json: { error: "Synthetic interruption" } }));
   await page.goto("/auth/continue?next=" + encodeURIComponent(next));
   await expect(page.getByRole("button", { name: "Retry saving" })).toBeVisible();
