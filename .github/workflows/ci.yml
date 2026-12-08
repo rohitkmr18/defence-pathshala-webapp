@@ -35,7 +35,14 @@ jobs:
         run: npm ci --prefix frontend
 
       - name: Verify isolated monetisation wallet and payment fixtures
-        run: node --test scripts/monetisation/wallet.test.mjs
+        env:
+          DP_CHROMIUM_PATH: /usr/bin/google-chrome
+          NEXT_PUBLIC_SUPABASE_URL: http://127.0.0.1:1
+          NEXT_PUBLIC_SUPABASE_ANON_KEY: synthetic-wallet-anon
+          SUPABASE_URL: http://127.0.0.1:1
+          SUPABASE_JWT_SECRET: synthetic-not-a-hosted-secret
+          SUPABASE_SERVICE_ROLE_KEY: synthetic-wallet-service
+        run: node --experimental-strip-types --test scripts/monetisation/wallet.test.mjs scripts/monetisation/next.test.mjs
 
       - name: Setup Python
         uses: actions/setup-python@v5

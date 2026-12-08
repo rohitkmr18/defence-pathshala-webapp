@@ -149,8 +149,29 @@ begin
   return 'purchased';
 end $$;
 
+create function public.dp_wallet_review_snapshot(p_user uuid) returns jsonb
+language sql stable security definer set search_path='' as $$
+select case when not (select enabled from dp_wallet.settings where singleton) then null else
+  jsonb_build_object(
+    'balance', coalesce((select jsonb_build_object('purchased',purchased,'promotional',promotional)
+      from dp_wallet.wallets where user_id=p_user),jsonb_build_object('purchased',0,'promotional',0)),
+    'ledger', coalesce((select jsonb_agg(to_jsonb(l) order by l.id desc) from (
+      select id,kind,purchased,promotional,created_at from dp_wallet.ledger where user_id=p_user order by id desc limit 25
+    ) l),'[]'::jsonb),
+    'plans', coalesce((select jsonb_agg(to_jsonb(p) order by p.amount_paise) from (
+      select code,amount_paise,purchased,promotional from dp_wallet.recharge_plans where enabled
+    ) p),'[]'::jsonb)
+  ) end;
+$$;
+
+create function public.dp_wallet_owns_order(p_user uuid,p_order text) returns boolean
+language sql stable security definer set search_path='' as $$
+  select exists(select 1 from dp_wallet.payment_orders where user_id=p_user and provider_order_id=p_order)
+$$;
+
 revoke all on function public.dp_wallet_claim_signup(uuid), public.dp_wallet_register_order(uuid,text,text,integer),
-  public.dp_wallet_credit_captured(text,text,integer,text), public.dp_wallet_mock_access(uuid,uuid,boolean)
+  public.dp_wallet_credit_captured(text,text,integer,text), public.dp_wallet_mock_access(uuid,uuid,boolean),
+  public.dp_wallet_review_snapshot(uuid), public.dp_wallet_owns_order(uuid,text)
   from public, anon, authenticated;
 grant execute on function public.dp_wallet_claim_signup(uuid), public.dp_wallet_register_order(uuid,text,text,integer),
   public.dp_wallet_credit_captured(text,text,integer,text), public.dp_wallet_mock_access(uuid,uuid,boolean) to service_role;
