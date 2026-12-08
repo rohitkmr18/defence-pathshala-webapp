@@ -50,9 +50,16 @@ create table dp_wallet.payment_orders (
 );
 create table dp_wallet.mock_products (
   test_id uuid primary key references public.mock_tests(id) on delete restrict,
-  coin_price integer not null check (coin_price > 0),
+  coin_price integer not null default 40 check (coin_price = 40),
   paid_from timestamptz not null
 );
+-- Paid sectional products are not implemented yet; seed just the approved tiers.
+create table dp_wallet.sectional_prices (
+  question_count integer primary key,
+  coin_price integer not null,
+  check ((question_count = 25 and coin_price = 10) or (question_count = 50 and coin_price = 15))
+);
+insert into dp_wallet.sectional_prices values (25,10),(50,15);
 create table dp_wallet.entitlements (
   user_id uuid not null references auth.users(id) on delete restrict,
   test_id uuid not null references dp_wallet.mock_products(test_id),

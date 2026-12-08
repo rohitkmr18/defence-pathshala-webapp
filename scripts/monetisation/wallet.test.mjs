@@ -49,7 +49,10 @@ test('wallet SQL stays disabled by default, isolates learners, and supports idem
   assert.equal(await scalar("select has_schema_privilege('authenticated','dp_wallet','usage')"),false);
   assert.equal(await scalar("select has_function_privilege('service_role','public.dp_wallet_credit_captured(text,text,integer,text)','execute')"),true);
   await db.exec("update dp_wallet.settings set enabled=true; update dp_wallet.recharge_plans set enabled=true where code='STARTER';");
-  await db.query("insert into dp_wallet.mock_products values ($1,45,now()-interval '2 seconds'),($2,45,now()-interval '2 seconds')",[x,y]);
+  assert.deepEqual((await db.query('select * from dp_wallet.sectional_prices order by question_count')).rows,[{question_count:25,coin_price:10},{question_count:50,coin_price:15}]);
+  await assert.rejects(db.query('insert into dp_wallet.sectional_prices values (100,32)'), {code:'23514'});
+  await assert.rejects(db.query("insert into dp_wallet.mock_products values ($1,45,now())",[x]), {code:'23514'});
+  await db.query("insert into dp_wallet.mock_products values ($1,40,now()-interval '2 seconds'),($2,40,now()-interval '2 seconds')",[x,y]);
   await db.query("insert into public.mock_sessions values($1,$2,now()-interval '1 day'),($1,$3,now())",[v,x,y]);
   assert.deepEqual(await Promise.all([claim(u),claim(u)]),[true,false]);
   assert.equal(await claim(w),false);
@@ -68,10 +71,10 @@ test('wallet SQL stays disabled by default, isolates learners, and supports idem
   assert.equal(await credit('order_other'),'mismatch');
   assert.deepEqual(await balance(u),{purchased:99,promotional:61});
   assert.deepEqual(await Promise.all([access(u,x,true),access(u,x,true)]),['purchased','owned']);
-  assert.deepEqual(await balance(u),{purchased:99,promotional:16});
+  assert.deepEqual(await balance(u),{purchased:99,promotional:21});
   assert.equal(await access(u,x,false),'owned');
   assert.equal(await access(u,y,true),'purchased');
-  assert.deepEqual(await balance(u),{purchased:70,promotional:0});
+  assert.deepEqual(await balance(u),{purchased:80,promotional:0});
   assert.equal(await scalar('select count(*)::int from dp_wallet.ledger where user_id=$1',[u]),4);
   assert.equal(await scalar('select count(*)::int from dp_wallet.ledger where user_id=$1',[v]),0);
 });
@@ -93,5 +96,5 @@ test('local review drives the real SQL wallet without a hosted store or gateway'
   assert.equal((await call('/simulate',{order,mode:'webhook'})).result,'already_credited');
   assert.equal((await call('/unlock',{})).result,'purchased');
   assert.equal((await call('/unlock',{})).result,'owned');
-  assert.deepEqual((await call('/state')).balance,{purchased:99,promotional:16});
+  assert.deepEqual((await call('/state')).balance,{purchased:99,promotional:21});
 });

@@ -19,7 +19,7 @@ export async function startReview(port=0) {
     insert into public.mock_tests values ('${test}','PUBLISHED'),('${other}','PUBLISHED');`);
     await db.exec(await readFile(new URL('../../supabase/pending/monetisation/wallet-mvp.sql',import.meta.url),'utf8'));
     await db.exec("update dp_wallet.settings set enabled=true; update dp_wallet.recharge_plans set enabled=true;");
-    await db.query("insert into dp_wallet.mock_products values($1,45,now()-interval '1 day'),($2,45,now()-interval '1 day');",[test,other]);
+    await db.query("insert into dp_wallet.mock_products values($1,40,now()-interval '1 day'),($2,40,now()-interval '1 day');",[test,other]);
     await db.query("insert into public.mock_sessions values($1,$2,now()-interval '2 days');",[user,other]);
   } catch(e) { await db.close(); throw e; }
 
