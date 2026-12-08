@@ -30,8 +30,8 @@ export default function ResultHero({
   const fmt = (n: number) => (decimals !== undefined ? n.toFixed(decimals) : Number.isInteger(n) ? String(n) : n.toFixed(2));
   return (
     <section aria-label="Score" className="relative isolate overflow-hidden rounded-3xl bg-ink p-5 text-white shadow-xl shadow-slate-900/10 sm:p-8">
-      <div aria-hidden className="dp-blueprint dp-fade-mask absolute inset-0 -z-10" />
-      <div aria-hidden className="absolute -right-24 -top-24 -z-10 h-72 w-72 rounded-full bg-blue-600/25 blur-[100px]" />
+      <div aria-hidden className="pointer-events-none dp-blueprint dp-fade-mask absolute inset-0 -z-10" />
+      <div aria-hidden className="pointer-events-none absolute -right-24 -top-24 -z-10 h-72 w-72 rounded-full bg-blue-600/25 blur-[100px]" />
       <div className="flex flex-wrap items-start justify-between gap-3">
         <div className="min-w-0">
           <p className="font-mono text-[11px] font-semibold uppercase tracking-[0.22em] text-brass-soft">{`// ${eyebrow}`}</p>

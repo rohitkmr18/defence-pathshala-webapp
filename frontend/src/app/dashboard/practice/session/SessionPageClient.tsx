@@ -13,6 +13,7 @@ import {
   recordQuestionAttempt,
   initializeSession,
   completePracticeSession,
+  claimCompletedPracticeSession,
   updateSessionProgress,
   getLocalSession,
   clearLocalSession,
@@ -30,6 +31,7 @@ import {
 } from "@/lib/question-filters";
 import { safeLearningReturn } from "@/lib/learning-navigation";
 import { trackLearningEvent } from "@/lib/learning-events";
+import { PYQ_HISTORY_ORIGIN, PYQ_HISTORY_PATH, PYQ_SET_SIZES } from "@/lib/pyq-practice-pilot";
 
 // ─── Props ───────────────────────────────────────────────────────────────────
 
@@ -146,6 +148,8 @@ export default function SessionPageClient({
   const [elapsedSeconds, setElapsedSeconds] = useState(0);
   const [timeSpentSeconds, setTimeSpentSeconds] = useState<number>(0);
   const [guestSaveHref, setGuestSaveHref] = useState<string | null>(null);
+  const [claimError, setClaimError] = useState(false);
+  const isPyqPilot = origin === PYQ_HISTORY_ORIGIN;
 
   useEffect(() => {
     if (!sessionId || exactQuestionId) return;
@@ -158,12 +162,14 @@ export default function SessionPageClient({
   useEffect(() => {
     const refreshGuestSaveHref = () => {
       const local = getLocalSession();
-      if (local?.cloud_status !== "local") {
+      if (!completed || !sessionId || local?.id !== sessionId || local.cloud_status !== "local") {
         setGuestSaveHref(null);
         return;
       }
       const next = new URL(window.location.href);
       next.searchParams.set("claim", "1");
+      next.searchParams.set("resume", "true");
+      next.searchParams.set("session_id", sessionId);
       setGuestSaveHref(`/auth/login?next=${encodeURIComponent(next.pathname + next.search)}`);
     };
     refreshGuestSaveHref();
@@ -190,6 +196,7 @@ export default function SessionPageClient({
     buildPracticeUrl(restoredSession?.filters || parsedFilters));
   const backLabel = backHref === "/dashboard/mistakes" ? "Back to Mistakes" : backHref === "/dashboard" ? "Back to Dashboard" : backHref.includes("question-bank")
     ? "Back to Explore"
+    : backHref === PYQ_HISTORY_PATH ? "Back to CDS History"
     : backHref.startsWith("/current-affairs") ? "Back to Current Affairs" : "Back to Practice";
 
   useEffect(() => {
@@ -202,15 +209,18 @@ export default function SessionPageClient({
       try {
         const url = new URL(window.location.href);
         const requestedSessionId = resumeSessionId || url.searchParams.get("session_id") || undefined;
-        const localCandidate = getLocalSession();
+        const isClaim = url.searchParams.get("claim") === "1";
+        const localCandidate = isClaim
+          ? getLocalSession(requestedSessionId) ?? getLocalSession()
+          : null;
         const claimCompletedLocal =
-          url.searchParams.get("claim") === "1" &&
           localCandidate?.is_completed === true &&
           (!requestedSessionId ||
             localCandidate.id === requestedSessionId ||
             localCandidate.server_id === requestedSessionId)
             ? localCandidate
             : null;
+        if (isClaim && !claimCompletedLocal) throw new Error("This completed set is not available on this device.");
         let saved = exactQuestionId ? null : claimCompletedLocal || (analysis || resume || url.searchParams.get("resume") === "true"
           ? await loadResumeSession(requestedSessionId, { allowCompleted: analysis }) : null);
         if (cancelled) return;
@@ -249,6 +259,10 @@ export default function SessionPageClient({
           if (exactQuestionId && (fetchedQuestions.length !== 1 || fetchedQuestions[0].question_id !== exactQuestionId)) {
             throw new Error("This linked PYQ is unavailable. No other question has been substituted.");
           }
+          const expected = saved?.question_ids.length ?? limit;
+          if (isPyqPilot && expected && PYQ_SET_SIZES.some(size => size === expected) && fetchedQuestions.length !== expected) {
+            throw new Error("This set could not be loaded in full. Return to CDS History to try another size.");
+          }
           if (saved) saved = latestSessionSnapshot(saved);
           setQuestions(fetchedQuestions);
 
@@ -266,19 +280,23 @@ export default function SessionPageClient({
               if (saved.is_completed) {
                 setCompleted(true);
                 window.scrollTo({ top: 0, left: 0 });
-                const { data: authData } = await createClient().auth.getUser();
-                if (authData.user && saved.cloud_status === "local") {
-                  saveLocalSession({ ...saved, cloud_status: "saving" });
-                  await completePracticeSession({
-                    sessionId: saved.id,
-                    questions: fetchedQuestions,
-                    answers: saved.answers || {},
-                    mode: saved.mode,
-                    timeSpentSeconds: saved.time_spent_seconds || 1,
-                  });
-                  const cleanUrl = new URL(window.location.href);
-                  cleanUrl.searchParams.delete("claim");
-                  router.replace(`${cleanUrl.pathname}${cleanUrl.search}`, { scroll: false });
+                if (claimCompletedLocal) {
+                  try {
+                    const { data: authData } = await createClient().auth.getUser();
+                    if (authData.user && saved.cloud_status !== "saved") {
+                      await claimCompletedPracticeSession(saved.id, fetchedQuestions);
+                      trackLearningEvent("practice_guest_saved", { origin: saved.filters.origin, question_count: fetchedQuestions.length }, saved.id);
+                    }
+                    if (authData.user) {
+                      const cleanUrl = new URL(window.location.href);
+                      cleanUrl.searchParams.delete("claim");
+                      cleanUrl.searchParams.set("analysis", "true");
+                      // This is a query-only cleanup; the same completed debrief stays visible.
+                      window.history.replaceState(null, "", `${cleanUrl.pathname}${cleanUrl.search}`);
+                    }
+                  } catch {
+                    if (!cancelled) setClaimError(true);
+                  }
                 }
               } else {
                 trackLearningEvent("practice_resume", { mode: saved.mode, position: saved.current_index, origin }, `${saved.id}:${saved.updated_at}`);
@@ -296,7 +314,7 @@ export default function SessionPageClient({
                 setAnswers({});
                 setInitialIndex(0);
                 setSessionId(newSess.id);
-                trackLearningEvent("practice_start", { mode, origin }, newSess.id);
+                trackLearningEvent("practice_start", { mode, origin, question_count: fetchedQuestions.length }, newSess.id);
               }
             }
           }
@@ -337,6 +355,7 @@ export default function SessionPageClient({
     analysis,
     mode,
     origin,
+    isPyqPilot,
     parsedFilters,
   ]);
 
@@ -359,7 +378,7 @@ export default function SessionPageClient({
 
   return (
     <div>
-      {sessionId && <PracticePersistenceStatus questions={questions || []} />}
+      {sessionId && <PracticePersistenceStatus questions={questions || []} quietGuest={isPyqPilot} />}
       {/* Back Navigation Bar & Session Breadcrumb */}
       {!completed && (
         <div className="mb-6 flex flex-wrap items-center justify-between gap-3 pb-3 border-b border-slate-200/80">
@@ -442,7 +461,7 @@ export default function SessionPageClient({
 
             setCompleted(true);
             window.scrollTo({ top: 0, left: 0 });
-            trackLearningEvent("practice_complete", { mode: sessionMode, duration }, sessionId);
+            trackLearningEvent("practice_complete", { mode: sessionMode, duration, origin: restoredSession?.filters.origin || origin, question_count: questions.length }, sessionId);
             completionRef.current = false;
             setSavingCompletion(false);
           }}
@@ -484,6 +503,13 @@ export default function SessionPageClient({
         </div>
       )}
 
+      {claimError && completed && (
+        <div role="alert" className="relative z-10 mb-4 rounded-xl border border-amber-200 bg-amber-50 p-4 text-sm text-amber-950">
+          This set is still on this device. We could not confirm the account save.
+          <button type="button" className="mt-2 flex min-h-11 scroll-mt-24 items-center font-bold underline" onClick={() => window.location.reload()}>Retry saving</button>
+        </div>
+      )}
+
       {/* Completion Debrief */}
       {completed && questions && (
         <FilteredAttemptDebrief
@@ -492,7 +518,7 @@ export default function SessionPageClient({
           sessionTitle={filterLabel}
           totalTimeSpentSeconds={timeSpentSeconds}
           questionTimes={getLocalSession()?.question_times || {}}
-          guestSaveHref={guestSaveHref}
+          guestSaveHref={claimError ? null : guestSaveHref}
           onRetake={() => {
             if (sessionId) {
               clearLocalSession();

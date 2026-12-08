@@ -349,6 +349,37 @@ export async function retryPracticePersistence(questions: PracticeQuestion[] = [
   if (cloudId) await progressWrites.get(cloudId);
 }
 
+/** Claim a completed local drill after an explicit sign-in return. The server
+ * assigns the attempt to the signed-in user and scores the original question set. */
+export async function claimCompletedPracticeSession(sessionId: string, questions: PracticeQuestion[]): Promise<void> {
+  const session = getLocalSession();
+  if (session?.id !== sessionId || !session.is_completed) throw new Error("Completed guest set not found.");
+  if (session.cloud_status === "saved") return;
+  const restored = restoreQuestionOrder(session.question_ids, questions);
+  try {
+    if (!session.server_id) {
+      const pending = creations.get(sessionId);
+      const existing = pending ? await pending.catch(() => null) : null;
+      const active = getLocalSession();
+      if (active?.id !== sessionId) throw new Error("The active session changed.");
+      if (!existing && !active.server_id) {
+        const snapshot = { ...active, creation_id: active.creation_id || crypto.randomUUID() };
+        saveLocalSession(snapshot);
+        if (!await startCloudCreation(snapshot)) throw new Error("Sign in again to save this set.");
+      }
+    }
+    await completePracticeSession({ sessionId, questions: restored, answers: session.answers || {},
+      mode: session.mode, timeSpentSeconds: session.time_spent_seconds || 1 });
+    if (getLocalSession()?.cloud_status !== "saved") throw new Error("Account save was not confirmed.");
+  } catch (error) {
+    const active = getLocalSession();
+    if (active?.id === sessionId && active.cloud_status !== "saved") {
+      saveLocalSession({ ...active, is_completed: true, submission_pending: false, cloud_status: "local" });
+    }
+    throw error;
+  }
+}
+
 /** Wait for creation and all queued progress before claiming completion. */
 export function completePracticeSession(params: {
   sessionId: string; questions: PracticeQuestion[]; answers: Record<string, OptionKey>;
@@ -544,10 +575,10 @@ export function saveLocalSession(session: ActivePracticeSession): void {
   }
 }
 
-export function getLocalSession(): ActivePracticeSession | null {
+export function getLocalSession(sessionId?: string): ActivePracticeSession | null {
   if (typeof window === "undefined") return null;
   try {
-    const raw = localStorage.getItem(LOCAL_ACTIVE_SESSION_KEY);
+    const raw = localStorage.getItem(sessionId ? `${LOCAL_SESSION_PREFIX}${sessionId}` : LOCAL_ACTIVE_SESSION_KEY);
     if (!raw) return null;
     return JSON.parse(raw) as ActivePracticeSession;
   } catch {
