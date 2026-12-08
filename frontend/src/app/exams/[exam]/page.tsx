@@ -10,6 +10,7 @@ import {
 import Breadcrumbs from "@/components/public/Breadcrumbs";
 import CapfExamGuide from "@/components/public/CapfExamGuide";
 import NdaExamGuide from "@/components/public/NdaExamGuide";
+import { CDS_GUIDE_SNIPPET, NDA_GUIDE_SNIPPET } from "@/lib/exam-guide-snippets";
 import { BookOpen, Calendar, ChevronRight, CheckCircle2, Award, ArrowRight } from "lucide-react";
 
 
@@ -72,8 +73,8 @@ export async function generateMetadata({ params }: PageProps): Promise<Metadata>
   if (!coverage) return {};
 
   const canonicalUrl = `https://www.defencepathshala.in/exams/${coverage.slug}`;
-  const title = coverage.slug === "nda" ? "NDA Exam Guide: Eligibility, Age Limit, Pattern & Syllabus" : coverage.slug === "cds" ? "CDS I 2027 Exam: Eligibility, Age Limit & Exam Date" : coverage.slug === "capf" ? "CAPF AC Exam Guide: Eligibility, Syllabus, Pattern & PET" : `${coverage.fullTitle} | Exam Overview & Preparation Resources`;
-  const description = coverage.slug === "nda" ? "UPSC NDA exam guide: NDA 1 2027 dates, age limit, Class 12 eligibility, Mathematics and GAT pattern, negative marking, syllabus and SSB selection, with official UPSC links." : coverage.slug === "cds" ? "Check CDS I 2027 eligibility and date-of-birth limits for IMA, INA, AFA and OTA, the application deadline, written exam date and official UPSC notice." : coverage.slug === "capf" ? "Complete UPSC CAPF AC exam guide: 2026 age and degree eligibility, Paper I and II pattern, syllabus, PET, physical standards, interview and official links." : `${coverage.description} Understand the available year and subject coverage, explore the separate PYQ archive, or start focused practice on Defence Pathshala.`;
+  const title = coverage.slug === "nda" ? NDA_GUIDE_SNIPPET.title : coverage.slug === "cds" ? CDS_GUIDE_SNIPPET.title : coverage.slug === "capf" ? "CAPF AC Exam Guide: Eligibility, Syllabus, Pattern & PET" : `${coverage.fullTitle} | Exam Overview & Preparation Resources`;
+  const description = coverage.slug === "nda" ? NDA_GUIDE_SNIPPET.description : coverage.slug === "cds" ? CDS_GUIDE_SNIPPET.description : coverage.slug === "capf" ? "Complete UPSC CAPF AC exam guide: 2026 age and degree eligibility, Paper I and II pattern, syllabus, PET, physical standards, interview and official links." : `${coverage.description} Understand the available year and subject coverage, explore the separate PYQ archive, or start focused practice on Defence Pathshala.`;
 
   return {
     title,
@@ -133,8 +134,8 @@ export default async function ExamPublicPage({ params }: PageProps) {
               "@type": "WebPage",
               "@id": "https://www.defencepathshala.in/exams/cds#webpage",
               url: "https://www.defencepathshala.in/exams/cds",
-              name: "CDS I 2027 Exam: Eligibility, Age Limit & Exam Date",
-              description: "UPSC CDS I 2027 eligibility, academy-wise date-of-birth limits, written exam date, syllabus and official sources",
+              name: CDS_GUIDE_SNIPPET.title,
+              description: CDS_GUIDE_SNIPPET.description,
               isPartOf: { "@id": "https://www.defencepathshala.in/#website" },
               about: { "@type": "Thing", name: "Combined Defence Services Examination" },
               citation: [CDS_EXAM_PAGE, CDS_NOTICE, CDS_CALENDAR],
@@ -156,6 +157,7 @@ export default async function ExamPublicPage({ params }: PageProps) {
       {coverage.slug === "cds" && (
         <section aria-labelledby="cds-guide-heading" className="mb-5 space-y-4">
           <h1 id="cds-guide-heading" className="text-xl font-extrabold tracking-tight text-slate-900 sm:text-2xl">CDS I 2027 Exam Guide</h1>
+          <p className="max-w-3xl text-sm leading-6 text-slate-700 sm:text-base">Check which CDS academy accepts your degree, the exact age limits for IMA, INA, AFA and OTA, and which written papers you need to take.</p>
           <section aria-labelledby="cds-current-cycle" className="rounded-2xl border border-blue-200 bg-blue-50 p-4 sm:p-5">
             <h2 id="cds-current-cycle" className="text-lg font-bold text-slate-900">CDS I 2027: Dates and application</h2>
             <dl className="mt-3 grid gap-3 text-sm sm:grid-cols-3">
@@ -165,6 +167,7 @@ export default async function ExamPublicPage({ params }: PageProps) {
             </dl>
             <div className="mt-4 flex flex-wrap gap-x-5 gap-y-2 text-sm font-semibold text-blue-700">
               <a href="#eligibility" className="underline underline-offset-4">Check academy eligibility</a>
+              <a href="#pattern" className="underline underline-offset-4">See written exam pattern</a>
               <a href={CDS_EXAM_PAGE} target="_blank" rel="noopener noreferrer" className="underline underline-offset-4">Official UPSC notice</a>
               <a href={CDS_APPLY} target="_blank" rel="noopener noreferrer" className="underline underline-offset-4">Apply on UPSC</a>
             </div>
