@@ -5,6 +5,7 @@ import Image from "next/image";
 import {
   slugToExam,
   getExamCoverage,
+  getNdaPaperAvailability,
   examToSlug,
 } from "@/lib/seo-data";
 import Breadcrumbs from "@/components/public/Breadcrumbs";
@@ -68,14 +69,19 @@ export async function generateMetadata({ params }: PageProps): Promise<Metadata>
   const { exam } = await params;
   const examDb = slugToExam(exam);
   if (!examDb) return {};
+  if (examDb === "NDA") return guideMetadata("nda", NDA_GUIDE_SNIPPET.title, NDA_GUIDE_SNIPPET.description);
 
   const coverage = await getExamCoverage(examDb);
   if (!coverage) return {};
 
-  const canonicalUrl = `https://www.defencepathshala.in/exams/${coverage.slug}`;
-  const title = coverage.slug === "nda" ? NDA_GUIDE_SNIPPET.title : coverage.slug === "cds" ? CDS_GUIDE_SNIPPET.title : coverage.slug === "capf" ? "CAPF AC Exam Guide: Eligibility, Syllabus, Pattern & PET" : `${coverage.fullTitle} | Exam Overview & Preparation Resources`;
-  const description = coverage.slug === "nda" ? NDA_GUIDE_SNIPPET.description : coverage.slug === "cds" ? CDS_GUIDE_SNIPPET.description : coverage.slug === "capf" ? "Complete UPSC CAPF AC exam guide: 2026 age and degree eligibility, Paper I and II pattern, syllabus, PET, physical standards, interview and official links." : `${coverage.description} Understand the available year and subject coverage, explore the separate PYQ archive, or start focused practice on Defence Pathshala.`;
+  const title = coverage.slug === "cds" ? CDS_GUIDE_SNIPPET.title : coverage.slug === "capf" ? "CAPF AC Exam Guide: Eligibility, Syllabus, Pattern & PET" : `${coverage.fullTitle} | Exam Overview & Preparation Resources`;
+  const description = coverage.slug === "cds" ? CDS_GUIDE_SNIPPET.description : coverage.slug === "capf" ? "Complete UPSC CAPF AC exam guide: 2026 age and degree eligibility, Paper I and II pattern, syllabus, PET, physical standards, interview and official links." : `${coverage.description} Understand the available year and subject coverage, explore the separate PYQ archive, or start focused practice on Defence Pathshala.`;
 
+  return guideMetadata(coverage.slug, title, description);
+}
+
+function guideMetadata(slug: string, title: string, description: string): Metadata {
+  const canonicalUrl = `https://www.defencepathshala.in/exams/${slug}`;
   return {
     title,
     description,
@@ -105,13 +111,20 @@ export default async function ExamPublicPage({ params }: PageProps) {
     notFound();
   }
 
+  // The official NDA guide is editorial content, not a question archive.
+  // Keep it accessible in environments where neither NDA paper is seeded.
+  if (examDb === "NDA") {
+    const papers = await getNdaPaperAvailability().catch(() => []);
+    return <NdaExamGuide mathsAvailable={papers.some(p => p.tab === "nda-maths" && p.count > 0)}
+      gatAvailable={papers.some(p => p.tab === "nda-gat" && p.count > 0)} />;
+  }
+
   const coverage = await getExamCoverage(examDb);
   if (!coverage) {
     notFound();
   }
 
   if (coverage.slug === "capf") return <CapfExamGuide />;
-  if (coverage.slug === "nda") return <NdaExamGuide />;
 
   const minYear = Math.min(...coverage.years.map((y) => y.year));
   const maxYear = Math.max(...coverage.years.map((y) => y.year));

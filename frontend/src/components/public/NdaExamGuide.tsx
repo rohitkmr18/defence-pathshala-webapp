@@ -68,7 +68,9 @@ const schema = {
 const th = "p-4 font-semibold text-slate-900";
 const td = "p-4 text-slate-700";
 
-export default function NdaExamGuide() {
+export default function NdaExamGuide({ mathsAvailable, gatAvailable }: { mathsAvailable: boolean; gatAvailable: boolean }) {
+  const hasPractice = mathsAvailable || gatAvailable;
+  const preferredPaper = mathsAvailable ? "nda-maths" : "nda-gat";
   return (
     <main className="mx-auto max-w-7xl px-4 py-8 sm:px-6 lg:px-8">
       <Breadcrumbs items={[{ label: "Examinations", href: "/exams" }, { label: "NDA" }]} />
@@ -91,10 +93,10 @@ export default function NdaExamGuide() {
             <a href={examPage} target="_blank" rel="noopener noreferrer" className="underline underline-offset-4">Official UPSC notice</a>
           </div>
         </section>
-        <div className="mt-5 flex flex-wrap gap-3">
+        {hasPractice && <div className="mt-5 flex flex-wrap gap-3">
           <Link href="/pyqs/nda" className="inline-flex items-center gap-2 rounded-xl bg-blue-600 px-5 py-3 text-sm font-bold text-white hover:bg-blue-700">Explore NDA PYQs <ArrowRight className="h-4 w-4" /></Link>
-          <Link href="/dashboard/practice?exam=NDA&paper=nda-maths&origin=seo_nda_guide" className="rounded-xl border border-blue-200 px-5 py-3 text-sm font-bold text-blue-700 hover:bg-blue-50">Start practice</Link>
-        </div>
+          <Link href={`/dashboard/practice?exam=NDA&paper=${preferredPaper}&origin=seo_nda_guide`} className="rounded-xl border border-blue-200 px-5 py-3 text-sm font-bold text-blue-700 hover:bg-blue-50">Start practice</Link>
+        </div>}
       </div>
 
       <nav aria-label="NDA guide sections" className="mb-10 rounded-2xl border border-slate-200 bg-slate-50 p-5">
@@ -196,9 +198,9 @@ export default function NdaExamGuide() {
             For the GAT, practise English grammar and vocabulary daily and cover the science and current-events portions of General Knowledge, which carry most of the GK marks.
           </p>
           <div className="mt-4 flex flex-wrap gap-3">
-            <Link href="/pyqs/nda" className="rounded-xl bg-blue-600 px-5 py-3 text-sm font-bold text-white hover:bg-blue-700">Explore NDA PYQs</Link>
-            <Link href="/dashboard/practice?exam=NDA&paper=nda-maths&origin=seo_nda_guide" className="rounded-xl border border-blue-200 px-5 py-3 text-sm font-bold text-blue-700 hover:bg-blue-50">Practise Mathematics</Link>
-            <Link href="/dashboard/practice?exam=NDA&paper=nda-gat&origin=seo_nda_guide" className="rounded-xl border border-blue-200 px-5 py-3 text-sm font-bold text-blue-700 hover:bg-blue-50">Practise GAT</Link>
+            {hasPractice ? <Link href="/pyqs/nda" className="rounded-xl bg-blue-600 px-5 py-3 text-sm font-bold text-white hover:bg-blue-700">Explore NDA PYQs</Link> : <a href={papers} className="min-h-11 text-sm font-bold text-blue-700 underline">Browse official UPSC question papers</a>}
+            {mathsAvailable && <Link href="/dashboard/practice?exam=NDA&paper=nda-maths&origin=seo_nda_guide" className="rounded-xl border border-blue-200 px-5 py-3 text-sm font-bold text-blue-700 hover:bg-blue-50">Practise Mathematics</Link>}
+            {gatAvailable && <Link href="/dashboard/practice?exam=NDA&paper=nda-gat&origin=seo_nda_guide" className="rounded-xl border border-blue-200 px-5 py-3 text-sm font-bold text-blue-700 hover:bg-blue-50">Practise GAT</Link>}
           </div>
         </section>
 
