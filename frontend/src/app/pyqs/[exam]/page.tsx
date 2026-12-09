@@ -43,9 +43,11 @@ export async function generateMetadata({ params }: PageProps): Promise<Metadata>
   const label = coverage.slug === "capf" ? "CAPF AC" : "CDS";
   return {
     ...pageMetadata({
-      title: `${label} PYQs – Previous Year Questions & Practice`,
+      title: coverage.slug === "cds"
+        ? "CDS Previous Year Questions (PYQs) by Year & Topic"
+        : `${label} PYQs – Previous Year Questions & Practice`,
       description: coverage.slug === "cds"
-        ? "Browse UPSC CDS previous year questions (PYQs) by GK subject and year, with recorded answers where available. Practise English and Elementary Mathematics separately."
+        ? "Find UPSC CDS previous year questions by year and GK topic. Browse without signing in and review available answers and explanations. Separate English and Maths practice."
         : "Practise UPSC CAPF AC PYQs for Paper I. Browse previous year questions by year and subject, with recorded answers and explanations where available.",
       path: `/pyqs/${coverage.slug}`,
     }),
@@ -99,7 +101,7 @@ export default async function ExamPyqArchivePage({ params }: PageProps) {
         <ContentHero
           eyebrow="UPSC previous year questions"
           title={`${label} PYQs – Previous Year Questions`}
-          lede={coverage.slug === "cds" ? "Choose General Knowledge, English or Elementary Mathematics first. Then browse available questions or begin practice." : "Browse Paper I questions by year or subject, review available answers and explanations, and start focused practice."}
+          lede={coverage.slug === "cds" ? "Start with the CDS PYQ archive to browse General Knowledge questions by year or topic, with answers and explanations where available. Use the separate English and Elementary Mathematics practice options to revise those papers." : "Browse Paper I questions by year or subject, review available answers and explanations, and start focused practice."}
         >
           <div className="flex flex-wrap items-center gap-x-5 gap-y-3">
             <Link href={coverage.slug === "cds" ? "#choose-cds-paper" : practiceHref} className="inline-flex min-h-11 items-center rounded-xl bg-brass px-5 text-sm font-black text-ink hover:bg-brass-soft">{coverage.slug === "cds" ? "Choose CDS paper" : `Start ${label} PYQ practice`}</Link>
