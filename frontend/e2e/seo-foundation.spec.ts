@@ -425,3 +425,11 @@ test("CDS I 2027 is the primary guide on mobile and the old eligibility is archi
   await expect(oldTable).toContainText("1 Jul 2003 – 1 Jul 2008");
   expect(await page.evaluate(() => document.documentElement.scrollWidth <= innerWidth)).toBe(true);
 });
+
+test("the CDS archive serves one canonical result for previous-year question searches", async ({ page }) => {
+  await page.goto("/pyqs/cds");
+  await expect(page).toHaveTitle(/CDS Previous Year Questions \(PYQs\) by Year & Topic/);
+  await expect(page.locator('link[rel="canonical"]')).toHaveAttribute("href", "https://www.defencepathshala.in/pyqs/cds");
+  await expect(page.getByRole("heading", { level: 1 })).toContainText("CDS PYQs");
+  await expect(page.getByText(/Start with the CDS PYQ archive/)).toBeVisible();
+});
