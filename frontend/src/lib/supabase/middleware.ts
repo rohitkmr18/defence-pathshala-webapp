@@ -8,6 +8,14 @@ export async function updateSession(request: NextRequest) {
     request,
   });
 
+  const pathname = request.nextUrl.pathname;
+  // The public PYQ archive does not need a session refresh for anonymous crawlers
+  // or visitors. Preserve refresh for any Supabase cookie, including chunked sessions.
+  if ((pathname === "/pyqs" || pathname.startsWith("/pyqs/")) &&
+      !request.cookies.getAll().some(({ name }) => name.startsWith("sb-"))) {
+    return response;
+  }
+
   const supabase = createServerClient(
     process.env.NEXT_PUBLIC_SUPABASE_URL!,
     process.env.NEXT_PUBLIC_SUPABASE_ANON_KEY!,
@@ -33,7 +41,6 @@ export async function updateSession(request: NextRequest) {
     }
   );
 
-  const pathname = request.nextUrl.pathname;
   const guarded = ["/auth/login", "/auth/signup", "/auth/continue", "/onboarding", "/dashboard"].includes(pathname)
     || pathname.startsWith("/dashboard/");
   if (guarded) {
