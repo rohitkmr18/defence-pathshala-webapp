@@ -99,6 +99,19 @@ test("invalid routes, sitemap membership and admin protection", async ({ request
 });
 
 
+test("legacy practice entry redirects to Decode PYQs without dropping filters", async ({ request }) => {
+  const cases = ["/practice", "/practice?exam=NDA&paper=nda-maths&topic=Circles"];
+  for (const source of cases) {
+    const response = await request.get(source, { maxRedirects: 0 });
+    expect(response.status(), source).toBe(301);
+    const location = response.headers()["location"];
+    expect(location, source).toBeTruthy();
+    const target = new URL(location, "https://www.defencepathshala.in");
+    expect(target.pathname, source).toBe("/dashboard/practice");
+    expect(target.search, source).toBe(new URL(source, "https://www.defencepathshala.in").search);
+  }
+});
+
 test("singular PYQ aliases 301 redirect to canonical plural routes", async ({ request }) => {
   const aliases = [
     ["/pyq/cds", "/pyqs/cds"],
