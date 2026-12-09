@@ -99,6 +99,14 @@ test("invalid routes, sitemap membership and admin protection", async ({ request
 });
 
 
+test("the CDS archive serves one canonical result for previous-year question searches", async ({ page }) => {
+  await page.goto("/pyqs/cds");
+  await expect(page).toHaveTitle(/CDS Previous Year Questions \(PYQs\) by Year & Topic/);
+  await expect(page.locator('link[rel="canonical"]')).toHaveAttribute("href", "https://www.defencepathshala.in/pyqs/cds");
+  await expect(page.getByRole("heading", { level: 1 })).toContainText("CDS PYQs");
+  await expect(page.getByText(/Start with the CDS PYQ archive/)).toBeVisible();
+});
+
 test("singular PYQ aliases 301 redirect to canonical plural routes", async ({ request }) => {
   const aliases = [
     ["/pyq/cds", "/pyqs/cds"],
