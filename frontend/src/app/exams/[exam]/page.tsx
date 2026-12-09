@@ -359,7 +359,7 @@ export default async function ExamPublicPage({ params }: PageProps) {
           <section id="preparation" aria-labelledby="cds-preparation-title" className="scroll-mt-24">
             <h2 id="cds-preparation-title" className="text-2xl font-bold text-slate-900">How to prepare with Defence Pathshala</h2>
             <p className="mt-3 max-w-4xl text-sm leading-7 text-slate-700">First identify your intended academy and written papers. Read the official syllabus, solve authentic previous-year questions by paper and topic, analyse errors and practise under timed conditions. OTA aspirants should prioritize English and GK, while IMA/INA/AFA aspirants must also prepare Mathematics.</p>
-            <div className="mt-4 flex flex-wrap gap-3"><Link href="/pyqs/cds" className="rounded-xl bg-blue-600 px-5 py-3 text-sm font-bold text-white hover:bg-blue-700">Explore CDS PYQs</Link><Link href="/dashboard/practice?exam=CDS" className="rounded-xl border border-blue-200 px-5 py-3 text-sm font-bold text-blue-700 hover:bg-blue-50">Start CDS practice</Link></div>
+            <div className="mt-4 flex flex-wrap gap-3"><Link href="/pyqs/cds" className="rounded-xl bg-blue-600 px-5 py-3 text-sm font-bold text-white hover:bg-blue-700">Browse the CDS PYQ archive</Link><Link href="/dashboard/practice?exam=CDS" className="rounded-xl border border-blue-200 px-5 py-3 text-sm font-bold text-blue-700 hover:bg-blue-50">Start CDS practice</Link></div>
           </section>
           <section id="cds-faq" aria-labelledby="cds-faq-title" className="scroll-mt-24">
             <h2 id="cds-faq-title" className="text-2xl font-bold text-slate-900">Frequently asked questions</h2>
