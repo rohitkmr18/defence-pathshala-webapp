@@ -5,6 +5,8 @@ const nextConfig: NextConfig = {
   // The plural /pyqs routes are canonical. Singular exam aliases must redirect without intercepting existing /pyq/[questionId] question links.
   async redirects() {
     return [
+      // Preserve legacy practice links and their existing exam/filter query parameters.
+      { source: "/practice", destination: "/dashboard/practice", statusCode: 301 },
       { source: "/pyqs/cds/science", destination: "/pyqs/cds/science-technology", statusCode: 301 },
       { source: "/pyqs/cds/2026/science", destination: "/pyqs/cds/2026/science-technology", statusCode: 301 },
       { source: "/pyq/cds/science", destination: "/pyqs/cds/science-technology", statusCode: 301 },
