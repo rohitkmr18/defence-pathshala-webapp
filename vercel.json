@@ -3,7 +3,9 @@
   "git": {
     "deploymentEnabled": {
       "feat/auth-onboarding-state-model": false,
-      "security/r1a-authorization": false
+      "security/r1a-authorization": false,
+      "work/monetisation-mvp-local": false,
+      "claude/compassionate-fermi-oot8oq": false
     }
   }
 }
