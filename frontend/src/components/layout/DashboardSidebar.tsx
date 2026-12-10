@@ -53,9 +53,10 @@ interface SidebarProps {
   closeMobile?: () => void;
   setCollapsed?: (value: boolean) => void;
   user?: SupabaseUser | null;
+  canManageDataset?: boolean;
 }
 
-export default function DashboardSidebar({ collapsed = false, mobile = false, closeMobile, setCollapsed, user }: SidebarProps) {
+export default function DashboardSidebar({ collapsed = false, mobile = false, closeMobile, setCollapsed, user, canManageDataset }: SidebarProps) {
   const pathname = usePathname();
   const searchParams = useSearchParams();
   const loginHref = authUrl("/auth/login", `${pathname}${searchParams.size ? `?${searchParams}` : ""}`);
@@ -67,8 +68,7 @@ export default function DashboardSidebar({ collapsed = false, mobile = false, cl
   const wide = !collapsed || mobile;
   const current = activeNavKey(pathname, new URLSearchParams(searchParams.toString()));
 
-  const isAdmin = user?.email?.toLowerCase() === "rohitcool423@gmail.com" || user?.app_metadata?.role === "admin";
-  const train = isAdmin ? [...TRAIN, { key: "admin", name: "Admin Dataset Sync", href: "/dashboard/admin", icon: RefreshCw } as NavItem] : TRAIN;
+  const train = canManageDataset ? [...TRAIN, { key: "admin", name: "Admin Dataset Sync", href: "/dashboard/admin", icon: RefreshCw } as NavItem] : TRAIN;
 
   async function handleSignOut() {
     await createClient().auth.signOut();

@@ -164,6 +164,26 @@ function DashboardShellContent({
   const [authLoading, setAuthLoading] = useState(true);
   const pathname = usePathname();
   const showMobileNav = showGlobalMobileNav(pathname);
+  const userId = user?.id;
+  const [adminCapability, setAdminCapability] = useState<{ userId: string; pathname: string } | null>(null);
+  const canManageDataset = !!userId && adminCapability?.userId === userId && adminCapability.pathname === pathname;
+
+  useEffect(() => {
+    if (!userId) return;
+    const controller = new AbortController();
+    fetch("/api/admin/capabilities", { cache: "no-store", signal: controller.signal })
+      .then(async (response) => {
+        const data: unknown = response.ok ? await response.json() : null;
+        if (!controller.signal.aborted) {
+          setAdminCapability(data && typeof data === "object" && "canManageDataset" in data &&
+            data.canManageDataset === true ? { userId, pathname } : null);
+        }
+      })
+      .catch(() => {
+        if (!controller.signal.aborted) setAdminCapability(null);
+      });
+    return () => controller.abort();
+  }, [userId, pathname]);
 
   // Fetch auth state client-side
   useEffect(() => {
@@ -199,6 +219,7 @@ function DashboardShellContent({
           collapsed={collapsed}
           setCollapsed={setCollapsed}
           user={user}
+          canManageDataset={canManageDataset}
         />
       </Suspense>
 
@@ -222,6 +243,7 @@ function DashboardShellContent({
             collapsed={false}
             closeMobile={() => setMobileOpen(false)}
             user={user}
+            canManageDataset={canManageDataset}
           />
         </Suspense>
       </div>
