@@ -1,5 +1,6 @@
 import { searchConsoleOptions } from "@/lib/search-console-options";
-import { timingSafeEqual } from "node:crypto";
+import { createHash, timingSafeEqual } from "node:crypto";
+import { checkIsAdmin, hasSameOrigin } from "@/lib/admin";
 import { NextRequest, NextResponse } from "next/server";
 import {
   DEFAULT_MONITOR_URLS,
@@ -16,46 +17,49 @@ import {
 export const runtime = "nodejs";
 export const dynamic = "force-dynamic";
 
-function safeEqual(left: string, right: string): boolean {
-  const leftBuffer = Buffer.from(left);
-  const rightBuffer = Buffer.from(right);
-  if (leftBuffer.length !== rightBuffer.length) return false;
-  return timingSafeEqual(leftBuffer, rightBuffer);
+function privateJson(data: unknown, init: ResponseInit = {}) {
+  return NextResponse.json(data, { ...init, headers: { "Cache-Control": "no-store" } });
 }
 
-function isAuthorized(request: NextRequest): boolean {
-  const adminKey = process.env.ADMIN_API_KEY || "";
-  const cronSecret = process.env.CRON_SECRET || "";
-  const headerKey = request.headers.get("x-admin-key") || "";
-  const authorization = request.headers.get("authorization") || "";
-  const bearer = authorization.startsWith("Bearer ")
-    ? authorization.slice("Bearer ".length)
-    : "";
+function isSearchConsoleMachine(authorization: string, capability: "read" | "write") {
+  const readKey = process.env.SEARCH_CONSOLE_READ_TOKEN;
+  const writeKey = process.env.SEARCH_CONSOLE_WRITE_TOKEN;
+  const key = capability === "read" ? readKey : writeKey;
+  const bearer = /^Bearer ([^\s]+)$/i.exec(authorization)?.[1];
+  if (!key || !bearer || readKey === writeKey || key === process.env.SUPABASE_SERVICE_ROLE_KEY) return false;
 
-  return Boolean(
-    (adminKey && headerKey && safeEqual(adminKey, headerKey)) ||
-      (adminKey && bearer && safeEqual(adminKey, bearer)) ||
-      (cronSecret && bearer && safeEqual(cronSecret, bearer)),
-  );
+  const digest = (value: string) => createHash("sha256").update(value).digest();
+  return timingSafeEqual(digest(key), digest(bearer));
 }
 
-function unauthorized() {
-  return NextResponse.json({ error: "Unauthorized" }, { status: 401 });
+async function authorize(request: NextRequest, capability: "read" | "write") {
+  const authorization = request.headers.get("authorization");
+  if (authorization !== null) {
+    return isSearchConsoleMachine(authorization, capability)
+      ? { actor: `search-console-${capability}` }
+      : { response: privateJson({ error: "Unauthorized" }, { status: 401 }) };
+  }
+  if (capability === "write" && !hasSameOrigin(request)) {
+    return { response: privateJson({ error: "Invalid request origin" }, { status: 403 }) };
+  }
+  const access = await checkIsAdmin();
+  return access.isAdmin ? { actor: access.user.id } : {
+    response: privateJson({ error: "Admin authorization required" }, { status: access.user ? 403 : 401 }),
+  };
 }
 
-function integrationUnavailable(error: unknown) {
-  const message = error instanceof Error ? error.message : "Search Console request failed";
-  const status = /not configured/i.test(message) ? 503 : 502;
-  return NextResponse.json({ error: message }, { status });
+function integrationUnavailable() {
+  return privateJson({ error: "Search Console upstream request failed" }, { status: 502 });
 }
 
 export async function GET(request: NextRequest) {
-  if (!isAuthorized(request)) return unauthorized();
+  const access = await authorize(request, "read");
+  if (access.response) return access.response;
 
   const action = request.nextUrl.searchParams.get("action") || "overview";
 
   if (!isSearchConsoleConfigured()) {
-    return NextResponse.json(
+    return privateJson(
       {
         configured: false,
         siteUrl: DEFAULT_SEARCH_CONSOLE_SITE,
@@ -71,20 +75,20 @@ export async function GET(request: NextRequest) {
   try {
     switch (action) {
       case "sites":
-        return NextResponse.json(await listSearchConsoleSites());
+        return privateJson(await listSearchConsoleSites());
 
       case "sitemaps":
-        return NextResponse.json(await listSearchConsoleSitemaps());
+        return privateJson(await listSearchConsoleSitemaps());
 
       case "inspect": {
         const url = request.nextUrl.searchParams.get("url");
         if (!url) {
-          return NextResponse.json(
+          return privateJson(
             { error: "url query parameter is required" },
             { status: 400 },
           );
         }
-        return NextResponse.json({
+        return privateJson({
           siteUrl: DEFAULT_SEARCH_CONSOLE_SITE,
           url,
           result: await inspectSearchConsoleUrl(url),
@@ -96,9 +100,9 @@ export async function GET(request: NextRequest) {
         try {
           options = searchConsoleOptions(request.nextUrl.searchParams);
         } catch {
-          return NextResponse.json({ error: "Invalid reporting parameters: check dimensions, canonical page URL, paired dates and start_row" }, { status: 400 });
+          return privateJson({ error: "Invalid reporting parameters: check dimensions, canonical page URL, paired dates and start_row" }, { status: 400 });
         }
-        return NextResponse.json({
+        return privateJson({
           siteUrl: DEFAULT_SEARCH_CONSOLE_SITE,
           filters: options,
           note: "Query rows omit anonymised searches; do not sum them as page totals. Dates use Google's Pacific Time reporting calendar. Pagination does not guarantee every row.",
@@ -109,11 +113,11 @@ export async function GET(request: NextRequest) {
       case "overview": {
         const requestedUrls = request.nextUrl.searchParams.getAll("url");
         const urls = requestedUrls.length > 0 ? requestedUrls : DEFAULT_MONITOR_URLS;
-        return NextResponse.json(await getSearchConsoleOverview(urls));
+        return privateJson(await getSearchConsoleOverview(urls));
       }
 
       default:
-        return NextResponse.json(
+        return privateJson(
           {
             error: "Unsupported action",
             supportedActions: [
@@ -127,16 +131,17 @@ export async function GET(request: NextRequest) {
           { status: 400 },
         );
     }
-  } catch (error) {
-    return integrationUnavailable(error);
+  } catch {
+    return integrationUnavailable();
   }
 }
 
 export async function POST(request: NextRequest) {
-  if (!isAuthorized(request)) return unauthorized();
+  const access = await authorize(request, "write");
+  if (access.response) return access.response;
 
-  if (!isSearchConsoleConfigured()) {
-    return NextResponse.json(
+  if (!isSearchConsoleConfigured("write")) {
+    return privateJson(
       { error: "Google Search Console integration is not configured" },
       { status: 503 },
     );
@@ -145,28 +150,38 @@ export async function POST(request: NextRequest) {
   const action = request.nextUrl.searchParams.get("action");
 
   if (action !== "submit-sitemap") {
-    return NextResponse.json(
+    return privateJson(
       { error: "Only action=submit-sitemap is supported for POST" },
       { status: 400 },
     );
   }
 
   try {
-    const body = (await request.json().catch(() => ({}))) as {
-      sitemapUrl?: string;
-    };
-    const sitemapUrl =
-      body.sitemapUrl || "https://www.defencepathshala.in/sitemap.xml";
+    const raw = await request.text();
+    let body: unknown = {};
+    try {
+      if (raw) body = JSON.parse(raw);
+    } catch {
+      return privateJson({ error: "Invalid sitemap request" }, { status: 400 });
+    }
+    if (!body || typeof body !== "object" || Array.isArray(body)) {
+      return privateJson({ error: "Invalid sitemap request" }, { status: 400 });
+    }
+    const sitemapUrl = "https://www.defencepathshala.in/sitemap.xml";
+    if ("sitemapUrl" in body && body.sitemapUrl !== sitemapUrl) {
+      return privateJson({ error: "Sitemap URL is not approved" }, { status: 400 });
+    }
 
     await submitSearchConsoleSitemap(sitemapUrl);
+    console.info("search_console_sitemap_submission", { actor: access.actor, sitemapUrl });
 
-    return NextResponse.json({
+    return privateJson({
       submitted: true,
       siteUrl: DEFAULT_SEARCH_CONSOLE_SITE,
       sitemapUrl,
       submittedAt: new Date().toISOString(),
     });
-  } catch (error) {
-    return integrationUnavailable(error);
+  } catch {
+    return integrationUnavailable();
   }
 }

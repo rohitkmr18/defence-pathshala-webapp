@@ -1,6 +1,6 @@
 "use client";
 
-import { useEffect, useState, useCallback } from "react";
+import { useEffect, useState } from "react";
 import {
   Database,
   FileSpreadsheet,
@@ -17,7 +17,6 @@ import {
   Layers,
   FileCheck,
 } from "lucide-react";
-import { createClient } from "@/lib/supabase/client";
 
 interface SyncStats {
   current_db_count: number;
@@ -49,64 +48,56 @@ interface AdminDatasetSyncClientProps {
   userEmail: string;
 }
 
-const BACKEND_API_URL =
-  process.env.NEXT_PUBLIC_API_URL || "http://127.0.0.1:8000";
-
-async function getAuthHeaders(): Promise<Record<string, string>> {
-  const headers: Record<string, string> = {
-    "Content-Type": "application/json",
-  };
-
-  try {
-    const supabase = createClient();
-    const {
-      data: { session },
-    } = await supabase.auth.getSession();
-    if (session?.access_token) {
-      headers["Authorization"] = `Bearer ${session.access_token}`;
-    }
-  } catch {
-    // ignore
-  }
-
-  const adminKey =
-    process.env.NEXT_PUBLIC_ADMIN_KEY || "dp_admin_key_2026_super_secret";
-  if (adminKey) {
-    headers["X-Admin-Key"] = adminKey;
-  }
-
-  return headers;
+function isRecord(value: unknown): value is Record<string, unknown> {
+  return typeof value === "object" && value !== null && !Array.isArray(value);
 }
 
-async function parseBackendError(
-  res: Response,
-  fallbackMessage: string
-): Promise<string> {
-  try {
-    const raw = await res.text();
-    try {
-      const data = JSON.parse(raw);
-      if (data.detail) {
-        if (typeof data.detail === "string") return data.detail;
-        if (data.detail.message) return data.detail.message;
-        if (Array.isArray(data.detail.errors)) {
-          return data.detail.errors.join("; ");
-        }
-        return JSON.stringify(data.detail);
-      }
-      if (data.error) {
-        return typeof data.error === "string"
-          ? data.error
-          : JSON.stringify(data.error);
-      }
-      if (data.message) return data.message;
-    } catch {
-      if (raw && raw.length < 300) return raw;
-    }
-  } catch {
-    // ignore
+function isCount(value: unknown): value is number {
+  return typeof value === "number" && Number.isSafeInteger(value) && value >= 0;
+}
+
+function isSyncStats(value: unknown): value is SyncStats {
+  return isRecord(value) &&
+    isCount(value.current_db_count) && isCount(value.incoming_sheet_count) &&
+    isCount(value.new_questions) && isCount(value.updated_questions) &&
+    typeof value.sheet_id === "string" && /^[A-Za-z0-9_-]+$/.test(value.sheet_id) &&
+    typeof value.worksheet_name === "string" && value.worksheet_name.length > 0;
+}
+
+function isSyncResult(value: unknown): value is Omit<SyncReport, "timestamp"> {
+  return isRecord(value) && value.success === true &&
+    isCount(value.inserted) && isCount(value.updated) && isCount(value.total) &&
+    typeof value.dry_run === "boolean" && typeof value.worksheet === "string" &&
+    typeof value.duration_seconds === "number" && Number.isFinite(value.duration_seconds) &&
+    value.duration_seconds >= 0;
+}
+
+async function datasetRequest(url: string, init: RequestInit = {}): Promise<unknown> {
+  const res = await fetch(url, { cache: "no-store", ...init });
+  const data: unknown = await res.json().catch(() => null);
+  if (!res.ok) {
+    const detail = isRecord(data) ? data.detail : null;
+    const message = typeof detail === "string" ? detail
+      : isRecord(detail) && typeof detail.message === "string" ? detail.message
+      : isRecord(data) && typeof data.error === "string" ? data.error
+      : `Dataset request failed (HTTP ${res.status})`;
+    throw new Error(message);
   }
-  return `${fallbackMessage} (HTTP ${res.status}: ${res.statusText})`;
+  return data;
+}
+
+async function fetchStats(signal?: AbortSignal): Promise<SyncStats> {
+  const data = await datasetRequest("/api/admin/sync-stats", { signal });
+  if (!isSyncStats(data)) throw new Error("The dataset preview response was invalid.");
+  return data;
+}
+
+function previewError(error: unknown): ToastState {
+  return {
+    type: "error",
+    title: "Failed to Fetch Sheet Preview",
+    message: error instanceof Error ? error.message : "Live dataset statistics are unavailable.",
+  };
 }
 
 export default function AdminDatasetSyncClient({
@@ -115,7 +106,6 @@ export default function AdminDatasetSyncClient({
   const [stats, setStats] = useState<SyncStats | null>(null);
   const [statsLoading, setStatsLoading] = useState(true);
   const [syncLoading, setSyncLoading] = useState(false);
-  const [worksheetName, setWorksheetName] = useState("questions");
   const [dryRun, setDryRun] = useState(false);
   const [syncReport, setSyncReport] = useState<SyncReport | null>(null);
   const [toast, setToast] = useState<ToastState | null>(null);
@@ -129,182 +119,62 @@ export default function AdminDatasetSyncClient({
     return () => clearTimeout(timer);
   }, [toast]);
 
-  const loadStats = useCallback(
-    async (showLoading = true) => {
-      if (showLoading) setStatsLoading(true);
-
-      const qs = `worksheet_name=${encodeURIComponent(worksheetName)}`;
-      const primaryUrl = `${BACKEND_API_URL}/admin/sync-stats?${qs}`;
-      const proxyUrl = `/api/admin/sync-stats?${qs}`;
-
-      try {
-        const headers = await getAuthHeaders();
-        let res: Response | null = null;
-        let lastNetworkError: any = null;
-
-        // 1. Try FastAPI backend directly
-        try {
-          res = await fetch(primaryUrl, {
-            headers,
-            cache: "no-store",
-          });
-        } catch (networkErr: any) {
-          lastNetworkError = networkErr;
-        }
-
-        // 2. If direct call failed or returned error, try Next.js proxy fallback
-        if (!res || !res.ok) {
-          try {
-            const fallbackRes = await fetch(proxyUrl, {
-              headers,
-              cache: "no-store",
-            });
-            if (fallbackRes.ok) {
-              res = fallbackRes;
-            } else if (!res) {
-              res = fallbackRes;
-            }
-          } catch {
-            // keep previous res or error
-          }
-        }
-
-        if (!res) {
-          throw new Error(
-            `Unable to connect to backend at ${BACKEND_API_URL}. Details: ${lastNetworkError?.message || "fetch failed"}`
-          );
-        }
-
-        if (!res.ok) {
-          const errDetail = await parseBackendError(
-            res,
-            "Failed to fetch dataset sync statistics"
-          );
-          throw new Error(errDetail);
-        }
-
-        const data: SyncStats = await res.json();
-        setStats(data);
-      } catch (err: any) {
-        setToast({
-          type: "error",
-          title: "Failed to Fetch Sheet Preview",
-          message:
-            err?.message ||
-            "Unable to connect to Google Sheets or calculate sync diff.",
-        });
-      } finally {
-        if (showLoading) setStatsLoading(false);
-      }
-    },
-    [worksheetName]
-  );
-
   useEffect(() => {
-    loadStats();
-  }, [loadStats]);
+    const controller = new AbortController();
+    fetchStats(controller.signal).then((data) => {
+      if (!controller.signal.aborted) setStats(data);
+    }).catch((error: unknown) => {
+      if (!controller.signal.aborted) setToast(previewError(error));
+    }).finally(() => {
+      if (!controller.signal.aborted) setStatsLoading(false);
+    });
+    return () => controller.abort();
+  }, []);
+
+  async function loadStats() {
+    setStatsLoading(true);
+    try {
+      setStats(await fetchStats());
+    } catch (error) {
+      setStats(null);
+      setToast(previewError(error));
+    } finally {
+      setStatsLoading(false);
+    }
+  }
 
   async function handleSyncDataset() {
     setSyncLoading(true);
     setToast(null);
-
-    const qs = `worksheet_name=${encodeURIComponent(
-      worksheetName
-    )}&dry_run=${dryRun ? "true" : "false"}`;
-    const primaryUrl = `${BACKEND_API_URL}/admin/sync-dataset?${qs}`;
-    const proxyUrl = `/api/admin/sync-dataset?${qs}`;
-
     try {
-      const headers = await getAuthHeaders();
-      let res: Response | null = null;
-      let lastNetworkError: any = null;
+      const data = await datasetRequest(`/api/admin/sync-dataset?dry_run=${dryRun}`, { method: "POST" });
+      if (!isSyncResult(data)) throw new Error("The dataset synchronization response was invalid.");
 
-      // 1. Try FastAPI backend directly
-      try {
-        res = await fetch(primaryUrl, {
-          method: "POST",
-          headers,
-        });
-      } catch (networkErr: any) {
-        lastNetworkError = networkErr;
-      }
-
-      // 2. If direct network error or 5xx, try Next.js proxy
-      if (!res || res.status >= 500) {
-        try {
-          const fallbackRes = await fetch(proxyUrl, {
-            method: "POST",
-            headers,
-          });
-          if (fallbackRes.ok || !res) {
-            res = fallbackRes;
-          }
-        } catch {
-          // ignore proxy failure
-        }
-      }
-
-      if (!res) {
-        throw new Error(
-          `Unable to reach backend at ${BACKEND_API_URL}/admin/sync-dataset. Details: ${lastNetworkError?.message || "fetch failed"}`
-        );
-      }
-
-      if (!res.ok) {
-        const errDetail = await parseBackendError(
-          res,
-          "Database synchronization failed on backend"
-        );
-        throw new Error(errDetail);
-      }
-
-      const data = await res.json();
-
-      const report: SyncReport = {
-        success: data.success,
-        inserted: data.inserted,
-        updated: data.updated,
-        total: data.total,
-        dry_run: data.dry_run,
-        duration_seconds: data.duration_seconds,
-        worksheet: data.worksheet || worksheetName,
-        timestamp: new Date().toLocaleTimeString("en-IN", {
-          hour: "2-digit",
-          minute: "2-digit",
-          second: "2-digit",
-        }),
-      };
-
-      setSyncReport(report);
-
+      setSyncReport({
+        ...data,
+        timestamp: new Date().toLocaleTimeString("en-IN", { hour: "2-digit", minute: "2-digit", second: "2-digit" }),
+      });
       setToast({
         type: "success",
-        title: data.dry_run
-          ? "Dry Run Simulation Complete"
-          : "Dataset Synchronized Successfully",
+        title: data.dry_run ? "Dry Run Simulation Complete" : "Dataset Synchronized Successfully",
         message: data.dry_run
           ? `Plan verified: ${data.inserted} to insert, ${data.updated} to update (${data.total} total).`
           : `Live sync finished in ${data.duration_seconds}s: ${data.inserted} new inserted, ${data.updated} updated (${data.total} total).`,
       });
-
-      // Refresh numbers
-      await loadStats(false);
-    } catch (err: any) {
+      await loadStats();
+    } catch (error) {
       setToast({
         type: "error",
         title: "Synchronization Error",
-        message:
-          err?.message ||
-          "An unexpected error occurred while syncing with Supabase.",
+        message: error instanceof Error ? error.message : "Dataset synchronization failed.",
       });
     } finally {
       setSyncLoading(false);
     }
   }
 
-  const sheetUrl = stats?.sheet_id
-    ? `https://docs.google.com/spreadsheets/d/${stats.sheet_id}/edit`
-    : "https://docs.google.com/spreadsheets/d/1bufEL9Fe-JtQLI8kSvdsI8T-4dSdiqaVBA-5pnoFuVY/edit";
+  const sheetUrl = stats ? `https://docs.google.com/spreadsheets/d/${stats.sheet_id}/edit` : null;
+  const worksheetName = stats?.worksheet_name ?? "Unavailable";
 
   return (
     <div className="relative min-h-[calc(100vh-4rem)] p-4 sm:p-6 lg:p-10 max-w-7xl mx-auto space-y-8">
@@ -364,13 +234,12 @@ export default function AdminDatasetSyncClient({
             Dataset Synchronization
           </h1>
           <p className="mt-1 text-sm text-slate-600">
-            Bidirectional sync pipeline connecting Google Sheets to Supabase
-            PostgreSQL.
+            Synchronize the approved Google Sheet to Supabase PostgreSQL.
           </p>
         </div>
 
         <div className="flex flex-wrap items-center gap-2.5">
-          <a
+          {sheetUrl && <a
             href={sheetUrl}
             target="_blank"
             rel="noopener noreferrer"
@@ -379,7 +248,7 @@ export default function AdminDatasetSyncClient({
             <FileSpreadsheet className="h-3.5 w-3.5 text-emerald-600" />
             <span>Open Google Sheet</span>
             <ExternalLink className="h-3 w-3 text-slate-400" />
-          </a>
+          </a>}
 
           <div className="inline-flex items-center gap-1.5 rounded-xl border border-slate-200 bg-slate-50 px-3 py-2 text-xs font-semibold text-slate-600">
             <span className="h-2 w-2 rounded-full bg-emerald-500 animate-pulse" />
@@ -401,7 +270,7 @@ export default function AdminDatasetSyncClient({
           </div>
 
           <button
-            onClick={() => loadStats(true)}
+            onClick={loadStats}
             disabled={statsLoading || syncLoading}
             className="inline-flex items-center gap-1.5 rounded-xl border border-slate-200 bg-white px-3 py-1.5 text-xs font-bold text-slate-600 shadow-2xs transition hover:bg-slate-50 disabled:opacity-50"
             title="Refresh statistics"
@@ -430,7 +299,7 @@ export default function AdminDatasetSyncClient({
                 <div className="h-9 w-24 bg-slate-200 animate-pulse rounded-lg" />
               ) : (
                 <p className="text-3xl font-black text-slate-900">
-                  {stats?.current_db_count?.toLocaleString() ?? 0}
+                  {stats?.current_db_count.toLocaleString() ?? "—"}
                 </p>
               )}
               <p className="mt-1 text-xs text-slate-500">
@@ -454,7 +323,7 @@ export default function AdminDatasetSyncClient({
                 <div className="h-9 w-24 bg-slate-200 animate-pulse rounded-lg" />
               ) : (
                 <p className="text-3xl font-black text-emerald-600">
-                  {stats?.incoming_sheet_count?.toLocaleString() ?? 0}
+                  {stats?.incoming_sheet_count.toLocaleString() ?? "—"}
                 </p>
               )}
               <p className="mt-1 text-xs text-slate-500">
@@ -479,7 +348,7 @@ export default function AdminDatasetSyncClient({
               ) : (
                 <div className="flex items-baseline gap-2">
                   <p className="text-3xl font-black text-emerald-700">
-                    +{stats?.new_questions?.toLocaleString() ?? 0}
+                    {stats ? `+${stats.new_questions.toLocaleString()}` : "—"}
                   </p>
                   <span className="rounded-full bg-emerald-100 px-2 py-0.5 text-[10px] font-bold text-emerald-800">
                     to insert
@@ -492,11 +361,11 @@ export default function AdminDatasetSyncClient({
             </div>
           </div>
 
-          {/* 4. Updated Questions */}
+          {/* 4. Matched Questions */}
           <div className="relative overflow-hidden rounded-2xl border border-blue-200 bg-blue-50/30 p-5 transition hover:shadow-md hover:border-blue-300">
             <div className="flex items-center justify-between">
               <span className="text-xs font-bold uppercase tracking-wider text-blue-700">
-                Updated Questions
+                Matched Questions
               </span>
               <div className="flex h-9 w-9 items-center justify-center rounded-xl bg-blue-100 text-blue-700">
                 <RefreshCw className="h-4.5 w-4.5" />
@@ -508,7 +377,7 @@ export default function AdminDatasetSyncClient({
               ) : (
                 <div className="flex items-baseline gap-2">
                   <p className="text-3xl font-black text-blue-700">
-                    {stats?.updated_questions?.toLocaleString() ?? 0}
+                    {stats?.updated_questions.toLocaleString() ?? "—"}
                   </p>
                   <span className="rounded-full bg-blue-100 px-2 py-0.5 text-[10px] font-bold text-blue-800">
                     to refresh
@@ -516,7 +385,7 @@ export default function AdminDatasetSyncClient({
                 </div>
               )}
               <p className="mt-1 text-xs text-blue-600">
-                Existing IDs with latest edits
+                Existing database IDs in the approved worksheet
               </p>
             </div>
           </div>
@@ -526,20 +395,10 @@ export default function AdminDatasetSyncClient({
         <div className="mt-8 border-t border-slate-100 pt-6 flex flex-col md:flex-row md:items-center md:justify-between gap-4">
           <div className="flex flex-wrap items-center gap-4">
             <div>
-              <label
-                htmlFor="worksheet-name"
-                className="block text-xs font-bold uppercase tracking-wider text-slate-500"
-              >
-                Worksheet Tab
-              </label>
-              <input
-                id="worksheet-name"
-                type="text"
-                value={worksheetName}
-                onChange={(e) => setWorksheetName(e.target.value)}
-                placeholder="questions"
-                className="mt-1.5 w-44 rounded-xl border border-slate-200 bg-white px-3 py-2 text-xs font-bold text-slate-900 shadow-2xs outline-none transition focus:border-blue-500 focus:ring-2 focus:ring-blue-100"
-              />
+              <p className="text-xs font-bold uppercase tracking-wider text-slate-500">
+                Approved Worksheet Tab
+              </p>
+              <p className="mt-1.5 text-sm font-semibold text-slate-900">{worksheetName}</p>
             </div>
 
             <label className="flex items-center gap-2.5 mt-5 cursor-pointer select-none">

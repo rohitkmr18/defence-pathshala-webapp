@@ -15,7 +15,7 @@ class Settings(BaseSettings):
 
     # Google Sheets Dataset Sync
     google_sheet_id: str | None = Field(default=None, alias="GOOGLE_SHEET_ID")
-    admin_api_key: str | None = Field(default=None, alias="ADMIN_API_KEY")
+    google_sheet_worksheet: str = Field(default="questions", alias="GOOGLE_SHEET_WORKSHEET")
 
     model_config = SettingsConfigDict(
         env_file=(".env", str(ENV_PATH)),
