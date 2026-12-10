@@ -1,0 +1,29 @@
+<!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><title>Wallet Review | Defence Pathshala</title>
+<style>
+:root{color-scheme:dark;--ink:#101b2b;--sub:#aab8cc;--brass:#e7c65a;--line:#ffffff26}*{box-sizing:border-box}body{margin:0;background:#080f1a;color:#f1f2f4;font:16px system-ui,sans-serif}main{width:min(960px,100%);margin:auto;padding:clamp(16px,4vw,48px)}h1{font-size:clamp(2rem,7vw,3.7rem);margin:.2em 0;line-height:1}h2{font-size:1.3rem;margin:.1em 0 .7em}p{line-height:1.6;margin:.5em 0}.kicker{font:700 12px ui-monospace,monospace;letter-spacing:.13em;text-transform:uppercase;color:var(--brass)}.panel{background:var(--ink);border:1px solid var(--line);border-radius:20px;padding:20px;margin:14px 0}.muted{color:var(--sub)}.row,.packs{display:flex;flex-wrap:wrap;gap:10px}.packs>*{flex:1;min-width:155px}button{border:1px solid var(--line);border-radius:10px;padding:10px 14px;min-height:44px;background:#1e3049;color:#fff;cursor:pointer;font:600 14px system-ui}button:hover,button:focus-visible{outline:2px solid var(--brass);outline-offset:2px}button.primary{background:var(--brass);color:#101b2b}strong#total{display:block;font-size:3.2rem;line-height:1.15}ul{padding-left:1.3em}#message{min-height:1.5em;color:var(--brass);font-weight:600}button[disabled]{opacity:.55;cursor:default}.badge{color:var(--brass)}
+</style></head><body><main>
+<header><div class="kicker">Defence Pathshala / Local review</div><h1>Practice Wallet</h1><p class="muted">Synthetic data only. No real charge, account, or hosted database is connected.</p></header>
+<section class="panel"><div class="kicker">Available coins</div><strong id="total">0</strong><p id="balance" class="muted"></p><button id="claim">Claim 50 welcome coins</button></section>
+<section class="panel"><h2>Test a recharge</h2><div class="packs" id="plans"></div><div id="payment" hidden><p>Simulated payment for the latest order:</p><div class="row"><button data-mode="failed">Simulate failure</button><button data-mode="bad_signature">Simulate bad signature</button><button data-mode="callback" class="primary">Verify captured payment</button><button data-mode="webhook">Replay captured webhook</button></div></div></section>
+<section class="panel"><h2>CDS GK Full Mock 01</h2><p>40 coins · Permanent access and free retries.</p><p id="mock"></p><button id="unlock" class="primary">Unlock for 40 coins</button><p id="prior" class="muted"></p></section>
+<p id="message" role="status"></p>
+<section class="panel"><h2>Transaction history</h2><ul id="ledger"></ul></section>
+<script>
+const el=id=>document.getElementById(id);let order='',busy=false;
+const descriptions={credited:'Coins credited.',already_credited:'Already credited. Balance unchanged.',purchased:'Mock unlocked. Retries are free.',owned:'This mock is already yours. No coins charged.',insufficient:'Not enough coins.',mismatch:'Payment did not match the order.'};
+async function request(path,payload){const response=await fetch(path,payload===undefined?{}:{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify(payload)});const data=await response.json();if(!response.ok)throw Error(data.error);return data;}
+async function refresh(){
+ const s=await request('/state');el('total').textContent=s.balance.purchased+s.balance.promotional;
+ el('balance').textContent=s.balance.purchased+' purchased · '+s.balance.promotional+' promotional';
+ el('claim').disabled=s.ledger.some(x=>x.kind==='signup');el('mock').textContent=s.mock==='owned'?'Owned · retry any time':'Locked · preview product';
+ el('unlock').disabled=s.mock==='owned';el('prior').textContent=s.prior==='grandfathered'||s.prior==='owned'?'Earlier attempt on the other mock: access retained at no charge.':'No earlier attempt.';
+ el('plans').replaceChildren(...s.plans.map(x=>{let b=document.createElement('button');b.textContent='₹'+(x.amount_paise/100)+' · '+(x.purchased+x.promotional)+' coins';b.onclick=()=>run(async()=>{order=(await request('/order',{plan:x.code})).order;el('payment').hidden=false;return 'Test order created.';});return b;}));
+ const entries=s.ledger.map(x=>x.kind+': '+(x.purchased+x.promotional)+' coins');
+ el('ledger').replaceChildren(...(entries.length?entries:['No transactions yet.']).map(x=>{let li=document.createElement('li');li.textContent=x;return li;}));
+}
+async function run(action){if(busy)return;busy=true;try{let result=await action();el('message').textContent=descriptions[result]||result;await refresh();}catch(e){el('message').textContent=e.message;}finally{busy=false;}}
+el('claim').onclick=()=>run(async()=>(await request('/claim',{})).result);
+el('unlock').onclick=()=>run(async()=>(await request('/unlock',{})).result);
+for(const button of document.querySelectorAll('[data-mode]'))button.onclick=()=>run(async()=>(await request('/simulate',{order,mode:button.dataset.mode})).result);
+refresh().catch(e=>{el('message').textContent=e.message;});
+</script></main></body></html>
