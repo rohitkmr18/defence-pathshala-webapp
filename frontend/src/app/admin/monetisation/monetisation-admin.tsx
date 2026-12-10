@@ -118,7 +118,7 @@ export default function MonetisationAdmin() {
         </section>
         <section aria-labelledby="sup-h" className="rounded-2xl border border-slate-200 bg-white p-5">
           <h2 id="sup-h" className="text-lg font-bold">Support actions (audited)</h2>
-          <div className="mt-3 grid gap-5 md:grid-cols-3">
+          <div className="mt-3 grid gap-5 md:grid-cols-2 lg:grid-cols-4">
             <form className="space-y-2" onSubmit={(e) => { e.preventDefault(); const f = e.currentTarget;
               void submit("adjust", { userId: val(f, "userId"), purchased: num(f, "purchased"), promotional: num(f, "promotional"), reason: val(f, "reason"), reference: "adj-" + crypto.randomUUID() }, f); }}>
               <h3 className="font-semibold">Adjust coins</h3>
@@ -144,6 +144,14 @@ export default function MonetisationAdmin() {
               <input name="reason" required minLength={3} placeholder="Reason (refund / chargeback)" className={field} />
               <button className={button} disabled={busy}>Reverse coins</button>
               <p className="text-xs text-slate-500">Refused if the coins were already spent. Refund policy for those cases is a legal decision.</p>
+            </form>
+            <form className="space-y-2" onSubmit={(e) => { e.preventDefault(); const f = e.currentTarget;
+              void submit("reconcile", { order: val(f, "order"), reason: val(f, "reason") }, f); }}>
+              <h3 className="font-semibold">Credit a paid order</h3>
+              <input name="order" required placeholder="order_…" className={field} />
+              <input name="reason" required minLength={3} placeholder="Reason (callback or webhook missed)" className={field} />
+              <button className={button} disabled={busy}>Check and credit</button>
+              <p className="text-xs text-slate-500">Asks Razorpay for the order&apos;s captured payment and credits it once. Safe to repeat.</p>
             </form>
           </div>
         </section>

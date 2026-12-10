@@ -62,6 +62,17 @@ export function razorpay(cfg: RazorpayConfig, request: typeof fetch = fetch) {
       const result = captured(await api("/v1/payments/" + payment));
       return result?.order === order && result.payment === payment ? result : null;
     },
+    /** Operator reconciliation: the captured payment Razorpay holds for an order, or null. Never trusts the caller. */
+    async capturedForOrder(order: string) {
+      if (!orderId(order)) return null;
+      const list = await api("/v1/orders/" + order + "/payments");
+      const items = Array.isArray(list?.items) ? list.items : [];
+      for (const item of items) {
+        const result = captured(item);
+        if (result?.order === order) return result;
+      }
+      return null;
+    },
     /** Signed webhook: the signature covers the exact raw body. */
     readWebhook(raw: Buffer, signature: unknown): PaymentEvidence | "ignored" | null {
       if (!signatureOK(cfg.webhookSecret, raw, signature)) return null;

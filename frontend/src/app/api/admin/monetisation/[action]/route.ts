@@ -1,7 +1,7 @@
 import { NextResponse, type NextRequest } from "next/server";
 import { checkIsAdmin, hasSameOrigin } from "@/lib/admin";
 import { walletEnabled } from "@/lib/wallet/config";
-import { object } from "@/lib/wallet/razorpay";
+import { object, orderId, razorpay, razorpayConfig } from "@/lib/wallet/razorpay";
 import { walletAdmin, walletRPC } from "@/lib/wallet/server";
 import { isEngine, isUuid } from "@/lib/wallet/validate";
 
@@ -40,7 +40,7 @@ export async function GET(_req: NextRequest, context: Context) {
 
 export async function POST(req: NextRequest, context: Context) {
   const { action } = await context.params;
-  if (!walletEnabled() || !["adjust", "refund", "reverse", "product"].includes(action)) return out(404, { error: "Not found" });
+  if (!walletEnabled() || !["adjust", "refund", "reverse", "product", "reconcile"].includes(action)) return out(404, { error: "Not found" });
   if (!hasSameOrigin(req)) return out(403, { error: "Invalid origin" });
   const admin = await checkIsAdmin();
   if (!admin.isAdmin) return out(admin.user ? 403 : 401, { error: "Administrator access required" });
@@ -70,6 +70,19 @@ export async function POST(req: NextRequest, context: Context) {
       if (typeof body.order !== "string" || !/^order_[A-Za-z0-9]{1,80}$/.test(body.order)) return out(400, { error: "Invalid order" });
       const result = await walletRPC<string>("dp_wallet_admin_reverse_recharge", { p_actor: actor, p_order: body.order, p_reason: reason });
       return out(result === "reversed" ? 200 : result === "forbidden" ? 403 : 409, { result });
+    }
+    if (action === "reconcile") {
+      // A learner paid but neither the checkout callback nor the webhook credited the order. Ask Razorpay
+      // what it holds for that order and credit through the same idempotent function; nothing else is trusted.
+      if (!orderId(body.order)) return out(400, { error: "Invalid order" });
+      const cfg = razorpayConfig();
+      if (!cfg) return out(503, { error: "Payments unavailable" });
+      const evidence = await razorpay(cfg).capturedForOrder(body.order);
+      if (!evidence) return out(404, { result: "no_captured_payment" });
+      const result = await walletRPC<string>("dp_wallet_credit_captured", {
+        p_order: evidence.order, p_payment: evidence.payment, p_amount: evidence.amount, p_currency: evidence.currency,
+      });
+      return out(result === "credited" || result === "already_credited" ? 200 : 409, { result });
     }
     // product: put a published full mock on (or off) the paid catalogue without a deploy.
     const paidFrom = typeof body.paidFrom === "string" ? new Date(body.paidFrom) : null;

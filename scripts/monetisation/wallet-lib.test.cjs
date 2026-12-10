@@ -21,7 +21,7 @@ let s;
 beforeEach(() => {
   s = { user: { id: U }, admin: { isAdmin: false, user: null }, calls: [], gatewayCalls: [],
     rpc: async () => null, titles: [{ id: T1, title: 'CDS GK Full Mock 01' }],
-    payments: new Map(), orders: 0 };
+    payments: new Map(), orderPayments: new Map(), orders: 0 };
 });
 const fakeFetch = async (url, init = {}) => {
   s.gatewayCalls.push([url, init.method ?? 'GET']);
@@ -30,6 +30,8 @@ const fakeFetch = async (url, init = {}) => {
     const body = JSON.parse(init.body);
     return { ok: true, json: async () => ({ id: 'order_gen' + ++s.orders, amount: body.amount, currency: 'INR' }) };
   }
+  const listed = path.match(/^\/v1\/orders\/([^/]+)\/payments$/);
+  if (listed) return s.orderPayments.has(listed[1]) ? { ok: true, json: async () => ({ items: s.orderPayments.get(listed[1]) }) } : { ok: false, json: async () => ({}) };
   const p = s.payments.get(path.split('/').pop());
   return p ? { ok: true, json: async () => p } : { ok: false, json: async () => ({}) };
 };
@@ -119,6 +121,34 @@ test('Razorpay evidence: only signed, captured, unrefunded INR payments count', 
   assert.equal(await g.verify('order_one', 'pay_one', 'f'.repeat(64)), null);
   assert.equal(await g.verify('order_two', 'pay_one', sign(SECRET, 'order_two|pay_one')), null, 'refetched payment belongs to another order');
   assert.equal(s.gatewayCalls.length, 1, 'a bad signature never reaches the gateway');
+});
+
+test('admin reconcile: credits only what Razorpay reports captured for that order, once, admins only', async () => {
+  const R = adminRoute();
+  const rec = (body, origin = ORIGIN) => new Request(`${ORIGIN}/api/admin/monetisation/reconcile`, { method: 'POST', headers: { origin, 'content-type': 'application/json' }, body: JSON.stringify(body) });
+  const ok = { order: 'order_rec1', reason: 'webhook missed' };
+  s.orderPayments.set('order_rec1', [captured('order_rec1', 'pay_a', { status: 'authorized', captured: false }), captured('order_rec1', 'pay_b'), captured('order_other', 'pay_c')]);
+  s.rpc = async () => 'credited';
+  assert.equal((await R.POST(rec(ok), ctx('reconcile'))).status, 401, 'signed-out');
+  s.admin = { isAdmin: false, user: { id: U } };
+  assert.equal((await R.POST(rec(ok), ctx('reconcile'))).status, 403, 'learners cannot');
+  s.admin = { isAdmin: true, user: { id: ADMIN } };
+  assert.equal((await R.POST(rec(ok, 'https://evil.example'), ctx('reconcile'))).status, 403);
+  assert.equal((await R.POST(rec({ ...ok, reason: 'x' }), ctx('reconcile'))).status, 400, 'a reason is mandatory');
+  assert.equal((await R.POST(rec({ ...ok, order: 'nope' }), ctx('reconcile'))).status, 400);
+  assert.equal(s.calls.length, 0, 'nothing credited by rejected requests');
+  const res = await R.POST(rec(ok), ctx('reconcile'));
+  assert.deepEqual([res.status, res.body.result], [200, 'credited']);
+  same(s.calls.at(-1), ['dp_wallet_credit_captured', { p_order: 'order_rec1', p_payment: 'pay_b', p_amount: 9900, p_currency: 'INR' }]);
+  s.rpc = async () => 'already_credited';
+  assert.equal((await R.POST(rec(ok), ctx('reconcile'))).status, 200, 'repeating is safe');
+  s.calls.length = 0;
+  s.orderPayments.set('order_rec2', [captured('order_rec2', 'pay_d', { status: 'authorized', captured: false }), captured('order_rec2', 'pay_e', { amount_refunded: 100 })]);
+  assert.equal((await R.POST(rec({ ...ok, order: 'order_rec2' }), ctx('reconcile'))).status, 404, 'no captured payment');
+  assert.equal((await R.POST(rec({ ...ok, order: 'order_missing' }), ctx('reconcile'))).status, 503, 'gateway failure is not a credit');
+  assert.equal(s.calls.length, 0);
+  s.rpc = async () => 'mismatch';
+  assert.equal((await R.POST(rec(ok), ctx('reconcile'))).status, 409, 'order unknown to the wallet or amount differs');
 });
 
 test('start gate: no-op when off, fails closed when on', async () => {
