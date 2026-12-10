@@ -27,8 +27,8 @@ Every step below needs the founder's explicit go-ahead before it runs.
 - Smoke: a learner signs in, reads profile, completes onboarding; admin still works.
 - Rollback: the migration aborts atomically on mismatch; a post-apply regression is reverted by restoring the previous grants (script prepared before P1).
 
-### P2. Apply `wallet.sql` to production (ships disabled)
-- Verify: `enabled=false`, 0 enabled plans, 10/10 RLS, 11 functions callable by `service_role` only.
+### P2. Apply `wallet.sql` and `wallet-catalogue-and-recovery.sql` to production (ships disabled)
+- Verify: `enabled=false`, 0 enabled plans, 10/10 RLS, 13 functions callable by `service_role` only.
 - No user-visible change: `DP_WALLET_ENABLED` stays unset in production.
 
 ### P3. Deploy the app with the wallet code, flag off
@@ -57,5 +57,5 @@ Every step below needs the founder's explicit go-ahead before it runs.
 Any ledger/balance mismatch, any duplicate credit, any webhook failure rate above zero, or any legal/finance gate reopening: set the wallet to disabled and investigate before continuing.
 
 ## Known gaps to close before P5
-- The admin reconcile action writes no `admin_audit` row (needs a small SQL function, staging first).
+- On staging, apply the follow-up SQL and verify that one successful manual recovery writes one `admin_audit` row and that retrying leaves it unchanged.
 - `test-r1a1-profile-authorization.cjs` and `test-seo-http.cjs` were not green in the full cloud run; confirm whether they also fail on the base commit.

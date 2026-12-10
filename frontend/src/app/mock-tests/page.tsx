@@ -4,10 +4,12 @@ import { pageMetadata } from "@/lib/seo-metadata";
 import { loadAfcatPublicMocks, loadCapfPublicMocks, loadCdsPublicMocks } from "@/lib/public-mock-inventory";
 import MocksHub, { type HubMock } from "@/components/mock/MocksHub";
 
+import { walletEnabled } from "@/lib/wallet/config";
+
 export const dynamic = "force-dynamic";
 
 export const metadata = {
-  ...pageMetadata({ title: "Free Defence Exam Mock Tests – CDS, CAPF and AFCAT", description: "Free full-length CDS GK, CDS English, CAPF Paper I and AFCAT mock tests on the UPSC and IAF pattern, with timed practice, negative marking and topic-wise analysis.", path: "/mock-tests" }),
+  ...pageMetadata({ title: walletEnabled() ? "Defence Exam Mock Tests – CDS, CAPF and AFCAT" : "Free Defence Exam Mock Tests – CDS, CAPF and AFCAT", description: "Full-length CDS GK, CDS English, CAPF Paper I and AFCAT mock tests on the UPSC and IAF pattern, with timed practice, negative marking and topic-wise analysis.", path: "/mock-tests" }),
   robots: { index: process.env.VERCEL_ENV !== "preview", follow: true },
 };
 
@@ -27,7 +29,7 @@ export default async function MockTestsHub() {
           <div aria-hidden className="dp-blueprint dp-fade-mask absolute inset-0 -z-10" />
           <div aria-hidden className="absolute -right-24 -top-24 -z-10 h-72 w-72 rounded-full bg-blue-600/25 blur-[100px]" />
           <p className="font-mono text-[11px] font-semibold uppercase tracking-[0.22em] text-brass-soft">{"// Mocks"}</p>
-          <h1 className="mt-3 text-3xl font-black tracking-tight sm:text-4xl">Free defence exam mock tests</h1>
+          <h1 className="mt-3 text-3xl font-black tracking-tight sm:text-4xl">{walletEnabled() ? "Defence exam mock tests" : "Free defence exam mock tests"}</h1>
           <p className="mt-2 max-w-2xl text-sm leading-relaxed text-slate-300">
             Full-length CDS, CAPF (AC) and AFCAT mocks with original Defence Pathshala questions, the real timer and negative marking. Submit and see your score, section accuracy and where you lost marks.
           </p>

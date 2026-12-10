@@ -6,6 +6,7 @@ by Next.js route handlers with the service role. The feature ships **disabled** 
 ## Apply order (staging first, then production; each needs explicit founder approval)
 1. `supabase/pending/20261207171109_r1a1_profile_role_hardening.sql` (admin authorisation prerequisite).
 2. `supabase/pending/monetisation/wallet.sql` (creates `dp_wallet.settings.enabled=false`; recharge plans inactive).
+3. `supabase/pending/monetisation/wallet-catalogue-and-recovery.sql` (catalogue pricing and atomic admin recovery audit). Apply only this follow-up if the wallet SQL is already installed.
 
 ## Environment variables (Vercel only, never git)
 | Variable | Purpose |

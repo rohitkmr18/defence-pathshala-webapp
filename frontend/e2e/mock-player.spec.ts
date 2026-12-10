@@ -28,7 +28,7 @@ async function mockApi(page: Page, opts: { patchFails?: boolean } = {}) {
   await page.route("**/api/mock/**", async (route) => {
     const req = route.request();
     const path = new URL(req.url()).pathname;
-    if (path.endsWith("/tests")) return route.fulfill({ json: { tests: [test] } });
+    if (path.endsWith("/tests")) return route.fulfill({ json: { tests: [test], coinPrices: { [test.id]: 0 } } });
     if (path.endsWith("/responses")) {
       if (opts.patchFails) return route.fulfill({ status: 503, json: { error: "Synthetic offline failure" } });
       const p = req.postDataJSON();
@@ -80,7 +80,7 @@ for (const [width, name] of [[320, "mobile-320"], [390, "mobile-390"], [1280, "d
     expect(await noOverflow(page)).toBe(true);
     await page.screenshot({ path: `test-results/mock-catalogue-${name}.png`, fullPage: true });
 
-    await page.getByRole("button", { name: "Start mock" }).click();
+    await page.getByRole("article").getByRole("button", { name: "Start mock", exact: true }).click();
     await expect(page.getByRole("dialog")).toBeVisible();
     await expect(page.getByRole("button", { name: "Begin test" })).toBeDisabled();
     await page.getByRole("checkbox").check();
@@ -190,4 +190,46 @@ test("sign-in failure after guest starts mock opens dialog and allows closing an
   await expect(dialog).not.toBeVisible();
   await page.getByRole("button", { name: "Start free mock 01" }).click();
   await expect(page.getByRole("button", { name: "Begin test" })).toBeVisible();
+});
+
+test("premium mock shows its price, opens the saved analysis and retakes the selected test", async ({ page }) => {
+  const first = "11111111-1111-4111-8111-111111111111";
+  const premium = "22222222-2222-4222-8222-222222222222";
+  const last = "33333333-3333-4333-8333-333333333333";
+  const fresh = "44444444-4444-4444-8444-444444444444";
+  const mock = { duration_seconds: 7200, expected_questions: 120, correct_points: 15, wrong_points: 5, points_divisor: 18, max_marks: 100 };
+  await page.route("**/api/mock/tests?**", (route) => route.fulfill({ json: {
+    tests: [
+      { ...mock, id: first, code: "CDS-GK-1", title: "Free test fixture" },
+      { ...mock, id: premium, code: "CDS-GK-2", title: "Premium test fixture" },
+    ],
+    coinPrices: { [first]: 0, [premium]: 40 },
+  } }));
+  await page.route("**/api/mock/sessions", (route) => {
+    const req = route.request();
+    if (req.method() === "POST") {
+      expect(req.postDataJSON()).toEqual({ testId: premium });
+      return route.fulfill({ json: { sessionId: fresh, paperId: "cds-gk", resumed: false }, status: 201 });
+    }
+    return route.fulfill({ json: { attempts: [{
+      sessionId: last, testId: premium, paperId: "cds-gk", status: "SUBMITTED",
+      result: { score: 64, maxMarks: 100, completedAt: "2026-12-01T09:00:00Z" },
+    }] } });
+  });
+  await page.route("**/api/mock/sessions/*", (route) => route.fulfill({ status: 404, json: { error: "Fixture session" } }));
+  await page.goto(`/mock/cds-gk?testId=${premium}`);
+  const card = page.getByRole("article").filter({ hasText: "Premium test fixture" });
+  await expect(card.getByText("40 coins to unlock")).toBeVisible();
+  await expect(page.getByRole("heading", { name: "Free test fixture" })).toHaveCount(0);
+  await expect(card.getByText("Free", { exact: true })).toHaveCount(0);
+  const analysis = card.getByRole("link", { name: "See Analysis" });
+  await expect(analysis).toHaveAttribute("href", `/mock/cds-gk/${last}`);
+  await analysis.click();
+  await expect(page).toHaveURL(new RegExp(`/mock/cds-gk/${last}$`));
+  await page.goBack();
+  await card.getByRole("button", { name: "Retake", exact: true }).click();
+  await expect(page.getByRole("dialog", { name: "Premium test fixture" })).toBeVisible();
+  await page.getByRole("checkbox").check();
+  await page.getByRole("button", { name: "Begin test" }).click();
+  await expect(page).toHaveURL(new RegExp(`/mock/cds-gk/${fresh}$`));
 });

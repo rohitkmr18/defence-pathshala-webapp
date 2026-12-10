@@ -59,6 +59,23 @@ test('GET tests: published cds-gk only, includes marking from the row', async ()
   const ops = db.calls[0].ops.map((o) => o.join(':'));
   assert.ok(ops.includes('eq:status:PUBLISHED') && ops.includes('eq:paper_id:cds-gk'));
   assert.equal(res.body.tests[0].max_marks, '100.00');
+  assert.equal(res.body.coinPrices[TID], 0);
+  assert.equal(walletCalls.length, 0);
+});
+test('GET tests: shows verified prices and keeps them unknown if the wallet cannot answer', async () => {
+  fresh();
+  state.results.mock_tests = ok([{ id: TID }, { id: Q1 }]);
+  env.DP_WALLET_ENABLED = 'true';
+  state.wallet = async () => [{ test_id: TID, coin_price: 40 }, { test_id: Q2, coin_price: 40 }];
+  const get = route('tests').GET;
+  const priced = await get();
+  assert.deepEqual({ ...priced.body.coinPrices }, { [TID]: 40, [Q1]: 0 });
+  assert.equal(walletCalls[0][0], 'dp_wallet_mock_prices');
+  assert.equal(walletCalls[0][1].p_engine, 'mock');
+  state.wallet = async () => { throw new Error('wallet temporarily unavailable'); };
+  const unknown = await get();
+  assert.equal(unknown.status, 200);
+  assert.equal(unknown.body.coinPrices, null);
 });
 test('GET tests: ?paper selects an allow-listed paper; unknown papers are rejected', async () => {
   const db = fresh();

@@ -79,10 +79,11 @@ export async function POST(req: NextRequest, context: Context) {
       if (!cfg) return out(503, { error: "Payments unavailable" });
       const evidence = await razorpay(cfg).capturedForOrder(body.order);
       if (!evidence) return out(404, { result: "no_captured_payment" });
-      const result = await walletRPC<string>("dp_wallet_credit_captured", {
+      const result = await walletRPC<string>("dp_wallet_admin_reconcile", {
+        p_actor: actor, p_reason: reason,
         p_order: evidence.order, p_payment: evidence.payment, p_amount: evidence.amount, p_currency: evidence.currency,
       });
-      return out(result === "credited" || result === "already_credited" ? 200 : 409, { result });
+      return out(result === "credited" || result === "already_credited" ? 200 : result === "forbidden" ? 403 : 409, { result });
     }
     // product: put a published full mock on (or off) the paid catalogue without a deploy.
     const paidFrom = typeof body.paidFrom === "string" ? new Date(body.paidFrom) : null;

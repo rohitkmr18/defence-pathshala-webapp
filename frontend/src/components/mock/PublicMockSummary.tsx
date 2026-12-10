@@ -2,6 +2,8 @@ import Link from "next/link";
 import { ENGLISH_SAMPLES, GK_SAMPLES } from "@/lib/mock/sample-questions";
 import { MOCK_PAPER_COPY, mockCatalogueHref, type MockPaperId } from "@/lib/mock/papers";
 
+import { walletEnabled } from "@/lib/wallet/config";
+
 type SummaryPaper = Extract<MockPaperId, "cds-gk" | "cds-english" | "capf-p1">;
 
 const FAQS: Record<SummaryPaper, [string, string][]> = {
@@ -62,11 +64,14 @@ export function PublicMockSample({ paper }: { paper: SummaryPaper }) {
 export default function PublicMockSummary({ paper }: { paper: SummaryPaper }) {
   const isCapf = paper === "capf-p1";
   const label = MOCK_PAPER_COPY[paper].label;
-  const faqs = FAQS[paper];
+  const pricingEnabled = walletEnabled();
+  const faqs = pricingEnabled
+    ? [[`How do I unlock a ${label} mock?`, "The mock card shows whether the test is free or requires a one-time coin unlock. Sign in to start, resume or review an attempt."], ...FAQS[paper].slice(1)]
+    : FAQS[paper];
   return (
     <div className="bg-slate-50"><section aria-labelledby="mock-summary-title" className="mx-auto max-w-5xl space-y-6 px-4 pb-12 text-slate-900 sm:px-6">
       <div className="rounded-2xl border border-slate-200 bg-white p-6">
-        <h2 id="mock-summary-title" className="text-2xl font-black">Free {label} full-length mock test</h2>
+        <h2 id="mock-summary-title" className="text-2xl font-black">{pricingEnabled ? "" : "Free "}{label} full-length mock test</h2>
         <p className="mt-4 text-sm leading-6 text-slate-700">
           {isCapf ? "Built around UPSC CAPF Paper I patterns and previous-year themes, with original questions. This is independent practice, not an official UPSC paper." : "Questions are original and written in the latest UPSC pattern. This is independent practice, not an official UPSC paper."}
           After you submit, review your score, topic-wise accuracy and explanations.

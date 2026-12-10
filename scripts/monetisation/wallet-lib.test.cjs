@@ -139,7 +139,7 @@ test('admin reconcile: credits only what Razorpay reports captured for that orde
   assert.equal(s.calls.length, 0, 'nothing credited by rejected requests');
   const res = await R.POST(rec(ok), ctx('reconcile'));
   assert.deepEqual([res.status, res.body.result], [200, 'credited']);
-  same(s.calls.at(-1), ['dp_wallet_credit_captured', { p_order: 'order_rec1', p_payment: 'pay_b', p_amount: 9900, p_currency: 'INR' }]);
+  same(s.calls.at(-1), ['dp_wallet_admin_reconcile', { p_actor: ADMIN, p_reason: 'webhook missed', p_order: 'order_rec1', p_payment: 'pay_b', p_amount: 9900, p_currency: 'INR' }]);
   s.rpc = async () => 'already_credited';
   assert.equal((await R.POST(rec(ok), ctx('reconcile'))).status, 200, 'repeating is safe');
   s.calls.length = 0;
@@ -149,6 +149,8 @@ test('admin reconcile: credits only what Razorpay reports captured for that orde
   assert.equal(s.calls.length, 0);
   s.rpc = async () => 'mismatch';
   assert.equal((await R.POST(rec(ok), ctx('reconcile'))).status, 409, 'order unknown to the wallet or amount differs');
+  s.rpc = async () => 'forbidden';
+  assert.equal((await R.POST(rec(ok), ctx('reconcile'))).status, 403, 'the database rechecks administrator access');
 });
 
 test('start gate: no-op when off, fails closed when on', async () => {

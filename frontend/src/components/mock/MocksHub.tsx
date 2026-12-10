@@ -116,7 +116,7 @@ export default function MocksHub({ mocks }: { mocks: HubMock[] }) {
 }
 
 function startHref(m: HubMock) {
-  return m.paper ? mockCatalogueHref(m.paper) : `/afcat/lab?testId=${encodeURIComponent(m.id)}`;
+  return m.paper ? mockCatalogueHref(m.paper, m.id) : `/afcat/lab?testId=${encodeURIComponent(m.id)}`;
 }
 
 function buildStatus(mocks: HubMock[], dp: MockAttempt[], afcat: AfcatData | null) {
@@ -180,13 +180,13 @@ function MockTile({ mock, status, loading, tracked }: { mock: HubMock; status?: 
         </p>
       )}
       <div className="mt-auto flex gap-2 pt-4">
+        {status?.last && (
+          <Link href={status.last.href} className={`${button} border border-slate-200 text-slate-800 hover:bg-slate-50`}>See Analysis</Link>
+        )}
         {resume ? (
           <Link href={resume} className={`${button} bg-ink text-white hover:bg-slate-800`}><PlayCircle className="h-4 w-4" />Resume</Link>
-        ) : completed && status?.last ? (
-          <>
-            <Link href={status.last.href} className={`${button} border border-slate-200 text-slate-800 hover:bg-slate-50`}>Review</Link>
-            <Link href={startHref(mock)} className={`${button} bg-ink text-white hover:bg-slate-800`}><RotateCcw className="h-4 w-4" />Retake</Link>
-          </>
+        ) : status?.last ? (
+          <Link href={startHref(mock)} className={`${button} bg-ink text-white hover:bg-slate-800`}><RotateCcw className="h-4 w-4" />Retake</Link>
         ) : (
           <Link href={startHref(mock)} className={`${button} bg-brass text-ink hover:bg-brass-soft`}>Start mock</Link>
         )}

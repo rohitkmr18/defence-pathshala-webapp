@@ -13,6 +13,7 @@ import {promisify} from 'node:util';
 
 const run = promisify(execFile);
 const SQL = readFileSync(new URL('../../supabase/pending/monetisation/wallet.sql', import.meta.url), 'utf8');
+const CATALOGUE_AND_RECOVERY_SQL = readFileSync(new URL('../../supabase/pending/monetisation/wallet-catalogue-and-recovery.sql', import.meta.url), 'utf8');
 const bin = (() => {
   if (process.env.DP_PG_BIN) return process.env.DP_PG_BIN;
   const root = '/usr/lib/postgresql';
@@ -81,6 +82,7 @@ before(async () => {
     insert into public.afcat_tests values ('${AF}','PUBLISHED','FULL_MOCK');
   `, null);
   await q(SQL, null);
+  await q(CATALOGUE_AND_RECOVERY_SQL, null);
 });
 after(async () => {
   if (skip || !dir) return;
@@ -262,4 +264,39 @@ test('snapshot shows the learner their own balance, plans and per-product access
   assert.equal(m1.coin_price, 40);
   assert.ok(s.ledger.length >= 3);
   assert.equal(JSON.parse(await q(`select public.dp_wallet_snapshot('${U(99)}')`)).balance.purchased, 0);
+});
+
+test('catalogue prices follow the wallet flag, engine, active status and paid cutoff', {skip}, async () => {
+  const prices = async (engine) => JSON.parse(await q(`select coalesce(json_agg(p order by test_id), '[]') from public.dp_wallet_mock_prices('${engine}') p`));
+  assert.match(await fails("select * from public.dp_wallet_mock_prices('mock')", 'anon'), /permission denied/);
+  await q(`update dp_wallet.products set paid_from=now() + interval '1 day' where test_id='${M2}'`, null);
+  assert.deepEqual(await prices('mock'), [{ test_id: M1, coin_price: 40 }]);
+  assert.deepEqual(await prices('afcat'), [{ test_id: AF, coin_price: 40 }]);
+  await q(`update dp_wallet.products set active=false where test_id='${M1}'`, null);
+  assert.deepEqual(await prices('mock'), []);
+  await q('update dp_wallet.settings set enabled=false', null);
+  try { assert.deepEqual(await prices('afcat'), []); }
+  finally { await q('update dp_wallet.settings set enabled=true', null); }
+});
+
+test('manual recovery records exactly one audit with the credit and never audits a callback credit', {skip}, async () => {
+  const reconcile = (actor, orderId, paymentId, amount = 9900, reason = '  checkout interrupted  ', role) =>
+    q(`select public.dp_wallet_admin_reconcile('${actor}','${orderId}','${paymentId}',${amount},'INR','${reason}')`, role);
+  assert.equal(await order(F, 'order_recover'), 't');
+  assert.match(await fails(`select public.dp_wallet_admin_reconcile('${ADMIN}','order_recover','pay_recover',9900,'INR','why')`, 'authenticated'), /permission denied/);
+  assert.equal(await reconcile(A, 'order_recover', 'pay_recover'), 'forbidden');
+  assert.equal(await reconcile(ADMIN, 'order_recover', 'pay_recover', 9900, 'x'), 'invalid');
+  assert.equal(await reconcile(ADMIN, 'order_recover', 'pay_recover', 1), 'mismatch');
+  const results = await Promise.all(Array.from({ length: 4 }, () => reconcile(ADMIN, 'order_recover', 'pay_recover')));
+  assert.deepEqual(results.sort(), ['already_credited', 'already_credited', 'already_credited', 'credited']);
+  assert.equal(await bal(F), '99/11');
+  const audit = JSON.parse(await q("select coalesce(json_agg(a), '[]') from dp_wallet.admin_audit a where action='reconcile'", null));
+  assert.equal(audit.length, 1);
+  const { actor, target_user, reference, reason, details } = audit[0];
+  assert.deepEqual({ actor, target_user, reference, reason, details }, {
+    actor: ADMIN, target_user: F, reference: 'order_recover', reason: 'checkout interrupted',
+    details: { payment_id: 'pay_recover', amount_paise: 9900, purchased: 99, promotional: 11 },
+  });
+  assert.equal(await reconcile(ADMIN, 'order_one', 'pay_one'), 'already_credited');
+  assert.equal(await q("select count(*) from dp_wallet.admin_audit where action='reconcile'", null), '1');
 });
