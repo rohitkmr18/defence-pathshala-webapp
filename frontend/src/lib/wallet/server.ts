@@ -1,30 +1,28 @@
 import { createClient as createAdmin } from "@supabase/supabase-js";
 import { createClient } from "@/lib/supabase/server";
-import { localWalletEnabled, loopbackOrigin } from "@/lib/wallet/local-config";
+import { isWalletProjectAllowed } from "./config";
 
+/** Service-role client for the wallet RPCs. Throws unless the wallet is on and the project is allowed. */
 export function walletAdmin() {
-  if (!localWalletEnabled() || process.env.SUPABASE_SERVICE_ROLE_KEY !== "synthetic-wallet-service" ||
-    process.env.NEXT_PUBLIC_SUPABASE_ANON_KEY !== "synthetic-wallet-anon") throw Error("Wallet not available");
-  return createAdmin(process.env.NEXT_PUBLIC_SUPABASE_URL!, process.env.SUPABASE_SERVICE_ROLE_KEY,
-    { auth: { autoRefreshToken: false, persistSession: false }, global: {
-      fetch: (url, opts) => fetch(url, { ...opts, redirect: "error", signal: AbortSignal.timeout(4500) }),
-    } });
+  const url = process.env.NEXT_PUBLIC_SUPABASE_URL;
+  const key = process.env.SUPABASE_SERVICE_ROLE_KEY;
+  if (!key || !isWalletProjectAllowed()) throw Error("Wallet not available");
+  return createAdmin(url as string, key, {
+    auth: { autoRefreshToken: false, persistSession: false },
+    global: { fetch: (input, init) => fetch(input, { ...init, redirect: "error", signal: AbortSignal.timeout(8000) }) },
+  });
 }
 
+/** The verified signed-in learner, or null. The user id is never taken from the request body. */
 export async function walletUser() {
   walletAdmin();
   const auth = await createClient();
   const { data, error } = await auth.auth.getUser();
-  return error ? null : (data.user ?? null);
+  return error || !data.user || data.user.is_anonymous ? null : data.user;
 }
 
-export function walletSameOrigin(req: Request) {
-  const origin = loopbackOrigin(process.env.DP_WALLET_APP_ORIGIN);
-  return origin !== null && req.headers.get("origin") === origin && req.headers.get("host") === new URL(origin).host;
-}
-
-export async function walletRPC(name: string, args: Record<string, unknown>) {
+export async function walletRPC<T = unknown>(name: string, args: Record<string, unknown>): Promise<T> {
   const { data, error } = await walletAdmin().rpc(name, args);
   if (error) throw Error("Wallet database operation failed");
-  return data;
+  return data as T;
 }

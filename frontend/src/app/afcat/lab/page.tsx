@@ -16,6 +16,7 @@ import {
   AFCAT_SECTIONS,
   type AfcatSection,
 } from "@/lib/afcat/results-analytics";
+import { throwIfWalletRequired, WalletRequiredError } from "@/lib/wallet/client";
 type Test = {
   id: string;
   code: string;
@@ -56,6 +57,7 @@ async function api(url: string, init?: RequestInit) {
     signal: AbortSignal.timeout(20000),
   });
   const data = await response.json();
+  throwIfWalletRequired(response.status, data);
   if (!response.ok) throw new Error(data.error || "Request failed");
   return data;
 }
@@ -315,6 +317,7 @@ export default function AfcatLab() {
       await load(started.sessionId);
       trackAfcatFunnel("afcat_mock_start", { resumed: Boolean(started.resumed) }, `start:${started.sessionId}`);
     } catch (e) {
+      if (e instanceof WalletRequiredError) { window.location.assign(e.wallet); return; }
       setError(e instanceof Error ? e.message : "Unable to start test");
     } finally {
       lock.current = false;

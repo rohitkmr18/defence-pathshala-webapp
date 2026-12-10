@@ -11,12 +11,14 @@ import { trackMockFunnel } from "@/lib/mock/funnel";
 import SignInRequiredDialog from "@/components/auth/SignInRequiredDialog";
 import { useMockAttempts, type MockAttempt } from "@/lib/mock/attempts";
 import { DEFAULT_MOCK_PAPER, MOCK_PAPER_COPY, MOCK_PAPER_IDS, mockCatalogueHref, mockSessionHref, type MockPaperId } from "@/lib/mock/papers";
+import { throwIfWalletRequired, WalletRequiredError } from "@/lib/wallet/client";
 
 type Test = PublicMockCatalogueTest;
 
 async function api(url: string, init?: RequestInit) {
   const response = await fetch(url, { ...init, cache: "no-store", signal: AbortSignal.timeout(20000) });
   const data = await response.json();
+  throwIfWalletRequired(response.status, data);
   if (!response.ok) throw new Error(data.error || "Request failed");
   return data;
 }
@@ -78,6 +80,7 @@ export default function MockCatalogue({ embedded = false, paper = DEFAULT_MOCK_P
       trackMockFunnel(s.resumed ? "mock_resume" : "mock_start", { test_code: t.code, paper_id: active }, `${s.resumed ? "resume" : "start"}:${s.sessionId}`);
       router.push(mockSessionHref(s.paperId ?? active, s.sessionId));
     } catch (e) {
+      if (e instanceof WalletRequiredError) { router.push(e.wallet); return; }
       setError(e instanceof Error ? e.message : "Unable to start test");
       setStarting(null);
     }

@@ -155,8 +155,10 @@ function MobileTabBar() {
 
 function DashboardShellContent({
   children,
+  walletOpen = false,
 }: {
   children: React.ReactNode;
+  walletOpen?: boolean;
 }) {
   const [collapsed, setCollapsed] = useState(false);
   const [mobileOpen, setMobileOpen] = useState(false);
@@ -220,6 +222,7 @@ function DashboardShellContent({
           setCollapsed={setCollapsed}
           user={user}
           canManageDataset={canManageDataset}
+          walletOpen={walletOpen}
         />
       </Suspense>
 
@@ -244,6 +247,7 @@ function DashboardShellContent({
             closeMobile={() => setMobileOpen(false)}
             user={user}
             canManageDataset={canManageDataset}
+          walletOpen={walletOpen}
           />
         </Suspense>
       </div>
@@ -295,6 +299,6 @@ function DashboardShellContent({
  * bottom bar) sit in their own Suspense boundaries. Wrapping the whole page in one boundary used to
  * ship every public page twice in the HTML (fallback copy plus streamed copy).
  */
-export default function DashboardShell({ children }: { children: React.ReactNode; publicContent?: boolean }) {
-  return <><DashboardShellContent>{children}</DashboardShellContent></>;
+export default function DashboardShell({ children, walletOpen = false }: { children: React.ReactNode; publicContent?: boolean; walletOpen?: boolean }) {
+  return <><DashboardShellContent walletOpen={walletOpen}>{children}</DashboardShellContent></>;
 }

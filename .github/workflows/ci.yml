@@ -34,15 +34,16 @@ jobs:
       - name: Install frontend dependencies
         run: npm ci --prefix frontend
 
-      - name: Verify isolated monetisation wallet and payment fixtures
+      - name: Install PostgreSQL server for the wallet acceptance suite
+        run: |
+          sudo apt-get update -qq
+          sudo apt-get install -y -qq postgresql postgresql-contrib
+          echo "DP_PG_BIN=$(dirname "$(ls /usr/lib/postgresql/*/bin/initdb | sort -V | tail -1)")" >> "$GITHUB_ENV"
+
+      - name: Verify wallet SQL (real Postgres) and wallet server/route logic
         env:
-          DP_CHROMIUM_PATH: /usr/bin/google-chrome
-          NEXT_PUBLIC_SUPABASE_URL: http://127.0.0.1:1
-          NEXT_PUBLIC_SUPABASE_ANON_KEY: synthetic-wallet-anon
-          SUPABASE_URL: http://127.0.0.1:1
-          SUPABASE_JWT_SECRET: synthetic-not-a-hosted-secret
-          SUPABASE_SERVICE_ROLE_KEY: synthetic-wallet-service
-        run: node --experimental-strip-types --test scripts/monetisation/wallet.test.mjs scripts/monetisation/next.test.mjs
+          DP_REQUIRE_PG: "1"
+        run: node --test scripts/monetisation/wallet-pg.test.mjs scripts/monetisation/wallet-lib.test.cjs
 
       - name: Setup Python
         uses: actions/setup-python@v5
