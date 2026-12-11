@@ -26,7 +26,3 @@ export async function walletRPC<T = unknown>(name: string, args: Record<string, 
   if (error) throw Error("Wallet database operation failed");
   return data as T;
 }
-
-export async function walletMockPrices(engine: "mock" | "afcat") {
-  return walletRPC<{ test_id: string; coin_price: number }[]>("dp_wallet_mock_prices", { p_engine: engine });
-}

@@ -5,7 +5,7 @@ import { loadAfcatPublicMocks, loadCapfPublicMocks, loadCdsPublicMocks } from "@
 import MocksHub, { type HubMock } from "@/components/mock/MocksHub";
 
 import { walletEnabled } from "@/lib/wallet/config";
-import { walletMockPrices } from "@/lib/wallet/server";
+import { walletRPC } from "@/lib/wallet/server";
 
 export const dynamic = "force-dynamic";
 
@@ -21,8 +21,8 @@ export default async function MockTestsHub() {
     loadCdsPublicMocks(),
     loadCapfPublicMocks(),
     loadAfcatPublicMocks(),
-    showWallet ? walletMockPrices("mock").catch(() => []) : [],
-    showWallet ? walletMockPrices("afcat").catch(() => []) : [],
+    showWallet ? loadUnlockPrices("mock") : [],
+    showWallet ? loadUnlockPrices("afcat") : [],
   ]);
   const mockPricesById = new Map(mockPrices.map(({ test_id, coin_price }) => [test_id, coin_price]));
   const afcatPricesById = new Map(afcatPrices.map(({ test_id, coin_price }) => [test_id, coin_price]));
@@ -69,4 +69,8 @@ export default async function MockTestsHub() {
       </div>
     </main>
   );
+}
+
+function loadUnlockPrices(engine: "mock" | "afcat") {
+  return walletRPC<{ test_id: string; coin_price: number }[]>("dp_wallet_mock_prices", { p_engine: engine }).catch(() => []);
 }
