@@ -1,9 +1,11 @@
 "use client";
 
 import Link from "next/link";
+import { useId, useRef } from "react";
+import { useInView } from "framer-motion";
 import { ArrowRight, BookmarkX, CalendarClock, History, Lock, Sparkles, TrendingUp } from "lucide-react";
 import { trackLearningEvent } from "@/lib/learning-events";
-import { m, useReducedMotion, Reveal, Eyebrow, EASE_OUT } from "./motion";
+import { Reveal, Eyebrow } from "./motion";
 import { sampleAttemptFor } from "./sampleAttempt";
 import { useLandingExam } from "./landingExam";
 
@@ -11,7 +13,9 @@ const TREND = [48.6, 51.2, 50.1, 54.9, 58.89];
 
 export default function CommandCentreSection() {
   const [exam] = useLandingExam();
-  const reduce = useReducedMotion();
+  const chartRef = useRef<HTMLDivElement>(null);
+  const inView = useInView(chartRef, { once: true, amount: 0.2 });
+  const areaId = useId();
   const a = sampleAttemptFor(exam);
   const weak = [...a.subjects].sort((x, y) => x.accuracy - y.accuracy).slice(0, 3);
   const scale = a.maxMarks / 100;
@@ -47,25 +51,24 @@ export default function CommandCentreSection() {
                 <p className="mt-3 max-w-md text-2xl font-black leading-snug sm:text-3xl">{a.nextTopic}</p>
                 <p className="mt-2 text-sm text-slate-400">{a.nextReason}</p>
                 <div className="mt-6 grid flex-1 items-end gap-5 sm:grid-cols-[1.3fr_1fr]">
-                  <div>
+                  <div ref={chartRef} className={inView ? "dp-chart-ready" : ""}>
                     <p className="flex items-center justify-between text-xs font-bold text-slate-300">Mock score trend <span className="inline-flex items-center gap-1 text-emerald-400"><TrendingUp className="h-3.5 w-3.5" aria-hidden />+{(trend[4] - trend[0]).toFixed(2)}</span></p>
                     <svg viewBox="0 0 300 100" className="mt-2 h-28 w-full overflow-visible" aria-hidden>
                       {[20, 50, 80].map((y) => <line key={y} x1="0" x2="300" y1={y} y2={y} stroke="rgba(255,255,255,0.07)" />)}
-                      <m.path d={`${path} L300,100 L0,100 Z`} fill="url(#dpArea)" initial={reduce ? false : { opacity: 0 }} whileInView={{ opacity: 1 }} viewport={{ once: true }} transition={{ duration: 0.8, delay: 0.6 }} />
-                      <m.path d={path} fill="none" stroke="#60a5fa" strokeWidth="3" strokeLinecap="round" strokeLinejoin="round"
-                        initial={reduce ? false : { pathLength: 0 }} whileInView={{ pathLength: 1 }} viewport={{ once: true }} transition={{ duration: 1.2, ease: EASE_OUT }} />
-                      {pts.map(([x, y], i) => <circle key={i} cx={x} cy={y} r={i === pts.length - 1 ? 5 : 3} fill={i === pts.length - 1 ? "#c9a227" : "#93c5fd"} />)}
-                      <defs><linearGradient id="dpArea" x1="0" x2="0" y1="0" y2="1"><stop offset="0%" stopColor="#3b82f6" stopOpacity="0.35" /><stop offset="100%" stopColor="#3b82f6" stopOpacity="0" /></linearGradient></defs>
+                      <path className="dp-trend-area" d={`${path} L300,100 L0,100 Z`} fill={`url(#${areaId})`} />
+                      <path className="dp-trend-line" pathLength={1} d={path} fill="none" stroke="#60a5fa" strokeWidth="3" strokeLinecap="round" strokeLinejoin="round" />
+                      {pts.map(([x, y], i) => <circle key={i} className="dp-trend-point" style={{ animationDelay: `${Math.round(i*270+200)}ms` }} cx={x} cy={y} r={i === pts.length - 1 ? 5 : 3} fill={i === pts.length - 1 ? "#e7c65a" : "#93c5fd"} />)}
+                      <defs><linearGradient id={areaId} x1="0" x2="0" y1="0" y2="1"><stop offset="0%" stopColor="#3b82f6" stopOpacity="0.35" /><stop offset="100%" stopColor="#3b82f6" stopOpacity="0" /></linearGradient></defs>
                     </svg>
                     <div className="mt-1 flex justify-between font-mono text-[10px] text-slate-500">{["Mock 1", "2", "3", "4", "Mock 5"].map((l) => <span key={l}>{l}</span>)}</div>
                   </div>
-                  <div className="rounded-xl border border-white/10 bg-white/[0.04] p-4">
+                  <div className={`rounded-xl border border-white/10 bg-white/[0.04] p-4 ${inView ? "dp-chart-ready" : ""}`}>
                     <p className="text-xs font-bold text-slate-300">Recurring weak areas</p>
                     <ul className="mt-3 space-y-2.5">
                       {weak.map((s) => (
                         <li key={s.subject}>
                           <div className="flex justify-between text-xs"><span className="text-slate-300">{s.subject}</span><span className="font-bold tabular-nums text-amber-300">{s.accuracy.toFixed(0)}%</span></div>
-                          <div className="mt-1 h-1.5 rounded-full bg-white/10"><div className="h-full rounded-full bg-amber-400" style={{ width: `${s.accuracy}%` }} /></div>
+                          <div className="mt-1 h-1.5 rounded-full bg-white/10"><div className="dp-trend-bar h-full origin-left rounded-full bg-amber-400" style={{ width: `${s.accuracy}%` }} /></div>
                         </li>
                       ))}
                     </ul>
