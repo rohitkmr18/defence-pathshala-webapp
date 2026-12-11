@@ -74,7 +74,7 @@ export default function HeroSection() {
 
           <div style={{ animationDelay: "0.24s" }} className="dp-rise mx-auto mt-5 flex max-w-md flex-col gap-2.5 sm:flex-row lg:mx-0">
             <Link href={links.primary} onClick={intent} className={`group inline-flex min-h-12 flex-1 items-center justify-center gap-2 rounded-xl bg-blue-600 px-5 py-3 font-bold text-white shadow-lg shadow-blue-600/30 transition hover:bg-blue-500 ${focusRing}`}>
-              {links.primaryLabel}<ArrowRight className="h-4 w-4 transition-transform group-hover:translate-x-0.5" aria-hidden />
+              {links.afcat ? links.primaryLabel : "Attempt PYQs"}<ArrowRight className="h-4 w-4 transition-transform group-hover:translate-x-0.5" aria-hidden />
             </Link>
             {links.mocks ? (
               <Link href={links.mocks} onClick={() => {
