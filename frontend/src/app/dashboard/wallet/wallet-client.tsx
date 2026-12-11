@@ -145,7 +145,7 @@ export default function WalletClient() {
           <p className="mt-2 text-6xl font-black tabular-nums tracking-tight sm:text-7xl">{total}</p>
           <p className="mt-3 text-sm text-slate-300">{state.balance.purchased} purchased · {state.balance.promotional} bonus</p>
           {!state.signup_claimed && (
-            <button onClick={claim} disabled={!!busy} className="mt-5 min-h-11 w-full rounded-xl bg-brass-soft px-4 text-sm font-bold text-ink transition hover:bg-brass active:scale-[.99] disabled:opacity-50 sm:w-auto focus-visible:outline-white!">
+            <button id="claim-welcome-coins" onClick={claim} disabled={!!busy} className="mt-5 scroll-mt-24 min-h-11 w-full rounded-xl bg-brass-soft px-4 text-sm font-bold text-ink transition hover:bg-brass active:scale-[.99] disabled:opacity-50 sm:w-auto focus-visible:outline-white!">
               Claim your {state.signup_bonus_coins ?? 50} welcome coins
             </button>
           )}
