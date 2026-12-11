@@ -1,6 +1,7 @@
 import { NextResponse } from "next/server";
 import { isWalletProjectAllowed } from "@/lib/wallet/config";
 import { walletRPC, walletUser } from "@/lib/wallet/server";
+import { sectionalDiagram } from "@/lib/sectional-diagram";
 import { isUuid } from "@/lib/wallet/validate";
 
 export const runtime = "nodejs";
@@ -49,6 +50,17 @@ export async function GET(req: Request) {
     const params = new URL(req.url).searchParams;
     const attempt = params.get("attempt");
     const result = params.get("result");
+    const diagram = params.get("diagram");
+    if (diagram !== null) {
+      if (process.env.DP_SECTIONALS_ATTEMPT_UI !== "1" || !attempt || !isUuid(attempt) || result !== null || !/^[1-9][0-9]?$/.test(diagram) || Number(diagram)>50) return notFound();
+      const raw = await walletRPC<string | null>("dp_sectional_diagram", { p_user: user.id, p_attempt: attempt, p_position: Number(diagram) });
+      const svg = sectionalDiagram(raw);
+      return svg ? new Response(svg, { headers: {
+        "Content-Type": "image/svg+xml; charset=utf-8", "Cache-Control": "private, no-store",
+        "Content-Security-Policy": "default-src 'none'; style-src 'none'; script-src 'none'; sandbox",
+        "X-Content-Type-Options": "nosniff", "Cross-Origin-Resource-Policy": "same-origin"
+      } }) : notFound();
+    }
     if (attempt !== null && result !== null) return out(400, { error: "Select one result or attempt" });
     if (result !== null) {
       if (process.env.DP_SECTIONALS_ATTEMPT_UI !== "1") return notFound();
