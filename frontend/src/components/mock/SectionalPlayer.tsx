@@ -2,15 +2,16 @@
 
 import Link from "next/link";
 import MathText from "@/components/common/MathText";
+import SectionalQuestionText from "./SectionalQuestionText";
+import SectionalDebrief, { type SectionalResult } from "./SectionalDebrief";
 import { useEffect, useState } from "react";
 
 const letters = ["A", "B", "C", "D"] as const;
 type Letter = typeof letters[number];
 type Question = { id: string; position: number; stem: string; options: Record<Letter, string>; visualAlt?: string | null; passage?: string | null };
 type Player = { attemptId: string; runId: string; runNumber: number; count: number; exam: string; subject: string; topic: string;
-  expiresAt: string; serverTime: string; submittedAt: string | null; selected: Record<string, Letter>; questions: Question[] };
-type Result = { score: number; correct: number; incorrect: number; unanswered: number; total: number;
-  review: { position: number; stem: string; selected: Letter | null; correct: Letter; correctText: string; explanation: string | null; subtopic: string }[] };
+  expiresAt: string; serverTime: string; submittedAt: string | null; correctPoints?: number; wrongPoints?: number; pointsDivisor?: number; selected: Record<string, Letter>; questions: Question[] };
+type Result = SectionalResult;
 
 async function get<T>(query: string, signal?: AbortSignal): Promise<T> {
   const response = await fetch("/api/sectionals?" + query, { cache: "no-store", signal });
@@ -99,24 +100,12 @@ export default function SectionalPlayer({ attemptId }: { attemptId: string }) {
           <p className="mt-2 text-sm text-slate-200">{attempt.count} questions · Attempt {attempt.runNumber}</p></div>
         {!attempt.submittedAt && <p className="font-mono text-2xl tabular-nums" aria-label={clock+" remaining"}>{clock}</p>}
       </header>}
-      {result && <section className="rounded-3xl border border-slate-200 bg-white p-5 sm:p-7" aria-labelledby="sectional-result">
-        <h2 id="sectional-result" className="text-xl font-black">Your analysis</h2>
-        <p className="mt-3 text-3xl font-black tabular-nums">{Number(result.score.toFixed(2))} marks</p>
-        <p className="mt-1 text-sm text-slate-700">{result.correct} correct · {result.incorrect} incorrect · {result.unanswered} unanswered</p>
-        <div className="mt-5 divide-y divide-slate-200">
-          {result.review.map(row=><details key={row.position} className="py-3">
-            <summary className="cursor-pointer text-sm font-bold">Question {row.position} · {row.selected===row.correct?"Correct":row.selected?"Incorrect":"Unanswered"}{row.subtopic?" · "+row.subtopic:""}</summary>
-            <p className="mt-2 whitespace-pre-line text-sm"><MathText text={row.stem} /></p>
-            <p className="mt-2 text-sm">Your choice: {row.selected??"Not answered"} · Correct: {row.correct}. <MathText text={row.correctText} /></p>
-            {row.explanation && <p className="mt-2 whitespace-pre-line text-sm text-slate-700"><MathText text={row.explanation} /></p>}
-          </details>)}
-        </div>
-        <button type="button" onClick={()=>void finish(true)} disabled={pending} className="mt-5 min-h-11 rounded-xl border border-slate-300 px-4 text-sm font-bold disabled:opacity-50">Retake this set · no coins</button>
-      </section>}
+      {result && attempt && <SectionalDebrief key={attempt.runId} result={result} marking={attempt} questions={attempt.questions} pending={pending} onRetake={()=>void finish(true)} />}
       {attempt && !attempt.submittedAt && q && <section className="rounded-3xl border border-slate-200 bg-white p-5 sm:p-7">
         <p className="text-sm font-bold text-slate-600">Question {position} of {attempt.count} · {Object.keys(answers).length} answered</p>
-        <fieldset className="mt-4 space-y-2" disabled={pending||remaining===0||remaining===null}>
-          <legend className="mb-2 whitespace-pre-line text-lg font-bold"><MathText text={q.stem} /></legend>
+        <fieldset className="mt-4 min-w-0 space-y-2" disabled={pending||remaining===0||remaining===null}>
+          <legend className="sr-only">Answer choices for question {position}</legend>
+          <SectionalQuestionText text={q.stem} className="mb-4 text-base sm:text-lg" />
           {q.passage && <details open key={q.id} className="mb-4 rounded-xl border border-slate-200 bg-slate-50 p-4 dark:border-slate-700 dark:bg-slate-900">
             <summary className="cursor-pointer font-semibold">Read the passage</summary>
             <p className="mt-3 whitespace-pre-line text-sm leading-relaxed">{q.passage}</p>
@@ -127,8 +116,8 @@ export default function SectionalPlayer({ attemptId }: { attemptId: string }) {
               src={`/api/sectionals?attempt=${encodeURIComponent(attemptId)}&diagram=${q.position}`} />
           )}
           {letters.map(letter=><label key={letter} className={`flex min-h-12 cursor-pointer items-center gap-3 rounded-xl border px-3 py-2 text-sm ${answers[position]===letter?"border-blue-700 bg-blue-50":"border-slate-200"}`}>
-            <input type="radio" name={"answer-"+position} className="size-4 accent-blue-700" checked={answers[position]===letter} onChange={()=>void save(letter)} />
-            <span className="whitespace-pre-line"><strong>{letter}.</strong> <MathText text={q.options[letter]} /></span>
+            <input type="radio" name={"answer-"+position} className="size-4 shrink-0 accent-blue-700" checked={answers[position]===letter} onChange={()=>void save(letter)} />
+            <span className="min-w-0 whitespace-pre-line [overflow-wrap:anywhere] [&_.katex-display]:overflow-x-auto"><strong>{letter}.</strong> <MathText text={q.options[letter]} /></span>
           </label>)}
         </fieldset>
         <div className="mt-4 flex flex-wrap gap-2">

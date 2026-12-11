@@ -2,6 +2,7 @@
 
 import Link from "next/link";
 import MathText from "@/components/common/MathText";
+import SectionalQuestionText from "./SectionalQuestionText";
 import { useEffect, useRef, useState } from "react";
 import { ArrowRight, ChevronDown, Clock3, Coins, Layers3, ListChecks, ShieldCheck, Target } from "lucide-react";
 
@@ -216,14 +217,14 @@ export default function SectionalPreview({ learnerPreview = false }: { learnerPr
       </div>
       {currentQuestion.passage && <details key={currentQuestion.id} open className="mt-4 rounded-xl bg-slate-50 p-4"><summary className="cursor-pointer font-semibold">Read the passage</summary>
         <p className="mt-2 whitespace-pre-line text-sm leading-relaxed">{currentQuestion.passage}</p></details>}
-      <p className="mt-4 whitespace-pre-line font-bold"><MathText text={currentQuestion.stem} /></p>
+      <SectionalQuestionText text={currentQuestion.stem} className="mt-4" />
       {currentQuestion.visualAlt && (
         // eslint-disable-next-line @next/next/no-img-element -- private image uses review account cookies.
         <img alt={currentQuestion.visualAlt} src={`/api/sectionals?previewSet=${encodeURIComponent(reviewSet.setId)}&diagram=${reviewPosition}`}
           className="mt-3 h-auto max-h-80 max-w-full rounded-xl bg-white" />
       )}
       <ol className="mt-4 grid gap-2">
-        {(["A","B","C","D"] as const).map(letter => <li key={letter} className="whitespace-pre-line rounded-xl border border-slate-200 p-3 text-sm"><strong>{letter}.</strong> <MathText text={currentQuestion.options[letter]} /></li>)}
+        {(["A","B","C","D"] as const).map(letter => <li key={letter} className="min-w-0 whitespace-pre-line rounded-xl border border-slate-200 p-3 text-sm [overflow-wrap:anywhere]"><strong>{letter}.</strong> <MathText text={currentQuestion.options[letter]} /></li>)}
       </ol>
       <div className="mt-4 flex flex-wrap gap-2">
         <button type="button" disabled={reviewPosition<=1} onClick={() => setReviewPosition(v=>v-1)} className="min-h-11 rounded-xl border border-slate-300 px-3 text-sm font-bold disabled:opacity-40">Previous question</button>
