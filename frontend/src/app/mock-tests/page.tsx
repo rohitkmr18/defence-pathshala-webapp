@@ -3,6 +3,7 @@ import { ArrowRight, BookOpen } from "lucide-react";
 import { pageMetadata } from "@/lib/seo-metadata";
 import { loadAfcatPublicMocks, loadCapfPublicMocks, loadCdsPublicMocks } from "@/lib/public-mock-inventory";
 import MocksHub, { type HubMock } from "@/components/mock/MocksHub";
+import SectionalPreview from "@/components/mock/SectionalPreview";
 import MockAnalysisDemo from "@/components/mock/MockAnalysisDemo";
 import HubHeroActions from "@/components/mock/HubHeroActions";
 
@@ -19,7 +20,24 @@ export const metadata = {
 };
 
 /** One hub for every published mock, with the learner's status per mock once signed in. */
-export default async function MockTestsHub() {
+export default async function MockTestsHub({ searchParams }: { searchParams: Promise<{ mode?: string | string[] }> }) {
+  const { mode } = await searchParams;
+  const showSectionals = process.env.VERCEL_ENV === "preview" && process.env.DP_SECTIONALS_PREVIEW === "1";
+  const sectionalMode = showSectionals && mode === "sectional";
+  const modeNav = showSectionals ? (
+    <nav aria-label="Mock test modes" className="grid grid-cols-2 gap-1 rounded-2xl border border-slate-200 bg-white p-1 shadow-sm">
+      {[{ label: "Full Mocks", href: "/mock-tests", active: !sectionalMode }, { label: "Sectional Tests", href: "/mock-tests?mode=sectional", active: sectionalMode }].map(({ label, href, active }) => (
+        <Link key={href} href={href} aria-current={active ? "page" : undefined} className={`flex min-h-12 items-center justify-center rounded-xl px-2 text-center text-sm font-bold focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-blue-700 motion-safe:transition-colors ${active ? "bg-ink text-white shadow-sm" : "text-slate-700 hover:bg-slate-100"}`}>{label}</Link>
+      ))}
+    </nav>
+  ) : null;
+  if (sectionalMode) {
+    return <main className="min-h-screen bg-field"><div className="mx-auto max-w-6xl space-y-5 px-4 py-6 sm:px-6 lg:px-8 lg:py-8">
+      {modeNav}
+      <SectionalPreview />
+    </div></main>;
+  }
+
   const showWallet = walletEnabled();
   const [cds, capf, afcat, afcatDraft, ndaDrafts, mockPrices, afcatPrices] = await Promise.all([
     loadCdsPublicMocks(),
@@ -48,6 +66,7 @@ export default async function MockTestsHub() {
   return (
     <main className="min-h-screen bg-field">
       <div className="mx-auto max-w-6xl space-y-6 px-4 py-6 sm:px-6 lg:px-8 lg:py-8">
+        {modeNav}
         <header className="relative isolate overflow-hidden rounded-3xl bg-ink p-4 text-white shadow-xl shadow-slate-900/10 sm:p-7">
           <div aria-hidden className="dp-blueprint dp-fade-mask absolute inset-0 -z-10" />
           <div aria-hidden className="absolute -right-24 -top-24 -z-10 h-72 w-72 rounded-full bg-blue-600/25 blur-[100px]" />
