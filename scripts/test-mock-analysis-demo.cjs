@@ -99,3 +99,14 @@ test('Mocks tab motion: press feedback plus one-time accents, none infinite, all
   }
   assert.match(css, /@media \(prefers-reduced-motion: reduce\) \{ \.dp-tab-settle, \.dp-tab-ring \{ animation: none; \} \}/);
 });
+test('briefing states the coin cost honestly and the hub labels locked starts', () => {
+  const cat = fs.readFileSync('frontend/src/components/mock/MockCatalogue.tsx', 'utf8');
+  assert.match(cat, /<BriefingCost price=\{coinPrices\?\.\[briefing\.id\]\}/);
+  assert.match(cat, /uses \$\{price\} coins from your wallet\. You’ll be asked to confirm before anything is spent/);
+  assert.match(cat, /already included\. Starting or retaking it won’t use any coins/);
+  const dialogSrc = cat.slice(cat.indexOf('<dialog'), cat.indexOf('</dialog>'));
+  assert.doesNotMatch(dialogSrc, /bg-\[#081b35\]|bg-blue-600|text-blue-300/, 'briefing uses the ink/brass palette');
+  const hub = fs.readFileSync('frontend/src/components/mock/MocksHub.tsx', 'utf8');
+  assert.match(hub, /"Unlock and start" : "Start mock"/);
+  assert.match(hub, /mock\.coinPrice && access !== undefined && !hasMockAccess\(access\)/, 'only when price and access are known');
+});

@@ -315,8 +315,8 @@ export default function MockCatalogue({ embedded = false, paper = DEFAULT_MOCK_P
         className="fixed inset-0 m-auto max-h-[90vh] w-[calc(100%-2rem)] max-w-lg overflow-y-auto rounded-3xl p-0 text-slate-900 shadow-2xl backdrop:bg-slate-950/60">
         {briefing && (
           <div>
-            <div className="bg-[#081b35] px-6 py-5 text-white">
-              <p className="text-[11px] font-bold uppercase tracking-[0.16em] text-blue-300">Instructions</p>
+            <div className="bg-ink px-6 py-5 text-white">
+              <p className="text-[11px] font-bold uppercase tracking-[0.16em] text-brass-soft">Instructions</p>
               <h2 id="mock-brief-title" className="mt-1 text-xl font-black">{briefing.title}</h2>
             </div>
             <div className="space-y-4 px-6 py-5 text-sm leading-6 text-slate-700">
@@ -327,6 +327,7 @@ export default function MockCatalogue({ embedded = false, paper = DEFAULT_MOCK_P
                 <li>Use the question palette to jump between questions and <strong>Mark for Review</strong> to come back later.</li>
                 <li>Answers save automatically. If your connection drops, keep going — they sync when you are back online.</li>
               </ul>
+              <BriefingCost price={coinPrices?.[briefing.id]} access={wallet?.products.find((p) => p.engine === "mock" && p.test_id === briefing.id)?.access} />
               <label className="flex items-start gap-3 rounded-2xl border border-slate-200 bg-slate-50 p-3">
                 <input type="checkbox" className="mt-1 h-4 w-4" checked={agreed} onChange={(e) => setAgreed(e.target.checked)} />
                 <span>I have read the instructions and I am ready to begin.</span>
@@ -335,7 +336,7 @@ export default function MockCatalogue({ embedded = false, paper = DEFAULT_MOCK_P
             <div className="flex gap-3 border-t border-slate-100 px-6 py-4">
               <button type="button" className="min-h-11 flex-1 rounded-xl border border-slate-200 px-4 text-sm font-semibold" onClick={() => dialog.current?.close()}>Not now</button>
               <button type="button" disabled={!agreed || starting !== null} onClick={() => void start(briefing)}
-                className="min-h-11 flex-1 rounded-xl bg-blue-600 px-4 text-sm font-bold text-white disabled:opacity-40">
+                className="min-h-11 flex-1 rounded-xl bg-ink px-4 text-sm font-bold text-white hover:bg-slate-800 disabled:opacity-40">
                 {starting ? "Starting…" : "Begin test"}
               </button>
             </div>
@@ -343,5 +344,18 @@ export default function MockCatalogue({ embedded = false, paper = DEFAULT_MOCK_P
         )}
       </dialog>
     </Shell>
+  );
+}
+
+/** Says plainly what starting costs before the learner agrees; the spend itself is still confirmed separately. */
+function BriefingCost({ price, access }: { price?: number; access?: string }) {
+  if (typeof price !== "number" || price <= 0) return null;
+  const included = hasMockAccess(access);
+  return (
+    <p className={`rounded-2xl border px-3 py-2.5 text-xs font-semibold leading-relaxed ${included ? "border-emerald-200 bg-emerald-50 text-emerald-900" : "border-brass/50 bg-[#fbf6e4] text-ink"}`}>
+      {included
+        ? "Access to this mock is already included. Starting or retaking it won’t use any coins."
+        : `Unlocking this mock uses ${price} coins from your wallet. You’ll be asked to confirm before anything is spent, and retakes after that cost nothing.`}
+    </p>
   );
 }
