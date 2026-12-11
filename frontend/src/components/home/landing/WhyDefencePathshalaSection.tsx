@@ -22,7 +22,9 @@ export default function WhyDefencePathshalaSection() {
               <div><h3 className="font-extrabold text-ink">{title}</h3><p className="mt-0.5 text-sm text-slate-600">{detail}</p></div>
             </li>)}
           </ul>
+          <p className="mt-5 text-sm leading-relaxed text-slate-600">Full and sectional mocks help you practise at different scales. The analysis tells you what to work on before the next one.</p>
           <Link href={authUrl("/auth/login","/dashboard")} className="mt-7 inline-flex min-h-12 w-full items-center justify-center gap-2 rounded-xl bg-ink px-5 text-sm font-extrabold text-white outline-offset-4 hover:bg-slate-800 focus-visible:outline-2 focus-visible:outline-blue-700 sm:w-auto">Sign in to save your progress <ArrowRight className="size-4 text-brass-soft" aria-hidden /></Link>
+          <Link href="/mock-tests" className="mt-3 inline-flex min-h-11 items-center gap-1.5 text-sm font-extrabold text-ink underline decoration-brass underline-offset-4 hover:text-blue-700 sm:ml-4">See full and sectional mocks <ArrowRight aria-hidden className="size-4" /></Link>
         </div>
         <figure className="relative isolate overflow-hidden rounded-3xl bg-ink p-5 text-white shadow-xl sm:p-8">
           <div className="dp-blueprint dp-fade-mask absolute inset-0 -z-10" aria-hidden />
