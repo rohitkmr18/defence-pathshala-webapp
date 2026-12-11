@@ -50,7 +50,7 @@ export default function HeroSection() {
             <span className="block bg-gradient-to-r from-blue-300 via-blue-400 to-brass-soft bg-clip-text text-transparent">Every mock debriefed.</span>
           </h1>
           <p style={{ animationDelay: "0.12s" }} className="dp-rise mx-auto mt-5 max-w-xl text-[15px] leading-relaxed text-slate-300 sm:text-lg lg:mx-0">
-            Prepare like an officer, analyse like an engineer. Free PYQ practice, UPSC-pattern mocks and a debrief after every attempt that shows where your marks leaked and exactly what to revise next.
+            Prepare like an officer, analyse like a commander. Free PYQ practice, UPSC-pattern mocks and a debrief after every attempt that shows where your marks leaked and exactly what to revise next.
           </p>
 
           <fieldset style={{ animationDelay: "0.18s" }} className="dp-rise mt-7">
