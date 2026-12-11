@@ -1,5 +1,4 @@
 import Link from "next/link";
-import { ENGLISH_SAMPLES, GK_SAMPLES } from "@/lib/mock/sample-questions";
 import { MOCK_PAPER_COPY, mockCatalogueHref, type MockPaperId } from "@/lib/mock/papers";
 
 import { walletEnabled } from "@/lib/wallet/config";
@@ -29,37 +28,6 @@ const FAQS: Record<SummaryPaper, [string, string][]> = {
     ["What do I get after the test?", "Your score, accuracy by section and an explanation for every question."],
   ],
 };
-
-/** A public worked example, never taken from a scored mock. */
-export function PublicMockSample({ paper }: { paper: SummaryPaper }) {
-  const capfExample = {
-    question: "Which part of the Indian Constitution contains the Directive Principles of State Policy?",
-    options: ["Part II", "Part III", "Part IV", "Part IVA"],
-    answer: 2,
-    explanation: "Part IV (Articles 36–51) sets out the Directive Principles. Part III contains Fundamental Rights and Part IVA contains Fundamental Duties.",
-  } as const;
-  const example = paper === "cds-gk" ? GK_SAMPLES[0]! : paper === "cds-english" ? ENGLISH_SAMPLES[0]! : capfExample;
-  const source = "paper" in example ? `UPSC ${example.paper} ${example.year}, Q.${example.qNum}` : "Defence Pathshala practice example";
-  return (
-    <section aria-labelledby="public-mock-sample" className="rounded-3xl border border-slate-200 bg-white p-5 sm:p-6">
-      <h2 id="public-mock-sample" className="text-xl font-black">Try a sample question before signing in</h2>
-      <p className="mt-1 text-xs font-semibold text-slate-600">{source} · Not part of this mock</p>
-      <p className="mt-3 whitespace-pre-line text-sm font-semibold leading-6">{example.question.split("__").map((part, i) => i % 2 ? <u key={i}>{part}</u> : <span key={i}>{part}</span>)}</p>
-      <ol className="ml-5 mt-2 list-[upper-alpha] space-y-1 text-sm leading-6 text-slate-700">
-        {example.options.map((option, i) => <li key={i}>{option}</li>)}
-      </ol>
-      <details className="mt-3 rounded-xl bg-slate-50 p-3">
-        <summary className="cursor-pointer text-sm font-bold text-blue-700">Show answer and explanation</summary>
-        <p className="mt-2 text-sm font-semibold">Answer: {example.options[example.answer]}</p>
-        <p className="mt-1 text-sm leading-6 text-slate-700">{example.explanation}</p>
-      </details>
-      <Link href={paper === "capf-p1" ? "/pyqs/capf" : `/mock-tests/cds/sample-questions#${paper === "cds-gk" ? "gk" : "english"}`}
-        className="mt-3 inline-block text-sm font-semibold text-blue-700 underline">
-        {paper === "capf-p1" ? "Explore CAPF Paper I PYQs" : "See more worked examples"}
-      </Link>
-    </section>
-  );
-}
 
 export default function PublicMockSummary({ paper }: { paper: SummaryPaper }) {
   const isCapf = paper === "capf-p1";

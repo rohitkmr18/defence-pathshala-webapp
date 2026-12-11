@@ -140,11 +140,19 @@ function MobileTabBar() {
         {TABS.map((tab) => {
           const Icon = tab.icon;
           const active = current === tab.key;
+          const premium = tab.key === "mocks";
           return (
             <Link key={tab.key} href={tab.key === "command" && afcatMode ? "/afcat/dashboard" : tab.keepPaper ? withPaper(tab.href, paper) : tab.href} aria-current={active ? "page" : undefined}
-              className={`relative flex min-h-[4.25rem] flex-col items-center justify-center gap-1 text-[11px] font-semibold transition-colors ${active ? "text-white" : "text-slate-400 hover:text-white"}`}>
+              className={`relative flex min-h-[4.25rem] flex-col items-center justify-center gap-1 text-[11px] font-semibold transition-colors focus-visible:outline-brass-soft! focus-visible:outline-offset-[-4px]! ${active ? "text-white" : premium ? "text-brass-soft hover:text-white" : "text-slate-400 hover:text-white"}`}>
               {active && <span aria-hidden className="absolute top-0 h-[3px] w-8 rounded-b bg-brass" />}
-              <Icon className={`h-5 w-5 ${active ? "text-brass-soft" : ""}`} aria-hidden />
+              {premium ? (
+                // The Mock tab is the premium product: a small brass-edged chip, filled when active. The top bar above stays the active indicator.
+                <span aria-hidden className={`-my-1 flex h-7 w-9 items-center justify-center rounded-lg border transition-colors ${active ? "border-brass bg-brass text-ink" : "border-brass/45 bg-brass/10 text-brass-soft"}`}>
+                  <Icon className="h-[18px] w-[18px]" />
+                </span>
+              ) : (
+                <Icon className={`h-5 w-5 ${active ? "text-brass-soft" : ""}`} aria-hidden />
+              )}
               {tab.label}
             </Link>
           );

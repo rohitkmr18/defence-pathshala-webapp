@@ -1,7 +1,8 @@
 import type { Metadata } from "next";
 import MockCatalogue from "@/components/mock/MockCatalogue";
 import PublicNavbar from "@/components/public/PublicNavbar";
-import PublicMockSummary, { PublicMockSample } from "@/components/mock/PublicMockSummary";
+import PublicMockSummary from "@/components/mock/PublicMockSummary";
+import MockAnalysisDemo from "@/components/mock/MockAnalysisDemo";
 import { loadPublicMockCatalogue } from "@/lib/public-mock-inventory";
 import { walletEnabled } from "@/lib/wallet/config";
 import { SITE_URL } from "@/lib/seo-metadata";
@@ -37,7 +38,7 @@ export default async function CdsEnglishMockCatalogue({ searchParams }: { search
     <>
       <script type="application/ld+json" dangerouslySetInnerHTML={{ __html: serializeJsonLd(JSON_LD) }} />
       <PublicNavbar />
-      <MockCatalogue paper="cds-english" initialTests={tests} testId={typeof testId === "string" ? testId : undefined} sample={<PublicMockSample paper="cds-english" />} />
+      <MockCatalogue paper="cds-english" initialTests={tests} testId={typeof testId === "string" ? testId : undefined} sample={<MockAnalysisDemo paper="cds-english" />} />
       <PublicMockSummary paper="cds-english" />
     </>
   );

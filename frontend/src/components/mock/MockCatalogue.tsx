@@ -156,6 +156,8 @@ export default function MockCatalogue({ embedded = false, paper = DEFAULT_MOCK_P
           </div>
         </section>
 
+        {sample}
+
         {error && !requiresSignIn && (
           <div role="alert" className="rounded-2xl border border-amber-300 bg-amber-50 p-4 text-sm">
             <p>{error}</p>
@@ -251,8 +253,6 @@ export default function MockCatalogue({ embedded = false, paper = DEFAULT_MOCK_P
             <Link href="/dashboard/practice" className="rounded-xl border border-blue-200 bg-white px-4 py-3 text-blue-700 hover:bg-blue-50">Practice by subject</Link>
           </nav>
         )}
-
-        {sample}
 
         {/* How it works + what you get */}
         {!loading && tests.length > 0 && (
