@@ -13,6 +13,7 @@ import PublicExploreLinks from "@/components/public/PublicExploreLinks";
 import SocialLinks from "@/components/public/SocialLinks";
 import { MotionProvider } from "@/components/home/landing/motion";
 import LandingNav from "@/components/home/landing/LandingNav";
+import PremiumMocksTeaser from "@/components/home/landing/PremiumMocksTeaser";
 import ProofStrip from "@/components/home/landing/ProofStrip";
 import DpLoopSection from "@/components/home/landing/DpLoopSection";
 import PyqIntelSection from "@/components/home/landing/PyqIntelSection";
@@ -63,6 +64,7 @@ export default async function HomePage() {
         <LandingNav />
         <HeroSection />
         <ProofStrip proof={insights.proof} />
+        <PremiumMocksTeaser />
         <DpLoopSection />
         <PyqIntelSection heatmaps={insights.heatmaps} />
         <DebriefSection />
