@@ -18,11 +18,12 @@ export async function POST(request: NextRequest) {
     const testId = body && typeof body === "object" ? (body as Record<string, unknown>).testId : undefined;
     if (!isMockUuid(testId)) return NextResponse.json({ error: "Invalid test ID" }, { status: 400 });
     const db = mockAdmin();
+    const ndaEnabled = isNdaMathsPreview();
     const { data: test, error: testError } = await db.from("mock_tests")
       .select("id,status,release_version,paper_id").eq("id", testId).eq("status", "PUBLISHED")
-      .in("paper_id", [...MOCK_PAPER_IDS]).maybeSingle();
+      .in("paper_id", [...MOCK_PAPER_IDS.filter(paper => ndaEnabled || paper !== "nda-maths")]).maybeSingle();
     if (testError) throw testError;
-    if (!test || (test.paper_id === "nda-maths" && !isNdaMathsPreview())) return NextResponse.json({ error: "Test unavailable" }, { status: 404 });
+    if (!test || (test.paper_id === "nda-maths" && !ndaEnabled)) return NextResponse.json({ error: "Test unavailable" }, { status: 404 });
     // Paid full mocks: starting an attempt needs ownership (free when the wallet is off).
     const blocked = await requireMockAccess(user.id, "mock", test.id);
     if (blocked) return blocked;

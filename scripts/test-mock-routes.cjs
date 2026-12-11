@@ -48,7 +48,7 @@ const req = (body) => ({ json: async () => { if (body === undefined) throw new E
 const ok = (data) => () => ({ data, error: null });
 const FORBIDDEN = ['correct_option', 'explanation', 'derivation_type', 'parent_pyq_ids', 'validation', 'fingerprint_sha256'];
 
-beforeEach(() => { delete env.DP_WALLET_ENABLED; walletCalls = []; state = { wallet: async () => 'free', user: { id: UID }, results: {}, rpc: async () => ({ data: null, error: null }), db: null }; state.db = fakeDb(); });
+beforeEach(() => { delete env.DP_WALLET_ENABLED; delete env.DP_NDA_MATHS_PREVIEW; delete env.VERCEL_ENV; delete env.NEXT_PUBLIC_SUPABASE_URL; walletCalls = []; state = { wallet: async () => 'free', user: { id: UID }, results: {}, rpc: async () => ({ data: null, error: null }), db: null }; state.db = fakeDb(); });
 const fresh = () => { state.db = fakeDb(); return state.db; };
 
 test('GET tests: published cds-gk only, includes marking from the row', async () => {
@@ -98,6 +98,23 @@ test('POST sessions: only engine papers can be started and the paper id is retur
   assert.deepEqual([res.status, res.body.paperId], [200, 'cds-english']);
   const inOp = db.calls[0].ops.find((o) => o[0] === 'in');
   assert.equal(JSON.stringify(inOp), JSON.stringify(['in', 'paper_id', ['cds-gk', 'cds-english', 'capf-p1']]));
+});
+test('NDA Maths is queryable and startable only on flagged staging', async () => {
+  const url = { nextUrl: new URL('https://x.test/api/mock/tests?paper=nda-maths') };
+  const get = route('tests').GET, post = route('sessions').POST;
+  state.results.mock_tests = ok({ id: TID, status: 'PUBLISHED', release_version: 1, paper_id: 'nda-maths' });
+  state.results.mock_sessions = ok([{id:SID}]);
+  assert.equal((await get(url)).status,400);
+  assert.equal((await post(req({testId:TID}))).status,404);
+  env.VERCEL_ENV='preview';env.NEXT_PUBLIC_SUPABASE_URL='https://pxfstrzceyxnweeaydvz.supabase.co';env.DP_NDA_MATHS_PREVIEW='1';
+  state.results.mock_tests = ok([{id:TID}]);
+  assert.equal((await get(url)).status,200);
+  state.results.mock_tests = ok({ id: TID, status: "PUBLISHED", release_version: 1, paper_id: "nda-maths" });
+  const db=fresh();
+  assert.equal((await post(req({testId:TID}))).body.paperId,'nda-maths');
+  assert.ok(db.calls[0].ops.find(op=>op[0]==='in')[2].includes('nda-maths'));
+  env.VERCEL_ENV='production';
+  assert.equal((await post(req({testId:TID}))).status,404);
 });
 test('POST sessions: wallet off makes no wallet call; wallet on gates locked (402), fails closed (503)', async () => {
   const P = route('sessions').POST;
