@@ -1,6 +1,8 @@
 "use client";
 
 import Link from "next/link";
+import { ChevronDown, Mail } from "lucide-react";
+import { CONTACT_EMAIL } from "@/lib/contact";
 import { useCallback, useEffect, useRef, useState } from "react";
 import { useSearchParams } from "next/navigation";
 import { hasMockAccess, notifyWalletChanged, readWalletSnapshot as read, type WalletProduct } from "@/lib/wallet/client";
@@ -22,6 +24,13 @@ const perCoin = (paise: number, coins: number) => "₹" + (paise / 100 / Math.ma
 const FOCUS = "focus-visible:outline-[#8a6d12]!";
 const CARD = "rounded-2xl border border-slate-200/80 bg-white p-5 shadow-[0_1px_2px_rgba(10,22,40,.04)] sm:p-6";
 const PRIMARY = `min-h-11 rounded-xl bg-ink px-4 text-sm font-bold text-white transition hover:bg-ink-3 active:scale-[.99] disabled:cursor-not-allowed disabled:opacity-50 ${FOCUS}`;
+
+const COIN_FAQS = [
+  ["How do I get coins?", "Claim the one-time 50-coin welcome bonus if you’re eligible, or choose a recharge pack. Razorpay opens only after you select a pack."],
+  ["What does a full mock unlock?", "A full mock costs 40 coins. Once unlocked, retake that same paper without another charge and open the analysis from your completed attempt. If you attempted a paper before it became paid, that paper stays open to you."],
+  ["Do coins expire or transfer?", "No. Coins do not expire. They work only on Defence Pathshala and cannot be withdrawn, transferred or exchanged for cash. Bonus coins are spent first."],
+  ["My payment went through but the coins are missing. What now?", "Check your wallet history before trying again. If coins are still missing or an unlock fails, email support with your payment reference so we can resolve it or issue a refund. Change-of-mind refunds are not offered after credit, without affecting your legal rights."],
+] as const;
 
 async function post(action: string, body: unknown) {
   const response = await fetch("/api/wallet/" + action, {
@@ -84,7 +93,7 @@ export default function WalletClient() {
     const { status, data } = await post("unlock", { engine: p.engine, testId: p.test_id });
     setNotice(data.result === "purchased" ? `${p.title} unlocked. Retakes are free.`
       : data.result === "owned" ? "You already own this mock. No coins charged."
-      : status === 409 ? "Not enough coins yet. Recharge below to unlock it." : "That mock could not be unlocked.");
+      : status === 409 ? "Not enough coins yet. Choose a recharge pack to unlock it." : "That mock could not be unlocked.");
   });
   const recharge = (plan: Plan) => guarded("plan:" + plan.code, async () => {
     const created = await post("order", { plan: plan.code });
@@ -129,7 +138,7 @@ export default function WalletClient() {
         <p className="mt-2 text-sm text-slate-600">All PYQs in Decode and Drill and daily Current Affairs stay free. Coins unlock premium full mocks.</p>
       </header>
       <p role="status" aria-live="polite" className={notice ? "rounded-xl border border-brass/40 bg-[#fbf6e4] px-4 py-3 text-sm font-medium text-ink" : "sr-only"}>{notice}</p>
-      {!state ? <div className="h-40 animate-pulse rounded-3xl bg-slate-200/70" aria-label="Loading wallet" /> : <>
+      {!state ? <div className="h-40 animate-pulse rounded-3xl bg-slate-200/70" aria-label="Loading wallet" /> : (
         <section aria-label="Wallet balance" className="relative overflow-hidden rounded-3xl bg-gradient-to-br from-ink via-ink-2 to-ink-3 p-6 text-white shadow-lg ring-1 ring-brass/30 sm:p-8">
           <div aria-hidden className="pointer-events-none absolute inset-x-0 top-0 h-px bg-gradient-to-r from-transparent via-brass-soft to-transparent" />
           <p className="text-xs font-semibold uppercase tracking-[0.18em] text-brass-soft">Available coins</p>
@@ -141,7 +150,44 @@ export default function WalletClient() {
             </button>
           )}
         </section>
+      )}
+      <section id="recharge-h" aria-labelledby="choose-coins-h" className={`${CARD} scroll-mt-24`}>
+        <div className="flex flex-wrap items-start justify-between gap-2">
+          <div>
+            <p className="font-mono text-[11px] font-bold uppercase tracking-[0.16em] text-[#755a0d]">Wallet recharge</p>
+            <h2 id="choose-coins-h" className="mt-1 text-xl font-bold tracking-tight text-ink">Choose a coin pack</h2>
+            <p className="mt-1 text-sm text-slate-600">Pay once. Use your coins whenever you’re ready.</p>
+          </div>
+        </div>
+        {!state ? <p className="mt-3 text-sm text-slate-600">Loading recharge packs…</p> : state.plans.length === 0 ? <p className="mt-3 text-sm text-slate-600">Recharge is not open yet.</p> : (
+          <>
+            {!state.checkout && <p className="mt-3 text-sm text-slate-600">You can compare packs. Checkout is currently unavailable.</p>}
+            <ul className="mt-4 grid gap-3 sm:grid-cols-3">
+              {[...state.plans].sort((a, b) => a.amount_paise - b.amount_paise).map((plan) => {
+                const recommended = plan.code === "POPULAR";
+                const coins = plan.purchased + plan.promotional;
+                return (
+                  <li key={plan.code} className={`flex flex-col rounded-2xl border p-4 ${recommended ? "border-brass bg-[#fbf6e4] ring-1 ring-brass/60" : "border-slate-200 bg-[#fcfbf8]"}`}>
+                    <div className="min-h-6">
+                      {recommended && <span className="inline-block rounded-full bg-brass-soft px-2.5 py-1 text-[10px] font-extrabold uppercase tracking-[0.1em] text-ink">Recommended</span>}
+                    </div>
+                    <p className="mt-1 text-3xl font-black tabular-nums tracking-tight text-ink">{rupees(plan.amount_paise)}</p>
+                    <p className="mt-1 text-sm font-semibold text-slate-800">{coins} coins</p>
+                    <p className="text-xs text-slate-600">{plan.purchased} purchased + {plan.promotional} bonus</p>
+                    <p className="mb-4 mt-1 text-xs text-slate-600">≈ {perCoin(plan.amount_paise, coins)} per coin</p>
+                    <button onClick={() => recharge(plan)} disabled={!!busy || !state.checkout}
+                      className={`mt-auto w-full ${PRIMARY}`}>
+                      {busy === "plan:" + plan.code ? "Opening…" : state.checkout ? `Recharge for ${rupees(plan.amount_paise)}` : "Checkout unavailable"}
+                    </button>
+                  </li>
+                );
+              })}
+            </ul>
+          </>
+        )}
+      </section>
 
+      {state && <>
         {locked.length > 0 && (
           <section aria-labelledby="unlock-h" className={CARD}>
             <h2 id="unlock-h" className="text-xl font-bold tracking-tight text-ink">Premium full mocks</h2>
@@ -164,32 +210,6 @@ export default function WalletClient() {
             </ul>
           </section>
         )}
-
-        <section aria-labelledby="recharge-h" className={CARD}>
-          <h2 id="recharge-h" className="text-xl font-bold tracking-tight text-ink">Add coins</h2>
-          {state.plans.length === 0 || !state.checkout ? <p className="mt-2 text-sm text-slate-600">Recharge is not open yet.</p> : (
-            <ul className="mt-4 grid gap-3 sm:grid-cols-3">
-              {state.plans.map((plan) => (
-                <li key={plan.code} className={`flex flex-col rounded-xl border p-4 ${plan.code === "POPULAR" ? "border-brass bg-[#fbf6e4] ring-1 ring-brass/50" : "border-slate-200 bg-[#fcfbf8]"}`}>
-                  <p className="min-h-4 text-[11px] font-bold uppercase tracking-wider text-[#8a6d12]">{plan.code === "POPULAR" ? "Most popular" : ""}</p>
-                  <p className="text-3xl font-black tabular-nums tracking-tight text-ink">{rupees(plan.amount_paise)}</p>
-                  <p className="mt-1 text-sm font-semibold text-slate-800">{plan.purchased + plan.promotional} coins</p>
-                  <p className="text-xs text-slate-600">{plan.purchased} + {plan.promotional} bonus</p>
-                  <p className="mt-1 text-xs text-slate-500">≈ {perCoin(plan.amount_paise, plan.purchased + plan.promotional)} per coin</p>
-                  <button onClick={() => recharge(plan)} disabled={!!busy}
-                    className={`mt-4 w-full ${PRIMARY}`}>
-                    {busy === "plan:" + plan.code ? "Opening…" : "Buy"}
-                  </button>
-                </li>
-              ))}
-            </ul>
-          )}
-          <ul className="mt-5 list-disc space-y-1.5 border-t border-slate-100 pt-4 pl-5 text-xs leading-relaxed text-slate-600">
-            <li>Coins work only inside Defence Pathshala. They cannot be withdrawn, transferred or exchanged for cash, and they do not expire.</li>
-            <li>Bonus coins are used before purchased coins.</li>
-            <li>If a payment succeeds but coins are missing, or an unlock fails, we fix it or refund you. Changed your mind after coins are credited? Those are not refunded, but your legal rights are unaffected.</li>
-          </ul>
-        </section>
 
         {owned.length > 0 && (
           <section aria-labelledby="own-h" className={CARD}>
@@ -221,6 +241,32 @@ export default function WalletClient() {
           </ul>
         </section>
       </>}
+
+      <section aria-labelledby="coins-guide-h" className={CARD}>
+        <p className="font-mono text-[11px] font-bold uppercase tracking-[0.16em] text-[#755a0d]">Wallet guide</p>
+        <h2 id="coins-guide-h" className="mt-1 text-xl font-bold tracking-tight text-ink">How coins work</h2>
+        <p className="mt-1 text-sm text-slate-600">Coins unlock premium full mocks. Decode and Drill PYQs and daily Current Affairs stay free.</p>
+        <div className="mt-4 divide-y divide-slate-200 border-t border-slate-200">
+          {COIN_FAQS.map(([question, answer]) => (
+            <details key={question} className="group">
+              <summary className={`flex min-h-11 cursor-pointer list-none items-center justify-between gap-3 rounded-lg py-3 text-sm font-semibold text-ink [&::-webkit-details-marker]:hidden ${FOCUS}`}>
+                {question}<ChevronDown className="h-4 w-4 shrink-0 transition-transform group-open:rotate-180" aria-hidden="true" />
+              </summary>
+              <p className="pb-4 pr-6 text-sm leading-relaxed text-slate-600">{answer}</p>
+            </details>
+          ))}
+        </div>
+      </section>
+      <footer className={`flex flex-wrap items-center justify-between gap-3 ${CARD}`}>
+        <div>
+          <h2 className="font-bold text-ink">Having an issue?</h2>
+          <p className="mt-1 text-sm text-slate-600">Tell us what happened. Include your payment reference if there is one. Never send an OTP or card details.</p>
+        </div>
+        <a href={`mailto:${CONTACT_EMAIL}?subject=${encodeURIComponent("Defence Pathshala wallet support")}`}
+          className={`inline-flex min-h-11 items-center gap-2 rounded-xl border border-slate-300 px-4 text-sm font-semibold text-ink hover:border-brass hover:bg-[#fbf6e4] ${FOCUS}`}>
+          <Mail className="h-4 w-4" aria-hidden="true" /> Email us
+        </a>
+      </footer>
     </main>
   );
 }
