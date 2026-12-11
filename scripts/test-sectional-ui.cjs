@@ -19,7 +19,11 @@ test('prices and sizes stay as agreed', () => {
   assert.match(preview, /const price = choice === 25 \? 10 : 15;/);
 });
 test('inventory ranking is preserved and no counts are shown', () => {
-  assert.match(preview, /const rankedPools = \[\.\.\.paper\.pools\]\.sort\(\(a,b\)=>\(rankFor\(b\) \|\| 0\)-\(rankFor\(a\) \|\| 0\)\)/);
+  assert.ok(preview.includes("const rankedPools = [...paper.pools].sort((a,b)=>subjectRank(b)-subjectRank(a))"));
+  assert.match(preview, /label:"Mixed topics"/);
+  const sql = fs.readFileSync('supabase/pending/sectionals/selection-order.sql', 'utf8');
+  assert.match(sql, /count\(distinct/i);
+  assert.match(sql, /order by[^;]+desc/i);
   assert.match(preview, /\.sort\(\(a,b\)=>rankFor\(pool,b\.value\)-rankFor\(pool,a\.value\)\)/);
   assert.doesNotMatch(preview, /\{stock\.available\}|\{stock\.total\}|available questions/i);
 });

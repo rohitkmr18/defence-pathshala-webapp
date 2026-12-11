@@ -69,7 +69,7 @@ export async function GET(req: Request) {
     const user = await walletUser();
     const params = new URL(req.url).searchParams;
     if (!user) {
-      const order = params.size===0 ? await walletRPC<unknown[]>("dp_sectional_catalogue_order", { p_release: release }).catch(()=>[]) : [];
+      const order = params.size===0 ? await walletRPC<unknown[]>("dp_sectional_selection_order", { p_release: release, p_user: null }).catch(()=>[]) : [];
       return out(401, { error: "Sign in required", order });
     }
     const attempt = params.get("attempt");
@@ -90,7 +90,8 @@ export async function GET(req: Request) {
       }
       if (diagram !== null) return notFound();
       const catalogue = await walletRPC<object>("dp_sectional_preview_catalogue", { p_release: release });
-      return out(200, { ...catalogue, canStart: false, layoutOnly: true, canReview, history: [] });
+      const order = await walletRPC<unknown[]>("dp_sectional_selection_order", { p_release: release, p_user: null }).catch(()=>[]);
+      return out(200, { ...catalogue, order, canStart: false, layoutOnly: true, canReview, history: [] });
     }
     if (diagram !== null) {
       if (!attemptsAllowed(user.id) || !attempt || !isUuid(attempt) || result !== null || !/^[1-9][0-9]?$/.test(diagram) || Number(diagram)>50) return notFound();
@@ -110,11 +111,15 @@ export async function GET(req: Request) {
       const data = await walletRPC<object | null>("dp_sectional_player", { p_user: user.id, p_attempt: attempt });
       return data ? out(200, data) : notFound();
     }
-    const data = await walletRPC<object | null>("dp_sectional_availability", { p_user: user.id, p_release: release });
-    if (!data) return notFound();
     const canStart = attemptsAllowed(user.id);
-    const history = canStart ? await walletRPC<unknown[]>("dp_sectional_history", { p_user: user.id, p_release: release }) : [];
-    return out(200, { ...data, canStart, history });
+    const args = { p_user: user.id, p_release: release };
+    const [data, history, order] = await Promise.all([
+      walletRPC<object | null>("dp_sectional_availability", args),
+      canStart ? walletRPC<unknown[]>("dp_sectional_history", args) : [],
+      walletRPC<unknown[]>("dp_sectional_selection_order", args).catch(()=>[]),
+    ]);
+    if (!data) return notFound();
+    return out(200, { ...data, order, canStart, history });
   } catch { return out(503, { error: "Could not load Sectional Tests" }); }
 }
 

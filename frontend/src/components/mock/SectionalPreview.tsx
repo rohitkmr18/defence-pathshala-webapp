@@ -14,11 +14,11 @@ const science = ["Physics", "Chemistry", "Biology"] as const;
 const bankScience = [...science, "ICT & Computing", "Space Technology & Astronomy", "Defence Technology"] as const;
 const exams = ["NDA", "CDS", "CAPF (AC)", "AFCAT"] as const;
 type Exam = typeof exams[number];
-type PoolOrder = { exam:string; subject:string; topic:string; kind:"mixed" | "topic" };
+type PoolOrder = { exam:string; subject:string; topic:string; kind:"mixed" | "topic" | "subject" };
 type GuestStock = { guest: true; order: PoolOrder[] };
 type PoolStock = { exam: string; subject: string; topic: string; kind: "mixed" | "topic"; total: number; available: number; sets?: string[] };
 type ReviewSet = { setId: string; questions: {id: string; position: number; stem: string; options: Record<"A"|"B"|"C"|"D", string>; passage?: string; visualAlt?: string }[] };
-type Stock = { layoutOnly?: boolean; canReview?: boolean; history?: SectionalHistoryEntry[]; balance: number; pools: PoolStock[]; canStart?: boolean };
+type Stock = { order?: PoolOrder[]; layoutOnly?: boolean; canReview?: boolean; history?: SectionalHistoryEntry[]; balance: number; pools: PoolStock[]; canStart?: boolean };
 type Pool = { category: string; mixed?: boolean; topics?: readonly string[] };
 type Paper = { label: string; subject?: string; pools: readonly Pool[] };
 const mixed = (category: string): Pool => ({ category, mixed: true });
@@ -77,18 +77,25 @@ export default function SectionalPreview({ learnerPreview = false }: { learnerPr
   const inventoryData = inventory && typeof inventory === "object" && !("guest" in inventory) ? inventory : null;
   const guest = inventory && typeof inventory === "object" && "guest" in inventory ? inventory : null;
   const isMath = exam === "NDA" && paperIndex === 0;
+  const browserOrder = inventoryData?.order ?? guest?.order ?? [];
   function rankFor(entry:Pool, focus="") {
     const subject = isMath ? "Mathematics" : entry.category;
     const topic = normalizeTopic(focus) || entry.category;
     const kind = entry.mixed && !focus ? "mixed" : "topic";
     const matches=(row:PoolOrder)=>row.exam===examCode && row.subject===subject && row.topic===topic && row.kind===kind;
-    if (inventoryData) return inventoryData.pools.find(matches)?.available ?? 0;
-    const index=guest?.order.findIndex(matches) ?? -1;
-    return index<0 ? -10000 : -index;
+    const index=browserOrder.findIndex(matches);
+    if (browserOrder.length) return index<0 ? -10000 : -index;
+    return inventoryData?.pools.find(matches)?.available ?? 0;
   }
-  const rankedPools = [...paper.pools].sort((a,b)=>(rankFor(b) || 0)-(rankFor(a) || 0));
+  function subjectRank(entry:Pool) {
+    if(isMath) return rankFor(entry);
+    const index = browserOrder.findIndex(row=>row.exam===examCode && row.subject===entry.category && row.kind==="subject");
+    if(browserOrder.length) return index<0 ? -10000 : -index;
+    return inventoryData?.pools.filter(row=>row.exam===examCode&&row.subject===entry.category).reduce((sum,row)=>sum+row.available,0) ?? 0;
+  }
+  const rankedPools = [...paper.pools].sort((a,b)=>subjectRank(b)-subjectRank(a));
   const focusChoices = pool?.topics ? [
-    ...(pool.mixed ? [{value:"",label:"Whole subject · mixed"}] : []),
+    ...(pool.mixed ? [{value:"",label:"Mixed topics"}] : []),
     ...pool.topics.map(value=>({value,label:value})),
   ].sort((a,b)=>rankFor(pool,b.value)-rankFor(pool,a.value)) : [];
   const stock = inventoryData && pool ?
@@ -109,7 +116,7 @@ export default function SectionalPreview({ learnerPreview = false }: { learnerPr
   const mathPaper = exam === "NDA" && paperIndex === 0;
   const areaLabel = mathPaper ? "Maths topic" : "Subject";
   const selectableArea = category ? (topic || category) : "";
-  const modeLabel = pool?.mixed && !topic ? "Mixed subject" : "Topic practice";
+  const modeLabel = pool?.mixed && !topic ? "Mixed topics" : "Topic practice";
   const currentQuestion = reviewSet?.questions[reviewPosition - 1];
   function clearPurchase() { setPreviewConfirmed(false); setChoice(null); setNotice(""); setRecharge(false); setReviewId(""); setReviewSet(null); setReviewBusy(false); reviewRequest.current++; }
   async function openReview() {

@@ -51,11 +51,11 @@ export default async function MockTestsHub({ searchParams }: { searchParams: Pro
   const mockPricesById = new Map(mockPrices.map(({ test_id, coin_price }) => [test_id, coin_price]));
   const afcatPricesById = new Map(afcatPrices.map(({ test_id, coin_price }) => [test_id, coin_price]));
   const mocks: HubMock[] = [
-    ...(cds ?? []).map((m) => ({ id: m.id, title: m.title, questions: m.expected_questions, durationSeconds: m.duration_seconds, maxMarks: Number(m.max_marks), exam: "CDS" as const, paper: m.paper_id })),
-    ...(capf ?? []).map((m) => ({ id: m.id, title: m.title, questions: m.expected_questions, durationSeconds: m.duration_seconds, maxMarks: Number(m.max_marks), exam: "CAPF" as const, paper: m.paper_id })),
-    ...(afcat ?? []).map((m) => ({ id: m.id, title: m.title, questions: m.expected_questions, durationSeconds: m.duration_seconds, maxMarks: Number(m.max_marks), exam: "AFCAT" as const })),
+    ...(cds ?? []).map((m) => ({ id: m.id, code: m.code, title: m.title, questions: m.expected_questions, durationSeconds: m.duration_seconds, maxMarks: Number(m.max_marks), exam: "CDS" as const, paper: m.paper_id })),
+    ...(capf ?? []).map((m) => ({ id: m.id, code: m.code, title: m.title, questions: m.expected_questions, durationSeconds: m.duration_seconds, maxMarks: Number(m.max_marks), exam: "CAPF" as const, paper: m.paper_id })),
+    ...(afcat ?? []).map((m) => ({ id: m.id, code: m.code, title: m.title, questions: m.expected_questions, durationSeconds: m.duration_seconds, maxMarks: Number(m.max_marks), exam: "AFCAT" as const })),
     ...(afcatDraft ? [{ id: afcatDraft.id, title: afcatDraft.title, questions: afcatDraft.expected_questions, durationSeconds: afcatDraft.duration_seconds, maxMarks: Number(afcatDraft.max_marks), exam: "AFCAT" as const, draftHref: "/mock-tests/afcat-review" }] : []),
-    ...ndaDrafts.map((m) => ({ id: m.id, title: m.title, questions: m.expected_questions, durationSeconds: m.duration_seconds, maxMarks: Number(m.max_marks), exam: "NDA" as const, draftHref: `/mock-tests/nda-maths/${m.code}` })),
+    ...ndaDrafts.map((m) => ({ id: m.id, code: m.code, title: m.title, questions: m.expected_questions, durationSeconds: m.duration_seconds, maxMarks: Number(m.max_marks), exam: "NDA" as const, draftHref: `/mock-tests/nda-maths/${m.code}` })),
   ].map((mock) => ({
     ...mock,
     coinPrice: (mock.exam === "AFCAT" ? afcatPricesById : mockPricesById).get(mock.id),
@@ -80,7 +80,7 @@ export default async function MockTestsHub({ searchParams }: { searchParams: Pro
               <li key={t} className="rounded-full border border-white/20 bg-white/5 px-2.5 py-1">{t}</li>
             ))}
           </ul>
-          {showDemo && <p className="mt-2.5 text-[11px] text-slate-300">Some mocks unlock with coins. The price shows on each card.</p>}
+          {showDemo && <p className="mt-2.5 text-[11px] text-slate-300">Some mocks unlock with coins. Choose a paper to see the price of your next mock.</p>}
           <HubHeroActions hasDemo={showDemo} />
         </header>
 

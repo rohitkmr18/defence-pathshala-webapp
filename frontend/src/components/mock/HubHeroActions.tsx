@@ -23,7 +23,7 @@ export default function HubHeroActions({ hasDemo }: { hasDemo: boolean }) {
   return (
     <div className="mt-4 flex flex-col gap-2 sm:flex-row">
       <a href="#available-mocks" onClick={(e) => jump(e, "available-mocks")} className={`${base} bg-brass-soft text-ink hover:bg-brass`}>
-        Browse available mocks <ArrowDown className="h-4 w-4" aria-hidden />
+        Choose a mock <ArrowDown className="h-4 w-4" aria-hidden />
       </a>
       {hasDemo && (
         <a href="#analysis-demo" onClick={(e) => jump(e, "analysis-demo", true)} className={`${base} border border-white/25 text-white hover:bg-white/10`}>

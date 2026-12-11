@@ -110,3 +110,14 @@ test('briefing states the coin cost honestly and the hub labels locked starts', 
   assert.match(hub, /"Unlock and start" : "Start mock"/);
   assert.match(hub, /mock\.coinPrice && access !== undefined && !hasMockAccess\(access\)/, 'only when price and access are known');
 });
+
+test('full mocks offer the next published paper and keep completed attempts in history', () => {
+  const {nextMockForPaper} = load('frontend/src/lib/mock/queue.ts');
+  const papers = [{id:'afcat-1'}, {id:'afcat-2'}, {id:'afcat-3', draftHref:'/draft'}];
+  const firstDone = new Map([['afcat-1',{completed:1}]]);
+  const next = nextMockForPaper(papers, firstDone);
+  assert.equal(next.next.id, 'afcat-2');
+  assert.deepEqual(next.previous.map(p=>p.id), ['afcat-1']);
+  assert.equal(nextMockForPaper(papers, new Map([['afcat-2',{completed:0,inProgressHref:'/resume'}]])).next.id,'afcat-2');
+  assert.equal(nextMockForPaper(papers, new Map([...firstDone,['afcat-2',{completed:1}]])).next, null);
+});
