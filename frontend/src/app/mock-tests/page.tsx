@@ -9,7 +9,8 @@ import HubHeroActions from "@/components/mock/HubHeroActions";
 
 import { walletEnabled } from "@/lib/wallet/config";
 import { walletRPC } from "@/lib/wallet/server";
-import { isNdaMathsPreview } from "@/lib/mock/project-guard";
+import { sectionalRuntime } from "@/lib/mock/sectional-runtime";
+import { ndaMathsAvailable } from "@/lib/mock/project-guard";
 import { loadNdaQaDrafts } from "@/lib/mock/nda-qa";
 import { loadAfcatQaDraft } from "@/lib/afcat/qa-draft";
 
@@ -23,7 +24,8 @@ export const metadata = {
 /** One hub for every published mock, with the learner's status per mock once signed in. */
 export default async function MockTestsHub({ searchParams }: { searchParams: Promise<{ mode?: string | string[] }> }) {
   const { mode } = await searchParams;
-  const showSectionals = process.env.VERCEL_ENV === "preview" && process.env.DP_SECTIONALS_PREVIEW === "1";
+  const sectionals = sectionalRuntime();
+  const showSectionals = Boolean(sectionals);
   const sectionalMode = showSectionals && mode === "sectional";
   const modeNav = showSectionals ? (
     <nav aria-label="Mock test modes" className="grid grid-cols-2 gap-1 rounded-2xl border border-slate-200 bg-white p-1 shadow-sm">
@@ -35,7 +37,7 @@ export default async function MockTestsHub({ searchParams }: { searchParams: Pro
   if (sectionalMode) {
     return <main className="min-h-screen bg-field"><div className="mx-auto max-w-6xl space-y-5 px-4 py-6 sm:px-6 lg:px-8 lg:py-8">
       {modeNav}
-      <SectionalPreview learnerPreview={process.env.DP_SECTIONALS_LEARNER_PREVIEW === "1"} />
+      <SectionalPreview learnerPreview={sectionals?.learnerPreview === true} />
     </div></main>;
   }
 
@@ -45,7 +47,7 @@ export default async function MockTestsHub({ searchParams }: { searchParams: Pro
     loadCapfPublicMocks(),
     loadAfcatPublicMocks(),
     loadAfcatQaDraft().catch(() => null),
-    isNdaMathsPreview() ? [] : loadNdaQaDrafts().catch(() => []),
+    ndaMathsAvailable() ? [] : loadNdaQaDrafts().catch(() => []),
     loadPublicMockCatalogue("nda-maths"),
     showWallet ? loadUnlockPrices("mock") : [],
     showWallet ? loadUnlockPrices("afcat") : [],

@@ -1,5 +1,5 @@
 import { NextResponse } from "next/server";
-import { isWalletProjectAllowed } from "@/lib/wallet/config";
+import { sectionalAttemptsAllowed as attemptsAllowed, sectionalRuntime } from "@/lib/mock/sectional-runtime";
 import { walletRPC, walletUser } from "@/lib/wallet/server";
 import { sectionalDiagram } from "@/lib/sectional-diagram";
 import { isUuid } from "@/lib/wallet/validate";
@@ -10,19 +10,6 @@ export const dynamic = "force-dynamic";
 const out = (status: number, body: unknown) =>
   NextResponse.json(body, { status, headers: { "Cache-Control": "private, no-store" } });
 const notFound = () => out(404, { error: "Sectional tests are not available" });
-function releaseId() {
-  const release = process.env.DP_SECTIONALS_RELEASE_ID;
-  return process.env.VERCEL_ENV === "preview" && process.env.DP_SECTIONALS_PREVIEW === "1" &&
-    isWalletProjectAllowed() && release && /^[a-z0-9][a-z0-9-]{2,70}$/.test(release) ? release : null;
-}
-
-// Staging paid QA is restricted to explicitly named accounts, even on a protected deployment.
-function attemptsAllowed(userId: string) {
-  const allow = (process.env.DP_SECTIONALS_QA_USER_IDS ?? "").split(",").map(x=>x.trim()).filter(Boolean);
-  return process.env.DP_SECTIONALS_ATTEMPT_UI === "1" && allow.length > 0 &&
-    allow.every(isUuid) && allow.includes(userId);
-}
-
 function reviewerAllowed(userId: string) {
   const allow = (process.env.DP_SECTIONALS_REVIEW_USER_IDS ?? "").split(",").map(x=>x.trim()).filter(Boolean);
   return allow.length > 0 && allow.every(isUuid) && allow.includes(userId);
@@ -63,7 +50,8 @@ async function readSmallJson(req: Request): Promise<Record<string, unknown> | nu
 }
 
 export async function GET(req: Request) {
-  const release = releaseId();
+  const runtime = sectionalRuntime();
+  const release = runtime?.release;
   if (!release) return notFound();
   try {
     const user = await walletUser();
@@ -75,7 +63,7 @@ export async function GET(req: Request) {
     const attempt = params.get("attempt");
     const result = params.get("result");
     const diagram = params.get("diagram");
-    if (process.env.DP_SECTIONALS_ATTEMPT_UI !== "1") {
+    if (!runtime?.attemptUI) {
       const set = params.get("previewSet");
       const canReview = reviewerAllowed(user.id);
       if (attempt !== null || result !== null) return notFound();
@@ -124,9 +112,10 @@ export async function GET(req: Request) {
 }
 
 export async function POST(req: Request) {
-  const release = releaseId();
+  const runtime = sectionalRuntime();
+  const release = runtime?.release;
   // Do not allow paid starts before the question player is ready and explicitly enabled.
-  if (!release || process.env.DP_SECTIONALS_ATTEMPT_UI !== "1") return notFound();
+  if (!release || !runtime?.attemptUI) return notFound();
   const site = req.headers.get("sec-fetch-site");
   if (req.headers.get("origin") !== new URL(req.url).origin || (site && site !== "same-origin")) {
     return out(403, { error: "Invalid origin" });
@@ -144,7 +133,7 @@ export async function POST(req: Request) {
         (count !== 25 && count !== 50) || price !== (count === 25 ? 10 : 15)) {
       return out(400, { error: "Confirm the displayed price and a valid sectional selection" });
     }
-    const rpc = release === "dp-sec-20261211-playable" ? "dp_sectional_preview_start" : "dp_sectional_start";
+    const rpc = runtime.startRpc;
     const result = await walletRPC<{ status: string; attemptId?: string; charged?: number }>(rpc, {
       p_user: user.id, p_request: requestId, p_release: release, p_exam: exam,
       p_subject: subject, p_topic: topic, p_kind: kind, p_count: count,
@@ -157,7 +146,7 @@ export async function POST(req: Request) {
 }
 
 export async function PATCH(req: Request) {
-  if (!releaseId() || process.env.DP_SECTIONALS_ATTEMPT_UI !== "1") return notFound();
+  if (!sectionalRuntime()?.attemptUI) return notFound();
   const site = req.headers.get("sec-fetch-site");
   if (req.headers.get("origin") !== new URL(req.url).origin || (site && site !== "same-origin")) {
     return out(403, { error: "Invalid origin" });

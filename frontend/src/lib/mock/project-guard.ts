@@ -35,3 +35,10 @@ export function isMockProjectAllowed(
 export function isNdaMathsPreview(env = process.env) {
   return isStagingMockPreview(env) && env.DP_NDA_MATHS_PREVIEW === "1";
 }
+
+/** NDA activation is independently gated; the staging switch does not authorize production. */
+export function ndaMathsAvailable(env = process.env) {
+  return isNdaMathsPreview(env) || (env.VERCEL_ENV === "production" && env.DP_NDA_MATHS_PRODUCTION === "1" &&
+    env.DP_WALLET_ENABLED === "true" && env.DP_WALLET_PRODUCTION_ENABLED === "true" &&
+    isMockProjectAllowed(env.NEXT_PUBLIC_SUPABASE_URL, env.MOCK_PRODUCTION_ENABLED, env.VERCEL_ENV));
+}

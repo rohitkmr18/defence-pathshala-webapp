@@ -1,5 +1,5 @@
 import { NextRequest, NextResponse } from "next/server";
-import { isNdaMathsPreview } from "@/lib/mock/project-guard";
+import { ndaMathsAvailable } from "@/lib/mock/project-guard";
 import { mockAdmin, mockUser } from "@/lib/mock/server";
 import { isMockExpired, isMockUuid, mockDeadline } from "@/lib/mock/engine";
 import { isMockPaperId, MOCK_PAPER_IDS } from "@/lib/mock/papers";
@@ -18,7 +18,7 @@ export async function POST(request: NextRequest) {
     const testId = body && typeof body === "object" ? (body as Record<string, unknown>).testId : undefined;
     if (!isMockUuid(testId)) return NextResponse.json({ error: "Invalid test ID" }, { status: 400 });
     const db = mockAdmin();
-    const ndaEnabled = isNdaMathsPreview();
+    const ndaEnabled = ndaMathsAvailable();
     const { data: test, error: testError } = await db.from("mock_tests")
       .select("id,status,release_version,paper_id").eq("id", testId).eq("status", "PUBLISHED")
       .in("paper_id", [...MOCK_PAPER_IDS.filter(paper => ndaEnabled || paper !== "nda-maths")]).maybeSingle();

@@ -139,3 +139,26 @@ test('NDA Hindi preserves answer letters and switches question, options and cont
   assert.equal(hi.correct_option,undefined); assert.equal(q.options[0].text,'1 only');
   assert.equal(localizeMockQuestion({...q,options:[{key:'A',text:'$y=x^2$ for $-1<x<-1/2$, then $y=x^4$'}]},'hi').options[0].text,'$-1<x<-1/2$ के लिए $y=x^2$, फिर $y=x^4$');
 });
+
+test('a sealed production release never takes the free preview path', () => {
+  const {sectionalRuntime, sectionalAttemptsAllowed} = load('frontend/src/lib/mock/sectional-runtime.ts');
+  const {MOCK_STAGING_PROJECT,MOCK_PRODUCTION_PROJECT,ndaMathsAvailable}=load('frontend/src/lib/mock/project-guard.ts');
+  const paid={VERCEL_ENV:'production', NEXT_PUBLIC_SUPABASE_URL:'https://'+MOCK_PRODUCTION_PROJECT+'.supabase.co', DP_WALLET_ENABLED:'true', DP_WALLET_PRODUCTION_ENABLED:'true', DP_SECTIONALS_PRODUCTION:'1', DP_SECTIONALS_ATTEMPT_UI:'1', DP_SECTIONALS_RELEASE_ID:'dp-sec-prod-20261211-r1'};
+  const qaId='684cba2b-3d05-4a17-8112-0dab0eeb3275', learner='de43924a-b6a7-49d4-aaf6-91a385e0bed7';
+  assert.equal(sectionalRuntime(paid).startRpc,'dp_sectional_start');
+  assert.equal(sectionalRuntime({...paid,DP_SECTIONALS_LEARNER_PREVIEW:'1'}).learnerPreview,false);
+  assert.equal(sectionalAttemptsAllowed(learner,{...paid,DP_SECTIONALS_QA_USER_IDS:qaId}),true);
+  for(const bad of [
+    {...paid,DP_SECTIONALS_PRODUCTION:''},{...paid,DP_WALLET_PRODUCTION_ENABLED:''},
+    {...paid,DP_SECTIONALS_ATTEMPT_UI:''},{...paid,VERCEL_ENV:'preview'},
+    {...paid,DP_SECTIONALS_RELEASE_ID:'dp-sec-20261211-playable'},
+    {...paid,NEXT_PUBLIC_SUPABASE_URL:'https://'+MOCK_STAGING_PROJECT+'.supabase.co'},
+  ]) assert.equal(sectionalRuntime(bad),null);
+  const preview={...paid,VERCEL_ENV:'preview',NEXT_PUBLIC_SUPABASE_URL:'https://'+MOCK_STAGING_PROJECT+'.supabase.co',DP_SECTIONALS_RELEASE_ID:'dp-sec-20261211-playable',DP_SECTIONALS_PREVIEW:'1',DP_SECTIONALS_QA_USER_IDS:qaId,DP_SECTIONALS_LEARNER_PREVIEW:'1'};
+  assert.equal(sectionalRuntime(preview).startRpc,'dp_sectional_preview_start');
+  assert.equal(sectionalAttemptsAllowed(learner,preview),false);
+  assert.equal(sectionalAttemptsAllowed(qaId,preview),true);
+  assert.equal(sectionalRuntime({...preview,DP_SECTIONALS_RELEASE_ID:paid.DP_SECTIONALS_RELEASE_ID}),null);
+  assert.equal(ndaMathsAvailable(paid),false);
+  assert.equal(ndaMathsAvailable({...paid,DP_NDA_MATHS_PRODUCTION:'1',MOCK_PRODUCTION_ENABLED:'true'}),true);
+});
