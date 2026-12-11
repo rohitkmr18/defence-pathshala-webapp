@@ -1,5 +1,6 @@
 "use client";
 
+import Link from "next/link";
 import { useState } from "react";
 import { ArrowDown, ArrowUpRight, Check, ChevronDown, CircleMinus, Crosshair, ListChecks, RotateCcw, TrendingDown, X } from "lucide-react";
 import MathText from "@/components/common/MathText";
@@ -146,7 +147,7 @@ export default function SectionalDebrief({result, marking, questions, pending, o
           </div>
         </details>;})}
       </div>
-      <button type="button" onClick={onRetake} disabled={pending} className="mt-5 inline-flex min-h-11 items-center gap-2 rounded-xl border border-slate-300 px-4 text-sm font-bold hover:bg-slate-50 disabled:opacity-50"><RotateCcw className="size-4" aria-hidden />Retake this set · no coins</button>
+      <div className="mt-5 flex flex-wrap gap-2"><button type="button" onClick={onRetake} disabled={pending} className="inline-flex min-h-11 items-center gap-2 rounded-xl border border-slate-300 px-4 text-sm font-bold hover:bg-slate-50 disabled:opacity-50"><RotateCcw className="size-4" aria-hidden />Retake this set · no coins</button><Link href="/mock-tests?mode=sectional" className="inline-flex min-h-11 items-center gap-2 rounded-xl bg-ink px-4 text-sm font-bold text-white hover:bg-slate-800 focus-visible:outline-2 focus-visible:outline-blue-700">Practise another area <ArrowUpRight className="size-4" aria-hidden /></Link></div>
     </section>
   </section>;
 }
