@@ -3,7 +3,7 @@
 import Link from "next/link";
 import { useId, useRef } from "react";
 import { useInView } from "framer-motion";
-import { ArrowRight, BookmarkX, CalendarClock, History, Lock, Sparkles, TrendingUp } from "lucide-react";
+import { ArrowRight, BookmarkX, CalendarClock, History, Lock, Newspaper, Sparkles, TrendingUp } from "lucide-react";
 import { trackLearningEvent } from "@/lib/learning-events";
 import { Reveal, Eyebrow } from "./motion";
 import { sampleAttemptFor } from "./sampleAttempt";
@@ -43,8 +43,8 @@ export default function CommandCentreSection() {
         </div>
 
         <div className="mt-12 grid auto-rows-[minmax(10rem,auto)] gap-4 md:grid-cols-6">
-          <Reveal className="md:col-span-4 md:row-span-2">
-            <div className="relative h-full overflow-hidden rounded-2xl bg-ink p-6 text-white shadow-xl">
+          <Reveal className="flex min-w-0 flex-col gap-3 md:col-span-4 md:row-span-2">
+            <div className="relative min-w-0 flex-1 overflow-hidden rounded-2xl bg-ink p-6 text-white shadow-xl">
               <div aria-hidden className="dp-blueprint absolute inset-0 opacity-70" />
               <div className="relative flex h-full flex-col">
                 <p className="inline-flex items-center gap-2 font-mono text-[11px] uppercase tracking-[0.2em] text-brass-soft"><Sparkles className="h-3.5 w-3.5" aria-hidden />Next action</p>
@@ -76,6 +76,11 @@ export default function CommandCentreSection() {
                 </div>
               </div>
             </div>
+            <Link href="/current-affairs" className="group flex min-h-16 items-center gap-3 rounded-2xl border border-slate-200 bg-white px-4 py-3 shadow-sm outline-offset-4 transition-colors hover:border-slate-400 focus-visible:outline-2 focus-visible:outline-blue-700">
+              <span className="rounded-xl bg-amber-100 p-2.5 text-amber-950"><Newspaper className="size-4.5" aria-hidden /></span>
+              <span className="min-w-0 flex-1"><span className="block text-sm font-extrabold text-ink">Explore today’s current affairs</span><span className="mt-0.5 block text-xs text-slate-600">Browse all published editions by date.</span></span>
+              <ArrowRight className="size-4 shrink-0 text-ink motion-safe:transition-transform motion-safe:group-hover:translate-x-0.5" aria-hidden />
+            </Link>
           </Reveal>
 
           <Reveal delay={0.05} className="md:col-span-2">
