@@ -28,3 +28,8 @@ test('debrief offers a free retake and a next area, with no rank or percentile c
   assert.match(debrief, /href="\/mock-tests\?mode=sectional"[^>]*>Practise another area/);
   assert.doesNotMatch(debrief, /\b(rank|percentile|leaderboard|guarantee)\b/i);
 });
+
+test('protected rehearsal describes the live price without blocking an unfunded preview learner', () => {
+  assert.match(preview, /needsCoins = !learnerPreview/);
+  assert.match(preview, /Preview is free\. Live price: \{price\} coins/);
+});

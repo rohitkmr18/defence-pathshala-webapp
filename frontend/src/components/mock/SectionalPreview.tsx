@@ -100,6 +100,7 @@ export default function SectionalPreview({ learnerPreview = false }: { learnerPr
   ];
   const canStart = !!inventoryData?.canStart;
   const price = choice === 25 ? 10 : 15;
+  const needsCoins = !learnerPreview && !!inventoryData && inventoryData.balance < price;
   const confirmed = stock && choice !== null && stock.available >= choice / 25;
   const layoutOnly = !learnerPreview && !!inventoryData?.layoutOnly;
   const canReview = !!inventoryData?.canReview;
@@ -241,12 +242,12 @@ export default function SectionalPreview({ learnerPreview = false }: { learnerPr
             className="min-h-12 rounded-xl bg-ink px-5 text-sm font-bold text-white disabled:opacity-50">{reviewBusy ? "Opening batch…" : "Preview questions"}</button>
         </div>}
         {layoutOnly && batchIds.length > 0 && !canReview && <p className="text-sm text-slate-600">Sign in with the approved review account to open the questions.</p>}
-        {(canStart || learnerPreview) && confirmed && choice !== null && inventoryData && <div className={`mt-4 rounded-xl border px-4 py-3 text-sm ${inventoryData.balance < price ? "border-amber-300 bg-amber-50 text-amber-950" : "border-slate-200 bg-slate-50 text-slate-800"}`}>
-          <p className="font-bold">This {choice}-question test uses {price} coins. Your balance: {inventoryData.balance} coins.</p>
-          <p className="mt-0.5 text-xs text-slate-600">{inventoryData.balance < price ? `You need ${price - inventoryData.balance} more coins to start. ` : ""}Retaking the same set later is free, and your analysis stays in Previous attempts.</p>
-          {inventoryData.balance < price && <Link href="/dashboard/wallet#recharge-h" className="mt-2 inline-flex min-h-11 items-center rounded-xl bg-ink px-4 text-sm font-bold text-white focus-visible:outline-2 focus-visible:outline-blue-700">Add coins</Link>}
+        {(canStart || learnerPreview) && confirmed && choice !== null && inventoryData && <div className={`mt-4 rounded-xl border px-4 py-3 text-sm ${needsCoins ? "border-amber-300 bg-amber-50 text-amber-950" : "border-slate-200 bg-slate-50 text-slate-800"}`}>
+          <p className="font-bold">{learnerPreview ? <>Preview is free. Live price: {price} coins for {choice} questions.</> : <>This {choice}-question test uses {price} coins. Your balance: {inventoryData.balance} coins.</>}</p>
+          <p className="mt-0.5 text-xs text-slate-600">{needsCoins ? `You need ${price - inventoryData.balance} more coins to start. ` : ""}Retaking the same set later is free. Find analysis for completed tests in Previous attempts.</p>
+          {needsCoins && <Link href="/dashboard/wallet#recharge-h" className="mt-2 inline-flex min-h-11 items-center rounded-xl bg-ink px-4 text-sm font-bold text-white focus-visible:outline-2 focus-visible:outline-blue-700">Add coins</Link>}
         </div>}
-        {(canStart || learnerPreview) && confirmed && <div className="mt-4 flex flex-wrap items-center gap-x-4 gap-y-2">
+        {(canStart || learnerPreview) && confirmed && !needsCoins && <div className="mt-4 flex flex-wrap items-center gap-x-4 gap-y-2">
           <button type="button" disabled={requestBusy} onClick={()=>void start()} className="inline-flex min-h-12 w-full items-center justify-center gap-2 rounded-xl bg-ink px-5 text-sm font-extrabold text-white outline-offset-2 focus-visible:outline-2 focus-visible:outline-blue-700 disabled:opacity-50 sm:w-auto">{requestBusy ? "Opening test…" : learnerPreview && canStart ? "Start preview test" : "Start for "+price+" coins"}<ArrowRight aria-hidden className="size-4 text-brass-soft" /></button>
           {learnerPreview && <span className="inline-flex items-center gap-1.5 text-xs font-semibold text-slate-600"><ShieldCheck aria-hidden className="size-4" />Preview only. No coins will be spent.</span>}
         </div>}
