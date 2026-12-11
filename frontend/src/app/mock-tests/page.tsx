@@ -73,7 +73,7 @@ export default async function MockTestsHub({ searchParams }: { searchParams: Pro
           <p className="font-mono text-[11px] font-semibold uppercase tracking-[0.22em] text-brass-soft">{showWallet ? "// Mock tests" : "// Free mock tests"}</p>
           <h1 className="mt-2 text-[1.6rem] font-black leading-[1.15] tracking-tight sm:text-4xl">Know where you’re losing marks before exam day</h1>
           <p className="mt-2.5 max-w-2xl text-sm leading-relaxed text-slate-300 sm:text-base">
-            Full-length CDS, CAPF (AC) and AFCAT mocks on the real timer, with negative marking. Then see a breakdown by topic and time, with explanations and what to fix first.
+            Practise with exam-style questions that make you think twice: close options, familiar concepts in unfamiliar forms, and choices worth skipping. Finish with a clear plan for what to revise before your next attempt, not just another score.
           </p>
           <ul aria-label="What every mock includes" className="mt-3 flex flex-wrap gap-1.5 text-[11px] font-semibold text-slate-100">
             {["Real timer", "Negative marking", "Topic and time breakdown", "Explanations and priorities"].map((t) => (
