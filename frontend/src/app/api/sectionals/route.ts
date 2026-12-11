@@ -136,7 +136,8 @@ export async function POST(req: Request) {
         (count !== 25 && count !== 50) || price !== (count === 25 ? 10 : 15)) {
       return out(400, { error: "Confirm the displayed price and a valid sectional selection" });
     }
-    const result = await walletRPC<{ status: string; attemptId?: string; charged?: number }>("dp_sectional_start", {
+    const rpc = release === "dp-sec-20261211-playable" ? "dp_sectional_preview_start" : "dp_sectional_start";
+    const result = await walletRPC<{ status: string; attemptId?: string; charged?: number }>(rpc, {
       p_user: user.id, p_request: requestId, p_release: release, p_exam: exam,
       p_subject: subject, p_topic: topic, p_kind: kind, p_count: count,
     });
