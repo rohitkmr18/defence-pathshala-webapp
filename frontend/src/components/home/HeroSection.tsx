@@ -88,7 +88,7 @@ export default function HeroSection() {
             )}
           </div>
           <ul style={{ animationDelay: "0.3s" }} className="dp-rise mx-auto mt-4 flex max-w-md flex-wrap justify-center gap-x-4 gap-y-1 text-xs font-medium text-slate-400 lg:mx-0 lg:justify-start">
-            {["100% free", "No sign-up to start", "Exact UPSC marking"].map((t) => (
+            {["Daily Current Affairs", "Premium Ebooks"].map((t) => (
               <li key={t} className="inline-flex items-center gap-1.5"><Check className="h-3.5 w-3.5 text-emerald-400" aria-hidden />{t}</li>
             ))}
           </ul>
