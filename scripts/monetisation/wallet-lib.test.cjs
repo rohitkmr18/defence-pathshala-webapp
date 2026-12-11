@@ -312,3 +312,76 @@ test('admin API: database admins only, same-origin, audited identity comes from 
   assert.equal((await R.POST(adminPost('nope', product), ctx('nope'))).status, 404);
   assert.equal((await adminRoute({ NODE_ENV: 'production' }).GET(null, ctx('summary'))).status, 404, 'off means absent');
 });
+
+
+test('funded learners can confirm and start a locked full mock in either engine', async () => {
+  for (const engine of ['mock', 'afcat']) {
+    const { client, start, options, calls, state } = learnerStart(engine, { coins: 40 });
+    const result = await client.startWithWallet(start, options, message => {
+      assert.match(message, /Use 40 coins.*Test paper/);
+      return true;
+    });
+    assert.equal(result.kind, 'started');
+    assert.equal(result.value.sessionId, 'test-session');
+    same(calls, ['start', 'state', 'unlock', 'walletChanged', 'start']);
+    assert.equal(state.balance, 0);
+    const retake = await client.startWithWallet(start, options, () => assert.fail('no charge on retake'));
+    assert.equal(retake.kind, 'started');
+    assert.equal(calls.filter(x => x === 'unlock').length, 1);
+  }
+});
+test('short balance, missing consent and changed balance do not take coins', async () => {
+  const low = learnerStart('mock', { coins: 39 });
+  const result = await low.client.startWithWallet(low.start, low.options, () => assert.fail('should not prompt when short'));
+  assert.equal(result.href, '/dashboard/wallet?unlock=mock:' + T1 + '#recharge-h');
+  same(low.calls, ['start', 'state']);
+  const cancelled = learnerStart('mock', { coins: 50 });
+  assert.equal((await cancelled.client.startWithWallet(cancelled.start, cancelled.options, () => false)).kind, 'cancelled');
+  same(cancelled.calls, ['start', 'state']);
+  assert.equal(cancelled.state.balance, 50);
+  const race = learnerStart('afcat', { coins: 50, insufficient: true });
+  assert.equal((await race.client.startWithWallet(race.start, race.options, () => true)).kind, 'recharge');
+  same(race.calls, ['start', 'state', 'unlock']);
+  assert.equal(race.state.balance, 50);
+});
+test('an already-owned or grandfathered mock never makes an unlock call', async () => {
+  for (const access of ['owned', 'grandfathered', 'admin']) {
+    const ref = learnerStart('mock', { coins: 100, access });
+    assert.equal((await ref.client.startWithWallet(ref.start, ref.options, () => assert.fail('no new purchase'))).kind, 'started');
+    same(ref.calls, ['start']);
+    assert.equal(ref.state.balance, 100);
+  }
+});
+test('after a successful unlock, a session error does not charge again', async () => {
+  const ref = learnerStart('mock', { coins: 50, failAfterUnlock: true });
+  await assert.rejects(ref.client.startWithWallet(ref.start, ref.options, () => true), /mock is unlocked.*won’t be charged twice/);
+  assert.equal(ref.state.balance, 10);
+  assert.equal((await ref.client.startWithWallet(ref.start, ref.options, () => assert.fail('already paid'))).kind, 'started');
+  assert.equal(ref.calls.filter(x => x === 'unlock').length, 1);
+});
+function learnerStart(engine, { coins, access = 'locked', insufficient = false, failAfterUnlock = false }) {
+  const calls = [], state = { balance: coins, access };
+  const options = { engine, test_id: T1, title: 'Test paper' };
+  const client = createLoader({ react: {} }, { AbortSignal, Event, window: { dispatchEvent: () => calls.push('walletChanged') },
+    fetch: async (url, init) => {
+      if (url === '/api/wallet/state') {
+        calls.push('state');
+        return { status: 200, ok: true, json: async () => ({ balance: { purchased: state.balance, promotional: 0 }, products: [{ ...options, access: state.access, coin_price: 40 }] }) };
+      }
+      assert.equal(url, '/api/wallet/unlock');
+      assert.equal(init.method, 'POST');
+      same(JSON.parse(init.body), { testId: T1, engine });
+      calls.push('unlock');
+      if (insufficient) return { status: 409, ok: false, json: async () => ({ result: 'insufficient' }) };
+      state.balance -= 40;
+      state.access = 'owned';
+      return { status: 200, ok: true, json: async () => ({ result: 'purchased' }) };
+    },
+  })('frontend/src/lib/wallet/client.ts');
+  return { client, calls, options, state, start: async () => {
+    calls.push('start');
+    if (state.access === 'locked') throw new client.WalletRequiredError('Locked', '/dashboard/wallet?unlock=' + engine + ':' + T1);
+    if (failAfterUnlock) { failAfterUnlock = false; throw new Error('Temporary session error'); }
+    return { sessionId: 'test-session' };
+  } };
+}

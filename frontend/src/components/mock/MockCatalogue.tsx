@@ -11,7 +11,7 @@ import { trackMockFunnel } from "@/lib/mock/funnel";
 import SignInRequiredDialog from "@/components/auth/SignInRequiredDialog";
 import { useMockAttempts, type MockAttempt } from "@/lib/mock/attempts";
 import { DEFAULT_MOCK_PAPER, MOCK_PAPER_COPY, MOCK_PAPER_IDS, mockCatalogueHref, mockSessionHref, type MockPaperId } from "@/lib/mock/papers";
-import { hasMockAccess, throwIfWalletRequired, useWalletSnapshot, WalletRequiredError } from "@/lib/wallet/client";
+import { hasMockAccess, throwIfWalletRequired, useWalletSnapshot, startWithWallet } from "@/lib/wallet/client";
 
 type Test = PublicMockCatalogueTest;
 
@@ -44,6 +44,7 @@ export default function MockCatalogue({ embedded = false, paper = DEFAULT_MOCK_P
   const [briefing, setBriefing] = useState<Test | null>(null);
   const [agreed, setAgreed] = useState(false);
   const dialog = useRef<HTMLDialogElement>(null);
+  const startLock = useRef(false);
   const { attempts } = useMockAttempts(true);
 
   useEffect(() => {
@@ -76,15 +77,23 @@ export default function MockCatalogue({ embedded = false, paper = DEFAULT_MOCK_P
   const best = done.reduce<number | null>((b, a) => (b === null || a.result!.score > b ? a.result!.score : b), null);
 
   async function start(t: Test) {
-    if (starting) return;
+    if (startLock.current) return;
+    startLock.current = true;
     setStarting(t.id); setError(""); dialog.current?.close();
     try {
-      const s = await api("/api/mock/sessions", { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify({ testId: t.id }) });
+      const result = await startWithWallet(
+        () => api("/api/mock/sessions", { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify({ testId: t.id }) }),
+        { engine: "mock", test_id: t.id, title: t.title },
+      );
+      if (result.kind === "recharge") { router.push(result.href); return; }
+      if (result.kind !== "started") return;
+      const s = result.value;
       trackMockFunnel(s.resumed ? "mock_resume" : "mock_start", { test_code: t.code, paper_id: active }, `${s.resumed ? "resume" : "start"}:${s.sessionId}`);
       router.push(mockSessionHref(s.paperId ?? active, s.sessionId));
     } catch (e) {
-      if (e instanceof WalletRequiredError) { router.push(e.wallet); return; }
       setError(e instanceof Error ? e.message : "Unable to start test");
+    } finally {
+      startLock.current = false;
       setStarting(null);
     }
   }
