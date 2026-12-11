@@ -1,6 +1,7 @@
 "use client";
 
-import { useEffect, useState } from "react";
+import Link from "next/link";
+import { useEffect, useRef, useState } from "react";
 import { Clock3, Layers3, ListChecks, Target } from "lucide-react";
 
 const maths = ["Algebra", "Analytical Geometry", "Differential Calculus", "Integral Calculus and Differential Equations", "Matrices and Determinants", "Probability", "Statistics", "Trigonometry", "Vector Algebra"] as const;
@@ -10,7 +11,7 @@ const bankScience = [...science, "ICT & Computing", "Space Technology & Astronom
 const exams = ["NDA", "CDS", "CAPF (AC)", "AFCAT"] as const;
 type Exam = typeof exams[number];
 type PoolStock = { exam: string; subject: string; topic: string; kind: "mixed" | "topic"; total: number; available: number };
-type Stock = { balance: number; pools: PoolStock[] };
+type Stock = { balance: number; pools: PoolStock[]; canStart?: boolean };
 type Pool = { category: string; mixed?: boolean; topics?: readonly string[] };
 type Paper = { label: string; subject?: string; pools: readonly Pool[] };
 const mixed = (category: string): Pool => ({ category, mixed: true });
@@ -30,6 +31,11 @@ export default function SectionalPreview() {
   const [paperIndex, setPaperIndex] = useState(0);
   const [category, setCategory] = useState("");
   const [topic, setTopic] = useState("");
+  const [choice, setChoice] = useState<number | null>(null);
+  const [requestBusy, setRequestBusy] = useState(false);
+  const requestInFlight = useRef(false);
+  const [notice, setNotice] = useState("");
+  const [recharge, setRecharge] = useState(false);
   const [inventory, setInventory] = useState<Stock | "guest" | "offline" | null>(null);
   useEffect(() => {
     const controller = new AbortController();
@@ -55,12 +61,36 @@ export default function SectionalPreview() {
       row.topic === (topicLabel || category) && row.kind === (pool.mixed && !topicLabel ? "mixed" : "topic")) : undefined;
   const sizes = [{ questions: 25, coins: 10 }, { questions: 50, coins: 15 }]
     .filter(({ questions }) => stock && stock.available >= questions / 25);
+  const canStart = !!(inventory && typeof inventory === "object" && inventory.canStart);
+  const price = choice === 25 ? 10 : 15;
+  const confirmed = stock && choice !== null && stock.available >= choice / 25;
+  function clearPurchase() { setChoice(null); setNotice(""); setRecharge(false); }
+  async function start() {
+    if (!stock || !confirmed || !canStart || requestInFlight.current) return;
+    const key = "dp-sectional-start:" + JSON.stringify([stock.exam, stock.subject, stock.topic, stock.kind, choice]);
+    requestInFlight.current = true; setRequestBusy(true); setNotice(""); setRecharge(false);
+    try {
+      const requestId = sessionStorage.getItem(key) ?? crypto.randomUUID();
+      sessionStorage.setItem(key, requestId);
+      const response = await fetch("/api/sectionals", { method:"POST",headers:{"Content-Type":"application/json"},
+        body:JSON.stringify({requestId, exam:stock.exam,subject:stock.subject,topic:stock.topic,kind:stock.kind,count:choice,price,confirmSpend:true}) });
+      const data = await response.json() as {status?:string;attemptId?:string};
+      if (response.ok && typeof data.attemptId === "string") {
+        window.location.assign("/mock-tests/sectional/" + encodeURIComponent(data.attemptId));
+        return;
+      }
+      if (data.status === "insufficient") { setRecharge(true); setNotice("Your wallet doesn’t have enough coins for this size."); }
+      else if (data.status === "exhausted") setNotice("There are no unused questions for this size. Refresh to see the latest availability.");
+      else setNotice("Could not confirm the start. Retry here so the same request is used.");
+    } catch { setNotice("Could not confirm the start. Retry here so the same request is used."); }
+    finally { requestInFlight.current=false; setRequestBusy(false); }
+  }
   const status = inventory === "guest" ? "Sign in to see which sets you can start." :
     !category ? "Choose a practice area to see available sizes." :
     inventory === null ? "Checking available sets…" :
     inventory === "offline" || !stock ? "This practice area is not available yet." :
     stock.available === 0 ? "You’ve attempted all available sets in this practice area." :
-    "Pricing preview. Starting and spending coins are disabled until the test player is ready.";
+    canStart ? "Choose a size, then confirm the coin charge." : "Pricing preview. Starting and spending coins are disabled until the test player is ready.";
 
   return <>
     <header className="relative isolate overflow-hidden rounded-3xl bg-ink px-5 py-6 text-white shadow-lg shadow-slate-900/10 sm:px-8 sm:py-8">
@@ -79,32 +109,36 @@ export default function SectionalPreview() {
         <span className="rounded-xl bg-ink p-2.5 text-brass-soft"><Layers3 aria-hidden className="size-5" /></span>
         <div><h2 id="sectional-select-title" className="text-lg font-black text-slate-900">Choose what to practise</h2><p className="mt-1 text-sm text-slate-600">The choices below follow your exam’s paper structure.</p></div>
       </div>
-      <div className="mt-5 grid gap-4 sm:grid-cols-2">
-        <Choice label="Exam" value={exam} onChange={(v) => { setExam(v as Exam); setPaperIndex(0); setCategory(""); setTopic(""); }}>
+      <fieldset disabled={requestBusy} className="mt-5 grid gap-4 sm:grid-cols-2">
+        <Choice label="Exam" value={exam} onChange={(v) => { clearPurchase(); setExam(v as Exam); setPaperIndex(0); setCategory(""); setTopic(""); }}>
           {exams.map((name) => <option key={name}>{name}</option>)}
         </Choice>
-        <Choice label="Paper" value={String(paperIndex)} onChange={(v) => { setPaperIndex(Number(v)); setCategory(""); setTopic(""); }}>
+        <Choice label="Paper" value={String(paperIndex)} onChange={(v) => { clearPurchase(); setPaperIndex(Number(v)); setCategory(""); setTopic(""); }}>
           {papers.map(({ label }, i) => <option value={i} key={label}>{label}</option>)}
         </Choice>
         {paper.subject && <Choice label="Subject" value={paper.subject} onChange={() => {}}><option>{paper.subject}</option></Choice>}
-        <Choice label={paper.subject ? "Topic" : "Subject"} value={category} onChange={(v) => { setCategory(v); setTopic(""); }}>
+        <Choice label={paper.subject ? "Topic" : "Subject"} value={category} onChange={(v) => { clearPurchase(); setCategory(v); setTopic(""); }}>
           <option value="" disabled>Select a practice area</option>
           {paper.pools.map(({ category: name }) => <option key={name}>{name}</option>)}
         </Choice>
-        {pool?.topics && <Choice label={exam === "NDA" ? "Science discipline" : "Topic"} value={topic} onChange={setTopic}>
+        {pool?.topics && <Choice label={exam === "NDA" ? "Science discipline" : "Topic"} value={topic} onChange={v=>{clearPurchase();setTopic(v);}}>
           {pool.mixed && <option value="">{pool.category} · mixed</option>}
           {pool.topics.map((name) => <option key={name}>{name}</option>)}
         </Choice>}
-      </div>
+      </fieldset>
       <div className="mt-6 border-t border-slate-200 pt-5">
         {sizes.length > 0 && <div className="grid gap-3 sm:grid-cols-2">
           {sizes.map(({ questions, coins }) => (
-            <div key={questions} className="rounded-2xl border border-slate-200 bg-slate-50 p-4">
-              <p className="font-bold text-slate-900">{questions} questions</p>
-              <p className="mt-0.5 text-sm text-slate-600">{coins} coins</p>
-            </div>
+            <button key={questions} type="button" disabled={!canStart||requestBusy} aria-pressed={choice===questions}
+              onClick={()=>{clearPurchase();setChoice(questions);}} className={`min-h-14 rounded-2xl border p-4 text-left focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-blue-700 ${choice===questions?"border-blue-700 bg-blue-50":"border-slate-200 bg-slate-50"}`}>
+              <span className="block font-bold text-slate-900">{questions} questions</span>
+              <span className="mt-0.5 block text-sm text-slate-600">{coins} coins</span>
+            </button>
           ))}
         </div>}
+        {canStart && confirmed && <button type="button" disabled={requestBusy} onClick={()=>void start()} className="mt-4 min-h-12 rounded-xl bg-ink px-5 text-sm font-bold text-white disabled:opacity-50">{requestBusy?"Opening test…":"Start for "+price+" coins"}</button>}
+        {notice && <p role="alert" className="mt-3 text-sm text-slate-800">{notice}</p>}
+        {recharge && <Link href="/dashboard/wallet" className="mt-2 inline-block text-sm font-bold text-blue-700 underline">Recharge your wallet</Link>}
         <p className={`${sizes.length ? "mt-4" : ""} text-sm text-slate-600`} role="status">{status}</p>
       </div>
     </section>
