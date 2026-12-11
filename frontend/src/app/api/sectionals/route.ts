@@ -1,0 +1,90 @@
+import { NextResponse } from "next/server";
+import { isWalletProjectAllowed } from "@/lib/wallet/config";
+import { walletRPC, walletUser } from "@/lib/wallet/server";
+import { isUuid } from "@/lib/wallet/validate";
+
+export const runtime = "nodejs";
+export const dynamic = "force-dynamic";
+
+const out = (status: number, body: unknown) =>
+  NextResponse.json(body, { status, headers: { "Cache-Control": "private, no-store" } });
+const notFound = () => out(404, { error: "Sectional tests are not available" });
+function releaseId() {
+  const release = process.env.DP_SECTIONALS_RELEASE_ID;
+  return process.env.VERCEL_ENV === "preview" && process.env.DP_SECTIONALS_PREVIEW === "1" &&
+    isWalletProjectAllowed() && release && /^[a-z0-9][a-z0-9-]{2,70}$/.test(release) ? release : null;
+}
+
+const validLabel = (value: unknown): value is string =>
+  typeof value === "string" && value.trim() === value && value.length > 0 && value.length <= 120;
+const requestIdValid = (id: unknown): id is string => typeof id === "string" && isUuid(id);
+
+async function readSmallJson(req: Request): Promise<Record<string, unknown> | null> {
+  if (!req.headers.get("content-type")?.startsWith("application/json")) return null;
+  const reader = req.body?.getReader();
+  if (!reader) return null;
+  const utf8 = new TextDecoder("utf-8", { fatal: true });
+  let size = 0;
+  let raw = "";
+  try {
+    for (;;) {
+      const part = await reader.read();
+      if (part.done) break;
+      size += part.value.length;
+      if (size > 2048) { await reader.cancel(); return null; }
+      raw += utf8.decode(part.value, { stream: true });
+    }
+    const body: unknown = JSON.parse(raw + utf8.decode());
+    return body !== null && typeof body === "object" && !Array.isArray(body) ? body as Record<string, unknown> : null;
+  } catch { return null; }
+  finally { reader.releaseLock(); }
+}
+
+export async function GET(req: Request) {
+  const release = releaseId();
+  if (!release) return notFound();
+  try {
+    const user = await walletUser();
+    if (!user) return out(401, { error: "Sign in required" });
+    const attempt = new URL(req.url).searchParams.get("attempt");
+    if (attempt !== null) {
+      if (process.env.DP_SECTIONALS_ATTEMPT_UI !== "1") return notFound();
+      if (!isUuid(attempt)) return out(400, { error: "Invalid attempt" });
+      const data = await walletRPC<object | null>("dp_sectional_attempt", { p_user: user.id, p_attempt: attempt });
+      return data ? out(200, data) : notFound();
+    }
+    const data = await walletRPC<object | null>("dp_sectional_availability", { p_user: user.id, p_release: release });
+    return data ? out(200, data) : notFound();
+  } catch { return out(503, { error: "Could not load Sectional Tests" }); }
+}
+
+export async function POST(req: Request) {
+  const release = releaseId();
+  // Do not allow paid starts before the question player is ready and explicitly enabled.
+  if (!release || process.env.DP_SECTIONALS_ATTEMPT_UI !== "1") return notFound();
+  const site = req.headers.get("sec-fetch-site");
+  if (req.headers.get("origin") !== new URL(req.url).origin || (site && site !== "same-origin")) {
+    return out(403, { error: "Invalid origin" });
+  }
+  try {
+    const user = await walletUser();
+    if (!user) return out(401, { error: "Sign in required" });
+    const body = await readSmallJson(req);
+    if (!body) return out(400, { error: "Invalid request" });
+    const { requestId, exam, subject, topic, kind, count, confirmSpend, price } = body;
+    if (confirmSpend !== true || !requestIdValid(requestId) ||
+        typeof exam !== "string" || !["NDA", "CDS", "CAPF", "AFCAT"].includes(exam) ||
+        !validLabel(subject) || !validLabel(topic) || (kind !== "mixed" && kind !== "topic") ||
+        (count !== 25 && count !== 50) || price !== (count === 25 ? 10 : 15)) {
+      return out(400, { error: "Confirm the displayed price and a valid sectional selection" });
+    }
+    const result = await walletRPC<{ status: string; attemptId?: string; charged?: number }>("dp_sectional_start", {
+      p_user: user.id, p_request: requestId, p_release: release, p_exam: exam,
+      p_subject: subject, p_topic: topic, p_kind: kind, p_count: count,
+    });
+    if (result.status === "started") return out(201, result);
+    if (result.status === "owned") return out(200, result);
+    if (result.status === "insufficient" || result.status === "exhausted" || result.status === "request_mismatch") return out(409, result);
+    return notFound();
+  } catch { return out(503, { error: "Could not complete sectional start. Retry the same request." }); }
+}
