@@ -32,8 +32,8 @@ export default function HeroSection() {
   return (
     <section aria-label="Exam preparation" className="relative isolate overflow-hidden bg-ink text-white">
       {/* Backdrop: blueprint grid, contour lines, glow */}
-      <div aria-hidden className="dp-blueprint dp-fade-mask absolute inset-0 -z-10" />
-      <svg aria-hidden className="dp-contour absolute -right-40 -top-20 -z-10 h-[720px] w-[1100px] opacity-[0.12]" viewBox="0 0 1100 720" fill="none">
+      <div aria-hidden className="dp-blueprint dp-fade-mask dp-hero-grid absolute -inset-8 -z-10" />
+      <svg aria-hidden className="dp-contour dp-hero-contours absolute -right-40 -top-20 -z-10 h-[720px] w-[1100px] opacity-[0.12]" viewBox="0 0 1100 720" fill="none">
         {Array.from({ length: 9 }, (_, i) => (
           <path key={i} d={`M ${-50 + i * 20} ${380 + i * 26} C ${220 + i * 10} ${160 + i * 30}, ${520 - i * 8} ${560 - i * 18}, ${1150} ${220 + i * 34}`} stroke="#e3c766" strokeWidth="1" />
         ))}
