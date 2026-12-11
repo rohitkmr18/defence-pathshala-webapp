@@ -63,7 +63,7 @@ export async function GET(req: Request) {
       return data ? out(200, data) : notFound();
     }
     const data = await walletRPC<object | null>("dp_sectional_availability", { p_user: user.id, p_release: release });
-    return data ? out(200, data) : notFound();
+    return data ? out(200, { ...data, canStart: process.env.DP_SECTIONALS_ATTEMPT_UI === "1" }) : notFound();
   } catch { return out(503, { error: "Could not load Sectional Tests" }); }
 }
 
