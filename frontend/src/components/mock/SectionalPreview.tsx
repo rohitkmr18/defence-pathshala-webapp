@@ -1,6 +1,6 @@
 "use client";
 
-import { useState } from "react";
+import { useEffect, useState } from "react";
 import { Clock3, Layers3, ListChecks, Target } from "lucide-react";
 
 const maths = ["Algebra", "Analytical Geometry", "Differential Calculus", "Integral Calculus and Differential Equations", "Matrices and Determinants", "Probability", "Statistics", "Trigonometry", "Vector Algebra"] as const;
@@ -9,6 +9,8 @@ const science = ["Physics", "Chemistry", "Biology"] as const;
 const bankScience = [...science, "ICT & Computing", "Space Technology & Astronomy", "Defence Technology"] as const;
 const exams = ["NDA", "CDS", "CAPF (AC)", "AFCAT"] as const;
 type Exam = typeof exams[number];
+type PoolStock = { exam: string; subject: string; topic: string; kind: "mixed" | "topic"; total: number; available: number };
+type Stock = { balance: number; pools: PoolStock[] };
 type Pool = { category: string; mixed?: boolean; topics?: readonly string[] };
 type Paper = { label: string; subject?: string; pools: readonly Pool[] };
 const mixed = (category: string): Pool => ({ category, mixed: true });
@@ -28,9 +30,37 @@ export default function SectionalPreview() {
   const [paperIndex, setPaperIndex] = useState(0);
   const [category, setCategory] = useState("");
   const [topic, setTopic] = useState("");
+  const [inventory, setInventory] = useState<Stock | "guest" | "offline" | null>(null);
+  useEffect(() => {
+    const controller = new AbortController();
+    fetch("/api/sectionals", { signal: controller.signal, cache: "no-store" })
+      .then(async response => {
+        if (response.status === 401) return "guest" as const;
+        if (!response.ok) return "offline" as const;
+        const raw = await response.json() as Stock;
+        return Array.isArray(raw.pools) && Number.isFinite(raw.balance) ? raw : "offline" as const;
+      })
+      .then(value => { if (!controller.signal.aborted) setInventory(value); })
+      .catch(() => { if (!controller.signal.aborted) setInventory("offline"); });
+    return () => controller.abort();
+  }, []);
   const papers = catalogue[exam];
   const paper = papers[paperIndex];
   const pool = paper.pools.find((entry) => entry.category === category);
+  const examCode = exam === "CAPF (AC)" ? "CAPF" : exam;
+  const subjectLabel = exam === "NDA" && paperIndex === 0 ? "Mathematics" : category;
+  const topicLabel = topic === "Biology" ? "Biology/Life Sciences" : topic === "Defence Technology" ? "Defence & Military Technology" : topic;
+  const stock = inventory && typeof inventory === "object" && pool ?
+    inventory.pools.find(row => row.exam === examCode && row.subject === subjectLabel &&
+      row.topic === (topicLabel || category) && row.kind === (pool.mixed && !topicLabel ? "mixed" : "topic")) : undefined;
+  const sizes = [{ questions: 25, coins: 10 }, { questions: 50, coins: 15 }]
+    .filter(({ questions }) => stock && stock.available >= questions / 25);
+  const status = inventory === "guest" ? "Sign in to see which sets you can start." :
+    !category ? "Choose a practice area to see available sizes." :
+    inventory === null ? "Checking available sets…" :
+    inventory === "offline" || !stock ? "This practice area is not available yet." :
+    stock.available === 0 ? "You’ve attempted all available sets in this practice area." :
+    "Pricing preview. Starting and spending coins are disabled until the test player is ready.";
 
   return <>
     <header className="relative isolate overflow-hidden rounded-3xl bg-ink px-5 py-6 text-white shadow-lg shadow-slate-900/10 sm:px-8 sm:py-8">
@@ -66,15 +96,17 @@ export default function SectionalPreview() {
           {pool.topics.map((name) => <option key={name}>{name}</option>)}
         </Choice>}
       </div>
-      <div className="mt-6 grid gap-3 border-t border-slate-200 pt-5 sm:grid-cols-2">
-        {[{ questions: 25, coins: 10 }, { questions: 50, coins: 15 }].map(({questions, coins}) => (
-          <div key={questions} className="rounded-2xl border border-slate-200 bg-slate-50 p-4">
-            <p className="font-bold text-slate-900">{questions} questions</p>
-            <p className="mt-0.5 text-sm text-slate-600">{coins} coins{questions === 50 ? " · when two unused sets are available" : ""}</p>
-          </div>
-        ))}
+      <div className="mt-6 border-t border-slate-200 pt-5">
+        {sizes.length > 0 && <div className="grid gap-3 sm:grid-cols-2">
+          {sizes.map(({ questions, coins }) => (
+            <div key={questions} className="rounded-2xl border border-slate-200 bg-slate-50 p-4">
+              <p className="font-bold text-slate-900">{questions} questions</p>
+              <p className="mt-0.5 text-sm text-slate-600">{coins} coins</p>
+            </div>
+          ))}
+        </div>}
+        <p className={`${sizes.length ? "mt-4" : ""} text-sm text-slate-600`} role="status">{status}</p>
       </div>
-      <p className="mt-4 text-sm text-slate-600" role="status">Preview only. Starting a test and spending coins are disabled while the verified sets are being connected.</p>
     </section>
   </>;
 }
