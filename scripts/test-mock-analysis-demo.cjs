@@ -57,3 +57,45 @@ test('bottom-bar Mocks tab is premium, keeps the active indicator, label and foc
   assert.match(shell, /\{tab\.label\}/, 'visible text label is the accessible name');
   assert.equal((shell.match(/label: "Mocks"/g) || []).length, 1);
 });
+test('closed demo shows proof of value, labelled illustrative, and is the anchor target', () => {
+  const out = html('cds-gk');
+  assert.match(out, /id="analysis-demo"/);
+  const closedStrip = out.slice(out.indexOf('<summary'), out.indexOf('</summary>'));
+  assert.ok(closedStrip.length > 0, 'proof sits inside <summary> so it shows while the details is closed');
+  assert.match(closedStrip, /group-open:hidden/, 'strip hides once the card is open');
+  assert.match(closedStrip, /Example: 50\.00 net/);
+  assert.match(closedStrip, /Illustrative, not a real result/);
+});
+test('hub hero: outcome, concrete promise, honest paid terms, anchors, no forbidden claims', () => {
+  const page = fs.readFileSync('frontend/src/app/mock-tests/page.tsx', 'utf8');
+  assert.match(page, /Know where you’re losing marks before exam day/);
+  for (const t of ['Real timer', 'Negative marking', 'Topic and time breakdown', 'Explanations and priorities']) assert.ok(page.includes(t), t);
+  assert.match(page, /id="available-mocks"/);
+  assert.match(page, /showWallet \? "\/\/ Mock tests" : "\/\/ Free mock tests"/, 'no "free" when the wallet is on');
+  assert.match(page, /Some mocks unlock with coins/);
+  const hero = page.slice(page.indexOf('<header'), page.indexOf('</header>'));
+  assert.doesNotMatch(hero, /\b(rank|percentile|guarantee|improve your score|boost|increase your score|topper)\b/i);
+  assert.doesNotMatch(hero, /sample question/i);
+  assert.match(page, /title: walletEnabled\(\) \? "Defence Exam Mock Tests – CDS, CAPF and AFCAT" : "Free Defence Exam Mock Tests – CDS, CAPF and AFCAT"/, 'SEO title unchanged');
+  assert.match(page, /\{showDemo && <MockAnalysisDemo paper="cds-gk" \/>\}/);
+});
+test('hero actions: anchors work without script, reduced motion respected, keyboard focus moves', () => {
+  const src = fs.readFileSync('frontend/src/components/mock/HubHeroActions.tsx', 'utf8');
+  assert.match(src, /href="#available-mocks"/);
+  assert.match(src, /href="#analysis-demo"/);
+  assert.match(src, /prefers-reduced-motion: reduce/);
+  assert.match(src, /behavior: reducedMotion\(\) \? "auto" : "smooth"/);
+  assert.match(src, /focus\(\{ preventScroll: true \}\)/);
+  assert.match(src, /illustrative example/);
+});
+test('Mocks tab motion: press feedback plus one-time accents, none infinite, all off under reduced motion', () => {
+  const shell = fs.readFileSync('frontend/src/components/layout/DashboardShell.tsx', 'utf8');
+  assert.match(shell, /motion-safe:group-active:scale-90/);
+  assert.match(shell, /dp-tab-settle/); assert.match(shell, /dp-tab-ring/);
+  const css = fs.readFileSync('frontend/src/app/globals.css', 'utf8');
+  for (const name of ['dp-tab-settle', 'dp-tab-ring']) {
+    const rule = css.match(new RegExp(`\\.${name} \\{[^}]*\\}`))[0];
+    assert.match(rule, / 1 both| 1 both;/); assert.doesNotMatch(rule, /infinite/);
+  }
+  assert.match(css, /@media \(prefers-reduced-motion: reduce\) \{ \.dp-tab-settle, \.dp-tab-ring \{ animation: none; \} \}/);
+});

@@ -35,7 +35,7 @@ export default function MockAnalysisDemo({ paper }: { paper: MockPaperId }) {
     ["Time used", "1h 48m", "~54s per question"], ["Lost to negatives", "−8.33", "30 wrong answers"],
   ];
   return (
-    <section aria-labelledby="analysis-demo-title" className="rounded-3xl border border-brass/40 bg-gradient-to-br from-ink to-ink-2 text-white shadow-lg shadow-slate-900/10">
+    <section id="analysis-demo" tabIndex={-1} aria-labelledby="analysis-demo-title" className="scroll-mt-20 rounded-3xl border border-brass/40 bg-gradient-to-br from-ink to-ink-2 text-white shadow-lg shadow-slate-900/10">
       <details className="group">
         <summary className="flex min-h-16 cursor-pointer list-none items-center gap-3 rounded-3xl p-4 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-brass-soft sm:p-5 [&::-webkit-details-marker]:hidden">
           <span aria-hidden className="flex h-10 w-10 shrink-0 items-center justify-center rounded-xl border border-brass/40 bg-white/5 text-brass-soft"><BarChart3 className="h-5 w-5" /></span>
@@ -43,6 +43,12 @@ export default function MockAnalysisDemo({ paper }: { paper: MockPaperId }) {
             <span className="block font-mono text-[10px] font-semibold uppercase tracking-[0.18em] text-brass-soft">After you submit</span>
             <span id="analysis-demo-title" className="mt-0.5 block text-base font-black leading-snug tracking-tight sm:text-lg">Know what to fix before your next attempt</span>
             <span className="mt-0.5 block text-xs text-slate-300 group-open:hidden">See an example of the analysis every mock gives you.</span>
+            <span aria-hidden className="mt-2.5 block group-open:hidden">
+              <span className="flex flex-wrap gap-[3px]">
+                {MAP.slice(0, 24).map((o, i) => <span key={i} className={`h-2.5 w-2.5 rounded-[3px] ${MAP_STYLE[o as keyof typeof MAP_STYLE]}`} />)}
+              </span>
+              <span className="mt-1.5 block text-[11px] leading-tight text-slate-300"><span className="font-bold tabular-nums text-white">Example: 50.00 net · −8.33 negatives</span> · Illustrative, not a real result</span>
+            </span>
           </span>
           <span className="flex shrink-0 items-center gap-1 text-xs font-bold text-brass-soft">
             <span className="hidden sm:inline group-open:hidden">View example</span>

@@ -4,6 +4,7 @@ import { pageMetadata } from "@/lib/seo-metadata";
 import { loadAfcatPublicMocks, loadCapfPublicMocks, loadCdsPublicMocks } from "@/lib/public-mock-inventory";
 import MocksHub, { type HubMock } from "@/components/mock/MocksHub";
 import MockAnalysisDemo from "@/components/mock/MockAnalysisDemo";
+import HubHeroActions from "@/components/mock/HubHeroActions";
 
 import { walletEnabled } from "@/lib/wallet/config";
 import { walletRPC } from "@/lib/wallet/server";
@@ -42,26 +43,37 @@ export default async function MockTestsHub() {
     coinPrice: (mock.exam === "AFCAT" ? afcatPricesById : mockPricesById).get(mock.id),
   }));
 
+  const showDemo = showWallet && mocks.some((mock) => mock.coinPrice != null);
+
   return (
     <main className="min-h-screen bg-field">
       <div className="mx-auto max-w-6xl space-y-6 px-4 py-6 sm:px-6 lg:px-8 lg:py-8">
-        <header className="relative isolate overflow-hidden rounded-3xl bg-ink p-5 text-white shadow-xl shadow-slate-900/10 sm:p-7">
+        <header className="relative isolate overflow-hidden rounded-3xl bg-ink p-4 text-white shadow-xl shadow-slate-900/10 sm:p-7">
           <div aria-hidden className="dp-blueprint dp-fade-mask absolute inset-0 -z-10" />
           <div aria-hidden className="absolute -right-24 -top-24 -z-10 h-72 w-72 rounded-full bg-blue-600/25 blur-[100px]" />
-          <p className="font-mono text-[11px] font-semibold uppercase tracking-[0.22em] text-brass-soft">{"// Mocks"}</p>
-          <h1 className="mt-3 text-3xl font-black tracking-tight sm:text-4xl">{walletEnabled() ? "Defence exam mock tests" : "Free defence exam mock tests"}</h1>
-          <p className="mt-2 max-w-2xl text-sm leading-relaxed text-slate-300">
-            Full-length CDS, CAPF (AC) and AFCAT mocks with original Defence Pathshala questions, the real timer and negative marking. Submit and see your score, section accuracy and where you lost marks.
+          <p className="font-mono text-[11px] font-semibold uppercase tracking-[0.22em] text-brass-soft">{showWallet ? "// Mock tests" : "// Free mock tests"}</p>
+          <h1 className="mt-2 text-[1.6rem] font-black leading-[1.15] tracking-tight sm:text-4xl">Know where you’re losing marks before exam day</h1>
+          <p className="mt-2.5 max-w-2xl text-sm leading-relaxed text-slate-300 sm:text-base">
+            Full-length CDS, CAPF (AC) and AFCAT mocks on the real timer, with negative marking. Then see a breakdown by topic and time, with explanations and what to fix first.
           </p>
+          <ul aria-label="What every mock includes" className="mt-3 flex flex-wrap gap-1.5 text-[11px] font-semibold text-slate-100">
+            {["Real timer", "Negative marking", "Topic and time breakdown", "Explanations and priorities"].map((t) => (
+              <li key={t} className="rounded-full border border-white/20 bg-white/5 px-2.5 py-1">{t}</li>
+            ))}
+          </ul>
+          {showDemo && <p className="mt-2.5 text-[11px] text-slate-300">Some mocks unlock with coins. The price shows on each card.</p>}
+          <HubHeroActions hasDemo={showDemo} />
         </header>
 
-        {showWallet && mocks.some((mock) => mock.coinPrice != null) && <MockAnalysisDemo paper="cds-gk" />}
+        {showDemo && <MockAnalysisDemo paper="cds-gk" />}
 
-        {mocks.length ? (
-          <MocksHub mocks={mocks} />
-        ) : (
-          <p className="rounded-2xl border border-dashed border-slate-300 bg-white p-5 text-sm text-slate-600">Mocks are being published. Meanwhile, sit a past UPSC paper below.</p>
-        )}
+        <div id="available-mocks" tabIndex={-1} className="scroll-mt-20 focus:outline-none">
+          {mocks.length ? (
+            <MocksHub mocks={mocks} />
+          ) : (
+            <p className="rounded-2xl border border-dashed border-slate-300 bg-white p-5 text-sm text-slate-600">Mocks are being published. Meanwhile, sit a past UPSC paper below.</p>
+          )}
+        </div>
 
         <section className="flex flex-col gap-4 rounded-3xl border border-slate-200 bg-white p-5 sm:flex-row sm:items-center sm:justify-between sm:p-6">
           <div className="flex items-start gap-3">
