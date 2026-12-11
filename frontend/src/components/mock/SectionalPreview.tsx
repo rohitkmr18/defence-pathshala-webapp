@@ -22,7 +22,7 @@ type Stock = { layoutOnly?: boolean; canReview?: boolean; history?: SectionalHis
 type Pool = { category: string; mixed?: boolean; topics?: readonly string[] };
 type Paper = { label: string; subject?: string; pools: readonly Pool[] };
 const mixed = (category: string): Pool => ({ category, mixed: true });
-const bankGk: readonly Pool[] = [mixed("Geography"), mixed("Polity"), { category: "History", mixed: true, topics: history }, { category: "Science & Technology", mixed: true, topics: bankScience }];
+const bankGk: readonly Pool[] = [mixed("Geography"), mixed("Polity"), mixed("Economy"), { category: "History", mixed: true, topics: history }, { category: "Science & Technology", mixed: true, topics: bankScience }];
 const catalogue: Record<Exam, readonly Paper[]> = {
   NDA: [
     { label: "Mathematics", pools: maths.map((category) => ({ category })) },
