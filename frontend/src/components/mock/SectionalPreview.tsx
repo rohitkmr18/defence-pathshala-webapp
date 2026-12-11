@@ -11,7 +11,8 @@ const bankScience = [...science, "ICT & Computing", "Space Technology & Astronom
 const exams = ["NDA", "CDS", "CAPF (AC)", "AFCAT"] as const;
 type Exam = typeof exams[number];
 type PoolStock = { exam: string; subject: string; topic: string; kind: "mixed" | "topic"; total: number; available: number };
-type Stock = { balance: number; pools: PoolStock[]; canStart?: boolean };
+type History = { attemptId: string; exam: string; subject: string; topic: string; count: number; completed: boolean };
+type Stock = { history?: History[]; balance: number; pools: PoolStock[]; canStart?: boolean };
 type Pool = { category: string; mixed?: boolean; topics?: readonly string[] };
 type Paper = { label: string; subject?: string; pools: readonly Pool[] };
 const mixed = (category: string): Pool => ({ category, mixed: true });
@@ -143,6 +144,19 @@ export default function SectionalPreview() {
         <p className={`${sizes.length ? "mt-4" : ""} text-sm text-slate-600`} role="status">{status}</p>
       </div>
     </section>
+    {inventory && typeof inventory === "object" && Array.isArray(inventory.history) && inventory.history.length > 0 && (
+      <section aria-labelledby="sectional-history-title" className="rounded-3xl border border-slate-200 bg-white p-5 shadow-sm sm:p-7">
+        <h2 id="sectional-history-title" className="text-lg font-black text-slate-900">Your sectional tests</h2>
+        <ul className="mt-2 divide-y divide-slate-200">
+          {inventory.history.map((run) => <li key={run.attemptId} className="flex flex-wrap items-center justify-between gap-3 py-3">
+            <div><p className="font-bold text-slate-900">{run.subject}{run.topic !== run.subject ? " · " + run.topic : ""}</p>
+              <p className="text-sm text-slate-600">{run.exam} · {run.count} questions</p></div>
+            <Link className="inline-flex min-h-11 items-center rounded-xl border border-slate-300 px-3 text-sm font-bold text-slate-900 hover:bg-slate-50"
+              href={`/mock-tests/sectional/${encodeURIComponent(run.attemptId)}`}>{run.completed ? "See analysis" : "Resume test"}</Link>
+          </li>)}
+        </ul>
+      </section>
+    )}
   </>;
 }
 
