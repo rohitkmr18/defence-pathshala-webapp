@@ -18,6 +18,7 @@ import DpLoopSection from "@/components/home/landing/DpLoopSection";
 import PyqIntelSection from "@/components/home/landing/PyqIntelSection";
 import DebriefSection from "@/components/home/landing/DebriefSection";
 import CommandCentreSection from "@/components/home/landing/CommandCentreSection";
+import WhyDefencePathshalaSection from "@/components/home/landing/WhyDefencePathshalaSection";
 import VerificationSection from "@/components/home/landing/VerificationSection";
 import FounderSection from "@/components/home/landing/FounderSection";
 import CoverageMatrix from "@/components/home/landing/CoverageMatrix";
@@ -66,6 +67,7 @@ export default async function HomePage() {
         <PyqIntelSection heatmaps={insights.heatmaps} />
         <DebriefSection />
         <CommandCentreSection />
+        <WhyDefencePathshalaSection />
         <VerificationSection />
         <FounderSection />
         <Suspense fallback={<CurrentAffairsEntries />}><HomeCurrentAffairs /></Suspense>
