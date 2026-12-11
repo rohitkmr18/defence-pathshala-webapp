@@ -3,7 +3,7 @@
 import Link from "next/link";
 import MathText from "@/components/common/MathText";
 import { useEffect, useRef, useState } from "react";
-import { Clock3, Layers3, ListChecks, Target } from "lucide-react";
+import { ArrowRight, ChevronDown, Clock3, Coins, Layers3, ListChecks, ShieldCheck, Target } from "lucide-react";
 
 const maths = ["Algebra", "Analytical Geometry", "Differential Calculus", "Integral Calculus and Differential Equations", "Matrices and Determinants", "Probability", "Statistics", "Trigonometry", "Vector Algebra"] as const;
 const history = ["Ancient History", "Medieval History", "Modern History", "Art & Culture", "World History"] as const;
@@ -29,12 +29,13 @@ const catalogue: Record<Exam, readonly Paper[]> = {
   AFCAT: [{ label: "AFCAT", pools: ["English", "Numerical Ability", "General Knowledge", "Reasoning"].map(mixed) }],
 };
 
-export default function SectionalPreview() {
+export default function SectionalPreview({ learnerPreview = false }: { learnerPreview?: boolean }) {
   const [exam, setExam] = useState<Exam>("NDA");
   const [paperIndex, setPaperIndex] = useState(0);
   const [category, setCategory] = useState("");
   const [topic, setTopic] = useState("");
   const [choice, setChoice] = useState<number | null>(null);
+  const [previewConfirmed, setPreviewConfirmed] = useState(false);
   const [requestBusy, setRequestBusy] = useState(false);
   const requestInFlight = useRef(false);
   const [notice, setNotice] = useState("");
@@ -67,16 +68,18 @@ export default function SectionalPreview() {
   const stock = inventory && typeof inventory === "object" && pool ?
     inventory.pools.find(row => row.exam === examCode && row.subject === subjectLabel &&
       row.topic === (topicLabel || category) && row.kind === (pool.mixed && !topicLabel ? "mixed" : "topic")) : undefined;
-  const sizes = [{ questions: 25, coins: 10 }, { questions: 50, coins: 15 }]
-    .filter(({ questions }) => stock && stock.available >= questions / 25);
+  const sizes = [
+    { questions: 25, coins: 10, title: "Quick practice", description: "A focused set to sharpen one area." },
+    { questions: 50, coins: 15, title: "Extended practice", description: "More questions to build consistency." },
+  ];
   const canStart = !!(inventory && typeof inventory === "object" && inventory.canStart);
   const price = choice === 25 ? 10 : 15;
   const confirmed = stock && choice !== null && stock.available >= choice / 25;
-  const layoutOnly = !!(inventory && typeof inventory === "object" && inventory.layoutOnly);
+  const layoutOnly = !learnerPreview && !!(inventory && typeof inventory === "object" && inventory.layoutOnly);
   const canReview = !!(inventory && typeof inventory === "object" && inventory.canReview);
   const batchIds = stock?.sets ?? [];
   const currentQuestion = reviewSet?.questions[reviewPosition - 1];
-  function clearPurchase() { setChoice(null); setNotice(""); setRecharge(false); setReviewId(""); setReviewSet(null); setReviewBusy(false); reviewRequest.current++; }
+  function clearPurchase() { setPreviewConfirmed(false); setChoice(null); setNotice(""); setRecharge(false); setReviewId(""); setReviewSet(null); setReviewBusy(false); reviewRequest.current++; }
   async function openReview() {
     const id = reviewId || batchIds[0];
     if (!canReview || !id || reviewBusy) return;
@@ -93,7 +96,9 @@ export default function SectionalPreview() {
     finally { if (key === reviewRequest.current) setReviewBusy(false); }
   }
   async function start() {
-    if (!stock || !confirmed || !canStart || requestInFlight.current) return;
+    if (!stock || !confirmed || requestInFlight.current) return;
+    if (learnerPreview) { setPreviewConfirmed(true); return; }
+    if (!canStart) return;
     const key = "dp-sectional-start:" + JSON.stringify([stock.exam, stock.subject, stock.topic, stock.kind, choice]);
     requestInFlight.current = true; setRequestBusy(true); setNotice(""); setRecharge(false);
     try {
@@ -117,10 +122,10 @@ export default function SectionalPreview() {
     !category ? "Choose a practice area to see available sizes." :
     inventory === null ? "Checking available sets…" :
     inventory === "offline" ? "Couldn’t load the practice catalogue. Refresh to try again." :
-    !stock ? "No verified batches are staged for this selection." :
+    !stock ? "No tests are available for this selection yet." :
     layoutOnly ? `${stock.total} staged ${stock.total === 1 ? "batch" : "batches"} of 25 questions. This preview doesn’t use coins.` :
     stock.available === 0 ? "You’ve attempted all available sets in this practice area." :
-    canStart ? "Choose a size, then confirm the coin charge." : "Pricing preview. Starting and spending coins are disabled until the test player is ready.";
+    "";
 
   return <>
     <header className="relative isolate overflow-hidden rounded-3xl bg-ink px-5 py-6 text-white shadow-lg shadow-slate-900/10 sm:px-8 sm:py-8">
@@ -134,38 +139,57 @@ export default function SectionalPreview() {
         <span className="inline-flex items-center gap-2"><Target aria-hidden className="size-4 text-brass-soft" /> Post-test analysis</span>
       </div>
     </header>
-    <section aria-labelledby="sectional-select-title" className="rounded-3xl border border-slate-200 bg-white p-5 shadow-sm sm:p-7">
-      <div className="flex items-start gap-3">
-        <span className="rounded-xl bg-ink p-2.5 text-brass-soft"><Layers3 aria-hidden className="size-5" /></span>
-        <div><h2 id="sectional-select-title" className="text-lg font-black text-slate-900">Choose what to practise</h2><p className="mt-1 text-sm text-slate-600">The choices below follow your exam’s paper structure.</p></div>
+    <section aria-labelledby="sectional-select-title" className="overflow-hidden rounded-3xl border border-slate-200 bg-white shadow-sm [box-shadow:0_12px_36px_-26px_#101b2b]">
+      <div className="flex items-start gap-4 border-b border-slate-100 bg-gradient-to-br from-slate-50 to-white px-5 py-6 sm:px-8">
+        <span className="rounded-2xl bg-ink p-3 text-brass-soft"><Layers3 aria-hidden className="size-5" /></span>
+        <div><p className="font-mono text-[10px] font-bold uppercase tracking-[0.22em] text-slate-500">01 / Practice area</p>
+          <h2 id="sectional-select-title" className="mt-1 text-xl font-black tracking-tight text-ink sm:text-2xl">Choose what to practise</h2></div>
       </div>
-      <fieldset disabled={requestBusy} className="mt-5 grid gap-4 sm:grid-cols-2">
-        <Choice label="Exam" value={exam} onChange={(v) => { clearPurchase(); setExam(v as Exam); setPaperIndex(0); setCategory(""); setTopic(""); }}>
-          {exams.map((name) => <option key={name}>{name}</option>)}
-        </Choice>
-        <Choice label="Paper" value={String(paperIndex)} onChange={(v) => { clearPurchase(); setPaperIndex(Number(v)); setCategory(""); setTopic(""); }}>
-          {papers.map(({ label }, i) => <option value={i} key={label}>{label}</option>)}
-        </Choice>
-        {paper.subject && <Choice label="Subject" value={paper.subject} onChange={() => {}}><option>{paper.subject}</option></Choice>}
-        <Choice label={paper.subject ? "Topic" : "Subject"} value={category} onChange={(v) => { clearPurchase(); setCategory(v); setTopic(""); }}>
-          <option value="" disabled>Select a practice area</option>
-          {paper.pools.map(({ category: name }) => <option key={name}>{name}</option>)}
-        </Choice>
-        {pool?.topics && <Choice label={exam === "NDA" ? "Science discipline" : "Topic"} value={topic} onChange={v=>{clearPurchase();setTopic(v);}}>
-          {pool.mixed && <option value="">{pool.category} · mixed</option>}
-          {pool.topics.map((name) => <option key={name}>{name}</option>)}
-        </Choice>}
-      </fieldset>
-      <div className="mt-6 border-t border-slate-200 pt-5">
-        {!layoutOnly && sizes.length > 0 && <div className="grid gap-3 sm:grid-cols-2">
-          {sizes.map(({ questions, coins }) => (
-            <button key={questions} type="button" disabled={!canStart||requestBusy} aria-pressed={choice===questions}
-              onClick={()=>{clearPurchase();setChoice(questions);}} className={`min-h-14 rounded-2xl border p-4 text-left focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-blue-700 ${choice===questions?"border-blue-700 bg-blue-50":"border-slate-200 bg-slate-50"}`}>
-              <span className="block font-bold text-slate-900">{questions} questions</span>
-              <span className="mt-0.5 block text-sm text-slate-600">{coins} coins</span>
-            </button>
-          ))}
-        </div>}
+      <div className="p-5 sm:p-8">
+        <fieldset disabled={requestBusy}>
+          <legend className="mb-2 text-xs font-bold uppercase tracking-[0.15em] text-slate-600">Exam</legend>
+          <div className="grid grid-cols-2 gap-2 sm:grid-cols-4">
+            {exams.map((name) => <button key={name} type="button" aria-pressed={exam===name}
+              onClick={() => { if (exam === name) return; clearPurchase(); setExam(name); setPaperIndex(0); setCategory(""); setTopic(""); }}
+              className={`min-h-12 rounded-xl border px-2 text-sm font-extrabold outline-offset-2 focus-visible:outline-2 focus-visible:outline-blue-700 motion-safe:transition-colors ${exam===name ? "border-ink bg-ink text-white shadow-sm" : "border-slate-200 bg-slate-50 text-ink hover:border-slate-400"}`}>{name}</button>)}
+          </div>
+          <div className="mt-5 grid gap-4 sm:grid-cols-2">
+            <Choice label="Paper" value={String(paperIndex)} onChange={(v) => { clearPurchase(); setPaperIndex(Number(v)); setCategory(""); setTopic(""); }}>
+              {papers.map(({ label }, i) => <option value={i} key={label}>{label}</option>)}
+            </Choice>
+            {paper.subject && <Choice label="Subject" value={paper.subject} onChange={() => {}}><option>{paper.subject}</option></Choice>}
+            <Choice label={paper.subject || (exam==="NDA" && paperIndex===0) ? "Topic" : "Subject"} value={category} onChange={(v) => { clearPurchase(); setCategory(v); setTopic(""); }}>
+              <option value="" disabled>Select a practice area</option>
+              {paper.pools.map(({ category: name }) => <option key={name}>{name}</option>)}
+            </Choice>
+            {pool?.topics && <Choice label={exam === "NDA" ? "Science discipline" : "Topic"} value={topic} onChange={v=>{clearPurchase();setTopic(v);}}>
+              {pool.mixed && <option value="">{pool.category} · mixed</option>}
+              {pool.topics.map((name) => <option key={name}>{name}</option>)}
+            </Choice>}
+          </div>
+        </fieldset>
+      </div>
+      <div className="border-t border-slate-200 p-5 sm:p-8">
+        {!layoutOnly && stock && stock.available > 0 && <fieldset disabled={requestBusy} className="min-w-0">
+          <legend className="px-0 text-xl font-black tracking-tight text-ink">Start with</legend>
+          <p className="mb-4 mt-1 text-sm text-slate-600">Choose the number of questions for this test.</p>
+          <div className="grid gap-3 sm:grid-cols-2">
+            {sizes.map(({ questions, coins, title, description }) => {
+              const available = stock.available >= questions / 25;
+              const selected = choice===questions;
+              return <button key={questions} type="button" disabled={!available || (!canStart && !learnerPreview)} aria-pressed={selected}
+                onClick={()=>{clearPurchase();setChoice(questions);}}
+                className={`relative min-w-0 rounded-2xl border p-4 text-left outline-offset-2 focus-visible:outline-2 focus-visible:outline-blue-700 motion-safe:transition-colors sm:p-5 ${selected ? "border-ink bg-ink text-white shadow-md" : available ? "border-slate-200 bg-slate-50 text-ink hover:border-slate-500" : "cursor-not-allowed border-slate-200 bg-slate-50 text-slate-600"}`}>
+                <span className="flex flex-wrap items-baseline justify-between gap-2">
+                  <span className="text-lg font-black tracking-tight">{questions} questions</span>
+                  <span className={`inline-flex items-center gap-1.5 rounded-full px-2.5 py-1 text-xs font-extrabold ${selected ? "bg-brass-soft text-ink" : "bg-amber-100 text-amber-950"}`}><Coins aria-hidden className="size-3.5" />{coins} coins</span>
+                </span>
+                <span className={`mt-3 block text-sm font-bold ${selected ? "text-brass-soft" : ""}`}>{title}</span>
+                <span className={`mt-1 block text-xs leading-relaxed ${selected ? "text-slate-200" : "text-slate-600"}`}>{available ? description : "Needs 50 unused questions."}</span>
+              </button>;
+            })}
+          </div>
+        </fieldset>}
         {layoutOnly && batchIds.length > 0 && canReview && <div className="flex flex-wrap items-end gap-3">
           <Choice label="Batch to review" value={reviewId || batchIds[0]} onChange={(id) => { setReviewId(id); setReviewSet(null); setNotice(""); setReviewBusy(false); reviewRequest.current++; }}>
             {batchIds.map((id, index) => <option value={id} key={id}>Batch {index + 1} · 25 questions</option>)}
@@ -174,10 +198,14 @@ export default function SectionalPreview() {
             className="min-h-12 rounded-xl bg-ink px-5 text-sm font-bold text-white disabled:opacity-50">{reviewBusy ? "Opening batch…" : "Preview questions"}</button>
         </div>}
         {layoutOnly && batchIds.length > 0 && !canReview && <p className="text-sm text-slate-600">Sign in with the approved review account to open the questions.</p>}
-        {canStart && confirmed && <button type="button" disabled={requestBusy} onClick={()=>void start()} className="mt-4 min-h-12 rounded-xl bg-ink px-5 text-sm font-bold text-white disabled:opacity-50">{requestBusy?"Opening test…":"Start for "+price+" coins"}</button>}
+        {(canStart || learnerPreview) && confirmed && <div className="mt-4 flex flex-wrap items-center gap-x-4 gap-y-2">
+          <button type="button" disabled={requestBusy} onClick={()=>void start()} className="inline-flex min-h-12 w-full items-center justify-center gap-2 rounded-xl bg-ink px-5 text-sm font-extrabold text-white outline-offset-2 focus-visible:outline-2 focus-visible:outline-blue-700 disabled:opacity-50 sm:w-auto">{requestBusy ? "Opening test…" : "Start for "+price+" coins"}<ArrowRight aria-hidden className="size-4 text-brass-soft" /></button>
+          {learnerPreview && <span className="inline-flex items-center gap-1.5 text-xs font-semibold text-slate-600"><ShieldCheck aria-hidden className="size-4" />Preview only. No coins will be spent.</span>}
+        </div>}
+        {learnerPreview && previewConfirmed && <p role="status" className="mt-3 rounded-xl border border-amber-200 bg-amber-50 px-4 py-3 text-sm font-semibold text-amber-950">In the live app, your {choice}-question timed test would open here. No test was started and no coins were spent.</p>}
         {notice && <p role="alert" className="mt-3 text-sm text-slate-800">{notice}</p>}
         {recharge && <Link href="/dashboard/wallet" className="mt-2 inline-block text-sm font-bold text-blue-700 underline">Recharge your wallet</Link>}
-        <p className={`${sizes.length ? "mt-4" : ""} text-sm text-slate-600`} role="status">{status}</p>
+        {status && <p className={`${layoutOnly && batchIds.length ? "mt-4" : ""} text-sm text-slate-600`} role="status">{status}</p>}
       </div>
     </section>
     {reviewSet && currentQuestion && <section aria-labelledby="founder-batch-title" className="rounded-3xl border border-slate-200 bg-white p-5 sm:p-7">
@@ -222,9 +250,10 @@ function Choice({ label, value, onChange, children }: {
   label: string; value: string; onChange: (value: string) => void; children: React.ReactNode;
 }) {
   return <label className="flex min-w-0 flex-col gap-1.5 text-sm font-semibold text-slate-800">
-    {label}
-    <select className="min-h-12 w-full rounded-xl border border-slate-300 bg-white px-3 pr-8 text-base text-slate-900 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-blue-700" value={value} onChange={(e) => onChange(e.target.value)}>
-      {children}
-    </select>
+    <span className="text-xs font-bold uppercase tracking-[0.15em] text-slate-600">{label}</span>
+    <span className="relative">
+      <select aria-label={label} className="min-h-12 w-full appearance-none rounded-xl border border-slate-200 bg-slate-50 px-4 pr-10 text-base font-bold text-ink outline-offset-2 focus-visible:outline-2 focus-visible:outline-blue-700" value={value} onChange={(e) => onChange(e.target.value)}>{children}</select>
+      <ChevronDown aria-hidden className="pointer-events-none absolute right-3.5 top-1/2 size-4 -translate-y-1/2 text-slate-600" />
+    </span>
   </label>;
 }
