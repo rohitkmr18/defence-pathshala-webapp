@@ -14,6 +14,8 @@ const science = ["Physics", "Chemistry", "Biology"] as const;
 const bankScience = [...science, "ICT & Computing", "Space Technology & Astronomy", "Defence Technology"] as const;
 const exams = ["NDA", "CDS", "CAPF (AC)", "AFCAT"] as const;
 type Exam = typeof exams[number];
+type PoolOrder = { exam:string; subject:string; topic:string; kind:"mixed" | "topic" };
+type GuestStock = { guest: true; order: PoolOrder[] };
 type PoolStock = { exam: string; subject: string; topic: string; kind: "mixed" | "topic"; total: number; available: number; sets?: string[] };
 type ReviewSet = { setId: string; questions: {id: string; position: number; stem: string; options: Record<"A"|"B"|"C"|"D", string>; passage?: string; visualAlt?: string }[] };
 type Stock = { layoutOnly?: boolean; canReview?: boolean; history?: SectionalHistoryEntry[]; balance: number; pools: PoolStock[]; canStart?: boolean };
@@ -48,12 +50,15 @@ export default function SectionalPreview({ learnerPreview = false }: { learnerPr
   const [reviewPosition, setReviewPosition] = useState(1);
   const [reviewBusy, setReviewBusy] = useState(false);
   const reviewRequest = useRef(0);
-  const [inventory, setInventory] = useState<Stock | "guest" | "offline" | null>(null);
+  const [inventory, setInventory] = useState<Stock | GuestStock | "offline" | null>(null);
   useEffect(() => {
     const controller = new AbortController();
     fetch("/api/sectionals", { signal: controller.signal, cache: "no-store" })
       .then(async response => {
-        if (response.status === 401) return "guest" as const;
+        if (response.status === 401) {
+          const value = await response.json().catch(() => ({})) as { order?:PoolOrder[] };
+          return {guest:true,order:Array.isArray(value.order)?value.order:[]} as GuestStock;
+        }
         if (!response.ok) return "offline" as const;
         const raw = await response.json() as Stock;
         return Array.isArray(raw.pools) && Number.isFinite(raw.balance) ? raw : "offline" as const;
@@ -67,21 +72,39 @@ export default function SectionalPreview({ learnerPreview = false }: { learnerPr
   const pool = paper.pools.find((entry) => entry.category === category);
   const examCode = exam === "CAPF (AC)" ? "CAPF" : exam;
   const subjectLabel = exam === "NDA" && paperIndex === 0 ? "Mathematics" : category;
-  const topicLabel = topic === "Biology" ? "Biology/Life Sciences" : topic === "Defence Technology" ? "Defence & Military Technology" : topic;
-  const stock = inventory && typeof inventory === "object" && pool ?
-    inventory.pools.find(row => row.exam === examCode && row.subject === subjectLabel &&
+  const normalizeTopic = (value:string) => value === "Biology" ? "Biology/Life Sciences" : value === "Defence Technology" ? "Defence & Military Technology" : value;
+  const topicLabel = normalizeTopic(topic);
+  const inventoryData = inventory && typeof inventory === "object" && !("guest" in inventory) ? inventory : null;
+  const guest = inventory && typeof inventory === "object" && "guest" in inventory ? inventory : null;
+  const isMath = exam === "NDA" && paperIndex === 0;
+  function rankFor(entry:Pool, focus="") {
+    const subject = isMath ? "Mathematics" : entry.category;
+    const topic = normalizeTopic(focus) || entry.category;
+    const kind = entry.mixed && !focus ? "mixed" : "topic";
+    const matches=(row:PoolOrder)=>row.exam===examCode && row.subject===subject && row.topic===topic && row.kind===kind;
+    if (inventoryData) return inventoryData.pools.find(matches)?.available ?? 0;
+    const index=guest?.order.findIndex(matches) ?? -1;
+    return index<0 ? -10000 : -index;
+  }
+  const rankedPools = [...paper.pools].sort((a,b)=>(rankFor(b) || 0)-(rankFor(a) || 0));
+  const focusChoices = pool?.topics ? [
+    ...(pool.mixed ? [{value:"",label:"Whole subject · mixed"}] : []),
+    ...pool.topics.map(value=>({value,label:value})),
+  ].sort((a,b)=>rankFor(pool,b.value)-rankFor(pool,a.value)) : [];
+  const stock = inventoryData && pool ?
+    inventoryData.pools.find(row => row.exam === examCode && row.subject === subjectLabel &&
       row.topic === (topicLabel || category) && row.kind === (pool.mixed && !topicLabel ? "mixed" : "topic")) : undefined;
   const sizes = [
     { questions: 25, coins: 10, title: "Quick practice", description: "A focused set to sharpen one area." },
     { questions: 50, coins: 15, title: "Extended practice", description: "More questions to build consistency." },
   ];
-  const canStart = !!(inventory && typeof inventory === "object" && inventory.canStart);
+  const canStart = !!inventoryData?.canStart;
   const price = choice === 25 ? 10 : 15;
   const confirmed = stock && choice !== null && stock.available >= choice / 25;
-  const layoutOnly = !learnerPreview && !!(inventory && typeof inventory === "object" && inventory.layoutOnly);
-  const canReview = !!(inventory && typeof inventory === "object" && inventory.canReview);
+  const layoutOnly = !learnerPreview && !!inventoryData?.layoutOnly;
+  const canReview = !!inventoryData?.canReview;
   const batchIds = stock?.sets ?? [];
-  const attempts = inventory && typeof inventory === "object" ? inventory.history ?? [] : [];
+  const attempts = inventoryData?.history ?? [];
   const mathPaper = exam === "NDA" && paperIndex === 0;
   const areaLabel = mathPaper ? "Maths topic" : "Subject";
   const selectableArea = category ? (topic || category) : "";
@@ -126,12 +149,12 @@ export default function SectionalPreview({ learnerPreview = false }: { learnerPr
     } catch { setNotice("Could not confirm the start. Retry here so the same request is used."); }
     finally { requestInFlight.current=false; setRequestBusy(false); }
   }
-  const status = inventory === "guest" ? "Sign in to see which sets you can start." :
+  const status = guest ? "Sign in to see which sets you can start." :
     !category ? "Choose a practice area to see available sizes." :
     inventory === null ? "Checking available sets…" :
     inventory === "offline" ? "Couldn’t load the practice catalogue. Refresh to try again." :
     !stock ? "No tests are available for this selection yet." :
-    layoutOnly ? `${stock.total} staged ${stock.total === 1 ? "batch" : "batches"} of 25 questions. This preview doesn’t use coins.` :
+    layoutOnly ? "Protected preview. No coins are charged." :
     stock.available === 0 ? "You’ve attempted all available sets in this practice area." :
     "";
 
@@ -171,12 +194,12 @@ export default function SectionalPreview({ learnerPreview = false }: { learnerPr
             </Choice> : <div className="min-w-0 text-sm"><p className="mb-1.5 text-xs font-bold uppercase tracking-[0.13em] text-slate-600">Paper</p><p className="flex min-h-12 items-center rounded-xl border border-slate-200 bg-white px-3 font-bold text-ink">{paper.label}</p></div>}
             <Choice label={areaLabel} value={category} onChange={(v) => { clearPurchase(); setCategory(v); setTopic(""); }}>
               <option value="" disabled>{mathPaper ? "Select a Maths topic" : "Select a subject"}</option>
-              {paper.pools.map(({ category: name }) => <option key={name}>{name}</option>)}
+              {rankedPools.map(({ category: name }) => <option key={name}>{name}</option>)}
             </Choice>
             {pool?.topics && <div className="min-w-0 rounded-xl border border-slate-200 bg-white p-3 sm:col-span-2">
               <p className="text-xs font-extrabold uppercase tracking-[0.13em] text-slate-600">Practice focus</p>
               <div className="mt-2 flex flex-wrap gap-2" role="group" aria-label="Practice focus">
-                {[...(pool.mixed ? [{value:"",label:"Whole subject · mixed"}] : []), ...pool.topics.map(value=>({value,label:value}))].map(({value,label})=>
+                {focusChoices.map(({value,label})=>
                   <button key={label} aria-pressed={topic===value} type="button" onClick={()=>{if(topic!==value){clearPurchase();setTopic(value);}}}
                     className={`min-h-11 max-w-full rounded-xl border px-3 py-1.5 text-left text-xs font-bold [overflow-wrap:anywhere] ${topic===value ? "border-blue-700 bg-blue-50 text-blue-950" : "border-slate-200 text-slate-700 hover:bg-slate-50"}`}>{label}</button>)}
               </div>
@@ -212,7 +235,7 @@ export default function SectionalPreview({ learnerPreview = false }: { learnerPr
         </fieldset>}
         {layoutOnly && batchIds.length > 0 && canReview && <div className="flex flex-wrap items-end gap-3">
           <Choice label="Batch to review" value={reviewId || batchIds[0]} onChange={(id) => { setReviewId(id); setReviewSet(null); setNotice(""); setReviewBusy(false); reviewRequest.current++; }}>
-            {batchIds.map((id, index) => <option value={id} key={id}>Batch {index + 1} · 25 questions</option>)}
+            {batchIds.map((id, index) => <option value={id} key={id}>Batch {index + 1}</option>)}
           </Choice>
           <button type="button" disabled={reviewBusy} onClick={() => void openReview()}
             className="min-h-12 rounded-xl bg-ink px-5 text-sm font-bold text-white disabled:opacity-50">{reviewBusy ? "Opening batch…" : "Preview questions"}</button>

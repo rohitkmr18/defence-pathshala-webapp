@@ -67,8 +67,11 @@ export async function GET(req: Request) {
   if (!release) return notFound();
   try {
     const user = await walletUser();
-    if (!user) return out(401, { error: "Sign in required" });
     const params = new URL(req.url).searchParams;
+    if (!user) {
+      const order = params.size===0 ? await walletRPC<unknown[]>("dp_sectional_catalogue_order", { p_release: release }).catch(()=>[]) : [];
+      return out(401, { error: "Sign in required", order });
+    }
     const attempt = params.get("attempt");
     const result = params.get("result");
     const diagram = params.get("diagram");
