@@ -6,6 +6,7 @@ import Link from "next/link";
 import {
   ArrowDownRight, ArrowUpRight, Clock, House, ListChecks, RotateCcw, Target, TrendingDown,
 } from "lucide-react";
+import { localizeMockQuestion, type MockLanguage } from "@/lib/mock/serialize";
 import MockQuestion from "@/components/mock/MockQuestion";
 import NextBestMoveCard from "@/components/practice/analysis/NextBestMoveCard";
 import RecoverableMarksCard from "@/components/practice/analysis/RecoverableMarksCard";
@@ -53,6 +54,8 @@ const signed = (n: number) => `${n >= 0 ? "+" : "−"}${Math.abs(n).toFixed(2)}`
 const card = "rounded-3xl border border-slate-200 bg-white p-5 shadow-xs sm:p-7";
 
 export default function MockResult({ report, sessionId }: { report: MockResultReport; sessionId?: string }) {
+  const [language, setLanguage] = useState<MockLanguage>("en");
+  const isNda = report.paperId === "nda-maths";
   const [filter, setFilter] = useState<Filter>("INCORRECT");
   const [subject, setSubject] = useState("ALL");
   const [focus, setFocus] = useState<number | null>(null);
@@ -63,7 +66,7 @@ export default function MockResult({ report, sessionId }: { report: MockResultRe
   const { questions, answers } = useMemo(() => mockReviewToPractice(report.review, isMockPaperId(report.paperId) ? MOCK_PRACTICE_PAPER[report.paperId] : undefined), [report.review, report.paperId]);
   const usedSeconds = report.startedAt && report.completedAt
     ? Math.max(0, (Date.parse(report.completedAt) - Date.parse(report.startedAt)) / 1000) : 0;
-  const metrics = useMemo(() => computeAnalysisMetrics(questions, answers, usedSeconds, "CDS", true), [questions, answers, usedSeconds]);
+  const metrics = useMemo(() => computeAnalysisMetrics(questions, answers, usedSeconds, isNda ? "NDA" : "CDS", true), [questions, answers, usedSeconds, isNda]);
   const time = useMemo(() => analyzeMockTime(report.review), [report.review]);
   const negativeLoss = s.incorrect_count * per(m.wrongPoints);
   const story = useMemo(() => scoreStory(report.review, m), [report.review, m]);
@@ -86,14 +89,14 @@ export default function MockResult({ report, sessionId }: { report: MockResultRe
   useEffect(() => {
     if (!sessionId) return;
     saveCompletedMock({
-      sourceId: `dp-mock:${sessionId}`, examTitle: `${report.title} (DP Mock)`, exam: "CDS",
+      sourceId: `dp-mock:${sessionId}`, examTitle: `${report.title} (DP Mock)`, exam: isNda ? "NDA" : "CDS",
       netScore: s.score, maxMarks: s.max_marks, accuracyRate: Math.round(s.accuracyPercent),
       attemptRate: Math.round((s.attempted / Math.max(1, report.review.length)) * 100),
       correct: s.correct_count, incorrect: s.incorrect_count, skipped: s.unanswered_count, total: report.review.length,
       durationSeconds: Math.round(usedSeconds), weakTopics: metrics.recoverableTopics.slice(0, 5).map((t) => t.topic),
       recoverableMarks: metrics.totalRecoverableMarks,
     });
-  }, [sessionId, report, s, usedSeconds, metrics]);
+  }, [sessionId, report, s, usedSeconds, metrics, isNda]);
 
   const subjects = useMemo(() => [...new Set(report.review.map((r) => r.subject))], [report.review]);
   const rows = report.review.filter((r) => (focus !== null ? r.position === focus : (
@@ -231,6 +234,9 @@ export default function MockResult({ report, sessionId }: { report: MockResultRe
             </select>
           </label>
         </div>
+        {isNda && <div role="group" aria-label="Question review language" className="inline-flex gap-1 rounded-xl border border-slate-200 bg-white p-1">
+          {(["en","hi"] as const).map(l=><button key={l} type="button" lang={l} aria-pressed={language===l} onClick={()=>setLanguage(l)} className="min-h-11 rounded-lg px-4 text-sm font-bold text-ink aria-pressed:bg-ink aria-pressed:text-white">{l==="en"?"English":"हिन्दी"}</button>)}
+        </div>}
         {focus !== null && (
           <button type="button" onClick={() => setFocus(null)} className="text-xs font-semibold text-blue-700 underline">Showing Q{focus} · back to filtered list</button>
         )}
@@ -245,7 +251,7 @@ export default function MockResult({ report, sessionId }: { report: MockResultRe
                 {(r.timeSpentSeconds ?? 0) > 0 && <span className="flex items-center gap-1 text-slate-500"><Clock className="h-3 w-3" />{formatMockSeconds(r.timeSpentSeconds!)}</span>}
                 <span className="text-slate-400">DP practice question</span>
               </div>
-              <MockQuestion question={r.question} selected={r.selected} correct={r.correct} />
+              <div lang={isNda ? language : undefined}><MockQuestion question={localizeMockQuestion(r.question,language)} selected={r.selected} correct={r.correct} /></div>
               <div className="rounded-2xl border border-blue-100 bg-blue-50/50 p-4 text-sm leading-7">
                 <p className="font-bold text-slate-900">Correct answer: {r.correct}{r.selected === null ? " · you skipped this question" : r.selected !== r.correct ? ` · you chose ${r.selected}` : ""}</p>
                 {r.explanation && <p className="mt-1 whitespace-pre-line text-slate-700">{r.explanation}</p>}

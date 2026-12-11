@@ -1,4 +1,5 @@
 import { NextRequest, NextResponse } from "next/server";
+import { isNdaMathsPreview } from "@/lib/mock/project-guard";
 import { mockAdmin, mockUser } from "@/lib/mock/server";
 import { isMockExpired, isMockUuid, mockDeadline } from "@/lib/mock/engine";
 import { isMockPaperId, MOCK_PAPER_IDS } from "@/lib/mock/papers";
@@ -21,7 +22,7 @@ export async function POST(request: NextRequest) {
       .select("id,status,release_version,paper_id").eq("id", testId).eq("status", "PUBLISHED")
       .in("paper_id", [...MOCK_PAPER_IDS]).maybeSingle();
     if (testError) throw testError;
-    if (!test) return NextResponse.json({ error: "Test unavailable" }, { status: 404 });
+    if (!test || (test.paper_id === "nda-maths" && !isNdaMathsPreview())) return NextResponse.json({ error: "Test unavailable" }, { status: 404 });
     // Paid full mocks: starting an attempt needs ownership (free when the wallet is off).
     const blocked = await requireMockAccess(user.id, "mock", test.id);
     if (blocked) return blocked;

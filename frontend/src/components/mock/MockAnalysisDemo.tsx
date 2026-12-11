@@ -10,6 +10,7 @@ import type { MockPaperId } from "@/lib/mock/papers";
  * summary is keyboard-operable (Enter / Space) with no script.
  */
 const SUBJECTS: Record<MockPaperId, [string, number][]> = {
+  "nda-maths": [["Algebra", 78], ["Calculus", 61], ["Trigonometry", 68]],
   "cds-gk": [["History", 78], ["Polity", 71], ["Geography", 64], ["Science & Tech", 52]],
   "cds-english": [["Vocabulary", 76], ["Grammar", 69], ["Reading comprehension", 63], ["Sentence organisation", 48]],
   "capf-p1": [["History", 74], ["Polity", 68], ["Economy", 59], ["Mental ability", 46]],

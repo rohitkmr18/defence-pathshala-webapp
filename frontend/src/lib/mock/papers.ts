@@ -1,6 +1,6 @@
 /** Papers served by the generic DP mock engine. Adding a paper here is the only switch the
  *  routes and catalogue need; marking, duration and blueprint always come from mock_tests. */
-export const MOCK_PAPER_IDS = ["cds-gk", "cds-english", "capf-p1"] as const;
+export const MOCK_PAPER_IDS = ["cds-gk", "cds-english", "capf-p1", "nda-maths"] as const;
 export type MockPaperId = (typeof MOCK_PAPER_IDS)[number];
 export const DEFAULT_MOCK_PAPER: MockPaperId = "cds-gk";
 
@@ -33,6 +33,17 @@ export const MOCK_PAPER_COPY: Record<MockPaperId, {
     pattern: "UPSC CDS pattern · mixed subject order, as in the real paper",
     related: { href: "/pyqs/cds", label: "Explore CDS PYQs" },
   },
+  "nda-maths": {
+    label: "NDA Mathematics",
+    badge: "NDA Mathematics · Full-length mock",
+    headline: "Test your NDA Mathematics readiness.",
+    empty: "No NDA Mathematics mock is available yet.",
+    areas: "Accuracy by Mathematics topic",
+    signIn: "Sign in to start or resume your NDA Mathematics mock and see your analysis.",
+    intro: "One timed paper, with English and Hindi question text. Change language without losing your answers.",
+    pattern: "UPSC NDA Mathematics pattern",
+    related: { href: "/pyqs/nda", label: "Explore NDA PYQs" },
+  },
   "capf-p1": {
     label: "CAPF Paper I",
     badge: "CAPF (AC) Paper I · Full-length mock",
@@ -48,7 +59,7 @@ export const MOCK_PAPER_COPY: Record<MockPaperId, {
 
 /** Paper label used by the shared PYQ analysis engine (mockReviewToPractice). */
 export const MOCK_PRACTICE_PAPER: Record<MockPaperId, string> = {
-  "cds-gk": "General Knowledge", "cds-english": "English", "capf-p1": "General Ability and Intelligence",
+  "cds-gk": "General Knowledge", "cds-english": "English", "capf-p1": "General Ability and Intelligence", "nda-maths": "Mathematics",
 };
 
 /** Catalogue and player URLs. Session pages load by session id, so the paper segment is cosmetic

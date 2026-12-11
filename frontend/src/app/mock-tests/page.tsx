@@ -1,7 +1,7 @@
 import Link from "next/link";
 import { ArrowRight, BookOpen } from "lucide-react";
 import { pageMetadata } from "@/lib/seo-metadata";
-import { loadAfcatPublicMocks, loadCapfPublicMocks, loadCdsPublicMocks } from "@/lib/public-mock-inventory";
+import { loadAfcatPublicMocks, loadCapfPublicMocks, loadCdsPublicMocks, loadPublicMockCatalogue } from "@/lib/public-mock-inventory";
 import MocksHub, { type HubMock } from "@/components/mock/MocksHub";
 import SectionalPreview from "@/components/mock/SectionalPreview";
 import MockAnalysisDemo from "@/components/mock/MockAnalysisDemo";
@@ -9,6 +9,7 @@ import HubHeroActions from "@/components/mock/HubHeroActions";
 
 import { walletEnabled } from "@/lib/wallet/config";
 import { walletRPC } from "@/lib/wallet/server";
+import { isNdaMathsPreview } from "@/lib/mock/project-guard";
 import { loadNdaQaDrafts } from "@/lib/mock/nda-qa";
 import { loadAfcatQaDraft } from "@/lib/afcat/qa-draft";
 
@@ -39,12 +40,13 @@ export default async function MockTestsHub({ searchParams }: { searchParams: Pro
   }
 
   const showWallet = walletEnabled();
-  const [cds, capf, afcat, afcatDraft, ndaDrafts, mockPrices, afcatPrices] = await Promise.all([
+  const [cds, capf, afcat, afcatDraft, ndaDrafts, ndaPlayable, mockPrices, afcatPrices] = await Promise.all([
     loadCdsPublicMocks(),
     loadCapfPublicMocks(),
     loadAfcatPublicMocks(),
     loadAfcatQaDraft().catch(() => null),
-    loadNdaQaDrafts().catch(() => []),
+    isNdaMathsPreview() ? [] : loadNdaQaDrafts().catch(() => []),
+    loadPublicMockCatalogue("nda-maths"),
     showWallet ? loadUnlockPrices("mock") : [],
     showWallet ? loadUnlockPrices("afcat") : [],
   ]);
@@ -55,6 +57,7 @@ export default async function MockTestsHub({ searchParams }: { searchParams: Pro
     ...(capf ?? []).map((m) => ({ id: m.id, code: m.code, title: m.title, questions: m.expected_questions, durationSeconds: m.duration_seconds, maxMarks: Number(m.max_marks), exam: "CAPF" as const, paper: m.paper_id })),
     ...(afcat ?? []).map((m) => ({ id: m.id, code: m.code, title: m.title, questions: m.expected_questions, durationSeconds: m.duration_seconds, maxMarks: Number(m.max_marks), exam: "AFCAT" as const })),
     ...(afcatDraft ? [{ id: afcatDraft.id, title: afcatDraft.title, questions: afcatDraft.expected_questions, durationSeconds: afcatDraft.duration_seconds, maxMarks: Number(afcatDraft.max_marks), exam: "AFCAT" as const, draftHref: "/mock-tests/afcat-review" }] : []),
+    ...(ndaPlayable ?? []).map(m => ({ id: m.id, code: m.code, title: m.title, questions: m.expected_questions, durationSeconds: m.duration_seconds, maxMarks: Number(m.max_marks), exam: "NDA" as const, paper: "nda-maths" as const })),
     ...ndaDrafts.map((m) => ({ id: m.id, code: m.code, title: m.title, questions: m.expected_questions, durationSeconds: m.duration_seconds, maxMarks: Number(m.max_marks), exam: "NDA" as const, draftHref: `/mock-tests/nda-maths/${m.code}` })),
   ].map((mock) => ({
     ...mock,

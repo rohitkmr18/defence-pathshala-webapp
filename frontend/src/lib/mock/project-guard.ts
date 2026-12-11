@@ -30,3 +30,8 @@ export function isMockProjectAllowed(
   return vercelEnvironment !== "preview" && productionEnabled === "true"
     && host === `${MOCK_PRODUCTION_PROJECT}.supabase.co`;
 }
+
+/** This release is a rehearsal only. Production is never enabled by this switch. */
+export function isNdaMathsPreview(env = process.env) {
+  return isStagingMockPreview(env) && env.DP_NDA_MATHS_PREVIEW === "1";
+}

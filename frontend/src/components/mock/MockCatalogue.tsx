@@ -28,7 +28,7 @@ export function markingLabel(t: Pick<Test, "correct_points" | "wrong_points" | "
   return `+${f(t.correct_points)} / -${f(t.wrong_points)}`;
 }
 
-export default function MockCatalogue({ embedded = false, paper = DEFAULT_MOCK_PAPER, switchable = false, papers = MOCK_PAPER_IDS, initialTests = null, sample, testId }: { initialTests?: Test[] | null; sample?: ReactNode; embedded?: boolean; paper?: MockPaperId; switchable?: boolean; papers?: readonly MockPaperId[]; testId?: string } = {}) {
+export default function MockCatalogue({ embedded = false, paper = DEFAULT_MOCK_PAPER, switchable = false, papers = MOCK_PAPER_IDS.filter(id=>id!=="nda-maths"), initialTests = null, sample, testId }: { initialTests?: Test[] | null; sample?: ReactNode; embedded?: boolean; paper?: MockPaperId; switchable?: boolean; papers?: readonly MockPaperId[]; testId?: string } = {}) {
   const router = useRouter();
   // Each practice tab shows one paper; `switchable` adds a paper switcher where one surface lists both.
   const [active, setActive] = useState<MockPaperId>(paper);

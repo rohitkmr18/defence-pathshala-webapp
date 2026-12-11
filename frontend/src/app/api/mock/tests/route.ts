@@ -1,4 +1,5 @@
 import { NextRequest, NextResponse } from "next/server";
+import { isNdaMathsPreview } from "@/lib/mock/project-guard";
 import { mockAdmin } from "@/lib/mock/server";
 import { DEFAULT_MOCK_PAPER, isMockPaperId } from "@/lib/mock/papers";
 import { walletEnabled } from "@/lib/wallet/config";
@@ -8,7 +9,7 @@ export const dynamic = "force-dynamic";
 /** Published tests for one paper (?paper=cds-gk | cds-english; default cds-gk). */
 export async function GET(request: NextRequest) {
   const requested = request?.nextUrl?.searchParams.get("paper") ?? DEFAULT_MOCK_PAPER;
-  if (!isMockPaperId(requested)) return NextResponse.json({ error: "Unknown paper" }, { status: 400 });
+  if (!isMockPaperId(requested) || (requested === "nda-maths" && !isNdaMathsPreview())) return NextResponse.json({ error: "Unknown paper" }, { status: 400 });
   try {
     const db = mockAdmin();
     const { data, error } = await db.from("mock_tests")

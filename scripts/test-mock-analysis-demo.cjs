@@ -121,3 +121,21 @@ test('full mocks offer the next published paper and keep completed attempts in h
   assert.equal(nextMockForPaper(papers, new Map([['afcat-2',{completed:0,inProgressHref:'/resume'}]])).next.id,'afcat-2');
   assert.equal(nextMockForPaper(papers, new Map([...firstDone,['afcat-2',{completed:1}]])).next, null);
 });
+
+test('NDA preview guard rejects production and unflagged staging', () => {
+  const {isNdaMathsPreview,MOCK_STAGING_PROJECT,MOCK_PRODUCTION_PROJECT}=load('frontend/src/lib/mock/project-guard.ts');
+  const env={VERCEL_ENV:'preview', DP_NDA_MATHS_PREVIEW:'1',NEXT_PUBLIC_SUPABASE_URL:'https://'+MOCK_STAGING_PROJECT+'.supabase.co'};
+  assert.equal(isNdaMathsPreview(env),true);
+  assert.equal(isNdaMathsPreview({...env,DP_NDA_MATHS_PREVIEW:''}),false);
+  assert.equal(isNdaMathsPreview({...env,VERCEL_ENV:'production'}),false);
+  assert.equal(isNdaMathsPreview({...env,NEXT_PUBLIC_SUPABASE_URL:'https://'+MOCK_PRODUCTION_PROJECT+'.supabase.co'}),false);
+});
+test('NDA Hindi preserves answer letters and switches question, options and context without keys', () => {
+  const {sanitizeMockQuestion,localizeMockQuestion}=load('frontend/src/lib/mock/serialize.ts');
+  const q=sanitizeMockQuestion('test',1,'Algebra',{text:'English',bilingual:{en:'English',hi:'हिन्दी'},shared_context_id:'ctx',shared_context:{en:'Read this',hi:'निर्देश'},correct_option:'A'},['1 only','2 only','Both 1 and 2','Neither 1 nor 2']);
+  const hi=localizeMockQuestion(q,'hi');
+  assert.equal(hi.stem.text,'हिन्दी');assert.equal(hi.stem.passage.text,'निर्देश');
+  assert.equal(hi.options.map(o=>o.key).join(''),'ABCD'); assert.equal(hi.options[0].text,'केवल 1');
+  assert.equal(hi.correct_option,undefined); assert.equal(q.options[0].text,'1 only');
+  assert.equal(localizeMockQuestion({...q,options:[{key:'A',text:'$y=x^2$ for $-1<x<-1/2$, then $y=x^4$'}]},'hi').options[0].text,'$-1<x<-1/2$ के लिए $y=x^2$, फिर $y=x^4$');
+});
