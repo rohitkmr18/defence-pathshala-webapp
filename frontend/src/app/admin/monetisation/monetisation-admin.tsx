@@ -5,6 +5,7 @@ import { useCallback, useEffect, useState } from "react";
 type Product = { engine: "mock" | "afcat"; test_id: string; active: boolean; paid_from: string; purchases: number; grandfathered: number };
 type Summary = {
   enabled: boolean;
+  signupBonus?: number | null;
   recharge: { orders_credited: number; orders_reversed: number; gross_paise: number; net_paise: number; paying_users: number; repeat_users: number; plan_mix: Record<string, number> };
   coins: Record<string, number>;
   products: Product[];
@@ -54,7 +55,7 @@ export default function MonetisationAdmin() {
     setBusy(true); setNotice("");
     const r = await call(path, body);
     setBusy(false);
-    setNotice(r.ok ? "Done: " + (r.data.result ?? "ok") : "Not done: " + (r.data.result ?? r.data.error ?? r.status));
+    setNotice(r.ok ? (path === "signup-bonus" ? "Welcome bonus saved for future claims." : "Done: " + (r.data.result ?? "ok")) : "Not done: " + (r.data.result ?? r.data.error ?? r.status));
     if (r.ok) { form?.reset(); await load(); }
   }
   const val = (f: HTMLFormElement, name: string) => String(new FormData(f).get(name) ?? "").trim();
@@ -90,6 +91,32 @@ export default function MonetisationAdmin() {
               <div key={key} className={tile}><dt className="text-xs font-medium text-slate-600">{k}</dt><dd className="mt-1 text-xl font-black tabular-nums text-ink">{summary.coins[key] ?? 0}</dd></div>
             ))}
           </dl>
+        </section>
+        <section aria-labelledby="welcome-h" className={card}>
+          <div className="flex flex-wrap items-start justify-between gap-3">
+            <div><h2 id="welcome-h" className="text-base font-bold tracking-tight text-ink">Welcome coins</h2>
+              <p className="mt-1 text-sm text-slate-600">One bonus per eligible learner. Changing it applies only to future claims and never alters coins already issued.</p></div>
+            {(summary.signupBonus === 30 || summary.signupBonus === 50) && <span className="rounded-full bg-amber-100 px-3 py-1 text-xs font-bold text-amber-950">Current · {summary.signupBonus} coins</span>}
+          </div>
+          {summary.signupBonus === 30 || summary.signupBonus === 50 ? (
+            <form key={summary.signupBonus} className="mt-4 space-y-3" onSubmit={(e) => {
+              e.preventDefault(); const f=e.currentTarget;
+              void submit("signup-bonus", { coins: num(f,"bonusCoins"), reason: val(f,"reason") });
+            }}>
+              <fieldset disabled={busy}>
+                <legend className="sr-only">Welcome bonus amount</legend>
+                <div className="grid gap-2 sm:grid-cols-2">
+                  {[{amount:30,note:"Covers sectionals; not enough by itself for a 40-coin full mock."},{amount:50,note:"Enough for one 40-coin full mock, with 10 coins left."}].map(({amount,note})=>
+                    <label key={amount} className="flex cursor-pointer items-start gap-3 rounded-xl border border-slate-200 bg-slate-50 p-3 has-checked:border-brass has-checked:bg-amber-50">
+                      <input className="mt-0.5 size-4 shrink-0 accent-amber-700" type="radio" name="bonusCoins" value={amount} defaultChecked={summary.signupBonus===amount} />
+                      <span><span className="block text-sm font-extrabold">{amount} coins</span><span className="mt-1 block text-xs leading-relaxed text-slate-600">{note}</span></span>
+                    </label>)}
+                </div>
+              </fieldset>
+              <label className="block text-sm font-bold">Reason for change<input name="reason" required minLength={3} maxLength={500} placeholder="Shown in the audit log" className={field+" mt-1"} /></label>
+              <button disabled={busy} type="submit" className={button}>Save welcome bonus</button>
+            </form>
+          ) : <p className="mt-3 text-sm text-slate-600">The selectable bonus is not installed on this environment yet.</p>}
         </section>
         <section aria-labelledby="cat-h" className={card}>
           <h2 id="cat-h" className="text-base font-bold tracking-tight text-ink">Paid catalogue</h2>

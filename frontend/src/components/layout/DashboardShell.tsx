@@ -313,7 +313,7 @@ function DashboardShellContent({
 
 function HeaderWallet({ signedIn, wallet }: { signedIn: boolean; wallet: WalletSnapshot | null | undefined }) {
   const button = "inline-flex min-h-9 items-center gap-1.5 rounded-lg bg-slate-100 px-2.5 text-xs font-bold text-slate-900 hover:bg-slate-200 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-blue-500";
-  if (!signedIn) return <Link href={authUrl("/auth/login", "/dashboard/wallet")} className={button} aria-label="Sign in to claim 50 welcome coins"><Coins className="h-4 w-4" aria-hidden />50 welcome coins</Link>;
+  if (!signedIn) return <Link href={authUrl("/auth/login", "/dashboard/wallet")} className={button} aria-label="Sign in to claim your welcome coins"><Coins className="h-4 w-4" aria-hidden />Welcome coins</Link>;
   const balance = wallet ? wallet.balance.purchased + wallet.balance.promotional : null;
   const rechargeOpen = !!(wallet?.checkout && wallet.plans.length);
   return (

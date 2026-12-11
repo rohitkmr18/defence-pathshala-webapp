@@ -23,7 +23,9 @@ export async function GET(_req: NextRequest, context: Context) {
   try {
     if (action === "summary") {
       const summary = await walletRPC("dp_wallet_admin_summary", { p_actor: admin.user.id });
-      return summary ? out(200, summary) : out(403, { error: "Administrator access required" });
+      if (!summary || typeof summary !== "object") return out(403, { error: "Administrator access required" });
+      const signupBonus = await walletRPC<number>("dp_wallet_get_signup_bonus", {}).catch(() => null);
+      return out(200, { ...summary, signupBonus });
     }
     // Published full mocks that could be put on the paid catalogue.
     const db = walletAdmin();
@@ -40,7 +42,7 @@ export async function GET(_req: NextRequest, context: Context) {
 
 export async function POST(req: NextRequest, context: Context) {
   const { action } = await context.params;
-  if (!walletEnabled() || !["adjust", "refund", "reverse", "product", "reconcile"].includes(action)) return out(404, { error: "Not found" });
+  if (!walletEnabled() || !["adjust", "refund", "reverse", "product", "reconcile", "signup-bonus"].includes(action)) return out(404, { error: "Not found" });
   if (!hasSameOrigin(req)) return out(403, { error: "Invalid origin" });
   const admin = await checkIsAdmin();
   if (!admin.isAdmin) return out(admin.user ? 403 : 401, { error: "Administrator access required" });
@@ -49,6 +51,11 @@ export async function POST(req: NextRequest, context: Context) {
   if (!body || !text(body.reason, 3, 500)) return out(400, { error: "A reason of 3 to 500 characters is required" });
   const actor = admin.user.id, reason = (body.reason as string).trim();
   try {
+    if (action === "signup-bonus") {
+      if (body.coins !== 30 && body.coins !== 50) return out(400, { error: "Choose 30 or 50 welcome coins" });
+      const result = await walletRPC<string>("dp_wallet_admin_set_signup_bonus", { p_actor: actor, p_coins: body.coins, p_reason: reason });
+      return out(result === "updated" || result === "unchanged" ? 200 : result === "forbidden" ? 403 : 409, { result });
+    }
     if (action === "adjust") {
       if (!isUuid(body.userId) || !coins(body.purchased) || !coins(body.promotional) || !reference(body.reference)) {
         return out(400, { error: "Invalid adjustment" });

@@ -28,6 +28,8 @@ Every step below needs the founder's explicit go-ahead before it runs.
 - Rollback: the migration aborts atomically on mismatch; a post-apply regression is reverted by restoring the previous grants (script prepared before P1).
 
 ### P2. Apply `wallet.sql` and `wallet-catalogue-and-recovery.sql` to production (ships disabled)
+
+If the selectable welcome bonus is included in the approved release, apply `wallet-welcome-bonus.sql` after the wallet and catalogue migrations while production is still disabled. The setting defaults to 50; only an administrator can select 30, with an audit reason. This affects future eligible claims only, not balances or grants already issued.
 - Verify: `enabled=false`, 0 enabled plans, 10/10 RLS, 13 functions callable by `service_role` only.
 - No user-visible change: `DP_WALLET_ENABLED` stays unset in production.
 

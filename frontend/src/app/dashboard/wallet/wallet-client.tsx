@@ -26,7 +26,7 @@ const CARD = "rounded-2xl border border-slate-200/80 bg-white p-5 shadow-[0_1px_
 const PRIMARY = `min-h-11 rounded-xl bg-ink px-4 text-sm font-bold text-white transition hover:bg-ink-3 active:scale-[.99] disabled:cursor-not-allowed disabled:opacity-50 ${FOCUS}`;
 
 const COIN_FAQS = [
-  ["How do I get coins?", "Claim the one-time 50-coin welcome bonus if you’re eligible, or choose a recharge pack. Razorpay opens only after you select a pack."],
+  ["How do I get coins?", "Claim the one-time welcome bonus if you’re eligible, or choose a recharge pack. Razorpay opens only after you select a pack."],
   ["What does a full mock unlock?", "A full mock costs 40 coins. Once unlocked, retake that same paper without another charge and open the analysis from your completed attempt. If you attempted a paper before it became paid, that paper stays open to you."],
   ["Do coins expire or transfer?", "No. Coins do not expire. They work only on Defence Pathshala and cannot be withdrawn, transferred or exchanged for cash. Bonus coins are spent first."],
   ["My payment went through but the coins are missing. What now?", "Check your wallet history before trying again. If coins are still missing or an unlock fails, email support with your payment reference so we can resolve it or issue a refund. Change-of-mind refunds are not offered after credit, without affecting your legal rights."],
@@ -84,7 +84,7 @@ export default function WalletClient() {
   const claim = () => guarded("claim", async () => {
     const { data } = await post("claim", {});
     setNotice({
-      claimed: "50 welcome coins added.", already_claimed: "You have already claimed the welcome bonus.",
+      claimed: "Welcome coins added.", already_claimed: "You have already claimed the welcome bonus.",
       duplicate_identity: "The welcome bonus was already claimed with this e-mail identity.",
       not_eligible: "Finish onboarding with a confirmed e-mail to claim the welcome bonus.",
     }[data.result as string] ?? "Welcome bonus unavailable.");
@@ -146,7 +146,7 @@ export default function WalletClient() {
           <p className="mt-3 text-sm text-slate-300">{state.balance.purchased} purchased · {state.balance.promotional} bonus</p>
           {!state.signup_claimed && (
             <button onClick={claim} disabled={!!busy} className="mt-5 min-h-11 w-full rounded-xl bg-brass-soft px-4 text-sm font-bold text-ink transition hover:bg-brass active:scale-[.99] disabled:opacity-50 sm:w-auto focus-visible:outline-white!">
-              Claim your 50 welcome coins
+              Claim your {state.signup_bonus_coins ?? 50} welcome coins
             </button>
           )}
         </section>

@@ -1,10 +1,12 @@
 "use client";
 
 import Link from "next/link";
+import { useRouter } from "next/navigation";
+import SectionalAttemptHistory, { type SectionalHistoryEntry } from "./SectionalAttemptHistory";
 import MathText from "@/components/common/MathText";
 import SectionalQuestionText from "./SectionalQuestionText";
 import { useEffect, useRef, useState } from "react";
-import { ArrowRight, ChevronDown, Clock3, Coins, Layers3, ListChecks, ShieldCheck, Target } from "lucide-react";
+import { ArrowRight, Check, ChevronDown, Clock3, Coins, Layers3, ListChecks, ShieldCheck, Target } from "lucide-react";
 
 const maths = ["Algebra", "Analytical Geometry", "Differential Calculus", "Integral Calculus and Differential Equations", "Matrices and Determinants", "Probability", "Statistics", "Trigonometry", "Vector Algebra"] as const;
 const history = ["Ancient History", "Medieval History", "Modern History", "Art & Culture", "World History"] as const;
@@ -13,9 +15,8 @@ const bankScience = [...science, "ICT & Computing", "Space Technology & Astronom
 const exams = ["NDA", "CDS", "CAPF (AC)", "AFCAT"] as const;
 type Exam = typeof exams[number];
 type PoolStock = { exam: string; subject: string; topic: string; kind: "mixed" | "topic"; total: number; available: number; sets?: string[] };
-type History = { attemptId: string; exam: string; subject: string; topic: string; count: number; completed: boolean };
 type ReviewSet = { setId: string; questions: {id: string; position: number; stem: string; options: Record<"A"|"B"|"C"|"D", string>; passage?: string; visualAlt?: string }[] };
-type Stock = { layoutOnly?: boolean; canReview?: boolean; history?: History[]; balance: number; pools: PoolStock[]; canStart?: boolean };
+type Stock = { layoutOnly?: boolean; canReview?: boolean; history?: SectionalHistoryEntry[]; balance: number; pools: PoolStock[]; canStart?: boolean };
 type Pool = { category: string; mixed?: boolean; topics?: readonly string[] };
 type Paper = { label: string; subject?: string; pools: readonly Pool[] };
 const mixed = (category: string): Pool => ({ category, mixed: true });
@@ -31,6 +32,7 @@ const catalogue: Record<Exam, readonly Paper[]> = {
 };
 
 export default function SectionalPreview({ learnerPreview = false }: { learnerPreview?: boolean }) {
+  const router = useRouter();
   const [exam, setExam] = useState<Exam>("NDA");
   const [paperIndex, setPaperIndex] = useState(0);
   const [category, setCategory] = useState("");
@@ -79,6 +81,11 @@ export default function SectionalPreview({ learnerPreview = false }: { learnerPr
   const layoutOnly = !learnerPreview && !!(inventory && typeof inventory === "object" && inventory.layoutOnly);
   const canReview = !!(inventory && typeof inventory === "object" && inventory.canReview);
   const batchIds = stock?.sets ?? [];
+  const attempts = inventory && typeof inventory === "object" ? inventory.history ?? [] : [];
+  const mathPaper = exam === "NDA" && paperIndex === 0;
+  const areaLabel = mathPaper ? "Maths topic" : "Subject";
+  const selectableArea = category ? (topic || category) : "";
+  const modeLabel = pool?.mixed && !topic ? "Mixed subject" : "Topic practice";
   const currentQuestion = reviewSet?.questions[reviewPosition - 1];
   function clearPurchase() { setPreviewConfirmed(false); setChoice(null); setNotice(""); setRecharge(false); setReviewId(""); setReviewSet(null); setReviewBusy(false); reviewRequest.current++; }
   async function openReview() {
@@ -110,7 +117,7 @@ export default function SectionalPreview({ learnerPreview = false }: { learnerPr
       const data = await response.json() as {status?:string;attemptId?:string};
       if (response.ok && typeof data.attemptId === "string") {
         sessionStorage.removeItem(key);
-        window.location.assign("/mock-tests/sectional/" + encodeURIComponent(data.attemptId));
+        router.push("/mock-tests/sectional/" + encodeURIComponent(data.attemptId));
         return;
       }
       if (data.status === "insufficient") { setRecharge(true); setNotice("Your wallet doesn’t have enough coins for this size."); }
@@ -140,6 +147,7 @@ export default function SectionalPreview({ learnerPreview = false }: { learnerPr
         <span className="inline-flex items-center gap-2"><Target aria-hidden className="size-4 text-brass-soft" /> Post-test analysis</span>
       </div>
     </header>
+    {attempts.length > 0 && <SectionalAttemptHistory attempts={attempts} />}
     <section aria-labelledby="sectional-select-title" className="overflow-hidden rounded-3xl border border-slate-200 bg-white shadow-sm [box-shadow:0_12px_36px_-26px_#101b2b]">
       <div className="flex items-start gap-4 border-b border-slate-100 bg-gradient-to-br from-slate-50 to-white px-5 py-6 sm:px-8">
         <span className="rounded-2xl bg-ink p-3 text-brass-soft"><Layers3 aria-hidden className="size-5" /></span>
@@ -147,32 +155,43 @@ export default function SectionalPreview({ learnerPreview = false }: { learnerPr
           <h2 id="sectional-select-title" className="mt-1 text-xl font-black tracking-tight text-ink sm:text-2xl">Choose what to practise</h2></div>
       </div>
       <div className="p-5 sm:p-8">
-        <fieldset disabled={requestBusy}>
-          <legend className="mb-2 text-xs font-bold uppercase tracking-[0.15em] text-slate-600">Exam</legend>
+        <fieldset disabled={requestBusy} className="min-w-0">
+          <legend className="mb-2 flex items-center gap-2 text-sm font-extrabold text-ink"><StepNumber value="1" /> Choose your exam</legend>
           <div className="grid grid-cols-2 gap-2 sm:grid-cols-4">
             {exams.map((name) => <button key={name} type="button" aria-pressed={exam===name}
               onClick={() => { if (exam === name) return; clearPurchase(); setExam(name); setPaperIndex(0); setCategory(""); setTopic(""); }}
-              className={`min-h-12 rounded-xl border px-2 text-sm font-extrabold outline-offset-2 focus-visible:outline-2 focus-visible:outline-blue-700 motion-safe:transition-colors ${exam===name ? "border-ink bg-ink text-white shadow-sm" : "border-slate-200 bg-slate-50 text-ink hover:border-slate-400"}`}>{name}</button>)}
+              className={`flex min-h-12 items-center justify-between gap-1 rounded-xl border px-2.5 text-left text-sm font-extrabold outline-offset-2 focus-visible:outline-2 focus-visible:outline-blue-700 sm:px-3 ${exam===name ? "border-ink bg-ink text-white shadow-sm" : "border-slate-200 bg-slate-50 text-ink hover:border-slate-400"}`}>
+              {name}{exam===name && <Check aria-hidden className="size-4 shrink-0 text-brass-soft" />}
+            </button>)}
           </div>
-          <div className="mt-5 grid gap-4 sm:grid-cols-2">
-            <Choice label="Paper" value={String(paperIndex)} onChange={(v) => { clearPurchase(); setPaperIndex(Number(v)); setCategory(""); setTopic(""); }}>
+          <div className="mt-5 grid gap-3 rounded-2xl border border-slate-200 bg-slate-50/75 p-3 sm:grid-cols-2 sm:p-4">
+            <div className="sm:col-span-2"><p className="flex items-center gap-2 text-sm font-extrabold text-ink"><StepNumber value="2" /> Set your practice area</p></div>
+            {papers.length > 1 ? <Choice label="Paper" value={String(paperIndex)} onChange={(v) => { if (String(paperIndex)===v) return; clearPurchase(); setPaperIndex(Number(v)); setCategory(""); setTopic(""); }}>
               {papers.map(({ label }, i) => <option value={i} key={label}>{label}</option>)}
-            </Choice>
-            {paper.subject && <Choice label="Subject" value={paper.subject} onChange={() => {}}><option>{paper.subject}</option></Choice>}
-            <Choice label={paper.subject || (exam==="NDA" && paperIndex===0) ? "Topic" : "Subject"} value={category} onChange={(v) => { clearPurchase(); setCategory(v); setTopic(""); }}>
-              <option value="" disabled>Select a practice area</option>
+            </Choice> : <div className="min-w-0 text-sm"><p className="mb-1.5 text-xs font-bold uppercase tracking-[0.13em] text-slate-600">Paper</p><p className="flex min-h-12 items-center rounded-xl border border-slate-200 bg-white px-3 font-bold text-ink">{paper.label}</p></div>}
+            <Choice label={areaLabel} value={category} onChange={(v) => { clearPurchase(); setCategory(v); setTopic(""); }}>
+              <option value="" disabled>{mathPaper ? "Select a Maths topic" : "Select a subject"}</option>
               {paper.pools.map(({ category: name }) => <option key={name}>{name}</option>)}
             </Choice>
-            {pool?.topics && <Choice label={exam === "NDA" ? "Science discipline" : "Topic"} value={topic} onChange={v=>{clearPurchase();setTopic(v);}}>
-              {pool.mixed && <option value="">{pool.category} · mixed</option>}
-              {pool.topics.map((name) => <option key={name}>{name}</option>)}
-            </Choice>}
+            {pool?.topics && <div className="min-w-0 rounded-xl border border-slate-200 bg-white p-3 sm:col-span-2">
+              <p className="text-xs font-extrabold uppercase tracking-[0.13em] text-slate-600">Practice focus</p>
+              <div className="mt-2 flex flex-wrap gap-2" role="group" aria-label="Practice focus">
+                {[...(pool.mixed ? [{value:"",label:"Whole subject · mixed"}] : []), ...pool.topics.map(value=>({value,label:value}))].map(({value,label})=>
+                  <button key={label} aria-pressed={topic===value} type="button" onClick={()=>{if(topic!==value){clearPurchase();setTopic(value);}}}
+                    className={`min-h-11 max-w-full rounded-xl border px-3 py-1.5 text-left text-xs font-bold [overflow-wrap:anywhere] ${topic===value ? "border-blue-700 bg-blue-50 text-blue-950" : "border-slate-200 text-slate-700 hover:bg-slate-50"}`}>{label}</button>)}
+              </div>
+            </div>}
           </div>
         </fieldset>
+        {selectableArea && <p className="mt-4 flex flex-wrap items-center gap-2 rounded-xl bg-ink px-3 py-2.5 text-xs font-bold text-white" aria-live="polite">
+          <Target aria-hidden className="size-4 shrink-0 text-brass-soft" /> {exam} <span aria-hidden>›</span> {selectableArea}
+          <span className="rounded-full bg-white/10 px-2 py-0.5 text-brass-soft">{modeLabel}</span>
+        </p>}
+
       </div>
       <div className="border-t border-slate-200 p-5 sm:p-8">
         {!layoutOnly && stock && stock.available > 0 && <fieldset disabled={requestBusy} className="min-w-0">
-          <legend className="px-0 text-xl font-black tracking-tight text-ink">Start with</legend>
+          <legend className="flex items-center gap-2 px-0 text-xl font-black tracking-tight text-ink"><StepNumber value="3" /> Start with</legend>
           <p className="mb-4 mt-1 text-sm text-slate-600">Choose the number of questions for this test.</p>
           <div className="grid gap-3 sm:grid-cols-2">
             {sizes.map(({ questions, coins, title, description }) => {
@@ -231,20 +250,11 @@ export default function SectionalPreview({ learnerPreview = false }: { learnerPr
         <button type="button" disabled={reviewPosition>=reviewSet.questions.length} onClick={() => setReviewPosition(v=>v+1)} className="min-h-11 rounded-xl border border-slate-300 px-3 text-sm font-bold disabled:opacity-40">Next question</button>
       </div>
     </section>}
-    {inventory && typeof inventory === "object" && Array.isArray(inventory.history) && inventory.history.length > 0 && (
-      <section aria-labelledby="sectional-history-title" className="rounded-3xl border border-slate-200 bg-white p-5 shadow-sm sm:p-7">
-        <h2 id="sectional-history-title" className="text-lg font-black text-slate-900">Your sectional tests</h2>
-        <ul className="mt-2 divide-y divide-slate-200">
-          {inventory.history.map((run) => <li key={run.attemptId} className="flex flex-wrap items-center justify-between gap-3 py-3">
-            <div><p className="font-bold text-slate-900">{run.subject}{run.topic !== run.subject ? " · " + run.topic : ""}</p>
-              <p className="text-sm text-slate-600">{run.exam} · {run.count} questions</p></div>
-            <Link className="inline-flex min-h-11 items-center rounded-xl border border-slate-300 px-3 text-sm font-bold text-slate-900 hover:bg-slate-50"
-              href={`/mock-tests/sectional/${encodeURIComponent(run.attemptId)}`}>{run.completed ? "See analysis" : "Resume test"}</Link>
-          </li>)}
-        </ul>
-      </section>
-    )}
   </>;
+}
+
+function StepNumber({value}: {value:string}) {
+  return <span aria-hidden className="inline-grid size-6 shrink-0 place-items-center rounded-lg bg-amber-100 font-mono text-xs font-extrabold text-amber-950">{value}</span>;
 }
 
 function Choice({ label, value, onChange, children }: {
