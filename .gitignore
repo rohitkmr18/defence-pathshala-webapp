@@ -66,3 +66,7 @@ node_modules
 /test-results/
 /frontend/test-results/
 /frontend/playwright-report/
+
+# CAPF academic drafts and local embedded database must never enter public Git.
+/.capf-private/
+/private-inputs/
