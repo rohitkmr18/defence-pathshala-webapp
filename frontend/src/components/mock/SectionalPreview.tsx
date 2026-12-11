@@ -1,6 +1,7 @@
 "use client";
 
 import Link from "next/link";
+import MathText from "@/components/common/MathText";
 import { useEffect, useRef, useState } from "react";
 import { Clock3, Layers3, ListChecks, Target } from "lucide-react";
 
@@ -10,9 +11,10 @@ const science = ["Physics", "Chemistry", "Biology"] as const;
 const bankScience = [...science, "ICT & Computing", "Space Technology & Astronomy", "Defence Technology"] as const;
 const exams = ["NDA", "CDS", "CAPF (AC)", "AFCAT"] as const;
 type Exam = typeof exams[number];
-type PoolStock = { exam: string; subject: string; topic: string; kind: "mixed" | "topic"; total: number; available: number };
+type PoolStock = { exam: string; subject: string; topic: string; kind: "mixed" | "topic"; total: number; available: number; sets?: string[] };
 type History = { attemptId: string; exam: string; subject: string; topic: string; count: number; completed: boolean };
-type Stock = { history?: History[]; balance: number; pools: PoolStock[]; canStart?: boolean };
+type ReviewSet = { setId: string; questions: {id: string; position: number; stem: string; options: Record<"A"|"B"|"C"|"D", string>; passage?: string; visualAlt?: string }[] };
+type Stock = { layoutOnly?: boolean; canReview?: boolean; history?: History[]; balance: number; pools: PoolStock[]; canStart?: boolean };
 type Pool = { category: string; mixed?: boolean; topics?: readonly string[] };
 type Paper = { label: string; subject?: string; pools: readonly Pool[] };
 const mixed = (category: string): Pool => ({ category, mixed: true });
@@ -37,6 +39,11 @@ export default function SectionalPreview() {
   const requestInFlight = useRef(false);
   const [notice, setNotice] = useState("");
   const [recharge, setRecharge] = useState(false);
+  const [reviewSet, setReviewSet] = useState<ReviewSet | null>(null);
+  const [reviewId, setReviewId] = useState("");
+  const [reviewPosition, setReviewPosition] = useState(1);
+  const [reviewBusy, setReviewBusy] = useState(false);
+  const reviewRequest = useRef(0);
   const [inventory, setInventory] = useState<Stock | "guest" | "offline" | null>(null);
   useEffect(() => {
     const controller = new AbortController();
@@ -65,7 +72,26 @@ export default function SectionalPreview() {
   const canStart = !!(inventory && typeof inventory === "object" && inventory.canStart);
   const price = choice === 25 ? 10 : 15;
   const confirmed = stock && choice !== null && stock.available >= choice / 25;
-  function clearPurchase() { setChoice(null); setNotice(""); setRecharge(false); }
+  const layoutOnly = !!(inventory && typeof inventory === "object" && inventory.layoutOnly);
+  const canReview = !!(inventory && typeof inventory === "object" && inventory.canReview);
+  const batchIds = stock?.sets ?? [];
+  const currentQuestion = reviewSet?.questions[reviewPosition - 1];
+  function clearPurchase() { setChoice(null); setNotice(""); setRecharge(false); setReviewId(""); setReviewSet(null); setReviewBusy(false); reviewRequest.current++; }
+  async function openReview() {
+    const id = reviewId || batchIds[0];
+    if (!canReview || !id || reviewBusy) return;
+    const key = ++reviewRequest.current;
+    setReviewBusy(true); setNotice(""); setReviewSet(null);
+    try {
+      const response = await fetch("/api/sectionals?previewSet=" + encodeURIComponent(id), { cache: "no-store" });
+      if (!response.ok) throw new Error("Private batch not available");
+      const data = await response.json() as ReviewSet;
+      if (key !== reviewRequest.current) return;
+      if (!Array.isArray(data.questions) || data.questions.length !== 25) throw new Error("Question count mismatch");
+      setReviewSet(data); setReviewPosition(1);
+    } catch { if (key === reviewRequest.current) setNotice("Could not open this batch. Try again."); }
+    finally { if (key === reviewRequest.current) setReviewBusy(false); }
+  }
   async function start() {
     if (!stock || !confirmed || !canStart || requestInFlight.current) return;
     const key = "dp-sectional-start:" + JSON.stringify([stock.exam, stock.subject, stock.topic, stock.kind, choice]);
@@ -90,7 +116,9 @@ export default function SectionalPreview() {
   const status = inventory === "guest" ? "Sign in to see which sets you can start." :
     !category ? "Choose a practice area to see available sizes." :
     inventory === null ? "Checking available sets…" :
-    inventory === "offline" || !stock ? "This practice area is not available yet." :
+    inventory === "offline" ? "Couldn’t load the practice catalogue. Refresh to try again." :
+    !stock ? "No verified batches are staged for this selection." :
+    layoutOnly ? `${stock.total} staged ${stock.total === 1 ? "batch" : "batches"} of 25 questions. This preview doesn’t use coins.` :
     stock.available === 0 ? "You’ve attempted all available sets in this practice area." :
     canStart ? "Choose a size, then confirm the coin charge." : "Pricing preview. Starting and spending coins are disabled until the test player is ready.";
 
@@ -129,7 +157,7 @@ export default function SectionalPreview() {
         </Choice>}
       </fieldset>
       <div className="mt-6 border-t border-slate-200 pt-5">
-        {sizes.length > 0 && <div className="grid gap-3 sm:grid-cols-2">
+        {!layoutOnly && sizes.length > 0 && <div className="grid gap-3 sm:grid-cols-2">
           {sizes.map(({ questions, coins }) => (
             <button key={questions} type="button" disabled={!canStart||requestBusy} aria-pressed={choice===questions}
               onClick={()=>{clearPurchase();setChoice(questions);}} className={`min-h-14 rounded-2xl border p-4 text-left focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-blue-700 ${choice===questions?"border-blue-700 bg-blue-50":"border-slate-200 bg-slate-50"}`}>
@@ -138,12 +166,42 @@ export default function SectionalPreview() {
             </button>
           ))}
         </div>}
+        {layoutOnly && batchIds.length > 0 && canReview && <div className="flex flex-wrap items-end gap-3">
+          <Choice label="Batch to review" value={reviewId || batchIds[0]} onChange={(id) => { setReviewId(id); setReviewSet(null); setNotice(""); setReviewBusy(false); reviewRequest.current++; }}>
+            {batchIds.map((id, index) => <option value={id} key={id}>Batch {index + 1} · 25 questions</option>)}
+          </Choice>
+          <button type="button" disabled={reviewBusy} onClick={() => void openReview()}
+            className="min-h-12 rounded-xl bg-ink px-5 text-sm font-bold text-white disabled:opacity-50">{reviewBusy ? "Opening batch…" : "Preview questions"}</button>
+        </div>}
+        {layoutOnly && batchIds.length > 0 && !canReview && <p className="text-sm text-slate-600">Sign in with the approved review account to open the questions.</p>}
         {canStart && confirmed && <button type="button" disabled={requestBusy} onClick={()=>void start()} className="mt-4 min-h-12 rounded-xl bg-ink px-5 text-sm font-bold text-white disabled:opacity-50">{requestBusy?"Opening test…":"Start for "+price+" coins"}</button>}
         {notice && <p role="alert" className="mt-3 text-sm text-slate-800">{notice}</p>}
         {recharge && <Link href="/dashboard/wallet" className="mt-2 inline-block text-sm font-bold text-blue-700 underline">Recharge your wallet</Link>}
         <p className={`${sizes.length ? "mt-4" : ""} text-sm text-slate-600`} role="status">{status}</p>
       </div>
     </section>
+    {reviewSet && currentQuestion && <section aria-labelledby="founder-batch-title" className="rounded-3xl border border-slate-200 bg-white p-5 sm:p-7">
+      <div className="flex flex-wrap items-start justify-between gap-3">
+        <div><h2 id="founder-batch-title" className="text-lg font-black">Private batch review</h2>
+          <p className="mt-1 text-sm text-slate-600">Question {reviewPosition} of {reviewSet.questions.length} · No attempt or coin charge</p></div>
+        <button type="button" onClick={() => setReviewSet(null)} className="min-h-11 rounded-xl border border-slate-300 px-3 text-sm font-bold">Close review</button>
+      </div>
+      {currentQuestion.passage && <details key={currentQuestion.id} open className="mt-4 rounded-xl bg-slate-50 p-4"><summary className="cursor-pointer font-semibold">Read the passage</summary>
+        <p className="mt-2 whitespace-pre-line text-sm leading-relaxed">{currentQuestion.passage}</p></details>}
+      <p className="mt-4 whitespace-pre-line font-bold"><MathText text={currentQuestion.stem} /></p>
+      {currentQuestion.visualAlt && (
+        // eslint-disable-next-line @next/next/no-img-element -- private image uses review account cookies.
+        <img alt={currentQuestion.visualAlt} src={`/api/sectionals?previewSet=${encodeURIComponent(reviewSet.setId)}&diagram=${reviewPosition}`}
+          className="mt-3 h-auto max-h-80 max-w-full rounded-xl bg-white" />
+      )}
+      <ol className="mt-4 grid gap-2">
+        {(["A","B","C","D"] as const).map(letter => <li key={letter} className="whitespace-pre-line rounded-xl border border-slate-200 p-3 text-sm"><strong>{letter}.</strong> <MathText text={currentQuestion.options[letter]} /></li>)}
+      </ol>
+      <div className="mt-4 flex flex-wrap gap-2">
+        <button type="button" disabled={reviewPosition<=1} onClick={() => setReviewPosition(v=>v-1)} className="min-h-11 rounded-xl border border-slate-300 px-3 text-sm font-bold disabled:opacity-40">Previous question</button>
+        <button type="button" disabled={reviewPosition>=reviewSet.questions.length} onClick={() => setReviewPosition(v=>v+1)} className="min-h-11 rounded-xl border border-slate-300 px-3 text-sm font-bold disabled:opacity-40">Next question</button>
+      </div>
+    </section>}
     {inventory && typeof inventory === "object" && Array.isArray(inventory.history) && inventory.history.length > 0 && (
       <section aria-labelledby="sectional-history-title" className="rounded-3xl border border-slate-200 bg-white p-5 shadow-sm sm:p-7">
         <h2 id="sectional-history-title" className="text-lg font-black text-slate-900">Your sectional tests</h2>
