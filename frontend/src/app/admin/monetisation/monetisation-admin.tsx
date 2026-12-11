@@ -13,8 +13,12 @@ type Test = { id: string; title: string; code: string };
 type Catalogue = { mock: Test[]; afcat: Test[] };
 
 const rupees = (paise: number) => "₹" + (paise / 100).toLocaleString("en-IN");
-const field = "min-h-10 w-full rounded-lg border border-slate-300 bg-white px-3 text-sm";
-const button = "min-h-10 rounded-lg bg-[#101b2b] px-4 text-sm font-bold text-white disabled:opacity-50";
+const FOCUS = "focus-visible:outline-[#8a6d12]!";
+const field = `min-h-10 w-full rounded-lg border border-slate-300 bg-white px-3 text-sm text-ink placeholder:text-slate-400 focus-visible:border-brass ${FOCUS}`;
+const button = `min-h-10 rounded-lg bg-ink px-4 text-sm font-bold text-white transition hover:bg-ink-3 disabled:cursor-not-allowed disabled:opacity-50 ${FOCUS}`;
+const secondary = `min-h-10 rounded-lg border border-slate-300 bg-white px-4 text-sm font-bold text-ink transition hover:border-brass hover:bg-[#fbf6e4] disabled:opacity-50 ${FOCUS}`;
+const card = "rounded-2xl border border-slate-200/80 bg-white p-4 shadow-[0_1px_2px_rgba(10,22,40,.04)] sm:p-5";
+const tile = "rounded-xl border border-slate-100 bg-[#fcfbf8] p-3";
 
 async function call(path: string, body?: unknown) {
   const response = await fetch("/api/admin/monetisation/" + path, body === undefined ? { cache: "no-store" } : {
@@ -63,37 +67,37 @@ export default function MonetisationAdmin() {
   ];
 
   return (
-    <div className="space-y-6">
-      <p role="status" aria-live="polite" className={notice ? "rounded-xl bg-amber-50 px-4 py-3 text-sm font-medium" : "sr-only"}>{notice}</p>
-      {!summary ? <div className="h-40 animate-pulse rounded-2xl bg-slate-100" /> : <>
-        {!summary.enabled && <p className="rounded-xl bg-slate-100 px-4 py-3 text-sm">The database switch is off: nothing is sold yet, so these figures are empty.</p>}
-        <section aria-labelledby="rev-h" className="rounded-2xl border border-slate-200 bg-white p-5">
-          <h2 id="rev-h" className="text-lg font-bold">Revenue (cash received)</h2>
+    <div className="space-y-4 sm:space-y-5">
+      <p role="status" aria-live="polite" className={notice ? "rounded-xl border border-brass/40 bg-[#fbf6e4] px-4 py-3 text-sm font-medium text-ink" : "sr-only"}>{notice}</p>
+      {!summary ? <div className="h-40 animate-pulse rounded-2xl bg-slate-200/70" /> : <>
+        {!summary.enabled && <p className="rounded-xl border border-slate-300 bg-slate-100 px-4 py-3 text-sm text-ink">The database switch is off: nothing is sold yet, so these figures are empty.</p>}
+        <section aria-labelledby="rev-h" className={card}>
+          <h2 id="rev-h" className="text-base font-bold tracking-tight text-ink">Revenue (cash received)</h2>
           <dl className="mt-3 grid grid-cols-2 gap-3 text-sm sm:grid-cols-4">
             {[["Gross recharges", rupees(summary.recharge.gross_paise)], ["Net of reversals", rupees(summary.recharge.net_paise)],
               ["Paying users", summary.recharge.paying_users], ["Repeat payers", summary.recharge.repeat_users]].map(([k, v]) => (
-              <div key={String(k)} className="rounded-xl bg-slate-50 p-3"><dt className="text-xs text-slate-500">{k}</dt><dd className="mt-1 text-xl font-black tabular-nums">{v}</dd></div>
+              <div key={String(k)} className={tile}><dt className="text-xs font-medium text-slate-600">{k}</dt><dd className="mt-1 text-xl font-black tabular-nums text-ink">{v}</dd></div>
             ))}
           </dl>
-          <p className="mt-3 text-xs text-slate-500">Plan mix: {Object.entries(summary.recharge.plan_mix).map(([k, v]) => `${k} ${v}`).join(" · ") || "no recharges yet"}. Recharge cash is not all earned revenue: unspent coins are future service obligations (confirm treatment with your CA).</p>
+          <p className="mt-3 text-xs leading-relaxed text-slate-600">Plan mix: {Object.entries(summary.recharge.plan_mix).map(([k, v]) => `${k} ${v}`).join(" · ") || "no recharges yet"}. Recharge cash is not all earned revenue: unspent coins are future service obligations (confirm treatment with your CA).</p>
         </section>
-        <section aria-labelledby="coins-h" className="rounded-2xl border border-slate-200 bg-white p-5">
-          <h2 id="coins-h" className="text-lg font-bold">Coins</h2>
+        <section aria-labelledby="coins-h" className={card}>
+          <h2 id="coins-h" className="text-base font-bold tracking-tight text-ink">Coins</h2>
           <dl className="mt-3 grid grid-cols-2 gap-3 text-sm sm:grid-cols-3">
             {([["Purchased coins issued", "recharge_purchased_issued"], ["Bonus coins issued (recharge)", "recharge_bonus_issued"], ["Welcome coins issued", "signup_issued"],
               ["Purchased coins spent", "spent_purchased"], ["Bonus coins spent", "spent_promotional"],
               ["Outstanding purchased", "outstanding_purchased"], ["Outstanding bonus", "outstanding_promotional"]] as const).map(([k, key]) => (
-              <div key={key} className="rounded-xl bg-slate-50 p-3"><dt className="text-xs text-slate-500">{k}</dt><dd className="mt-1 text-xl font-black tabular-nums">{summary.coins[key] ?? 0}</dd></div>
+              <div key={key} className={tile}><dt className="text-xs font-medium text-slate-600">{k}</dt><dd className="mt-1 text-xl font-black tabular-nums text-ink">{summary.coins[key] ?? 0}</dd></div>
             ))}
           </dl>
         </section>
-        <section aria-labelledby="cat-h" className="rounded-2xl border border-slate-200 bg-white p-5">
-          <h2 id="cat-h" className="text-lg font-bold">Paid catalogue</h2>
+        <section aria-labelledby="cat-h" className={card}>
+          <h2 id="cat-h" className="text-base font-bold tracking-tight text-ink">Paid catalogue</h2>
           <p className="mt-1 text-sm text-slate-600">Every full mock is 40 coins. A learner with any attempt before the “paid from” time keeps access free. Choose when the mock turns paid, then add it.</p>
           <label className="mt-3 block text-sm font-semibold">Paid from
-            <input type="datetime-local" value={paidFrom} onChange={(e) => setPaidFrom(e.target.value)} className={field + " mt-1 max-w-xs"} />
+            <input type="datetime-local" value={paidFrom} onChange={(e) => setPaidFrom(e.target.value)} className={field + " mt-1 block max-w-xs"} />
           </label>
-          <ul className="mt-3 divide-y divide-slate-100">
+          <ul className="mt-3 divide-y divide-slate-100 rounded-xl border border-slate-100 px-3">
             {rows.length === 0 ? <li className="py-2 text-sm text-slate-500">No published full mocks found.</li> : rows.map((t) => {
               const p = known.get(`${t.engine}:${t.id}`);
               const reason = () => window.prompt("Reason for this change (shown in the audit log):")?.trim() ?? "";
@@ -105,53 +109,53 @@ export default function MonetisationAdmin() {
               };
               return (
                 <li key={`${t.engine}:${t.id}`} className="flex flex-wrap items-center justify-between gap-3 py-3 text-sm">
-                  <span><span className="font-semibold">{t.title}</span> <span className="text-xs text-slate-500">{t.engine.toUpperCase()} · {t.code}</span>
-                    {p && <span className="block text-xs text-slate-500">{p.active ? "Paid" : "Free (off)"} from {new Date(p.paid_from).toLocaleString("en-IN")} · {p.purchases} bought · {p.grandfathered} grandfathered</span>}</span>
-                  <span className="flex gap-2">
+                  <span><span className="font-semibold text-ink">{t.title}</span> <span className="text-xs text-slate-600">{t.engine.toUpperCase()} · {t.code}</span>
+                    {p && <span className="block text-xs text-slate-600">{p.active ? "Paid" : "Free (off)"} from {new Date(p.paid_from).toLocaleString("en-IN")} · {p.purchases} bought · {p.grandfathered} grandfathered</span>}</span>
+                  <span className="flex flex-wrap gap-2">
                     <button className={button} disabled={busy} onClick={() => act(true)}>{p?.active ? "Reschedule" : "Make paid"}</button>
-                    {p?.active && <button className="min-h-10 rounded-lg border border-slate-300 px-4 text-sm font-bold" disabled={busy} onClick={() => act(false)}>Make free</button>}
+                    {p?.active && <button className={secondary} disabled={busy} onClick={() => act(false)}>Make free</button>}
                   </span>
                 </li>
               );
             })}
           </ul>
         </section>
-        <section aria-labelledby="sup-h" className="rounded-2xl border border-slate-200 bg-white p-5">
-          <h2 id="sup-h" className="text-lg font-bold">Support actions (audited)</h2>
-          <div className="mt-3 grid gap-5 md:grid-cols-2 lg:grid-cols-4">
-            <form className="space-y-2" onSubmit={(e) => { e.preventDefault(); const f = e.currentTarget;
+        <section aria-labelledby="sup-h" className={card}>
+          <h2 id="sup-h" className="text-base font-bold tracking-tight text-ink">Support actions (audited)</h2>
+          <div className="mt-3 grid gap-3 md:grid-cols-2 lg:grid-cols-4">
+            <form className="space-y-2 rounded-xl border border-slate-100 bg-[#fcfbf8] p-3" onSubmit={(e) => { e.preventDefault(); const f = e.currentTarget;
               void submit("adjust", { userId: val(f, "userId"), purchased: num(f, "purchased"), promotional: num(f, "promotional"), reason: val(f, "reason"), reference: "adj-" + crypto.randomUUID() }, f); }}>
-              <h3 className="font-semibold">Adjust coins</h3>
+              <h3 className="text-sm font-bold text-ink">Adjust coins</h3>
               <input name="userId" required placeholder="Learner user id" className={field} />
               <input name="purchased" type="number" placeholder="Purchased ±" className={field} />
               <input name="promotional" type="number" placeholder="Bonus ±" className={field} />
               <input name="reason" required minLength={3} placeholder="Reason" className={field} />
               <button className={button} disabled={busy}>Apply</button>
             </form>
-            <form className="space-y-2" onSubmit={(e) => { e.preventDefault(); const f = e.currentTarget;
+            <form className="space-y-2 rounded-xl border border-slate-100 bg-[#fcfbf8] p-3" onSubmit={(e) => { e.preventDefault(); const f = e.currentTarget;
               void submit("refund", { userId: val(f, "userId"), engine: val(f, "engine"), testId: val(f, "testId"), reason: val(f, "reason") }, f); }}>
-              <h3 className="font-semibold">Refund an unlock</h3>
+              <h3 className="text-sm font-bold text-ink">Refund an unlock</h3>
               <input name="userId" required placeholder="Learner user id" className={field} />
               <select name="engine" className={field}><option value="mock">Generic mock</option><option value="afcat">AFCAT</option></select>
               <input name="testId" required placeholder="Test id" className={field} />
               <input name="reason" required minLength={3} placeholder="Reason" className={field} />
               <button className={button} disabled={busy}>Refund coins</button>
             </form>
-            <form className="space-y-2" onSubmit={(e) => { e.preventDefault(); const f = e.currentTarget;
+            <form className="space-y-2 rounded-xl border border-slate-100 bg-[#fcfbf8] p-3" onSubmit={(e) => { e.preventDefault(); const f = e.currentTarget;
               void submit("reverse", { order: val(f, "order"), reason: val(f, "reason") }, f); }}>
-              <h3 className="font-semibold">Reverse a recharge</h3>
+              <h3 className="text-sm font-bold text-ink">Reverse a recharge</h3>
               <input name="order" required placeholder="order_…" className={field} />
               <input name="reason" required minLength={3} placeholder="Reason (refund / chargeback)" className={field} />
               <button className={button} disabled={busy}>Reverse coins</button>
-              <p className="text-xs text-slate-500">Refused if the coins were already spent. Refund policy for those cases is a legal decision.</p>
+              <p className="text-xs text-slate-600">Refused if the coins were already spent. Refund policy for those cases is a legal decision.</p>
             </form>
-            <form className="space-y-2" onSubmit={(e) => { e.preventDefault(); const f = e.currentTarget;
+            <form className="space-y-2 rounded-xl border border-slate-100 bg-[#fcfbf8] p-3" onSubmit={(e) => { e.preventDefault(); const f = e.currentTarget;
               void submit("reconcile", { order: val(f, "order"), reason: val(f, "reason") }, f); }}>
-              <h3 className="font-semibold">Credit a paid order</h3>
+              <h3 className="text-sm font-bold text-ink">Credit a paid order</h3>
               <input name="order" required placeholder="order_…" className={field} />
               <input name="reason" required minLength={3} placeholder="Reason (callback or webhook missed)" className={field} />
               <button className={button} disabled={busy}>Check and credit</button>
-              <p className="text-xs text-slate-500">Asks Razorpay for the order&apos;s captured payment and credits it once. Safe to repeat.</p>
+              <p className="text-xs text-slate-600">Asks Razorpay for the order&apos;s captured payment and credits it once. Safe to repeat.</p>
             </form>
           </div>
         </section>

@@ -17,6 +17,11 @@ const KIND: Record<string, string> = {
 };
 const openHref = (p: Product) => (p.engine === "afcat" ? "/afcat/lab" : "/mock-tests");
 const rupees = (paise: number) => "₹" + (paise / 100).toLocaleString("en-IN");
+// Presentation only: derived from the plan the server already sent; never used for charging.
+const perCoin = (paise: number, coins: number) => "₹" + (paise / 100 / Math.max(1, coins)).toFixed(2);
+const FOCUS = "focus-visible:outline-[#8a6d12]!";
+const CARD = "rounded-2xl border border-slate-200/80 bg-white p-5 shadow-[0_1px_2px_rgba(10,22,40,.04)] sm:p-6";
+const PRIMARY = `min-h-11 rounded-xl bg-ink px-4 text-sm font-bold text-white transition hover:bg-ink-3 active:scale-[.99] disabled:cursor-not-allowed disabled:opacity-50 ${FOCUS}`;
 
 async function post(action: string, body: unknown) {
   const response = await fetch("/api/wallet/" + action, {
@@ -117,39 +122,40 @@ export default function WalletClient() {
   const owned = state?.products.filter((p) => hasMockAccess(p.access)) ?? [];
 
   return (
-    <main className="mx-auto max-w-3xl space-y-5 px-4 py-6 sm:px-6 sm:py-8">
+    <main className="mx-auto max-w-3xl space-y-4 px-4 py-5 sm:space-y-5 sm:px-6 sm:py-8">
       <header>
-        <p className="font-mono text-xs font-semibold uppercase tracking-widest text-slate-600">Defence Pathshala</p>
-        <h1 className="mt-1 text-3xl font-black text-slate-900">Wallet</h1>
+        <p className="font-mono text-xs font-semibold uppercase tracking-[0.2em] text-[#8a6d12]">Defence Pathshala</p>
+        <h1 className="mt-1 text-3xl font-black tracking-tight text-ink">Wallet</h1>
         <p className="mt-2 text-sm text-slate-600">All PYQs in Decode and Drill and daily Current Affairs stay free. Coins unlock premium full mocks.</p>
       </header>
-      <p role="status" aria-live="polite" className={notice ? "rounded-xl bg-amber-50 px-4 py-3 text-sm font-medium text-slate-900" : "sr-only"}>{notice}</p>
-      {!state ? <div className="h-40 animate-pulse rounded-3xl bg-slate-100" aria-label="Loading wallet" /> : <>
-        <section aria-label="Wallet balance" className="rounded-3xl bg-[#101b2b] p-6 text-white">
-          <p className="text-sm text-[#e7c65a]">Available coins</p>
-          <p className="mt-1 text-5xl font-bold tabular-nums">{total}</p>
-          <p className="mt-2 text-sm text-slate-300">{state.balance.purchased} purchased · {state.balance.promotional} bonus</p>
+      <p role="status" aria-live="polite" className={notice ? "rounded-xl border border-brass/40 bg-[#fbf6e4] px-4 py-3 text-sm font-medium text-ink" : "sr-only"}>{notice}</p>
+      {!state ? <div className="h-40 animate-pulse rounded-3xl bg-slate-200/70" aria-label="Loading wallet" /> : <>
+        <section aria-label="Wallet balance" className="relative overflow-hidden rounded-3xl bg-gradient-to-br from-ink via-ink-2 to-ink-3 p-6 text-white shadow-lg ring-1 ring-brass/30 sm:p-8">
+          <div aria-hidden className="pointer-events-none absolute inset-x-0 top-0 h-px bg-gradient-to-r from-transparent via-brass-soft to-transparent" />
+          <p className="text-xs font-semibold uppercase tracking-[0.18em] text-brass-soft">Available coins</p>
+          <p className="mt-2 text-6xl font-black tabular-nums tracking-tight sm:text-7xl">{total}</p>
+          <p className="mt-3 text-sm text-slate-300">{state.balance.purchased} purchased · {state.balance.promotional} bonus</p>
           {!state.signup_claimed && (
-            <button onClick={claim} disabled={!!busy} className="mt-4 min-h-11 rounded-xl bg-[#e7c65a] px-4 text-sm font-bold text-[#101b2b] disabled:opacity-50">
+            <button onClick={claim} disabled={!!busy} className="mt-5 min-h-11 w-full rounded-xl bg-brass-soft px-4 text-sm font-bold text-ink transition hover:bg-brass active:scale-[.99] disabled:opacity-50 sm:w-auto focus-visible:outline-white!">
               Claim your 50 welcome coins
             </button>
           )}
         </section>
 
         {locked.length > 0 && (
-          <section aria-labelledby="unlock-h" className="rounded-2xl border border-slate-200 bg-white p-5">
-            <h2 id="unlock-h" className="text-xl font-bold text-slate-900">Premium full mocks</h2>
+          <section aria-labelledby="unlock-h" className={CARD}>
+            <h2 id="unlock-h" className="text-xl font-bold tracking-tight text-ink">Premium full mocks</h2>
             <p className="mt-1 text-sm text-slate-600">One unlock is yours for good: unlimited retakes, answer key, explanations and analysis.</p>
-            <ul className="mt-3 space-y-3">
+            <ul className="mt-4 space-y-3">
               {locked.map((p) => {
                 const short = Math.max(0, p.coin_price - total);
                 const key = `${p.engine}:${p.test_id}`;
                 return (
-                  <li key={key} className={`rounded-xl border p-4 ${focus === key ? "border-[#e7c65a] bg-amber-50" : "border-slate-200"}`}>
-                    <p className="font-bold text-slate-900">{p.title}</p>
-                    <p className="mt-1 text-sm text-slate-600">{p.coin_price} coins{short > 0 ? ` · you need ${short} more` : ""}</p>
+                  <li key={key} className={`rounded-xl border p-4 transition ${focus === key ? "border-brass bg-[#fbf6e4] ring-1 ring-brass/40" : "border-slate-200 bg-[#fcfbf8]"}`}>
+                    <p className="font-bold text-ink">{p.title}</p>
+                    <p className="mt-1 text-sm text-slate-600"><span className="font-semibold tabular-nums text-[#8a6d12]">{p.coin_price} coins</span>{short > 0 ? ` · you need ${short} more` : ""}</p>
                     <button onClick={() => unlock(p)} disabled={!!busy || short > 0}
-                      className="mt-3 min-h-11 rounded-xl bg-[#101b2b] px-4 text-sm font-bold text-white disabled:opacity-50">
+                      className={`mt-3 w-full sm:w-auto ${PRIMARY}`}>
                       {busy === "unlock:" + p.test_id ? "Unlocking…" : `Unlock for ${p.coin_price} coins`}
                     </button>
                   </li>
@@ -159,25 +165,26 @@ export default function WalletClient() {
           </section>
         )}
 
-        <section aria-labelledby="recharge-h" className="rounded-2xl border border-slate-200 bg-white p-5">
-          <h2 id="recharge-h" className="text-xl font-bold text-slate-900">Add coins</h2>
+        <section aria-labelledby="recharge-h" className={CARD}>
+          <h2 id="recharge-h" className="text-xl font-bold tracking-tight text-ink">Add coins</h2>
           {state.plans.length === 0 || !state.checkout ? <p className="mt-2 text-sm text-slate-600">Recharge is not open yet.</p> : (
-            <ul className="mt-3 grid gap-3 sm:grid-cols-3">
+            <ul className="mt-4 grid gap-3 sm:grid-cols-3">
               {state.plans.map((plan) => (
-                <li key={plan.code} className={`rounded-xl border p-4 ${plan.code === "POPULAR" ? "border-[#e7c65a] bg-amber-50" : "border-slate-200"}`}>
-                  {plan.code === "POPULAR" && <p className="text-[11px] font-bold uppercase tracking-wider text-amber-800">Most popular</p>}
-                  <p className="text-2xl font-black text-slate-900">{rupees(plan.amount_paise)}</p>
-                  <p className="text-sm text-slate-700">{plan.purchased + plan.promotional} coins</p>
-                  <p className="text-xs text-slate-500">{plan.purchased} + {plan.promotional} bonus</p>
+                <li key={plan.code} className={`flex flex-col rounded-xl border p-4 ${plan.code === "POPULAR" ? "border-brass bg-[#fbf6e4] ring-1 ring-brass/50" : "border-slate-200 bg-[#fcfbf8]"}`}>
+                  <p className="min-h-4 text-[11px] font-bold uppercase tracking-wider text-[#8a6d12]">{plan.code === "POPULAR" ? "Most popular" : ""}</p>
+                  <p className="text-3xl font-black tabular-nums tracking-tight text-ink">{rupees(plan.amount_paise)}</p>
+                  <p className="mt-1 text-sm font-semibold text-slate-800">{plan.purchased + plan.promotional} coins</p>
+                  <p className="text-xs text-slate-600">{plan.purchased} + {plan.promotional} bonus</p>
+                  <p className="mt-1 text-xs text-slate-500">≈ {perCoin(plan.amount_paise, plan.purchased + plan.promotional)} per coin</p>
                   <button onClick={() => recharge(plan)} disabled={!!busy}
-                    className="mt-3 min-h-11 w-full rounded-xl bg-[#101b2b] px-3 text-sm font-bold text-white disabled:opacity-50">
+                    className={`mt-4 w-full ${PRIMARY}`}>
                     {busy === "plan:" + plan.code ? "Opening…" : "Buy"}
                   </button>
                 </li>
               ))}
             </ul>
           )}
-          <ul className="mt-4 list-disc space-y-1 pl-5 text-xs text-slate-600">
+          <ul className="mt-5 list-disc space-y-1.5 border-t border-slate-100 pt-4 pl-5 text-xs leading-relaxed text-slate-600">
             <li>Coins work only inside Defence Pathshala. They cannot be withdrawn, transferred or exchanged for cash, and they do not expire.</li>
             <li>Bonus coins are used before purchased coins.</li>
             <li>If a payment succeeds but coins are missing, or an unlock fails, we fix it or refund you. Changed your mind after coins are credited? Those are not refunded, but your legal rights are unaffected.</li>
@@ -185,27 +192,27 @@ export default function WalletClient() {
         </section>
 
         {owned.length > 0 && (
-          <section aria-labelledby="own-h" className="rounded-2xl border border-slate-200 bg-white p-5">
-            <h2 id="own-h" className="text-xl font-bold text-slate-900">Your mocks</h2>
+          <section aria-labelledby="own-h" className={CARD}>
+            <h2 id="own-h" className="text-xl font-bold tracking-tight text-ink">Your mocks</h2>
             <ul className="mt-3 space-y-2">
               {owned.map((p) => (
                 <li key={`${p.engine}:${p.test_id}`} className="flex items-center justify-between gap-3 text-sm">
-                  <span className="font-semibold text-slate-900">{p.title}</span>
-                  <Link href={openHref(p)} className="rounded-lg border border-slate-300 px-3 py-2 font-semibold text-slate-900">Open</Link>
+                  <span className="font-semibold text-ink">{p.title}</span>
+                  <Link href={openHref(p)} className={`inline-flex min-h-11 items-center rounded-lg border border-slate-300 px-4 font-semibold text-ink transition hover:border-brass hover:bg-[#fbf6e4] ${FOCUS}`}>Open</Link>
                 </li>
               ))}
             </ul>
           </section>
         )}
 
-        <section aria-labelledby="hist-h" className="rounded-2xl border border-slate-200 bg-white p-5">
-          <h2 id="hist-h" className="text-lg font-bold text-slate-900">History</h2>
+        <section aria-labelledby="hist-h" className={CARD}>
+          <h2 id="hist-h" className="text-lg font-bold tracking-tight text-ink">History</h2>
           <ul className="mt-2 divide-y divide-slate-100 text-sm">
             {state.ledger.length === 0 ? <li className="py-2 text-slate-600">No transactions yet.</li> : state.ledger.map((r) => {
               const n = r.purchased + r.promotional;
               return (
                 <li key={r.id} className="flex items-center justify-between gap-3 py-2">
-                  <span><span className="font-medium text-slate-900">{KIND[r.kind] ?? r.kind}</span>
+                  <span><span className="font-medium text-ink">{KIND[r.kind] ?? r.kind}</span>
                     <span className="ml-2 text-xs text-slate-500">{new Date(r.created_at).toLocaleDateString("en-IN")}</span></span>
                   <span className={`font-bold tabular-nums ${n < 0 ? "text-slate-700" : "text-emerald-700"}`}>{n > 0 ? "+" : ""}{n}</span>
                 </li>
