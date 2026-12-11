@@ -14,12 +14,13 @@ by Next.js route handlers with the service role. The feature ships **disabled** 
 | `DP_WALLET_ENABLED=true` | Turns the wallet UI, routes and mock gate on. Anything else is off. |
 | `DP_WALLET_PRODUCTION_ENABLED=true` | Also required on the production Supabase project. Never honoured on Vercel previews. |
 | `RAZORPAY_KEY_ID`, `RAZORPAY_KEY_SECRET`, `RAZORPAY_WEBHOOK_SECRET` | Gateway credentials. Use `rzp_test_` keys until legal/CA gates clear. |
-| `RAZORPAY_ALLOW_LIVE=true` | Required for any `rzp_live_` key. |
+| `RAZORPAY_ALLOW_LIVE=true` | Required for any `rzp_live_` key. The preview code rejects live keys even when this flag is set. |
 
 ## Enable procedure
-1. Apply SQL. 2. Set env vars. 3. In `/admin/monetisation` review plans and products, activate plans, set `paid_from` on mocks.
-4. Set `dp_wallet.settings.enabled=true` (service role) only after rehearsal.
-Rollback: `enabled=false` (instant; balances and ownership preserved) and unset `DP_WALLET_ENABLED`.
+1. Apply the approved migrations and set the environment variables. Keep all recharge plans off.
+2. For production, follow the [rollout sequence](production-rollout.md). Enable the app and database switches before testing credit. Register the signed `payment.captured` webhook and verify it before accepting purchases. `order.paid` is ignored.
+3. Use the **Monetisation** link beside **Admin Dataset Sync** to review the catalogue. At the approved release window, apply the approved `paid_from` and pack settings for the intended pilot. The pack switches apply to all users who can reach the app.
+4. To pause checkout, disable the packs first. Reconcile in-flight captures before shutting off the credit path if safe. If a wallet switch must be shut off immediately, track and reconcile or refund each in-flight order before restarting. HTTP 200 can include `disabled`, `ignored` or `mismatch`. Check the provider capture and the order, ledger and balance records for proof of credit.
 
 ## Guarantees (covered by tests)
 - Credits only via server-verified checkout callback or signed webhook, through one idempotent function.

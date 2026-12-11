@@ -1,7 +1,7 @@
 # Monetisation production rollout plan (DRAFT, needs approval per step)
 
-Production Supabase: `afhwegrxnvgsqbqadvwr`. Nothing here has been run.
-Staging (`pxfstrzceyxnweeaydvz`) already has R1A.1 and `wallet.sql` applied and tested.
+Production Supabase is `afhwegrxnvgsqbqadvwr`. This document records the proposed sequence.
+Staging (`pxfstrzceyxnweeaydvz`) has R1A.1, `wallet.sql` and `wallet-catalogue-and-recovery.sql` applied.
 Every step below needs the founder's explicit go-ahead before it runs.
 
 ## Gates that must be closed first (not code)
@@ -9,14 +9,14 @@ Every step below needs the founder's explicit go-ahead before it runs.
 2. CA/GST sign-off on invoicing and the recharge plans (₹99→110, ₹299→350, ₹499→600).
 3. Founder's BSF service-conduct clearance.
 4. Live Razorpay account and keys (KYC done), stored only in Vercel env, never in git or chat.
-5. Razorpay **webhook proven end to end** on a stable HTTPS URL (test mode first). Until then the reconcile admin action is the only safety net.
-6. Test-mode Razorpay key regenerated (the old secret was pasted in chat).
+5. Record Razorpay Test Mode webhook, failure, duplicate-processing and manual recovery evidence on staging.
+6. Confirm that any previously exposed Test Mode credential was rotated and that the active staging secrets are stored securely.
 7. Paid mock inventory decided (which mocks, 40 coins each).
 
 ## Steps
 
 ### P0. Pre-flight (read-only)
-- Production backup/PITR confirmed.
+- Confirm the production backup and successful restore to an independent test database. Record which recovery options are available on the Supabase plan. The staging-only decision to skip the password does not establish this production backup evidence.
 - Run the R1A.1 baseline queries on production: profiles columns, role default/check, 2 policies, trigger and function ACLs, role counts, admin identity.
 - Confirm exactly the expected admin(s). Stop if anything differs from staging.
 - Confirm migration hashes match the repo (R1A.1 sha256 `a0c6ec99…9983`; `wallet.sql` hash recorded at review).
@@ -32,21 +32,22 @@ Every step below needs the founder's explicit go-ahead before it runs.
 - No user-visible change: `DP_WALLET_ENABLED` stays unset in production.
 
 ### P3. Deploy the app with the wallet code, flag off
-- Merge the branch only after your approval and PR review (no PR has been opened).
-- Production env: `DP_WALLET_ENABLED=false`, live Razorpay key id/secret, webhook secret, service-role key set in Vercel only.
-- Check: `/dashboard/wallet` and mock routes behave exactly as today; free content unaffected.
+- The founder reviews and merges [PR #270](https://github.com/rohitkmr18/defence-pathshala-webapp/pull/270) only after the release gates are met.
+- Keep `DP_WALLET_ENABLED`, `DP_WALLET_PRODUCTION_ENABLED` and `RAZORPAY_ALLOW_LIVE` off. Keep the database wallet switch and every recharge plan disabled. Store approved production credentials only in the production environment.
+- Confirm wallet routes and the Monetisation entry are unavailable and the existing free paths continue to work. The disabled webhook route cannot verify a live checkout at this stage.
 
-### P4. Razorpay live webhook
-- Register `https://<prod-domain>/api/wallet/webhook` for `payment.captured` (and `order.paid`), with the live webhook secret.
-- Prove delivery with one real ₹ payment from the founder account, then refund it manually and record the result.
+### P4. Prepare the live webhook and restricted pilot
+- Prepare the live webhook for `https://<prod-domain>/api/wallet/webhook` with the same live webhook secret on Razorpay and Vercel. Subscribe to `payment.captured`. The receiver acknowledges other events, including `order.paid`, as ignored and credits only verified captured INR payments.
+- Identify the expected admin and a separate authorised learner for the debit test. Confirm how both will reach the rollout before opening a pack. The current plan and product switches are global. A restricted pilot needs verified access controls before a pack is enabled. If those controls are unavailable, hold the pilot for a separate public-release decision.
+- Keep all packs disabled throughout preparation. No real payment is part of P3 or P4.
 
-### P5. Admin-only enablement
-- Enable one plan, set one mock product active, flip the wallet on.
-- Founder buys the smallest plan and unlocks one mock. Check ledger = balance, webhook credit and callback credit both idempotent, admin never charged.
-- Rollback: set `enabled=false` in `dp_wallet.settings` (no data loss; ledger is append-only).
+### P5. Enable and verify the approved pilot
+1. After approval, enable the production app and database wallet switches with all packs still off. When authorised to use live Razorpay, enable `RAZORPAY_ALLOW_LIVE` on production only. Verify the exact project and deployment before registering or validating the live webhook.
+2. After verifying pilot access controls, activate the approved mock and enable only the smallest pack. Use a controlled, authorised non-admin purchase to check that a captured payment credits one ledger entry even when browser confirmation is skipped. Verify the balance and the mock debit. Check separately that the admin can open Monetisation and bypass the learner debit. Use the approved finance and ledger procedure if the controlled charge must be refunded.
+3. If anything differs, pause new orders and reconcile existing captures using the rollback procedure below.
 
 ### P6. Small cohort
-- Allow-list ~20 trusted learners. Watch 48h: failed/uncredited orders, reconcile queue, support tickets, Razorpay dashboard vs ledger totals.
+- Expand to the approved cohort only once its access controls are verified. Watch failed or uncredited orders, support tickets and provider captures against ledger totals.
 - Daily reconciliation: captured Razorpay payments vs `payment_orders` credited.
 
 ### P7. General availability
@@ -54,8 +55,11 @@ Every step below needs the founder's explicit go-ahead before it runs.
 - Announce pricing, refund policy and the grandfathering rule (sessions started before a product goes paid stay free).
 
 ## Stop conditions at any step
-Any ledger/balance mismatch, any duplicate credit, any webhook failure rate above zero, or any legal/finance gate reopening: set the wallet to disabled and investigate before continuing.
+For a ledger mismatch, duplicate credit, unresolved webhook failure or reopened approval, stop new recharge orders by disabling all packs. Keep the app, database credit path and verified webhook available when safe so payments already in flight can settle. Record the cutoff and reconcile provider captures against orders, one recharge ledger entry per successful order, and wallet balances. Use the audited recovery action for verified captures that missed credit, or follow the approved refund and ledger procedure.
 
-## Known gaps to close before P5
-- On staging, apply the follow-up SQL and verify that one successful manual recovery writes one `admin_audit` row and that retrying leaves it unchanged.
-- `test-r1a1-profile-authorization.cjs` and `test-seo-http.cjs` were not green in the full cloud run; confirm whether they also fail on the base commit.
+If an emergency requires disabling either wallet switch immediately, preserve an explicit list of in-flight orders and reconcile or refund them before resuming sales. The app switch can make the webhook return 404. The database switch can produce HTTP 200 with `disabled`, and the endpoint also returns 200 for ignored or mismatched events. Verify ledger records and provider state before treating any payment as credited.
+
+## Staging evidence and remaining checks
+- On the stable staging webhook, a Razorpay Test Mode capture credited 110 coins in one ledger entry with browser confirmation suppressed. A failed test order credited zero. Applying the same captured payment twice at the database layer returned `already_credited` each time. This did not resend a previously acknowledged webhook from Razorpay. The learner redeemed 40 coins on CDS GK and retained 70.
+- A rolled-back staging test with a synthetic order verified that manual reconciliation created one audit entry and the retry created none. The existing staging admin still needs to verify the navigation and page with their own sign-in on the protected preview.
+- Keep the three protected-review papers read-only until there is separate approval for safe activation. No sectionals are part of this rollout.

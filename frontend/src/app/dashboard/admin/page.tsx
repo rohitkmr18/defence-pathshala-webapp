@@ -2,7 +2,8 @@ import { redirect } from "next/navigation";
 import { checkIsAdmin } from "@/lib/admin";
 import AdminDatasetSyncClient from "@/components/admin/AdminDatasetSyncClient";
 import Link from "next/link";
-import { ShieldAlert, ArrowLeft } from "lucide-react";
+import { ShieldAlert, ArrowLeft, Coins } from "lucide-react";
+import { walletEnabled } from "@/lib/wallet/config";
 
 export const metadata = {
   title: "Admin Dataset Sync – Defence Pathshala",
@@ -46,6 +47,17 @@ export default async function AdminDashboardPage() {
     );
   }
 
-  return <AdminDatasetSyncClient userEmail={user.email || ""} />;
+  return (
+    <>
+      {walletEnabled() && (
+        <div className="mx-auto flex max-w-6xl justify-end px-4 pt-4 sm:px-6">
+          <Link href="/admin/monetisation" className="inline-flex min-h-11 items-center gap-2 rounded-xl bg-slate-900 px-4 text-sm font-bold text-white hover:bg-slate-700 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-blue-600">
+            <Coins className="h-4 w-4" aria-hidden />Monetisation
+          </Link>
+        </div>
+      )}
+      <AdminDatasetSyncClient userEmail={user.email || ""} />
+    </>
+  );
 }
 

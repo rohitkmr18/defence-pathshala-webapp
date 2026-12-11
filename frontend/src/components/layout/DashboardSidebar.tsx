@@ -6,7 +6,7 @@ import { usePathname, useRouter, useSearchParams } from "next/navigation";
 import { authUrl } from "@/lib/auth-redirect";
 import {
   LayoutDashboard, Radar, Crosshair, ClipboardCheck, Vault, Newspaper, Library, Shield,
-  ChevronLeft, ChevronRight, LogIn, LogOut, X, RefreshCw, UserPen, Wallet,
+  ChevronLeft, ChevronRight, Coins, LogIn, LogOut, X, RefreshCw, UserPen, Wallet,
 } from "lucide-react";
 import type { User as SupabaseUser } from "@supabase/supabase-js";
 import { createClient } from "@/lib/supabase/client";
@@ -16,7 +16,7 @@ import { rememberExamMode, useActivePaper, useRememberedExamMode, withPaper } fr
 import { initialsOf, useProfileName } from "@/lib/use-profile-name";
 import DPLogo from "@/components/common/DPLogo";
 
-type NavKey = "command" | "decode" | "drill" | "mocks" | "mistakes" | "ca" | "library" | "wallet" | "admin";
+type NavKey = "command" | "decode" | "drill" | "mocks" | "mistakes" | "ca" | "library" | "wallet" | "admin" | "monetisation";
 type NavItem = { key: NavKey; name: string; href: string; icon: typeof LayoutDashboard; keepPaper?: boolean };
 
 const TRAIN: NavItem[] = [
@@ -38,6 +38,7 @@ export function activeNavKey(pathname: string, params: URLSearchParams): NavKey 
   if (under("/mock-tests") || under("/mock") || under("/afcat")
     || (pathname === "/dashboard/practice" && params.get("mode") === "full_paper" && params.get("fp") === "dp")) return "mocks";
   if (under("/dashboard/wallet")) return "wallet";
+  if (under("/admin/monetisation")) return "monetisation";
   if (under("/dashboard/question-bank")) return "decode";
   if (under("/dashboard/practice")) return "drill";
   if (under("/dashboard/mistakes")) return "mistakes";
@@ -70,8 +71,12 @@ export default function DashboardSidebar({ collapsed = false, mobile = false, cl
   const wide = !collapsed || mobile;
   const current = activeNavKey(pathname, new URLSearchParams(searchParams.toString()));
 
-  const base = walletOpen ? [...TRAIN, { key: "wallet", name: "Wallet", href: "/dashboard/wallet", icon: Wallet } as NavItem] : TRAIN;
-  const train = canManageDataset ? [...base, { key: "admin", name: "Admin Dataset Sync", href: "/dashboard/admin", icon: RefreshCw } as NavItem] : base;
+  const train: NavItem[] = [...TRAIN];
+  if (walletOpen) train.push({ key: "wallet", name: "Wallet", href: "/dashboard/wallet", icon: Wallet });
+  if (canManageDataset) {
+    train.push({ key: "admin", name: "Admin Dataset Sync", href: "/dashboard/admin", icon: RefreshCw });
+    if (walletOpen) train.push({ key: "monetisation", name: "Monetisation", href: "/admin/monetisation", icon: Coins });
+  }
 
   async function handleSignOut() {
     await createClient().auth.signOut();
