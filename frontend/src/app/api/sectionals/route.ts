@@ -46,11 +46,20 @@ export async function GET(req: Request) {
   try {
     const user = await walletUser();
     if (!user) return out(401, { error: "Sign in required" });
-    const attempt = new URL(req.url).searchParams.get("attempt");
+    const params = new URL(req.url).searchParams;
+    const attempt = params.get("attempt");
+    const result = params.get("result");
+    if (attempt !== null && result !== null) return out(400, { error: "Select one result or attempt" });
+    if (result !== null) {
+      if (process.env.DP_SECTIONALS_ATTEMPT_UI !== "1") return notFound();
+      if (!isUuid(result)) return out(400, { error: "Invalid run" });
+      const data = await walletRPC<object | null>("dp_sectional_result", { p_user: user.id, p_run: result });
+      return data ? out(200, data) : notFound();
+    }
     if (attempt !== null) {
       if (process.env.DP_SECTIONALS_ATTEMPT_UI !== "1") return notFound();
       if (!isUuid(attempt)) return out(400, { error: "Invalid attempt" });
-      const data = await walletRPC<object | null>("dp_sectional_attempt", { p_user: user.id, p_attempt: attempt });
+      const data = await walletRPC<object | null>("dp_sectional_player", { p_user: user.id, p_attempt: attempt });
       return data ? out(200, data) : notFound();
     }
     const data = await walletRPC<object | null>("dp_sectional_availability", { p_user: user.id, p_release: release });
@@ -87,4 +96,34 @@ export async function POST(req: Request) {
     if (result.status === "insufficient" || result.status === "exhausted" || result.status === "request_mismatch") return out(409, result);
     return notFound();
   } catch { return out(503, { error: "Could not complete sectional start. Retry the same request." }); }
+}
+
+export async function PATCH(req: Request) {
+  if (!releaseId() || process.env.DP_SECTIONALS_ATTEMPT_UI !== "1") return notFound();
+  const site = req.headers.get("sec-fetch-site");
+  if (req.headers.get("origin") !== new URL(req.url).origin || (site && site !== "same-origin")) {
+    return out(403, { error: "Invalid origin" });
+  }
+  try {
+    const user = await walletUser();
+    if (!user) return out(401, { error: "Sign in required" });
+    const body = await readSmallJson(req);
+    if (!body || !requestIdValid(body.runId)) return out(400, { error: "Invalid run" });
+    let status: string;
+    if (body.action === "answer") {
+      if (typeof body.position !== "number" || !Number.isInteger(body.position) || body.position < 1 || body.position > 50 ||
+          (body.choice !== null && (typeof body.choice !== "string" || !["A","B","C","D"].includes(body.choice)))) {
+        return out(400, { error: "Invalid answer" });
+      }
+      status = await walletRPC<string>("dp_sectional_answer", { p_user: user.id, p_run: body.runId, p_position: body.position, p_choice: body.choice });
+    } else if (body.action === "submit") {
+      status = await walletRPC<string>("dp_sectional_submit", { p_user: user.id, p_run: body.runId });
+    } else if (body.action === "retake" && requestIdValid(body.attemptId)) {
+      status = await walletRPC<string>("dp_sectional_retake", { p_user: user.id, p_attempt: body.attemptId, p_prior_run: body.runId });
+    } else return out(400, { error: "Invalid action" });
+    if (status === "not_found") return notFound();
+    if (status === "request_mismatch" || status === "expired") return out(409, { status });
+    if (status === "invalid") return out(400, { status });
+    return out(200, { status });
+  } catch { return out(503, { error: "Could not save your sectional test" }); }
 }
