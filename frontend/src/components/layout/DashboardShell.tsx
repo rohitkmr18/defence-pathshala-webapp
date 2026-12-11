@@ -17,7 +17,7 @@ import {
   LayoutDashboard,
   Radar,
   Crosshair,
-  ClipboardCheck,
+  Crown,
   Coins,
   Plus,
 } from "lucide-react";
@@ -125,7 +125,7 @@ const TABS = [
   { key: "command", label: "Dashboard", href: "/dashboard", icon: LayoutDashboard, keepPaper: true },
   { key: "decode", label: "Decode", href: "/dashboard/question-bank", icon: Radar, keepPaper: true },
   { key: "drill", label: "Drill", href: "/dashboard/practice", icon: Crosshair, keepPaper: true },
-  { key: "mocks", label: "Mocks", href: "/mock-tests", icon: ClipboardCheck, keepPaper: false },
+  { key: "mocks", label: "Mocks", href: "/mock-tests", icon: Crown, keepPaper: false },
 ] as const;
 
 function MobileTabBar() {
@@ -147,8 +147,8 @@ function MobileTabBar() {
               {active && <span aria-hidden className="absolute top-0 h-[3px] w-8 rounded-b bg-brass" />}
               {premium ? (
                 // The Mock tab is the premium product: a small brass-edged chip, filled when active. The top bar above stays the active indicator.
-                <span aria-hidden className={`-my-1 flex h-7 w-9 items-center justify-center rounded-lg border transition-colors motion-safe:group-active:scale-90 motion-safe:group-active:transition-transform ${active ? "dp-tab-settle border-brass bg-brass text-ink" : "dp-tab-ring border-brass/45 bg-brass/10 text-brass-soft"}`}>
-                  <Icon className="h-[18px] w-[18px]" />
+                <span aria-hidden className={`dp-mocks-crown relative -my-1 flex h-8 w-11 items-center justify-center rounded-xl border motion-safe:transition-transform motion-safe:group-active:scale-90 ${active ? "dp-tab-settle border-brass bg-gradient-to-b from-[#fff0aa] to-[#bd8a35] text-ink shadow-[0_2px_14px_#e7c65a40]" : "dp-tab-ring border-brass/50 bg-gradient-to-b from-[#5b412b] to-[#2b211a] text-brass-soft group-hover:border-brass"}`}>
+                  <Icon className="h-[19px] w-[19px] motion-safe:transition-transform motion-safe:group-hover:-translate-y-0.5" strokeWidth={2.15} />
                 </span>
               ) : (
                 <Icon className={`h-5 w-5 ${active ? "text-brass-soft" : ""}`} aria-hidden />
@@ -178,7 +178,8 @@ function DashboardShellContent({
   const pathname = usePathname();
   const showMobileNav = showGlobalMobileNav(pathname);
   const userId = user?.id;
-  const wallet = useWalletSnapshot(walletOpen && !!userId, userId);
+  const showHeaderWallet = walletOpen && (pathname === "/mock-tests" || pathname.startsWith("/mock-tests/"));
+  const wallet = useWalletSnapshot(showHeaderWallet && !!userId, userId);
   const [adminCapability, setAdminCapability] = useState<{ userId: string; pathname: string } | null>(null);
   const canManageDataset = !!userId && adminCapability?.userId === userId && adminCapability.pathname === pathname;
 
@@ -288,7 +289,7 @@ function DashboardShellContent({
 
             {/* Auth state in top bar */}
             <div className="flex items-center gap-2">
-            {walletOpen && !authLoading && <HeaderWallet signedIn={!!userId} wallet={wallet} />}
+            {showHeaderWallet && !authLoading && <HeaderWallet signedIn={!!userId} wallet={wallet} />}
             {authLoading ? (
               <div className="h-8 w-8 rounded-full bg-white/10 animate-pulse" />
             ) : user ? (
@@ -299,7 +300,7 @@ function DashboardShellContent({
             </div>
           </div>
         </header>
-        {walletOpen && !authLoading && <header className="hidden justify-end border-b border-slate-200 bg-white px-5 py-2 lg:flex" aria-label="Wallet controls"><HeaderWallet signedIn={!!userId} wallet={wallet} /></header>}
+        {showHeaderWallet && !authLoading && <header className="hidden justify-end border-b border-slate-200 bg-white px-5 py-2 lg:flex" aria-label="Wallet controls"><HeaderWallet signedIn={!!userId} wallet={wallet} /></header>}
 
         {/* Page content */}
         <div className="w-full">{children}</div>
