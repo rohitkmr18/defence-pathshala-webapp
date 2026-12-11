@@ -97,7 +97,7 @@ export default function SectionalPreview({ learnerPreview = false }: { learnerPr
   }
   async function start() {
     if (!stock || !confirmed || requestInFlight.current) return;
-    if (learnerPreview) { setPreviewConfirmed(true); return; }
+    if (learnerPreview && !canStart) { setPreviewConfirmed(true); return; }
     if (!canStart) return;
     const key = "dp-sectional-start:" + JSON.stringify([stock.exam, stock.subject, stock.topic, stock.kind, choice]);
     requestInFlight.current = true; setRequestBusy(true); setNotice(""); setRecharge(false);
@@ -199,7 +199,7 @@ export default function SectionalPreview({ learnerPreview = false }: { learnerPr
         </div>}
         {layoutOnly && batchIds.length > 0 && !canReview && <p className="text-sm text-slate-600">Sign in with the approved review account to open the questions.</p>}
         {(canStart || learnerPreview) && confirmed && <div className="mt-4 flex flex-wrap items-center gap-x-4 gap-y-2">
-          <button type="button" disabled={requestBusy} onClick={()=>void start()} className="inline-flex min-h-12 w-full items-center justify-center gap-2 rounded-xl bg-ink px-5 text-sm font-extrabold text-white outline-offset-2 focus-visible:outline-2 focus-visible:outline-blue-700 disabled:opacity-50 sm:w-auto">{requestBusy ? "Opening test…" : "Start for "+price+" coins"}<ArrowRight aria-hidden className="size-4 text-brass-soft" /></button>
+          <button type="button" disabled={requestBusy} onClick={()=>void start()} className="inline-flex min-h-12 w-full items-center justify-center gap-2 rounded-xl bg-ink px-5 text-sm font-extrabold text-white outline-offset-2 focus-visible:outline-2 focus-visible:outline-blue-700 disabled:opacity-50 sm:w-auto">{requestBusy ? "Opening test…" : learnerPreview && canStart ? "Start preview test" : "Start for "+price+" coins"}<ArrowRight aria-hidden className="size-4 text-brass-soft" /></button>
           {learnerPreview && <span className="inline-flex items-center gap-1.5 text-xs font-semibold text-slate-600"><ShieldCheck aria-hidden className="size-4" />Preview only. No coins will be spent.</span>}
         </div>}
         {learnerPreview && previewConfirmed && <p role="status" className="mt-3 rounded-xl border border-amber-200 bg-amber-50 px-4 py-3 text-sm font-semibold text-amber-950">In the live app, your {choice}-question timed test would open here. No test was started and no coins were spent.</p>}
