@@ -5,8 +5,8 @@ Keep the current production deployment unchanged until all blocking items are si
 
 ## Release candidate and single merge
 
-- Keep #270 and #271 as drafts during preparation. #271 contains the #270 wallet changes because it is stacked on #270.
-- To make one merge the public launch, use the combined history as one candidate. Retarget #271 from the #270 branch to the production branch only when preparing final combined review; verify the diff includes the wallet, full mocks, and sectional changes, and run CI, SEO and the exact-candidate smoke test against that base. Do not merge both PRs independently for this mode. Do not silently discard a change or close the superseded PR without the founder's decision.
+- Both PRs remain drafts. #271 now targets `main` and includes the wallet changes from #270; #270 is retained as the reference draft, not a separate merge.
+- To make one merge the public launch, use the combined history as one candidate. Review the combined #271 diff against the production branch and verify it includes the wallet, full mocks, and sectional changes, and run CI, SEO and the exact-candidate smoke test against that base. Do not merge both PRs independently for this mode. Do not silently discard a change or close the superseded PR without the founder's decision.
 - Confirm Vercel actually deploys the configured production branch and previous good deployment is recorded. Arrange final production environment settings for the new deployment, without redeploying current production. Freeze unrelated production deployments during the cutover so a different commit cannot pick up staged launch settings. The founder alone merges. Vercel successfully deploying that merge is the activation point; a GitHub merge alone is not proof the launch is healthy.
 
 ## Prerequisites before opening the merge window
@@ -27,3 +27,10 @@ Keep the current production deployment unchanged until all blocking items are si
 - Production checked read-only: `dp_wallet` and `dp_sectional` are absent; NDA Maths 01/02 are both DRAFT there. No production writes were made.
 - Protected staging candidate has 117 complete fixed sets / 2,925 items as of the baseline check. This is not a production import or a promise that the final approved lock uses the same count.
 - Test Mode credit and protected browser flows have evidence. Production restore evidence, exact private import/read-back, live credential/webhook readiness and final merge authorization are still open.
+
+### Rehearsal evidence
+
+- Production dashboard checked again: the project is on Free with no managed scheduled backups and no PITR. Keep production migrations on hold until a backup has been restored successfully to a separate destination. Do not reset production credentials or upgrade without explicit approval.
+- Read-only catalogue baseline: three published generic full mocks (CDS GK, CDS English, CAPF Paper I) and four published AFCAT full mocks. Protected staging has a different AFCAT catalogue size, so the release cannot silently omit a production paper. Confirm grandfathering against the exact production set when preparing launch.
+- Held staging inventory verification: 117 fixed sets, 2,925 distinct items, source lock SHA-256 `dde31b74759f73671db964fdfa40c9aa909ef2d782d9327b208870dd5fdea4c3`. No questions were copied to production.
+- Protected paid staging test: 25-question start charged 10 test coins once; retry reused the same attempt; analysis was unavailable before submit; retake charged zero. The 50-question paid path and live Razorpay verification are not claimed by this test.
