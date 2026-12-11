@@ -1,7 +1,7 @@
 import { NextResponse, type NextRequest } from "next/server";
 import { randomBytes } from "node:crypto";
 import { walletEnabled } from "@/lib/wallet/config";
-import { object, orderId, paymentId, razorpay, razorpayConfig, type PaymentEvidence } from "@/lib/wallet/razorpay";
+import { object, orderId, paymentId, razorpay, razorpayCheckoutConfig, razorpayConfig, type PaymentEvidence } from "@/lib/wallet/razorpay";
 import { walletAdmin, walletRPC, walletUser } from "@/lib/wallet/server";
 import { isEngine, isUuid, type Engine } from "@/lib/wallet/validate";
 
@@ -59,7 +59,7 @@ export async function GET(_req: NextRequest, context: Context) {
     if (!user) return out(401, { error: "Sign in required" });
     const snapshot = await walletRPC<Snapshot | null>("dp_wallet_snapshot", { p_user: user.id });
     if (!snapshot) return notFound(); // The database switch is still off.
-    return out(200, { ...snapshot, products: await withTitles(snapshot), checkout: razorpayConfig() !== null });
+    return out(200, { ...snapshot, products: await withTitles(snapshot), checkout: razorpayCheckoutConfig(user.id) !== null });
   } catch { return out(503, { error: "Wallet unavailable" }); }
 }
 
@@ -101,7 +101,7 @@ export async function POST(req: NextRequest, context: Context) {
       return out(result === "insufficient" ? 409 : 200, { result });
     }
 
-    const cfg = razorpayConfig();
+    const cfg = action === "order" ? razorpayCheckoutConfig(user.id) : razorpayConfig();
     if (!cfg) return out(503, { error: "Payments unavailable" });
     const gateway = razorpay(cfg);
     if (action === "order") {

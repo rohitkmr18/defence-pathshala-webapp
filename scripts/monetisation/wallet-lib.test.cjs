@@ -385,3 +385,34 @@ function learnerStart(engine, { coins, access = 'locked', insufficient = false, 
     return { sessionId: 'test-session' };
   } };
 }
+
+test('production recharge is closed unless explicitly public or assigned to the verified canary account', async () => {
+  const env = { ...BASE_ENV, NODE_ENV: 'production', VERCEL_ENV: 'production',
+    RAZORPAY_KEY_ID: 'rzp_live_abcdef123456', RAZORPAY_ALLOW_LIVE: 'true',
+    RAZORPAY_API_ORIGIN: undefined };
+  s.rpc = async (name) => name === 'dp_wallet_snapshot' ? snapshot() :
+    name === 'dp_wallet_register_order' ? true : 'credited';
+  const order = () => post('order', { plan: 'STARTER' });
+  const ctxState = ctx('state');
+  const event = JSON.stringify({ event: 'payment.captured', payload: { payment: { entity: captured('order_one', 'pay_one') } } });
+  const webhook = () => post('webhook', null, { raw: event, origin: null, headers: { 'x-razorpay-signature': sign(HOOK, event) } });
+  const closed = walletRoute(env);
+  assert.equal((await closed.GET(new Request(ORIGIN), ctxState)).body.checkout, false);
+  assert.equal((await closed.POST(order(), ctx('order'))).status, 503);
+  assert.equal(s.gatewayCalls.length, 0);
+  assert.equal((await closed.POST(webhook(), ctx('webhook'))).body.result, 'credited');
+  assert.equal(s.gatewayCalls.length, 0, 'signed delivery does not issue a gateway request');
+
+  const canary = walletRoute({ ...env, RAZORPAY_LIVE_CANARY_USER_ID: ADMIN });
+  assert.equal((await canary.GET(new Request(ORIGIN), ctxState)).body.checkout, false);
+  assert.equal((await canary.POST(order(), ctx('order'))).status, 503);
+  s.user = { id: ADMIN };
+  assert.equal((await canary.GET(new Request(ORIGIN), ctxState)).body.checkout, true);
+  assert.equal((await canary.POST(order(), ctx('order'))).status, 201);
+  s.user = { id: U };
+  const open = walletRoute({ ...env, RAZORPAY_LIVE_CHECKOUT_ENABLED: 'true' });
+  assert.equal((await open.GET(new Request(ORIGIN), ctxState)).body.checkout, true);
+  assert.equal((await open.POST(order(), ctx('order'))).status, 201);
+  const preview = walletRoute({ ...env, VERCEL_ENV: 'preview', RAZORPAY_LIVE_CHECKOUT_ENABLED: 'true' });
+  assert.equal((await preview.POST(order(), ctx('order'))).status, 503);
+});

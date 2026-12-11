@@ -38,6 +38,17 @@ export function razorpayConfig(env: Env = process.env): RazorpayConfig | null {
   return origin ? { origin, keyId, keySecret, webhookSecret } : null;
 }
 
+/** Live order creation is separately gated so signed webhook delivery and
+ * reconciliation can stay active during a founder-only canary or a recharge pause. */
+export function razorpayCheckoutConfig(userId: string, env: Env = process.env): RazorpayConfig | null {
+  const cfg = razorpayConfig(env);
+  if (!cfg || !cfg.keyId.startsWith("rzp_live_")) return cfg;
+  if (env.RAZORPAY_LIVE_CHECKOUT_ENABLED === "true") return cfg;
+  const canary = env.RAZORPAY_LIVE_CANARY_USER_ID;
+  return canary && /^[0-9a-f]{8}(?:-[0-9a-f]{4}){3}-[0-9a-f]{12}$/i.test(canary) &&
+    canary === userId ? cfg : null;
+}
+
 export function razorpay(cfg: RazorpayConfig, request: typeof fetch = fetch) {
   const auth = "Basic " + Buffer.from(cfg.keyId + ":" + cfg.keySecret).toString("base64");
   async function api(path: string, options: RequestInit = {}) {
