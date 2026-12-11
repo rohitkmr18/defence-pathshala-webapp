@@ -4,6 +4,10 @@
 export const MOCK_STAGING_PROJECT = "pxfstrzceyxnweeaydvz";
 export const MOCK_PRODUCTION_PROJECT = "afhwegrxnvgsqbqadvwr";
 
+export function isStagingMockPreview(env = process.env) {
+  return env.VERCEL_ENV === "preview" && env.NEXT_PUBLIC_SUPABASE_URL === `https://${MOCK_STAGING_PROJECT}.supabase.co`;
+}
+
 export function isMockProjectAllowed(
   supabaseUrl: string | undefined,
   productionEnabled: string | undefined,

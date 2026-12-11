@@ -1,15 +1,11 @@
-import { MOCK_STAGING_PROJECT } from "@/lib/mock/project-guard";
+import { isStagingMockPreview } from "@/lib/mock/project-guard";
 import { mockAdmin } from "@/lib/mock/server";
 import { sanitizeMockQuestion, type MockLearnerQuestion } from "@/lib/mock/serialize";
 
 const CODES = ["NDA-MATH-M01-V1", "NDA-MATH-M02-V1"];
 
-export function ndaQaEnabled(env = process.env) {
-  return env.VERCEL_ENV === "preview" && env.NEXT_PUBLIC_SUPABASE_URL === `https://${MOCK_STAGING_PROJECT}.supabase.co`;
-}
-
 export async function loadNdaQaDrafts() {
-  if (!ndaQaEnabled()) return [];
+  if (!isStagingMockPreview()) return [];
   const { data, error } = await mockAdmin().from("mock_tests")
     .select("id,code,title,expected_questions,duration_seconds,max_marks")
     .eq("paper_id", "nda-maths").eq("status", "DRAFT").in("code", CODES).order("code");
