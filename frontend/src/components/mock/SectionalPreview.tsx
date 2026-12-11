@@ -76,6 +76,7 @@ export default function SectionalPreview() {
         body:JSON.stringify({requestId, exam:stock.exam,subject:stock.subject,topic:stock.topic,kind:stock.kind,count:choice,price,confirmSpend:true}) });
       const data = await response.json() as {status?:string;attemptId?:string};
       if (response.ok && typeof data.attemptId === "string") {
+        sessionStorage.removeItem(key);
         window.location.assign("/mock-tests/sectional/" + encodeURIComponent(data.attemptId));
         return;
       }
