@@ -23,6 +23,20 @@ function attemptsAllowed(userId: string) {
     allow.every(isUuid) && allow.includes(userId);
 }
 
+function reviewerAllowed(userId: string) {
+  const allow = (process.env.DP_SECTIONALS_REVIEW_USER_IDS ?? "").split(",").map(x=>x.trim()).filter(Boolean);
+  return allow.length > 0 && allow.every(isUuid) && allow.includes(userId);
+}
+
+function diagramResponse(raw: unknown) {
+  const svg = sectionalDiagram(raw);
+  return svg ? new Response(svg, { headers: {
+    "Content-Type": "image/svg+xml; charset=utf-8", "Cache-Control": "private, no-store",
+    "Content-Security-Policy": "default-src 'none'; style-src 'none'; script-src 'none'; sandbox",
+    "X-Content-Type-Options": "nosniff", "Cross-Origin-Resource-Policy": "same-origin"
+  } }) : notFound();
+}
+
 const validLabel = (value: unknown): value is string =>
   typeof value === "string" && value.trim() === value && value.length > 0 && value.length <= 120;
 const requestIdValid = (id: unknown): id is string => typeof id === "string" && isUuid(id);
@@ -58,15 +72,27 @@ export async function GET(req: Request) {
     const attempt = params.get("attempt");
     const result = params.get("result");
     const diagram = params.get("diagram");
+    if (process.env.DP_SECTIONALS_ATTEMPT_UI !== "1") {
+      const set = params.get("previewSet");
+      const canReview = reviewerAllowed(user.id);
+      if (attempt !== null || result !== null) return notFound();
+      if (set !== null) {
+        if (!canReview || !/^[A-Za-z0-9][A-Za-z0-9._-]{2,100}$/.test(set)) return notFound();
+        if (diagram !== null) {
+          if (!/^[1-9][0-9]?$/.test(diagram) || Number(diagram)>25) return notFound();
+          return diagramResponse(await walletRPC<string | null>("dp_sectional_preview_diagram", { p_release: release, p_set: set, p_position: Number(diagram) }));
+        }
+        const data = await walletRPC<object | null>("dp_sectional_preview_set", { p_release: release, p_set: set });
+        return data ? out(200, data) : notFound();
+      }
+      if (diagram !== null) return notFound();
+      const catalogue = await walletRPC<object>("dp_sectional_preview_catalogue", { p_release: release });
+      return out(200, { ...catalogue, canStart: false, layoutOnly: true, canReview, history: [] });
+    }
     if (diagram !== null) {
       if (!attemptsAllowed(user.id) || !attempt || !isUuid(attempt) || result !== null || !/^[1-9][0-9]?$/.test(diagram) || Number(diagram)>50) return notFound();
       const raw = await walletRPC<string | null>("dp_sectional_diagram", { p_user: user.id, p_attempt: attempt, p_position: Number(diagram) });
-      const svg = sectionalDiagram(raw);
-      return svg ? new Response(svg, { headers: {
-        "Content-Type": "image/svg+xml; charset=utf-8", "Cache-Control": "private, no-store",
-        "Content-Security-Policy": "default-src 'none'; style-src 'none'; script-src 'none'; sandbox",
-        "X-Content-Type-Options": "nosniff", "Cross-Origin-Resource-Policy": "same-origin"
-      } }) : notFound();
+      return diagramResponse(raw);
     }
     if (attempt !== null && result !== null) return out(400, { error: "Select one result or attempt" });
     if (result !== null) {
