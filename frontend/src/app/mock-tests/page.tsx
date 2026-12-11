@@ -3,6 +3,7 @@ import { ArrowRight, BookOpen } from "lucide-react";
 import { pageMetadata } from "@/lib/seo-metadata";
 import { loadAfcatPublicMocks, loadCapfPublicMocks, loadCdsPublicMocks } from "@/lib/public-mock-inventory";
 import MocksHub, { type HubMock } from "@/components/mock/MocksHub";
+import MockAnalysisDemo from "@/components/mock/MockAnalysisDemo";
 
 import { walletEnabled } from "@/lib/wallet/config";
 import { walletRPC } from "@/lib/wallet/server";
@@ -53,6 +54,8 @@ export default async function MockTestsHub() {
             Full-length CDS, CAPF (AC) and AFCAT mocks with original Defence Pathshala questions, the real timer and negative marking. Submit and see your score, section accuracy and where you lost marks.
           </p>
         </header>
+
+        {showWallet && mocks.some((mock) => mock.coinPrice != null) && <MockAnalysisDemo paper="cds-gk" />}
 
         {mocks.length ? (
           <MocksHub mocks={mocks} />
