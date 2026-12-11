@@ -16,6 +16,13 @@ function releaseId() {
     isWalletProjectAllowed() && release && /^[a-z0-9][a-z0-9-]{2,70}$/.test(release) ? release : null;
 }
 
+// Staging paid QA is restricted to explicitly named accounts, even on a protected deployment.
+function attemptsAllowed(userId: string) {
+  const allow = (process.env.DP_SECTIONALS_QA_USER_IDS ?? "").split(",").map(x=>x.trim()).filter(Boolean);
+  return process.env.DP_SECTIONALS_ATTEMPT_UI === "1" && allow.length > 0 &&
+    allow.every(isUuid) && allow.includes(userId);
+}
+
 const validLabel = (value: unknown): value is string =>
   typeof value === "string" && value.trim() === value && value.length > 0 && value.length <= 120;
 const requestIdValid = (id: unknown): id is string => typeof id === "string" && isUuid(id);
@@ -52,7 +59,7 @@ export async function GET(req: Request) {
     const result = params.get("result");
     const diagram = params.get("diagram");
     if (diagram !== null) {
-      if (process.env.DP_SECTIONALS_ATTEMPT_UI !== "1" || !attempt || !isUuid(attempt) || result !== null || !/^[1-9][0-9]?$/.test(diagram) || Number(diagram)>50) return notFound();
+      if (!attemptsAllowed(user.id) || !attempt || !isUuid(attempt) || result !== null || !/^[1-9][0-9]?$/.test(diagram) || Number(diagram)>50) return notFound();
       const raw = await walletRPC<string | null>("dp_sectional_diagram", { p_user: user.id, p_attempt: attempt, p_position: Number(diagram) });
       const svg = sectionalDiagram(raw);
       return svg ? new Response(svg, { headers: {
@@ -63,20 +70,20 @@ export async function GET(req: Request) {
     }
     if (attempt !== null && result !== null) return out(400, { error: "Select one result or attempt" });
     if (result !== null) {
-      if (process.env.DP_SECTIONALS_ATTEMPT_UI !== "1") return notFound();
+      if (!attemptsAllowed(user.id)) return notFound();
       if (!isUuid(result)) return out(400, { error: "Invalid run" });
       const data = await walletRPC<object | null>("dp_sectional_result", { p_user: user.id, p_run: result });
       return data ? out(200, data) : notFound();
     }
     if (attempt !== null) {
-      if (process.env.DP_SECTIONALS_ATTEMPT_UI !== "1") return notFound();
+      if (!attemptsAllowed(user.id)) return notFound();
       if (!isUuid(attempt)) return out(400, { error: "Invalid attempt" });
       const data = await walletRPC<object | null>("dp_sectional_player", { p_user: user.id, p_attempt: attempt });
       return data ? out(200, data) : notFound();
     }
     const data = await walletRPC<object | null>("dp_sectional_availability", { p_user: user.id, p_release: release });
     if (!data) return notFound();
-    const canStart = process.env.DP_SECTIONALS_ATTEMPT_UI === "1";
+    const canStart = attemptsAllowed(user.id);
     const history = canStart ? await walletRPC<unknown[]>("dp_sectional_history", { p_user: user.id, p_release: release }) : [];
     return out(200, { ...data, canStart, history });
   } catch { return out(503, { error: "Could not load Sectional Tests" }); }
@@ -93,6 +100,7 @@ export async function POST(req: Request) {
   try {
     const user = await walletUser();
     if (!user) return out(401, { error: "Sign in required" });
+    if (!attemptsAllowed(user.id)) return notFound();
     const body = await readSmallJson(req);
     if (!body) return out(400, { error: "Invalid request" });
     const { requestId, exam, subject, topic, kind, count, confirmSpend, price } = body;
@@ -122,6 +130,7 @@ export async function PATCH(req: Request) {
   try {
     const user = await walletUser();
     if (!user) return out(401, { error: "Sign in required" });
+    if (!attemptsAllowed(user.id)) return notFound();
     const body = await readSmallJson(req);
     if (!body || !requestIdValid(body.runId)) return out(400, { error: "Invalid run" });
     let status: string;
