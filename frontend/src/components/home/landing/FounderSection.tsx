@@ -22,7 +22,7 @@ export default function FounderSection() {
           </Reveal>
           <Reveal delay={0.15}>
             <div className="mt-6 flex items-center gap-3">
-              <ProtectedPortrait src={FOUNDER.photoKhaki} className="size-9 shrink-0 rounded-full ring-1 ring-brass/40 blur-[0.6px]" position="45% 30%" />
+              <ProtectedPortrait src={FOUNDER.photoKhaki} className="size-9 shrink-0 rounded-full ring-1 ring-brass/40" position="45% 30%" />
               <div>
                 <p className="font-serif text-lg italic leading-tight text-brass-soft">{FOUNDER.name}</p>
                 <p className="mt-0.5 text-xs text-slate-400">Founder, Defence Pathshala</p>

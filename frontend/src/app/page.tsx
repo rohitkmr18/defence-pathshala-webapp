@@ -64,8 +64,8 @@ export default async function HomePage() {
         <LandingNav />
         <HeroSection />
         <ProofStrip proof={insights.proof} />
-        <PremiumMocksTeaser />
         <DpLoopSection />
+        <PremiumMocksTeaser />
         <PyqIntelSection heatmaps={insights.heatmaps} />
         <DebriefSection />
         <CommandCentreSection />

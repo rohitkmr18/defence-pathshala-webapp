@@ -203,15 +203,24 @@ section,
   }
 }
 
-/* One quiet motion pass on entry; the text never moves, and reduced motion stays static. */
-@keyframes dp-hero-grid-drift { from { transform: translate3d(-13px, -10px, 0); } to { transform: translate3d(13px, 10px, 0); } }
-@keyframes dp-hero-contour-drift { from { transform: translate3d(0, -11px, 0); } to { transform: translate3d(-16px, 6px, 0); } }
+/* Hero-only blueprint: slow diagonal movement behind stationary content. */
+.dp-hero-grid {
+  background-image:
+    linear-gradient(to right, rgb(157 184 225 / 0.145) 1px, transparent 1px),
+    linear-gradient(to bottom, rgb(157 184 225 / 0.145) 1px, transparent 1px),
+    linear-gradient(to right, rgb(227 199 102 / 0.11) 1px, transparent 1px),
+    linear-gradient(to bottom, rgb(227 199 102 / 0.11) 1px, transparent 1px);
+  background-size: 24px 24px, 24px 24px, 96px 96px, 96px 96px;
+}
+@keyframes dp-hero-grid-drift { from { transform: translate3d(-25px, -18px, 0); } to { transform: translate3d(25px, 18px, 0); } }
+@keyframes dp-hero-contour-drift { from { transform: translate3d(0, -8px, 0); } to { transform: translate3d(-22px, 9px, 0); } }
 @keyframes dp-trend-draw { from { stroke-dashoffset: 1; } to { stroke-dashoffset: 0; } }
 @keyframes dp-trend-reveal { from { opacity: 0; } to { opacity: 1; } }
 @keyframes dp-trend-bar-rise { from { transform: scaleX(0); } to { transform: scaleX(1); } }
 @media (prefers-reduced-motion: no-preference) {
-  .dp-hero-grid { animation: dp-hero-grid-drift 4.6s cubic-bezier(.22,1,.36,1) 1 both; }
-  .dp-hero-contours { animation: dp-hero-contour-drift 4.6s cubic-bezier(.22,1,.36,1) 1 both; }
+  .dp-hero-grid { animation: dp-hero-grid-drift 9s cubic-bezier(.42,0,.58,1) -3s infinite alternate; }
+  .dp-hero-contours { animation: dp-hero-contour-drift 15s ease-in-out infinite alternate; }
+  .dp-landing-hero[data-motion-paused="true"] :is(.dp-hero-grid, .dp-hero-contours) { animation-play-state: paused; }
   .dp-chart-ready .dp-trend-line { stroke-dasharray: 1 1; animation: dp-trend-draw 1.45s cubic-bezier(.35,0,.2,1) 1 both; }
   .dp-chart-ready .dp-trend-area { animation: dp-trend-reveal .7s ease-out .55s 1 both; }
   .dp-chart-ready .dp-trend-point { animation: dp-trend-reveal .25s ease-out 1 both; }

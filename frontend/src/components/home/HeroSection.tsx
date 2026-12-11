@@ -1,8 +1,8 @@
 "use client";
 
-import { useEffect } from "react";
+import { useEffect, useState } from "react";
 import Link from "next/link";
-import { ArrowRight, Check } from "lucide-react";
+import { ArrowRight, Check, Pause, Play } from "lucide-react";
 import { trackLearningEvent } from "@/lib/learning-events";
 import { rememberExamMode, rememberPaperChoice } from "@/lib/learner-mode";
 import { FOUNDER } from "@/lib/brand";
@@ -14,6 +14,7 @@ const focusRing = "focus-visible:outline-2 focus-visible:outline-offset-4 focus-
 
 export default function HeroSection() {
   const [exam, setExam] = useLandingExam();
+  const [motionPaused, setMotionPaused] = useState(false);
   useEffect(() => { trackLearningEvent("landing_view", { surface: "home" }); }, []);
   const links = examLinks(exam);
 
@@ -30,7 +31,17 @@ export default function HeroSection() {
   }
 
   return (
-    <section aria-label="Exam preparation" className="relative isolate overflow-hidden bg-ink text-white">
+    <section aria-label="Exam preparation" data-motion-paused={motionPaused} className="dp-landing-hero relative isolate overflow-hidden bg-ink text-white">
+      <button
+        type="button"
+        aria-label={motionPaused ? "Resume background motion" : "Pause background motion"}
+        onClick={() => setMotionPaused((paused) => !paused)}
+        className={`absolute right-2 top-1 z-10 hidden size-11 place-items-center rounded-full text-slate-300 hover:text-white motion-safe:grid sm:right-4 sm:top-3 ${focusRing}`}
+      >
+        <span className="grid size-7 place-items-center rounded-full border border-white/15 bg-ink/70">
+          {motionPaused ? <Play aria-hidden className="size-3" /> : <Pause aria-hidden className="size-3" />}
+        </span>
+      </button>
       {/* Backdrop: blueprint grid, contour lines, glow */}
       <div aria-hidden className="dp-blueprint dp-fade-mask dp-hero-grid absolute -inset-8 -z-10" />
       <svg aria-hidden className="dp-contour dp-hero-contours absolute -right-40 -top-20 -z-10 h-[720px] w-[1100px] opacity-[0.12]" viewBox="0 0 1100 720" fill="none">
