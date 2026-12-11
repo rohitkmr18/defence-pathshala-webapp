@@ -18,6 +18,8 @@ import {
   Radar,
   Crosshair,
   ClipboardCheck,
+  Coins,
+  Plus,
 } from "lucide-react";
 import { initialsOf, useProfileName } from "@/lib/use-profile-name";
 import { activeNavKey } from "./DashboardSidebar";
@@ -25,6 +27,7 @@ import { useActivePaper, useRememberedExamMode, withPaper } from "@/lib/learner-
 import type { User as SupabaseUser } from "@supabase/supabase-js";
 import EditTargetModal from "@/components/dashboard/EditTargetModal";
 import DPLogo from "@/components/common/DPLogo";
+import { useWalletSnapshot, type WalletSnapshot } from "@/lib/wallet/client";
 
 // ─── User avatar / menu ──────────────────────────────────────────────────────
 
@@ -167,6 +170,7 @@ function DashboardShellContent({
   const pathname = usePathname();
   const showMobileNav = showGlobalMobileNav(pathname);
   const userId = user?.id;
+  const wallet = useWalletSnapshot(walletOpen && !!userId, userId);
   const [adminCapability, setAdminCapability] = useState<{ userId: string; pathname: string } | null>(null);
   const canManageDataset = !!userId && adminCapability?.userId === userId && adminCapability.pathname === pathname;
 
@@ -269,12 +273,14 @@ function DashboardShellContent({
             {/* Brand */}
             <Link href="/" className="flex items-center gap-2" aria-label="Defence Pathshala home">
               <DPLogo className="h-8 w-auto" />
-              <span className="text-sm font-extrabold tracking-tight text-white">
+              <span className="hidden text-sm font-extrabold tracking-tight text-white sm:inline">
                 Defence Pathshala
               </span>
             </Link>
 
             {/* Auth state in top bar */}
+            <div className="flex items-center gap-2">
+            {walletOpen && !authLoading && <HeaderWallet signedIn={!!userId} wallet={wallet} />}
             {authLoading ? (
               <div className="h-8 w-8 rounded-full bg-white/10 animate-pulse" />
             ) : user ? (
@@ -282,14 +288,29 @@ function DashboardShellContent({
             ) : (
 <Suspense fallback={null}><LoginLink /></Suspense>
             )}
+            </div>
           </div>
         </header>
+        {walletOpen && !authLoading && <header className="hidden justify-end border-b border-slate-200 bg-white px-5 py-2 lg:flex" aria-label="Wallet controls"><HeaderWallet signedIn={!!userId} wallet={wallet} /></header>}
 
         {/* Page content */}
         <div className="w-full">{children}</div>
       </main>
       {showMobileNav && <Suspense fallback={null}><MobileTabBar /></Suspense>}
       <LearnerModeKeeper />
+    </div>
+  );
+}
+
+function HeaderWallet({ signedIn, wallet }: { signedIn: boolean; wallet: WalletSnapshot | null | undefined }) {
+  const button = "inline-flex min-h-9 items-center gap-1.5 rounded-lg bg-slate-100 px-2.5 text-xs font-bold text-slate-900 hover:bg-slate-200 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-blue-500";
+  if (!signedIn) return <Link href={authUrl("/auth/login", "/dashboard/wallet")} className={button} aria-label="Sign in to claim 50 welcome coins"><Coins className="h-4 w-4" aria-hidden />50 welcome coins</Link>;
+  const balance = wallet ? wallet.balance.purchased + wallet.balance.promotional : null;
+  const rechargeOpen = !!(wallet?.checkout && wallet.plans.length);
+  return (
+    <div className="inline-flex items-center gap-1" aria-label="Wallet">
+      <Link href="/dashboard/wallet" className={button} aria-label={balance === null ? "Open wallet" : `${balance} available coins. Open wallet`}><Coins className="h-4 w-4" aria-hidden /><span aria-live="polite">{balance === null ? "Wallet" : balance}</span></Link>
+      <Link href="/dashboard/wallet#recharge-h" className={button} aria-label={rechargeOpen ? "Add coins" : "Recharge is closed. Open wallet"} title={rechargeOpen ? "Add coins" : "Recharge is closed"}><Plus className="h-4 w-4" aria-hidden /></Link>
     </div>
   );
 }

@@ -27,14 +27,13 @@ export type RazorpayConfig = { origin: string; keyId: string; keySecret: string;
 
 /**
  * Reads RAZORPAY_KEY_ID / RAZORPAY_KEY_SECRET / RAZORPAY_WEBHOOK_SECRET (Vercel environment
- * variables, never git). Test-mode keys (rzp_test_) work anywhere the wallet is allowed; live keys
- * (rzp_live_) additionally need RAZORPAY_ALLOW_LIVE=true, which stays unset until every launch gate
- * has cleared. RAZORPAY_API_ORIGIN is honoured only for a loopback fixture under `next dev`.
+ * variables, never git). Preview deployments accept Test Mode keys only. Other deployments require
+ * RAZORPAY_ALLOW_LIVE=true for live keys. RAZORPAY_API_ORIGIN is for a loopback fixture under `next dev`.
  */
 export function razorpayConfig(env: Env = process.env): RazorpayConfig | null {
   const keyId = env.RAZORPAY_KEY_ID, keySecret = env.RAZORPAY_KEY_SECRET, webhookSecret = env.RAZORPAY_WEBHOOK_SECRET;
   if (!keyId || !keySecret || !webhookSecret || !/^rzp_(test|live)_[A-Za-z0-9]{6,40}$/.test(keyId)) return null;
-  if (keyId.startsWith("rzp_live_") && env.RAZORPAY_ALLOW_LIVE !== "true") return null;
+  if (keyId.startsWith("rzp_live_") && (env.VERCEL_ENV === "preview" || env.RAZORPAY_ALLOW_LIVE !== "true")) return null;
   const origin = env.RAZORPAY_API_ORIGIN ? loopbackDevOrigin(env.RAZORPAY_API_ORIGIN, env) : "https://api.razorpay.com";
   return origin ? { origin, keyId, keySecret, webhookSecret } : null;
 }

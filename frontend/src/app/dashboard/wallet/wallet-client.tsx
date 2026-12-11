@@ -3,18 +3,14 @@
 import Link from "next/link";
 import { useCallback, useEffect, useRef, useState } from "react";
 import { useSearchParams } from "next/navigation";
+import { hasMockAccess, notifyWalletChanged, readWalletSnapshot as read, type WalletProduct } from "@/lib/wallet/client";
 
-type Product = { engine: "mock" | "afcat"; test_id: string; title: string; coin_price: number; access: string };
-type Plan = { code: string; amount_paise: number; purchased: number; promotional: number };
-type Row = { id: number; kind: string; purchased: number; promotional: number; created_at: string };
-type State = {
-  balance: { purchased: number; promotional: number };
-  ledger: Row[]; plans: Plan[]; products: Product[]; signup_claimed: boolean; checkout: boolean;
-};
+type State = Awaited<ReturnType<typeof read>>;
+type Product = WalletProduct;
+type Plan = State["plans"][number];
 type CheckoutResponse = { razorpay_order_id: string; razorpay_payment_id: string; razorpay_signature: string };
 type RazorpayCtor = new (o: Record<string, unknown>) => { open(): void; on(e: string, cb: () => void): void };
 
-const OWNED = ["owned", "grandfathered", "admin"];
 const KIND: Record<string, string> = {
   signup: "Welcome bonus", recharge: "Recharge", purchase: "Mock unlocked", refund: "Refund",
   reversal: "Recharge reversed", admin_adjust: "Adjustment by support",
@@ -22,12 +18,6 @@ const KIND: Record<string, string> = {
 const openHref = (p: Product) => (p.engine === "afcat" ? "/afcat/lab" : "/mock-tests");
 const rupees = (paise: number) => "₹" + (paise / 100).toLocaleString("en-IN");
 
-async function read(): Promise<State> {
-  const response = await fetch("/api/wallet/state", { cache: "no-store" });
-  if (response.status === 404) throw Error("closed");
-  if (!response.ok) throw Error("unavailable");
-  return response.json();
-}
 async function post(action: string, body: unknown) {
   const response = await fetch("/api/wallet/" + action, {
     method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify(body),
@@ -75,7 +65,7 @@ export default function WalletClient() {
     if (busyRef.current) return;
     busyRef.current = true; setBusy(label); setNotice("");
     try { await work(); } catch { setNotice("That did not complete. Nothing was charged twice; refresh to check your balance."); }
-    finally { busyRef.current = false; setBusy(""); await refresh(); }
+    finally { busyRef.current = false; setBusy(""); await refresh(); notifyWalletChanged(); }
   }
   const claim = () => guarded("claim", async () => {
     const { data } = await post("claim", {});
@@ -123,8 +113,8 @@ export default function WalletClient() {
     );
   }
   const total = state ? state.balance.purchased + state.balance.promotional : 0;
-  const locked = state?.products.filter((p) => !OWNED.includes(p.access)) ?? [];
-  const owned = state?.products.filter((p) => OWNED.includes(p.access)) ?? [];
+  const locked = state?.products.filter((p) => !hasMockAccess(p.access)) ?? [];
+  const owned = state?.products.filter((p) => hasMockAccess(p.access)) ?? [];
 
   return (
     <main className="mx-auto max-w-3xl space-y-5 px-4 py-6 sm:px-6 sm:py-8">

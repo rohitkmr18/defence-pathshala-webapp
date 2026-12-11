@@ -7,6 +7,7 @@ import { useMockAttempts, type MockAttempt } from "@/lib/mock/attempts";
 import { mockCatalogueHref, mockSessionHref, type MockPaperId } from "@/lib/mock/papers";
 import { useRememberedExamMode } from "@/lib/learner-mode";
 import { authUrl } from "@/lib/auth-redirect";
+import { hasMockAccess, useWalletSnapshot } from "@/lib/wallet/client";
 
 export type HubMock = {
   id: string;
@@ -15,7 +16,8 @@ export type HubMock = {
   durationSeconds: number;
   maxMarks: number;
   coinPrice?: number;
-  exam: "CDS" | "CAPF" | "AFCAT";
+  exam: "CDS" | "CAPF" | "AFCAT" | "NDA";
+  draftHref?: string;
   /** DP engine paper, absent for AFCAT. */
   paper?: MockPaperId;
 };
@@ -30,7 +32,7 @@ type TileStatus = {
   best: number | null;
 };
 
-const EXAMS = ["CDS", "CAPF", "AFCAT"] as const;
+const EXAMS = ["CDS", "CAPF", "AFCAT", "NDA"] as const;
 type Filter = "all" | (typeof EXAMS)[number];
 
 const hours = (s: number) => (s % 3600 === 0 ? `${s / 3600} hour${s === 3600 ? "" : "s"}` : `${Math.round(s / 60)} min`);
@@ -41,6 +43,7 @@ export default function MocksHub({ mocks }: { mocks: HubMock[] }) {
   const mode = useRememberedExamMode();
   const available = EXAMS.filter((e) => mocks.some((m) => m.exam === e));
   const [filter, setFilter] = useState<Filter | null>(null);
+  const wallet = useWalletSnapshot(mocks.some((mock) => Boolean(mock.coinPrice)));
   const active: Filter = filter ?? (mode === "afcat" && available.includes("AFCAT") ? "AFCAT" : "all");
 
   const { attempts } = useMockAttempts(true);
@@ -107,7 +110,11 @@ export default function MocksHub({ mocks }: { mocks: HubMock[] }) {
               )}
             </div>
             <ul className="grid gap-3 sm:grid-cols-2 lg:grid-cols-3">
-              {list.map((m) => <MockTile key={m.id} mock={m} status={statusById.get(m.id)} loading={loading} tracked={!loading && !guest} />)}
+              {list.map((m) => {
+                const engine = m.paper ? "mock" : "afcat";
+                const access = wallet?.products.find((p) => p.engine === engine && p.test_id === m.id)?.access;
+                return <MockTile key={m.id} mock={m} status={statusById.get(m.id)} access={access} loading={loading} tracked={!loading && !guest} />;
+              })}
             </ul>
           </section>
         );
@@ -154,10 +161,12 @@ function buildStatus(mocks: HubMock[], dp: MockAttempt[], afcat: AfcatData | nul
   return map;
 }
 
-function MockTile({ mock, status, loading, tracked }: { mock: HubMock; status?: TileStatus; loading: boolean; tracked: boolean }) {
+function MockTile({ mock, status, access, loading, tracked }: { mock: HubMock; status?: TileStatus; access?: string; loading: boolean; tracked: boolean }) {
   const completed = status?.completed ?? 0;
   const resume = status?.inProgressHref;
   const button = "inline-flex min-h-10 flex-1 items-center justify-center gap-1.5 rounded-xl px-3 text-xs font-bold transition";
+  const primary = `${button} bg-ink text-white hover:bg-slate-800`;
+  const secondary = `${button} border border-slate-200 text-slate-800 hover:bg-slate-50`;
 
   return (
     <li className={`flex flex-col rounded-2xl border bg-white p-4 shadow-[0_6px_20px_rgba(15,23,42,0.04)] ${resume ? "border-amber-300" : completed ? "border-emerald-200" : "border-slate-200"}`}>
@@ -174,7 +183,10 @@ function MockTile({ mock, status, loading, tracked }: { mock: HubMock; status?: 
         ) : null}
       </div>
       <p className="mt-1 text-xs text-slate-500">{mock.questions} questions · {hours(mock.durationSeconds)} · {mock.maxMarks} marks</p>
-      {mock.coinPrice ? <p className="mt-2 text-xs font-bold text-amber-800">{mock.coinPrice} coins to unlock</p> : null}
+      {mock.coinPrice ? (
+        hasMockAccess(access) ? <p className="mt-2 text-xs font-bold text-emerald-800">{access === "grandfathered" ? "Free retakes" : "Access included"}</p> :
+          <p className="mt-2 text-xs font-bold text-amber-800">{mock.coinPrice} coins to unlock</p>
+      ) : null}
       {status?.last && (
         <p className="mt-3 text-sm text-slate-700">
           Last score <span className="font-black text-slate-900">{fmt(status.last.score)}</span><span className="text-slate-400"> / {fmt(status.last.max)}</span>
@@ -183,12 +195,14 @@ function MockTile({ mock, status, loading, tracked }: { mock: HubMock; status?: 
       )}
       <div className="mt-auto flex gap-2 pt-4">
         {status?.last && (
-          <Link href={status.last.href} className={`${button} border border-slate-200 text-slate-800 hover:bg-slate-50`}>See Analysis</Link>
+          <Link href={status.last.href} className={resume ? secondary : primary}>See Analysis</Link>
         )}
-        {resume ? (
-          <Link href={resume} className={`${button} bg-ink text-white hover:bg-slate-800`}><PlayCircle className="h-4 w-4" />Resume</Link>
+        {mock.draftHref ? (
+          <Link href={mock.draftHref} className={secondary}>Review draft</Link>
+        ) : resume ? (
+          <Link href={resume} className={primary}><PlayCircle className="h-4 w-4" />Resume</Link>
         ) : status?.last ? (
-          <Link href={startHref(mock)} className={`${button} bg-ink text-white hover:bg-slate-800`}><RotateCcw className="h-4 w-4" />Retake</Link>
+          <Link href={startHref(mock)} className={secondary}><RotateCcw className="h-4 w-4" />Retake</Link>
         ) : (
           <Link href={startHref(mock)} className={`${button} bg-brass text-ink hover:bg-brass-soft`}>Start mock</Link>
         )}

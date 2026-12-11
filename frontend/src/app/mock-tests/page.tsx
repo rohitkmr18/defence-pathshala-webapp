@@ -6,6 +6,7 @@ import MocksHub, { type HubMock } from "@/components/mock/MocksHub";
 
 import { walletEnabled } from "@/lib/wallet/config";
 import { walletRPC } from "@/lib/wallet/server";
+import { loadNdaQaDrafts } from "@/lib/mock/nda-qa";
 
 export const dynamic = "force-dynamic";
 
@@ -17,10 +18,11 @@ export const metadata = {
 /** One hub for every published mock, with the learner's status per mock once signed in. */
 export default async function MockTestsHub() {
   const showWallet = walletEnabled();
-  const [cds, capf, afcat, mockPrices, afcatPrices] = await Promise.all([
+  const [cds, capf, afcat, ndaDrafts, mockPrices, afcatPrices] = await Promise.all([
     loadCdsPublicMocks(),
     loadCapfPublicMocks(),
     loadAfcatPublicMocks(),
+    loadNdaQaDrafts().catch(() => []),
     showWallet ? loadUnlockPrices("mock") : [],
     showWallet ? loadUnlockPrices("afcat") : [],
   ]);
@@ -30,6 +32,7 @@ export default async function MockTestsHub() {
     ...(cds ?? []).map((m) => ({ id: m.id, title: m.title, questions: m.expected_questions, durationSeconds: m.duration_seconds, maxMarks: Number(m.max_marks), exam: "CDS" as const, paper: m.paper_id })),
     ...(capf ?? []).map((m) => ({ id: m.id, title: m.title, questions: m.expected_questions, durationSeconds: m.duration_seconds, maxMarks: Number(m.max_marks), exam: "CAPF" as const, paper: m.paper_id })),
     ...(afcat ?? []).map((m) => ({ id: m.id, title: m.title, questions: m.expected_questions, durationSeconds: m.duration_seconds, maxMarks: Number(m.max_marks), exam: "AFCAT" as const })),
+    ...ndaDrafts.map((m) => ({ id: m.id, title: m.title, questions: m.expected_questions, durationSeconds: m.duration_seconds, maxMarks: Number(m.max_marks), exam: "NDA" as const, draftHref: `/mock-tests/nda-maths/${m.code}` })),
   ].map((mock) => ({
     ...mock,
     coinPrice: (mock.exam === "AFCAT" ? afcatPricesById : mockPricesById).get(mock.id),

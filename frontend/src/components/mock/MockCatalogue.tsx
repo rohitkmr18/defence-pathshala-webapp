@@ -11,7 +11,7 @@ import { trackMockFunnel } from "@/lib/mock/funnel";
 import SignInRequiredDialog from "@/components/auth/SignInRequiredDialog";
 import { useMockAttempts, type MockAttempt } from "@/lib/mock/attempts";
 import { DEFAULT_MOCK_PAPER, MOCK_PAPER_COPY, MOCK_PAPER_IDS, mockCatalogueHref, mockSessionHref, type MockPaperId } from "@/lib/mock/papers";
-import { throwIfWalletRequired, WalletRequiredError } from "@/lib/wallet/client";
+import { hasMockAccess, throwIfWalletRequired, useWalletSnapshot, WalletRequiredError } from "@/lib/wallet/client";
 
 type Test = PublicMockCatalogueTest;
 
@@ -35,6 +35,7 @@ export default function MockCatalogue({ embedded = false, paper = DEFAULT_MOCK_P
   const copy = MOCK_PAPER_COPY[active];
   const [tests, setTests] = useState<Test[]>(initialTests ?? []);
   const [coinPrices, setCoinPrices] = useState<Record<string, number> | null>(null);
+  const wallet = useWalletSnapshot(Object.values(coinPrices ?? {}).some((price) => price > 0));
   const [now, setNow] = useState(() => Date.now());
   useEffect(() => { const t = window.setInterval(() => setNow(Date.now()), 30000); return () => window.clearInterval(t); }, []);
   const [loading, setLoading] = useState(initialTests === null);
@@ -90,7 +91,8 @@ export default function MockCatalogue({ embedded = false, paper = DEFAULT_MOCK_P
   const primaryTest = testId ? tests.find((t) => t.id === testId) : tests[0];
   const primaryAttempts = primaryTest ? (byTest.get(primaryTest.id) ?? []) : [];
   const primaryLive = primaryAttempts.find((a) => a.status === "IN_PROGRESS" && !a.expired);
-  const primaryFinished = primaryAttempts.some((a) => a.result);
+  const primaryFinished = primaryAttempts.filter((a) => a.result)
+    .sort((a, b) => Date.parse(b.result!.completedAt) - Date.parse(a.result!.completedAt))[0];
   function handleHeroStart() {
     if (!primaryTest || starting) return;
     if (primaryLive) void start(primaryTest);
@@ -139,8 +141,9 @@ export default function MockCatalogue({ embedded = false, paper = DEFAULT_MOCK_P
                 </div>
               ))}
             </div>
+            {primaryFinished && !primaryLive && <Link href={mockSessionHref(primaryFinished.paperId, primaryFinished.sessionId)} className="mt-4 inline-flex min-h-12 items-center gap-2 rounded-xl bg-blue-500 px-5 font-bold text-white hover:bg-blue-400"><BarChart3 className="h-5 w-5" aria-hidden />See Analysis</Link>}
             <button type="button" disabled={loading || !primaryTest || starting !== null} onClick={handleHeroStart}
-              className="mt-4 flex min-h-12 w-full items-center justify-center gap-2 rounded-xl bg-blue-500 px-5 text-sm font-extrabold text-white shadow-lg transition hover:bg-blue-400 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-white disabled:cursor-not-allowed disabled:opacity-60 sm:w-auto sm:min-w-64">
+              className={`mt-4 flex min-h-12 w-full items-center justify-center gap-2 rounded-xl px-5 text-sm font-extrabold text-white transition focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-white disabled:cursor-not-allowed disabled:opacity-60 sm:w-auto sm:min-w-64 ${primaryFinished && !primaryLive ? "border border-white/40 hover:bg-white/10" : "bg-blue-500 shadow-lg hover:bg-blue-400"}`}>
               {primaryLive ? <Clock className="h-5 w-5" /> : <PlayCircle className="h-5 w-5" />}
               {loading ? "Loading mocks…" : !primaryTest ? "No mock available" : starting === primaryTest.id ? "Opening mock…" : primaryLive ? "Resume your mock" : primaryFinished ? "Retake mock" : !testId && coinPrices?.[primaryTest.id] === 0 ? "Start free mock 01" : "Start mock"}
             </button>
@@ -178,6 +181,7 @@ export default function MockCatalogue({ embedded = false, paper = DEFAULT_MOCK_P
         {tests.map((t, i) => {
           if (testId && t.id !== testId) return null;
           const price = coinPrices?.[t.id];
+          const access = wallet?.products.find((p) => p.engine === "mock" && p.test_id === t.id)?.access;
           const mine = byTest.get(t.id) ?? [];
           const live = mine.find((a) => a.status === "IN_PROGRESS" && !a.expired);
           const finished = mine.filter((a) => a.result).sort((a, b) => Date.parse(b.result!.completedAt) - Date.parse(a.result!.completedAt));
@@ -190,7 +194,9 @@ export default function MockCatalogue({ embedded = false, paper = DEFAULT_MOCK_P
                   <div className="flex flex-wrap items-center gap-2">
                     <span className="rounded-full bg-blue-50 px-3 py-1 text-xs font-bold text-blue-800">Mock {String(i + 1).padStart(2, "0")}</span>
                     {price === 0 && <span className="rounded-full bg-emerald-50 px-3 py-1 text-xs font-bold text-emerald-800">Free</span>}
-                    {typeof price === "number" && price > 0 && <span className="rounded-full bg-amber-50 px-3 py-1 text-xs font-bold text-amber-800">{price} coins to unlock</span>}
+                    {typeof price === "number" && price > 0 && (hasMockAccess(access)
+                      ? <span className="rounded-full bg-emerald-50 px-3 py-1 text-xs font-bold text-emerald-800">{access === "grandfathered" ? "Free retakes" : "Access included"}</span>
+                      : <span className="rounded-full bg-amber-50 px-3 py-1 text-xs font-bold text-amber-800">{price} coins to unlock</span>)}
                     {finished.length > 0 && <span className="rounded-full bg-slate-100 px-3 py-1 text-xs font-bold text-slate-700">Attempted {finished.length}×</span>}
                   </div>
                   <div>
@@ -218,7 +224,7 @@ export default function MockCatalogue({ embedded = false, paper = DEFAULT_MOCK_P
                     <div className="rounded-xl border border-slate-200 bg-white p-3.5">
                       <p className="text-[11px] font-semibold uppercase tracking-wider text-slate-500">Your last score</p>
                       <p className="mt-0.5 text-2xl font-black tabular-nums">{last.result.score.toFixed(2)}<span className="text-sm font-bold text-slate-400"> / {last.result.maxMarks.toFixed(0)}</span></p>
-                      <Link href={mockSessionHref(last.paperId, last.sessionId)} className="mt-1 inline-flex items-center gap-1 text-xs font-bold text-blue-700 hover:underline"><BarChart3 className="h-3.5 w-3.5" />See Analysis</Link>
+                      <Link href={mockSessionHref(last.paperId, last.sessionId)} className={`mt-2 inline-flex min-h-10 items-center gap-2 rounded-xl px-3 text-sm font-bold ${live ? "border border-blue-200 text-blue-700 hover:bg-blue-50" : "bg-blue-600 text-white hover:bg-blue-700"}`}><BarChart3 className="h-4 w-4" aria-hidden />See Analysis</Link>
                     </div>
                   )}
                   {live ? (
@@ -228,7 +234,7 @@ export default function MockCatalogue({ embedded = false, paper = DEFAULT_MOCK_P
                     </button>
                   ) : (
                     <button disabled={starting !== null} onClick={() => { setAgreed(false); setBriefing(t); }}
-                      className="flex min-h-14 w-full items-center justify-center gap-2 rounded-xl bg-blue-600 px-5 text-base font-bold text-white shadow-sm transition-colors hover:bg-blue-700 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-blue-600 disabled:opacity-50">
+                      className={`flex min-h-14 w-full items-center justify-center gap-2 rounded-xl px-5 text-base font-bold transition-colors focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-blue-600 disabled:opacity-50 ${last ? "border border-blue-200 bg-white text-blue-700 hover:bg-blue-50" : "bg-blue-600 text-white shadow-sm hover:bg-blue-700"}`}>
                       {finished.length ? <RotateCcw className="h-5 w-5" /> : <PlayCircle className="h-5 w-5" />}
                       {starting === t.id ? "Opening mock…" : finished.length ? "Retake" : "Start mock"}
                     </button>

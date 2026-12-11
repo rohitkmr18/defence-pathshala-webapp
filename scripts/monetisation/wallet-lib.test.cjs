@@ -93,6 +93,7 @@ test('Razorpay configuration: live keys stay locked until the launch flag, fixtu
   assert.equal(razorpayConfig({ ...prod, NODE_ENV: 'development', RAZORPAY_API_ORIGIN: 'http://127.0.0.1:9' }).origin, 'http://127.0.0.1:9');
   assert.equal(razorpayConfig({ ...prod, RAZORPAY_KEY_ID: 'rzp_live_abcdef123456' }), null, 'live key refused by default');
   assert.equal(razorpayConfig({ ...prod, RAZORPAY_KEY_ID: 'rzp_live_abcdef123456', RAZORPAY_ALLOW_LIVE: 'true' }).keyId, 'rzp_live_abcdef123456');
+  assert.equal(razorpayConfig({ ...prod, RAZORPAY_KEY_ID: 'rzp_live_abcdef123456', RAZORPAY_ALLOW_LIVE: 'true', VERCEL_ENV: 'preview' }), null, 'previews refuse live keys even with opt-in');
 });
 
 test('Razorpay evidence: only signed, captured, unrefunded INR payments count', async () => {
