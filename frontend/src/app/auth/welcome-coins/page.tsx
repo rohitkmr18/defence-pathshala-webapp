@@ -57,6 +57,11 @@ export default async function WelcomeCoinsPage() {
             </Suspense>
           </div>
         </section>
+        <section aria-labelledby="how-coins-work" className="mt-5 rounded-2xl border border-slate-200/80 bg-white/60 px-5 py-4 sm:px-6">
+          <h2 id="how-coins-work" className="text-sm font-bold text-ink">How coins work</h2>
+          <p className="mt-1.5 text-sm leading-relaxed text-slate-700">Coins are credits in your Defence Pathshala Wallet. Use them to unlock paid mocks and sectional tests. A full mock costs 40 coins; sectional tests cost 10 coins for 25 questions or 15 coins for 50.</p>
+          <p className="mt-2 text-sm leading-relaxed text-slate-600">Unused coins don’t expire. If you need more, you can find recharge options in Wallet after signing in.</p>
+        </section>
         <p className="mt-4 text-center text-xs leading-relaxed text-slate-600">One bonus per eligible account. Already claimed yours? Sign in to see your wallet.</p>
       </div>
     </main>
