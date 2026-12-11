@@ -5,7 +5,7 @@ import { useEffect, useState } from "react";
 
 const letters = ["A", "B", "C", "D"] as const;
 type Letter = typeof letters[number];
-type Question = { id: string; position: number; stem: string; options: Record<Letter, string> };
+type Question = { id: string; position: number; stem: string; options: Record<Letter, string>; visualAlt?: string | null; passage?: string | null };
 type Player = { attemptId: string; runId: string; runNumber: number; count: number; exam: string; subject: string; topic: string;
   expiresAt: string; serverTime: string; submittedAt: string | null; selected: Record<string, Letter>; questions: Question[] };
 type Result = { score: number; correct: number; incorrect: number; unanswered: number; total: number;
@@ -116,6 +116,15 @@ export default function SectionalPlayer({ attemptId }: { attemptId: string }) {
         <p className="text-sm font-bold text-slate-600">Question {position} of {attempt.count} · {Object.keys(answers).length} answered</p>
         <fieldset className="mt-4 space-y-2" disabled={pending||remaining===0||remaining===null}>
           <legend className="mb-2 whitespace-pre-line text-lg font-bold">{q.stem}</legend>
+          {q.passage && <details open key={q.id} className="mb-4 rounded-xl border border-slate-200 bg-slate-50 p-4 dark:border-slate-700 dark:bg-slate-900">
+            <summary className="cursor-pointer font-semibold">Read the passage</summary>
+            <p className="mt-3 whitespace-pre-line text-sm leading-relaxed">{q.passage}</p>
+          </details>}
+          {q.visualAlt && (
+            // eslint-disable-next-line @next/next/no-img-element -- authenticated, no-cache image; optimizer cannot forward learner cookies.
+            <img className="mb-4 block h-auto max-h-80 max-w-full rounded-lg bg-white p-2" alt={q.visualAlt}
+              src={`/api/sectionals?attempt=${encodeURIComponent(attemptId)}&diagram=${q.position}`} />
+          )}
           {letters.map(letter=><label key={letter} className={`flex min-h-12 cursor-pointer items-center gap-3 rounded-xl border px-3 py-2 text-sm ${answers[position]===letter?"border-blue-700 bg-blue-50":"border-slate-200"}`}>
             <input type="radio" name={"answer-"+position} className="size-4 accent-blue-700" checked={answers[position]===letter} onChange={()=>void save(letter)} />
             <span className="whitespace-pre-line"><strong>{letter}.</strong> {q.options[letter]}</span>
