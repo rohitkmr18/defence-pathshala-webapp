@@ -10,17 +10,7 @@ export default function FounderSection() {
   return (
     <section id="founder" aria-labelledby="founder-title" className="relative scroll-mt-20 overflow-hidden bg-ink py-20 text-white sm:py-28">
       <div aria-hidden className="dp-blueprint dp-fade-mask absolute inset-0" />
-      <div className="relative mx-auto grid max-w-6xl items-center gap-12 px-4 sm:px-6 lg:grid-cols-[0.85fr_1.15fr] lg:gap-16">
-        <Reveal>
-          <div className="relative mx-auto max-w-sm">
-            <span aria-hidden className="absolute -inset-3 rounded-[2rem] border border-brass/40" />
-            <span aria-hidden className="absolute -left-5 -top-5 h-8 w-8 border-l-2 border-t-2 border-brass" />
-            <span aria-hidden className="absolute -bottom-5 -right-5 h-8 w-8 border-b-2 border-r-2 border-brass" />
-            <ProtectedPortrait src={FOUNDER.photoKhaki} className="aspect-[4/5] w-full rounded-[1.5rem] shadow-2xl ring-1 ring-white/10" position="45% 30%" />
-            <div className="absolute -bottom-4 left-1/2 -translate-x-1/2 whitespace-nowrap rounded-full border border-brass/50 bg-ink px-4 py-1.5 font-mono text-[10px] font-semibold uppercase tracking-[0.2em] text-brass-soft shadow-lg">Founder · Defence Pathshala</div>
-          </div>
-        </Reveal>
-
+      <div className="relative mx-auto max-w-4xl px-4 sm:px-6">
         <div>
           <Reveal><Eyebrow tone="dark">Built by an officer</Eyebrow></Reveal>
           <Reveal delay={0.05}><h2 id="founder-title" className="mt-4 text-3xl font-black leading-tight tracking-tight sm:text-5xl">{FOUNDER.message.headline}</h2></Reveal>
@@ -31,9 +21,12 @@ export default function FounderSection() {
             </div>
           </Reveal>
           <Reveal delay={0.15}>
-            <div className="mt-6">
-              <p className="font-serif text-3xl italic tracking-tight text-brass-soft" aria-hidden>Rohit Kumar</p>
-              <p className="mt-1 text-sm text-slate-400">{FOUNDER.name} · Founder, Defence Pathshala</p>
+            <div className="mt-6 flex items-center gap-3">
+              <ProtectedPortrait src={FOUNDER.photoKhaki} className="size-9 shrink-0 rounded-full ring-1 ring-brass/40 blur-[0.6px]" position="45% 30%" />
+              <div>
+                <p className="font-serif text-lg italic leading-tight text-brass-soft">{FOUNDER.name}</p>
+                <p className="mt-0.5 text-xs text-slate-400">Founder, Defence Pathshala</p>
+              </div>
             </div>
           </Reveal>
 
