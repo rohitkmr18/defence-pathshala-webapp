@@ -204,7 +204,7 @@ function MockTile({ mock, status, access, loading, tracked }: { mock: HubMock; s
         ) : status?.last ? (
           <Link href={startHref(mock)} className={secondary}><RotateCcw className="h-4 w-4" />Retake</Link>
         ) : (
-          <Link href={startHref(mock)} className={`${button} bg-brass text-ink hover:bg-brass-soft`}>Start mock</Link>
+          <Link href={startHref(mock)} className={`${button} bg-brass text-ink hover:bg-brass-soft`}>{mock.coinPrice && access !== undefined && !hasMockAccess(access) ? "Unlock and start" : "Start mock"}</Link>
         )}
       </div>
     </li>
