@@ -34,7 +34,7 @@ export default async function MockTestsHub({ searchParams }: { searchParams: Pro
   if (sectionalMode) {
     return <main className="min-h-screen bg-field"><div className="mx-auto max-w-6xl space-y-5 px-4 py-6 sm:px-6 lg:px-8 lg:py-8">
       {modeNav}
-      <SectionalPreview />
+      <SectionalPreview learnerPreview={process.env.DP_SECTIONALS_LEARNER_PREVIEW === "1"} />
     </div></main>;
   }
 
