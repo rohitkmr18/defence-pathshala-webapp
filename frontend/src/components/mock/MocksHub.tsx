@@ -14,6 +14,7 @@ export type HubMock = {
   questions: number;
   durationSeconds: number;
   maxMarks: number;
+  coinPrice?: number;
   exam: "CDS" | "CAPF" | "AFCAT";
   /** DP engine paper, absent for AFCAT. */
   paper?: MockPaperId;
@@ -173,6 +174,7 @@ function MockTile({ mock, status, loading, tracked }: { mock: HubMock; status?: 
         ) : null}
       </div>
       <p className="mt-1 text-xs text-slate-500">{mock.questions} questions · {hours(mock.durationSeconds)} · {mock.maxMarks} marks</p>
+      {mock.coinPrice ? <p className="mt-2 text-xs font-bold text-amber-800">{mock.coinPrice} coins to unlock</p> : null}
       {status?.last && (
         <p className="mt-3 text-sm text-slate-700">
           Last score <span className="font-black text-slate-900">{fmt(status.last.score)}</span><span className="text-slate-400"> / {fmt(status.last.max)}</span>

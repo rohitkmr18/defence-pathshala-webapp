@@ -2,7 +2,7 @@ import { NextRequest, NextResponse } from "next/server";
 import { mockAdmin } from "@/lib/mock/server";
 import { DEFAULT_MOCK_PAPER, isMockPaperId } from "@/lib/mock/papers";
 import { walletEnabled } from "@/lib/wallet/config";
-import { walletRPC } from "@/lib/wallet/server";
+import { walletMockPrices } from "@/lib/wallet/server";
 
 export const dynamic = "force-dynamic";
 /** Published tests for one paper (?paper=cds-gk | cds-english; default cds-gk). */
@@ -17,7 +17,7 @@ export async function GET(request: NextRequest) {
     if (error) throw error;
     // A wallet outage must not hide the catalogue or mislabel a premium mock as free.
     const prices = walletEnabled()
-      ? await walletRPC<{ test_id: string; coin_price: number }[]>("dp_wallet_mock_prices", { p_engine: "mock" }).catch(() => null)
+      ? await walletMockPrices("mock").catch(() => null)
       : [];
     const tests = data ?? [];
     const pricesById = new Map(prices?.map(({ test_id, coin_price }) => [test_id, coin_price]));
