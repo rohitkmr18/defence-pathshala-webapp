@@ -1,6 +1,7 @@
 "use client";
 
 import Link from "next/link";
+import MathText from "@/components/common/MathText";
 import { useEffect, useState } from "react";
 
 const letters = ["A", "B", "C", "D"] as const;
@@ -105,9 +106,9 @@ export default function SectionalPlayer({ attemptId }: { attemptId: string }) {
         <div className="mt-5 divide-y divide-slate-200">
           {result.review.map(row=><details key={row.position} className="py-3">
             <summary className="cursor-pointer text-sm font-bold">Question {row.position} · {row.selected===row.correct?"Correct":row.selected?"Incorrect":"Unanswered"}{row.subtopic?" · "+row.subtopic:""}</summary>
-            <p className="mt-2 whitespace-pre-line text-sm">{row.stem}</p>
-            <p className="mt-2 text-sm">Your choice: {row.selected??"Not answered"} · Correct: {row.correct}. {row.correctText}</p>
-            {row.explanation && <p className="mt-2 whitespace-pre-line text-sm text-slate-700">{row.explanation}</p>}
+            <p className="mt-2 whitespace-pre-line text-sm"><MathText text={row.stem} /></p>
+            <p className="mt-2 text-sm">Your choice: {row.selected??"Not answered"} · Correct: {row.correct}. <MathText text={row.correctText} /></p>
+            {row.explanation && <p className="mt-2 whitespace-pre-line text-sm text-slate-700"><MathText text={row.explanation} /></p>}
           </details>)}
         </div>
         <button type="button" onClick={()=>void finish(true)} disabled={pending} className="mt-5 min-h-11 rounded-xl border border-slate-300 px-4 text-sm font-bold disabled:opacity-50">Retake this set · no coins</button>
@@ -115,7 +116,7 @@ export default function SectionalPlayer({ attemptId }: { attemptId: string }) {
       {attempt && !attempt.submittedAt && q && <section className="rounded-3xl border border-slate-200 bg-white p-5 sm:p-7">
         <p className="text-sm font-bold text-slate-600">Question {position} of {attempt.count} · {Object.keys(answers).length} answered</p>
         <fieldset className="mt-4 space-y-2" disabled={pending||remaining===0||remaining===null}>
-          <legend className="mb-2 whitespace-pre-line text-lg font-bold">{q.stem}</legend>
+          <legend className="mb-2 whitespace-pre-line text-lg font-bold"><MathText text={q.stem} /></legend>
           {q.passage && <details open key={q.id} className="mb-4 rounded-xl border border-slate-200 bg-slate-50 p-4 dark:border-slate-700 dark:bg-slate-900">
             <summary className="cursor-pointer font-semibold">Read the passage</summary>
             <p className="mt-3 whitespace-pre-line text-sm leading-relaxed">{q.passage}</p>
@@ -127,7 +128,7 @@ export default function SectionalPlayer({ attemptId }: { attemptId: string }) {
           )}
           {letters.map(letter=><label key={letter} className={`flex min-h-12 cursor-pointer items-center gap-3 rounded-xl border px-3 py-2 text-sm ${answers[position]===letter?"border-blue-700 bg-blue-50":"border-slate-200"}`}>
             <input type="radio" name={"answer-"+position} className="size-4 accent-blue-700" checked={answers[position]===letter} onChange={()=>void save(letter)} />
-            <span className="whitespace-pre-line"><strong>{letter}.</strong> {q.options[letter]}</span>
+            <span className="whitespace-pre-line"><strong>{letter}.</strong> <MathText text={q.options[letter]} /></span>
           </label>)}
         </fieldset>
         <div className="mt-4 flex flex-wrap gap-2">
