@@ -9,28 +9,56 @@
   background-color: rgb(231 198 90 / 16%);
 }
 
-@media (prefers-reduced-motion: no-preference) {
-  .mockCta::before {
+@supports (offset-path: inset(4px round 8px)) {
+  .mockCta::before,
+  .mockCta::after {
     position: absolute;
-    inset: 0;
+    top: 0;
+    left: 0;
+    z-index: 1;
     pointer-events: none;
     content: "";
-    background: linear-gradient(
-      112deg,
-      transparent 35%,
-      rgb(231 198 90 / 0%) 43%,
-      rgb(231 198 90 / 16%) 50%,
-      rgb(231 198 90 / 0%) 57%,
-      transparent 65%
-    );
-    transform: translateX(-100%);
-    animation: mockCtaSweep 900ms ease-out 550ms 1 both;
+    offset-path: inset(4px round 8px);
+    offset-anchor: center;
+    background: #f7db84;
   }
 
-  @keyframes mockCtaSweep {
-    to {
-      transform: translateX(100%);
+  .mockCta::before {
+    width: 4px;
+    height: 4px;
+    border-radius: 50%;
+    box-shadow: 0 0 6px rgb(247 219 132 / 75%);
+    offset-distance: 2%;
+  }
+
+  .mockCta::after {
+    width: 8px;
+    height: 7px;
+    offset-distance: 7%;
+    offset-rotate: auto;
+    clip-path: polygon(0 39%, 52% 39%, 50% 0, 100% 50%, 50% 100%, 52% 61%, 0 61%);
+  }
+
+  @media (prefers-reduced-motion: no-preference) {
+    .mockCta::before {
+      animation: mockDotOrbit 2600ms linear 350ms 1 both;
     }
+
+    .mockCta::after {
+      animation: mockArrowOrbit 2600ms linear 350ms 1 both;
+    }
+  }
+}
+
+@keyframes mockDotOrbit {
+  to {
+    offset-distance: 102%;
+  }
+}
+
+@keyframes mockArrowOrbit {
+  to {
+    offset-distance: 107%;
   }
 }
 
