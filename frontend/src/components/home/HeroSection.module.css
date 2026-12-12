@@ -10,8 +10,7 @@
 }
 
 @supports (offset-path: inset(4px round 8px)) {
-  .mockCta::before,
-  .mockCta::after {
+  .mockCta::before {
     position: absolute;
     top: 0;
     left: 0;
@@ -21,9 +20,6 @@
     offset-path: inset(4px round 8px);
     offset-anchor: center;
     background: #f7db84;
-  }
-
-  .mockCta::before {
     width: 4px;
     height: 4px;
     border-radius: 50%;
@@ -31,21 +27,9 @@
     offset-distance: 2%;
   }
 
-  .mockCta::after {
-    width: 8px;
-    height: 7px;
-    offset-distance: 7%;
-    offset-rotate: auto;
-    clip-path: polygon(0 39%, 52% 39%, 50% 0, 100% 50%, 50% 100%, 52% 61%, 0 61%);
-  }
-
   @media (prefers-reduced-motion: no-preference) {
     .mockCta::before {
       animation: mockDotOrbit 2600ms linear 350ms 1 both;
-    }
-
-    .mockCta::after {
-      animation: mockArrowOrbit 2600ms linear 350ms 1 both;
     }
   }
 }
@@ -53,12 +37,6 @@
 @keyframes mockDotOrbit {
   to {
     offset-distance: 102%;
-  }
-}
-
-@keyframes mockArrowOrbit {
-  to {
-    offset-distance: 107%;
   }
 }
 

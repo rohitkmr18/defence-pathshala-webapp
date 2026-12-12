@@ -231,6 +231,7 @@ section,
 .dp-description {
   text-align: justify;
   text-align-last: start;
-  hyphens: auto;
-  overflow-wrap: anywhere;
+  hyphens: none;
+  word-break: normal;
+  overflow-wrap: normal;
 }

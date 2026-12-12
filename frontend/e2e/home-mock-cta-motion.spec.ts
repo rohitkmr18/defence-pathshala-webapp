@@ -1,6 +1,6 @@
 import { expect, test } from "@playwright/test";
 
-test("premium mock CTA moves a dot and arrow along its border without a text sweep", async ({ page }) => {
+test("premium mock CTA moves only a dot along its border without a text sweep", async ({ page }) => {
   await page.setViewportSize({ width: 390, height: 844 });
   await page.emulateMedia({ reducedMotion: "no-preference" });
   await page.goto("/");
@@ -8,22 +8,21 @@ test("premium mock CTA moves a dot and arrow along its border without a text swe
   await expect(cta).toBeVisible();
   const track = await cta.evaluate((node) => {
     const dot = getComputedStyle(node, "::before");
-    const arrow = getComputedStyle(node, "::after");
+    const after = getComputedStyle(node, "::after");
     const animations = node.getAnimations({ subtree: true }).filter((a): a is CSSAnimation =>
-      a instanceof CSSAnimation && /mock(?:Dot|Arrow)Orbit/.test(a.animationName));
+      a instanceof CSSAnimation && /mockDotOrbit/.test(a.animationName));
     for (const a of animations) { a.pause(); a.currentTime = 600; }
-    const start = [dot.offsetDistance, arrow.offsetDistance];
+    const start = dot.offsetDistance;
     for (const a of animations) a.currentTime = 1650;
     return {
-      animations: animations.length, path: dot.offsetPath, arrow: arrow.clipPath,
-      start, later: [dot.offsetDistance, arrow.offsetDistance],
+      animations: animations.length, path: dot.offsetPath, after: after.content,
+      start, later: dot.offsetDistance,
     };
   });
-  expect(track.animations).toBe(2);
+  expect(track.animations).toBe(1);
   expect(track.path).toContain("inset");
-  expect(track.arrow).toContain("polygon");
-  expect(track.start[0]).not.toBe(track.later[0]);
-  expect(track.start[1]).not.toBe(track.later[1]);
+  expect(track.after).toBe("none");
+  expect(track.start).not.toBe(track.later);
 
   await page.emulateMedia({ reducedMotion: "reduce" });
   await expect.poll(() => cta.evaluate((node) => getComputedStyle(node, "::before").animationName)).toBe("none");
