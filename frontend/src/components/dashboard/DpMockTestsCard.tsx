@@ -76,7 +76,7 @@ export default function DpMockTestsCard() {
           </div>
         ) : !live ? (
           <div className="flex flex-wrap items-center justify-between gap-4">
-            <p className="max-w-xl text-sm text-slate-600">120 original questions · 2 hours · 100 marks with UPSC negative marking. Get a subject-wise, time-wise analysis the moment you submit.</p>
+            <p className="dp-description max-w-xl text-sm text-slate-600">120 original questions · 2 hours · 100 marks with UPSC negative marking. Get a subject-wise, time-wise analysis the moment you submit.</p>
             <Link href={DP_MOCKS_HREF} className="inline-flex min-h-11 items-center gap-2 rounded-xl bg-blue-600 px-5 text-sm font-bold text-white hover:bg-blue-700"><PlayCircle className="h-4 w-4" />Start a DP Mock</Link>
           </div>
         ) : null}

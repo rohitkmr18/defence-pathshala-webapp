@@ -52,7 +52,7 @@ export default function ExaminationsPage() {
               <BookOpen aria-hidden="true" className="h-6 w-6" />
             </div>
             <h2 className="text-xl font-bold text-slate-900">{exam.title}</h2>
-            <p className="mt-3 text-sm leading-6 text-slate-600">{exam.description}</p>
+            <p className="dp-description mt-3 text-sm leading-6 text-slate-600">{exam.description}</p>
             {!exam.hasDetailedGuide && (
               <p className="mt-3 text-xs text-slate-500">Exam overview; comprehensive eligibility guide not yet available.</p>
             )}

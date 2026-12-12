@@ -117,7 +117,7 @@ export default async function ExamPyqArchivePage({ params }: PageProps) {
       {coverage.slug === "cds" && cdsPapers && (
         <section id="choose-cds-paper" className="mb-10 scroll-mt-24" aria-labelledby="cds-paper-heading">
           <h2 id="cds-paper-heading" className="text-xl font-bold text-slate-900 sm:text-2xl">Choose your CDS paper</h2>
-          <p className="mb-4 mt-1 text-sm text-slate-600">Choose a paper directly. The year and subject archive below covers GK only.</p>
+          <p className="dp-description mb-4 mt-1 text-sm text-slate-600">Choose a paper directly. The year and subject archive below covers GK only.</p>
           <div className="grid gap-3 sm:grid-cols-3">
             {[
               { key: "gs", name: "General Knowledge", count: coverage.totalQuestions, href: "#archive-years" },
@@ -200,7 +200,7 @@ export default async function ExamPyqArchivePage({ params }: PageProps) {
             <Layers className="h-5 w-5 text-blue-600" />
             Subject-Wise Question Overview
           </h2>
-          <p className="text-sm text-slate-500 mt-1">
+          <p className="dp-description text-sm text-slate-500 mt-1">
             Browse the {paperScope} subjects currently available in this archive.
           </p>
         </div>
@@ -266,30 +266,30 @@ export default async function ExamPyqArchivePage({ params }: PageProps) {
           <li>Try each question before checking the available answer and explanation.</li>
           <li>Use the practice link to continue with that exam and subject selected; sign in if prompted.</li>
         </ol>
-        <p className="mt-3 text-sm leading-6 text-slate-600">
+        <p className="dp-description mt-3 text-sm leading-6 text-slate-600">
           The counts and filters reflect currently eligible questions, not a guarantee of complete official question-paper coverage.
         </p>
       </section>
 
       <section className="mb-10 space-y-4" aria-labelledby="archive-help">
         <h2 id="archive-help" className="text-xl font-bold text-slate-900">How to use these {label} PYQs</h2>
-        <p className="max-w-3xl text-sm leading-relaxed text-slate-600">
+        <p className="dp-description max-w-3xl text-sm leading-relaxed text-slate-600">
           Use year-wise browsing for paper context and subject pages to compare questions on the same area.
           Read an answer after attempting the question yourself; explanations are shown where available.
           The archive links directly to practice with your exam and subject selected.
         </p>
-        <p className="max-w-3xl text-sm leading-relaxed text-slate-600">
+        <p className="dp-description max-w-3xl text-sm leading-relaxed text-slate-600">
           Built by Rohit Kumar, an IIT Kanpur alumnus and {coverage.slug === "cds" ? "four-time CDS written examination qualifier" : "UPSC CAPF AC AIR 163 rank holder"}.
           Defence Pathshala is an independent learning platform, not affiliated with or endorsed by UPSC or IIT Kanpur.
           {" "}<Link href="/about" className="font-semibold text-blue-700">About Defence Pathshala</Link>
         </p>
         <details className="rounded-xl border border-slate-200 bg-white p-4">
           <summary className="cursor-pointer font-semibold">Which papers and years are included?</summary>
-          <p className="mt-2 text-sm text-slate-600">This archive covers {paperScope}. The year and subject cards show current inventory; a listed year does not mean every paper or question is available.</p>
+          <p className="dp-description mt-2 text-sm text-slate-600">This archive covers {paperScope}. The year and subject cards show current inventory; a listed year does not mean every paper or question is available.</p>
         </details>
         <details className="rounded-xl border border-slate-200 bg-white p-4">
           <summary className="cursor-pointer font-semibold">Are all answers official UPSC answer keys?</summary>
-          <p className="mt-2 text-sm text-slate-600">No blanket official-key claim is made. Check the answer, explanation and source information shown with each question; availability and verification status can vary.</p>
+          <p className="dp-description mt-2 text-sm text-slate-600">No blanket official-key claim is made. Check the answer, explanation and source information shown with each question; availability and verification status can vary.</p>
         </details>
         <details className="rounded-xl border border-slate-200 bg-white p-4">
           <summary className="cursor-pointer font-semibold">{coverage.slug === "cds" ? "Is CDS PYQ different from CDS PYQs?" : "Is this the CAPF AC Paper I question archive?"}</summary>
@@ -301,7 +301,7 @@ export default async function ExamPyqArchivePage({ params }: PageProps) {
         </details>
         <details className="rounded-xl border border-slate-200 bg-white p-4">
           <summary className="cursor-pointer font-semibold">Can I browse before signing in?</summary>
-          <p className="mt-2 text-sm text-slate-600">Yes. Year and subject archives are public. Practice links take you into the application, which may ask you to sign in before continuing.</p>
+          <p className="dp-description mt-2 text-sm text-slate-600">Yes. Year and subject archives are public. Practice links take you into the application, which may ask you to sign in before continuing.</p>
         </details>
       </section>
 
@@ -313,7 +313,7 @@ export default async function ExamPyqArchivePage({ params }: PageProps) {
           <h3 className="text-lg font-bold text-slate-900 sm:text-xl">
             Turn your {label} revision into practice
           </h3>
-          <p className="text-sm text-slate-600 mt-1">
+          <p className="dp-description text-sm text-slate-600 mt-1">
             Choose your exam and subject filters, then start a focused session. Sign in when prompted to continue.
           </p>
         </div>

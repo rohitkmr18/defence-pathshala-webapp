@@ -190,7 +190,7 @@ async function YearPageView({
         <h1 className="text-3xl font-extrabold tracking-tight text-white sm:text-4xl">
           {examCoverage.label} {yearNum} Previous Year Questions
         </h1>
-        <p className="mt-3 text-base text-slate-300 sm:text-lg max-w-3xl leading-relaxed">
+        <p className="dp-description mt-3 text-base text-slate-300 sm:text-lg max-w-3xl leading-relaxed">
           Browse the available {examCoverage.label} {yearNum} previous year questions by subject. Counts reflect the eligible Defence Pathshala question inventory, not necessarily the complete official paper or answer key.
         </p>
 
@@ -239,7 +239,7 @@ async function YearPageView({
             <BookOpen className="h-5 w-5 text-blue-600" />
             Subject Breakdown for {yearNum}
           </h2>
-          <p className="text-sm text-slate-500 mt-1">
+          <p className="dp-description text-sm text-slate-500 mt-1">
             Choose a subject to examine dedicated year analysis and individual question sets.
           </p>
         </div>
@@ -397,7 +397,7 @@ async function SubjectPageView({
         <h1 className="text-3xl font-extrabold tracking-tight text-white sm:text-4xl">
           {isCapfPilot ? `CAPF AC ${capfSubjectLabel} Previous Year Questions (PYQs)` : `${archive.exam} ${archive.subject} Previous Year Questions${isHistoryPilot || isCdsScience || isCdsPolity ? " (PYQs)" : ""}`}
         </h1>
-        <p className="mt-3 text-base text-slate-300 sm:text-lg max-w-3xl leading-relaxed">
+        <p className="dp-description mt-3 text-base text-slate-300 sm:text-lg max-w-3xl leading-relaxed">
           {isHistoryPilot
             ? `Prepare for CDS GK with ${archive.totalQuestions} History PYQs from ${yearSpanText}. Practise by year or topic, and review recorded answers and explanations where available.`
             : isCdsScience ? `Prepare for CDS GK with ${archive.totalQuestions} Science & Technology (S&T) PYQs from ${yearSpanText}. Browse previous year Science questions by topic and year, with recorded answers and explanations where available.`
@@ -564,7 +564,7 @@ async function SubjectPageView({
       {isHistoryPilot && (
         <section aria-labelledby="history-preparation-heading" className="mb-10 rounded-2xl border border-slate-200 bg-white p-5 sm:p-7">
           <h2 id="history-preparation-heading" className="text-xl font-bold text-slate-900">How to prepare History for CDS GK using PYQs</h2>
-          <p className="mt-3 text-sm leading-6 text-slate-700">Start with the topic groups above to identify gaps in your preparation. Attempt questions before revealing their answers, review explanations where available, then revisit missed concepts. Use the year-wise sets to practise across examination years. Topic counts describe the available archive, not predicted exam weightage.</p>
+          <p className="dp-description mt-3 text-sm leading-6 text-slate-700">Start with the topic groups above to identify gaps in your preparation. Attempt questions before revealing their answers, review explanations where available, then revisit missed concepts. Use the year-wise sets to practise across examination years. Topic counts describe the available archive, not predicted exam weightage.</p>
           <Link href="#subject-questions" className="mt-4 inline-flex text-sm font-semibold text-blue-700 hover:underline">Browse History questions and recorded answers</Link>
           <Link href={`/pyqs/${archive.examSlug}`} className="ml-4 mt-4 inline-flex text-sm font-semibold text-blue-700 hover:underline">Explore all CDS PYQs</Link>
         </section>
@@ -573,19 +573,19 @@ async function SubjectPageView({
       {(isCdsScience || isCdsPolity) && (
         <section className="mb-10 rounded-2xl border border-slate-200 bg-white p-5 sm:p-7" aria-labelledby="cds-subject-guide">
           <h2 id="cds-subject-guide" className="text-xl font-bold text-slate-900">{isCdsScience ? "CDS Science PYQs: Science & Technology (S&T)" : "How to prepare Polity for CDS GK using PYQs"}</h2>
-          <p className="mt-3 text-sm leading-6 text-slate-700">{isCdsScience ? "Looking for CDS Science PYQ, S&T PYQ or SnT PYQ practice? This is the comprehensive Science & Technology subject archive for the available CDS GK questions. Select a topic or examination year, attempt questions and review the recorded explanations where available." : "Use topic-wise Polity questions to identify gaps in your understanding of constitutional provisions and institutions. Attempt the questions first, review the recorded answers and revisit missed concepts."} The archive covers available questions, not necessarily every question asked by UPSC.</p>
+          <p className="dp-description mt-3 text-sm leading-6 text-slate-700">{isCdsScience ? "Looking for CDS Science PYQ, S&T PYQ or SnT PYQ practice? This is the comprehensive Science & Technology subject archive for the available CDS GK questions. Select a topic or examination year, attempt questions and review the recorded explanations where available." : "Use topic-wise Polity questions to identify gaps in your understanding of constitutional provisions and institutions. Attempt the questions first, review the recorded answers and revisit missed concepts."} The archive covers available questions, not necessarily every question asked by UPSC.</p>
           <Link href="#subject-questions" className="mt-4 inline-flex text-sm font-semibold text-blue-700 hover:underline">Browse all available questions and recorded answers</Link>
         </section>
       )}
       {isCapfPilot && (
         <section className="mb-10 rounded-2xl border border-slate-200 bg-white p-5 sm:p-7" aria-labelledby="capf-preparation-heading">
           <h2 id="capf-preparation-heading" className="text-xl font-bold text-slate-900">How to prepare {capfSubjectLabel} for CAPF AC Paper I</h2>
-          <p className="mt-3 text-sm leading-6 text-slate-700">{archive.subjectSlug === "general-mental-ability" ? "Attempt reasoning and quantitative questions before checking the recorded answer. Review the method behind each mistake, then practise related questions under a time limit." : "Attempt science and technology questions before checking the recorded answer. Review the underlying scientific concept, then practise related questions across years."} Use the topic counts above to choose revision sets, not to predict future exam weightage.</p>
+          <p className="dp-description mt-3 text-sm leading-6 text-slate-700">{archive.subjectSlug === "general-mental-ability" ? "Attempt reasoning and quantitative questions before checking the recorded answer. Review the method behind each mistake, then practise related questions under a time limit." : "Attempt science and technology questions before checking the recorded answer. Review the underlying scientific concept, then practise related questions across years."} Use the topic counts above to choose revision sets, not to predict future exam weightage.</p>
           <Link href="#subject-questions" className="mt-4 inline-flex text-sm font-semibold text-blue-700 hover:underline">Browse questions and recorded answers</Link>
         </section>
       )}
       {(archive.examSlug === "cds" || archive.examSlug === "capf") && !isHistoryPilot && (
-        <p className="mb-8 text-sm text-slate-700">Continue with the full <Link href={`/pyqs/${archive.examSlug}`} className="font-semibold text-blue-700 underline">{archive.examSlug === "cds" ? "CDS PYQ archive" : "CAPF AC PYQ archive"}</Link> to browse other subjects and examination years.</p>
+        <p className="dp-description mb-8 text-sm text-slate-700">Continue with the full <Link href={`/pyqs/${archive.examSlug}`} className="font-semibold text-blue-700 underline">{archive.examSlug === "cds" ? "CDS PYQ archive" : "CAPF AC PYQ archive"}</Link> to browse other subjects and examination years.</p>
       )}
       <section id="subject-evidence-answers" aria-labelledby="subject-evidence-heading" className="mb-10 rounded-2xl border border-slate-200 bg-white p-5 sm:p-7">
         <h2 id="subject-evidence-heading" className="text-xl font-bold text-slate-900">
@@ -605,7 +605,7 @@ async function SubjectPageView({
             <p>No blanket verification claim is made. Each archived question displays its recorded answer where available, plus an explanation, source reference and verification status only when those fields are present. A missing source or verification record must not be interpreted as official-key confirmation.</p>
           </div>
         </div>
-        <p className="mt-4 text-xs leading-5 text-slate-600">
+        <p className="dp-description mt-4 text-xs leading-5 text-slate-600">
           Source of these totals: eligible records in Defence Pathshala&apos;s PYQ intelligence archive.
           Counts can change after editorial reconciliation. See the individual questions below for recorded answer provenance.
         </p>
@@ -619,7 +619,7 @@ async function SubjectPageView({
               <BookOpen className="h-6 w-6 text-blue-600" />
               All {archive.totalQuestions} {archive.exam} {archive.subject} Questions ({yearSpanText})
             </h2>
-            <p className="text-sm text-slate-600 mt-1">
+            <p className="dp-description text-sm text-slate-600 mt-1">
               These are eligible archived questions with recorded exam context. Answers, explanations, verification status and source references vary by question; consult the details shown for each item.
             </p>
           </div>
@@ -753,7 +753,7 @@ async function SubjectPageView({
             <Layers className="h-5 w-5 text-blue-600" />
             Other {archive.exam} Subjects
           </h2>
-          <p className="text-sm text-slate-500 mb-5">
+          <p className="dp-description text-sm text-slate-500 mb-5">
             Explore remaining subjects tested across the {archive.exam} question archive.
           </p>
 
@@ -782,7 +782,7 @@ async function SubjectPageView({
           <h2 className="text-2xl font-bold tracking-tight">
             Ready to test your {archive.subject} proficiency?
           </h2>
-          <p className="mt-2 text-sm text-blue-200 max-w-xl">
+          <p className="dp-description mt-2 text-sm text-blue-200 max-w-xl">
             Take timed mocks or instant drills for {archive.exam} {archive.subject} with negative marking simulation and performance insights.
           </p>
         </div>

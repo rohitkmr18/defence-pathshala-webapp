@@ -26,6 +26,18 @@ export function safeAuthNext(value: string | null | undefined): string {
 export const WELCOME_COINS_AUTH = "/auth/welcome-coins";
 export const WELCOME_COINS_WALLET = "/dashboard/wallet#claim-welcome-coins";
 
+export function welcomeCoinMocksHref(from: string | null | undefined) {
+  return from === "sectional-mocks" ? "/mock-tests?mode=sectional"
+    : from === "full-mocks" ? "/mock-tests" : null;
+}
+
+export function welcomeCoinsWalletHref(from: string | null | undefined) {
+  return from === "sectional-mocks" || from === "full-mocks"
+    ? `/dashboard/wallet?from=${from}#claim-welcome-coins`
+    : WELCOME_COINS_WALLET;
+}
+
+
 export type AuthState = "guest" | "incomplete" | "complete" | "error";
 
 export function authUrl(path: string, next: string | null | undefined): string {
@@ -46,7 +58,9 @@ export function authEntryDestination(
 ): string | null {
   if (pathname === "/auth/continue") return resolveAuthDestination(state, next);
   if (pathname === WELCOME_COINS_AUTH) {
-    return state === "guest" ? null : resolveAuthDestination(state, WELCOME_COINS_WALLET);
+    if (state === "guest") return null;
+    const from = new URL(current, "https://auth.invalid").searchParams.get("from");
+    return resolveAuthDestination(state, welcomeCoinsWalletHref(from));
   }
   if (pathname === "/auth/login" || pathname === "/auth/signup") {
     return state === "guest" ? null : resolveAuthDestination(state, next);

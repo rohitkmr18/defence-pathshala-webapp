@@ -858,7 +858,7 @@ export default function FullPaperHero({
           <h2 className="mt-2 text-2xl font-bold text-white sm:text-3xl">
             Exam-like experience
           </h2>
-          <p className="mt-1 text-sm text-gray-400">
+          <p className="dp-description mt-1 text-sm text-gray-400">
             Choose an exam paper to simulate the real UPSC test environment.
           </p>
         </div>
@@ -889,7 +889,7 @@ export default function FullPaperHero({
               Time
             </span>
           </div>
-          <p className="mt-2 text-base sm:text-xl font-bold text-white">
+          <p className="dp-description mt-2 text-base sm:text-xl font-bold text-white">
             {selectedPaper.duration}
           </p>
         </div>
@@ -917,7 +917,7 @@ export default function FullPaperHero({
               Marks
             </span>
           </div>
-          <p className="mt-2 text-base sm:text-xl font-bold text-white">
+          <p className="dp-description mt-2 text-base sm:text-xl font-bold text-white">
             {selectedPaper.marks}
           </p>
         </div>

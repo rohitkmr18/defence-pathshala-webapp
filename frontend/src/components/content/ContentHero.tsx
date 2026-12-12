@@ -17,7 +17,7 @@ export default function ContentHero({ eyebrow, title, lede, children, above }: {
       {above && <div className="mb-4">{above}</div>}
       <p className="font-mono text-[11px] font-semibold uppercase tracking-[0.22em] text-brass-soft">{`// ${eyebrow}`}</p>
       <h1 className="mt-3 text-3xl font-black tracking-tight sm:text-4xl">{title}</h1>
-      {lede && <p className="mt-2 max-w-2xl text-sm leading-relaxed text-slate-300 sm:text-base">{lede}</p>}
+      {lede && <p className="dp-description mt-2 max-w-2xl text-sm leading-relaxed text-slate-300 sm:text-base">{lede}</p>}
       {children && <div className="mt-5">{children}</div>}
     </header>
   );

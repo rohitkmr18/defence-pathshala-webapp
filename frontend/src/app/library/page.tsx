@@ -37,7 +37,7 @@ export default function LibraryPage() {
         {capsules.length > 0 && (
           <section aria-labelledby="capsules-title" className="mt-12">
             <h2 id="capsules-title" className="text-lg font-black tracking-tight text-slate-950">Monthly current affairs capsules</h2>
-            <p className="mt-1 text-sm text-slate-600">The whole month, subject-wise, with exam hooks and practice MCQs.</p>
+            <p className="dp-description mt-1 text-sm text-slate-600">The whole month, subject-wise, with exam hooks and practice MCQs.</p>
             <div className="mt-4 grid gap-4 sm:grid-cols-2 lg:grid-cols-3">
               {capsules.map((c) => (
                 <Link
