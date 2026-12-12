@@ -23,6 +23,7 @@ test("dashboard renders learner intelligence for authenticated users", async () 
     "@/components/dashboard/LearnerDashboardOverview": "learner-dashboard",
     "@/components/dashboard/LoggedOutDashboard": "logged-out-dashboard",
     "@/components/layout/DecodePyqTabs": "subject-tabs",
+    "@/lib/mock/sectional-runtime": { sectionalRuntime: () => ({ attemptUI: true }) },
     "@/lib/profile-server": {
       getSafeProfile: async () => ({
         user: { email: "aspirant@example.test" },
@@ -41,5 +42,6 @@ test("dashboard renders learner intelligence for authenticated users", async () 
   const learner = boundary.props.fallback !== undefined ? boundary.props.children : boundary;
   assert.equal(learner.type, "learner-dashboard");
   assert.equal(learner.props.firstName, "Test");
+  assert.equal(learner.props.showSectionals, true);
   assert.deepEqual(Array.from(learner.props.targetExams), ["CDS"]);
 });
