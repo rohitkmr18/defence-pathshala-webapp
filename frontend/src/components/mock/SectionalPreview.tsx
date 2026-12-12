@@ -36,10 +36,10 @@ const catalogue: Record<Exam, readonly Paper[]> = {
   AFCAT: [{ label: "AFCAT", pools: ["English", "Numerical Ability", "General Knowledge", "Reasoning"].map(mixed) }],
 };
 
-export default function SectionalPreview({ learnerPreview = false, cdsDiagnostic = false }: { learnerPreview?: boolean; cdsDiagnostic?: boolean }) {
+export default function SectionalPreview({ learnerPreview = false, cdsDiagnostic = false, initialFocus }: { learnerPreview?: boolean; cdsDiagnostic?: boolean; initialFocus?: { exam: Exam; paperIndex: 0 | 1 } }) {
   const router = useRouter();
-  const [exam, setExam] = useState<Exam>(cdsDiagnostic ? "CDS" : "NDA");
-  const [paperIndex, setPaperIndex] = useState(0);
+  const [exam, setExam] = useState<Exam>(cdsDiagnostic ? "CDS" : initialFocus?.exam ?? "NDA");
+  const [paperIndex, setPaperIndex] = useState<number>(cdsDiagnostic ? 0 : initialFocus?.paperIndex ?? 0);
   const [category, setCategory] = useState(cdsDiagnostic ? CDS_DIAGNOSTIC_SUBJECT : "");
   const [topic, setTopic] = useState("");
   const [choice, setChoice] = useState<number | null>(cdsDiagnostic ? 25 : null);

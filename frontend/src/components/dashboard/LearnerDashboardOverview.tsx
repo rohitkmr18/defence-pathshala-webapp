@@ -5,17 +5,20 @@ import { useEffect, useState } from "react";
 import Link from "next/link";
 import { useSearchParams } from "next/navigation";
 import {
-  ArrowRight, Award, CheckCircle2, ClipboardCheck, Clock3, Crosshair, Flame, Radar,
+  ArrowRight, Award, CheckCircle2, ClipboardCheck, Clock3, Crosshair, Flame, Layers3, Radar,
   RefreshCcw, Target, Trash2, Vault,
 } from "lucide-react";
 import type { LearnerIntelligence } from "@/lib/learner-intelligence";
 import DpMockTestsCard from "./DpMockTestsCard";
+import PremiumMockActivity from "./PremiumMockActivity";
+import { dashboardMockContext, dashboardMockHref } from "@/lib/mock/dashboard-practice";
 import MockPerformanceHub from "./MockPerformanceHub";
 import { paperTabInfo, parseSeparatePaperTab, tabMode } from "@/lib/exam-registry";
 
 interface Props {
   firstName: string;
   targetExams: string[];
+  showSectionals: boolean;
 }
 
 /** Full mocks needed before trend and recurring-weakness claims are shown. */
@@ -36,7 +39,7 @@ function greeting() {
 const card = "rounded-3xl border border-slate-200/80 bg-white p-5 shadow-[0_10px_30px_rgba(15,23,42,0.05)] sm:p-6";
 const eyebrow = "font-mono text-[11px] font-semibold uppercase tracking-[0.2em]";
 
-export default function LearnerDashboardOverview({ firstName, targetExams }: Props) {
+export default function LearnerDashboardOverview({ firstName, targetExams, showSectionals }: Props) {
   const paperParam = useSearchParams().get("paper");
   const paperTab = parseSeparatePaperTab(paperParam);
   const paperLabel = paperTabInfo(paperTab).paperLabel;
@@ -115,7 +118,8 @@ export default function LearnerDashboardOverview({ firstName, targetExams }: Pro
   const hasAnswers = overview.attempts > 0;
   const sessions = showAllSessions ? data.recentActivity : data.recentActivity.slice(0, 4);
   const maxDay = Math.max(1, ...rhythm.days.map((d) => d.answers));
-  const showCdsMocks = !paperTab && (!targetExams.length || targetExams.includes("CDS"));
+  const showLegacyMockCard = !paperTab && (!targetExams.length || targetExams.includes("CDS"));
+  const mockContext = dashboardMockContext(paperTab, targetExams);
 
   return (
     <div className="space-y-5 sm:space-y-6">
@@ -203,9 +207,14 @@ export default function LearnerDashboardOverview({ firstName, targetExams }: Pro
           <div className="mt-3 grid grid-cols-2 gap-2.5">
             <Route href="/dashboard/practice" icon={<Crosshair className="h-4 w-4" />} title="Drill" note="Build a timed or learn set" />
             <Route href="/dashboard/question-bank" icon={<Radar className="h-4 w-4" />} title="Decode" note="What UPSC repeats" />
-            <Route href="/mock-tests" icon={<ClipboardCheck className="h-4 w-4" />} title="Mocks" note="Full papers + debrief" />
+            <Route href={dashboardMockHref(mockContext, "full")} icon={<ClipboardCheck className="h-4 w-4" />} title="Full Mocks" note="Timed papers + debrief" />
             <Route href="/dashboard/mistakes" icon={<Vault className="h-4 w-4" />} title="Mistakes Vault" note={`${data.mistakes.unresolved} to fix`} />
           </div>
+          {showSectionals && <Link href={dashboardMockHref(mockContext, "sectional")}
+            className="mt-2.5 flex min-h-11 items-center justify-between gap-2 rounded-xl border border-amber-200 bg-amber-50/60 px-3 text-xs font-bold text-amber-950 hover:bg-amber-100">
+            <span className="flex min-w-0 items-center gap-2"><Layers3 className="size-4 shrink-0" aria-hidden />Sectional Tests <span className="hidden font-normal text-amber-900 sm:inline">· Focus on one area</span></span>
+            <ArrowRight className="size-3.5 shrink-0" aria-hidden />
+          </Link>}
         </section>
       </div>
 
@@ -333,19 +342,19 @@ export default function LearnerDashboardOverview({ firstName, targetExams }: Pro
       </section>
 
       {/* ── Mocks: claims only once there is enough evidence ─────────────────────────── */}
-      {showCdsMocks && <DpMockTestsCard />}
+      {data.premiumMocks ? <PremiumMockActivity activity={data.premiumMocks} offerResume showSectionals={showSectionals} /> : showLegacyMockCard && <DpMockTestsCard />}
       {coach.mocksCompleted >= MOCK_EVIDENCE ? (
         <section id="performance-coach" className="scroll-mt-20">
-          <p className={`${eyebrow} text-slate-500`}>Full-paper debrief</p>
-          <h2 className="mb-4 mt-1 text-lg font-black text-slate-900">Mock trajectory across {coach.mocksCompleted} papers</h2>
+          <p className={`${eyebrow} text-slate-500`}>PYQ full-paper debrief</p>
+          <h2 className="mb-4 mt-1 text-lg font-black text-slate-900">Score trajectory across {coach.mocksCompleted} PYQ papers</h2>
           <MockPerformanceHub snapshot={coach} />
         </section>
       ) : (
         <section id="performance-coach" className={`${card} flex flex-col gap-4 sm:flex-row sm:items-center sm:justify-between`}>
           <div>
-            <p className={`${eyebrow} text-slate-500`}>Full-paper debrief</p>
+            <p className={`${eyebrow} text-slate-500`}>PYQ full-paper debrief</p>
             <h2 className="mt-1 text-lg font-black text-slate-900">
-              {coach.mocksCompleted ? `${coach.mocksCompleted} of ${MOCK_EVIDENCE} full papers done` : "No full paper yet"}
+              {coach.mocksCompleted ? `${coach.mocksCompleted} of ${MOCK_EVIDENCE} full PYQ papers done` : "No full PYQ paper yet"}
             </h2>
             <p className="dp-description mt-1 max-w-xl text-sm text-slate-600">
               {coach.mocksCompleted
@@ -358,8 +367,8 @@ export default function LearnerDashboardOverview({ firstName, targetExams }: Pro
               ))}
             </div>
           </div>
-          <Link href="/mock-tests" className="inline-flex shrink-0 items-center justify-center gap-2 rounded-xl bg-ink px-5 py-3 text-sm font-bold text-white hover:bg-slate-800">
-            Open Mocks <ArrowRight className="h-4 w-4" />
+          <Link href={paperTab ? `/dashboard/practice/full-paper?paper=${paperTab}` : "/dashboard/practice/full-paper"} className="inline-flex shrink-0 items-center justify-center gap-2 rounded-xl bg-ink px-5 py-3 text-sm font-bold text-white hover:bg-slate-800">
+            Open PYQ Papers <ArrowRight className="h-4 w-4" />
           </Link>
         </section>
       )}

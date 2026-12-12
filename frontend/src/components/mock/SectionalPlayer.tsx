@@ -14,6 +14,7 @@ type Question = { id: string; position: number; stem: string; options: Record<Le
 type Player = { attemptId: string; runId: string; runNumber: number; count: number; exam: string; subject: string; topic: string;
   expiresAt: string; serverTime: string; submittedAt: string | null; correctPoints?: number; wrongPoints?: number; pointsDivisor?: number; selected: Record<string, Letter>; questions: Question[] };
 type Result = SectionalResult;
+type ArchivedResult = Result & Pick<Player,"submittedAt"|"runNumber"|"correctPoints"|"wrongPoints"|"pointsDivisor">;
 
 async function get<T>(query: string, signal?: AbortSignal): Promise<T> {
   const response = await fetch("/api/sectionals?" + query, { cache: "no-store", signal });
@@ -27,7 +28,7 @@ async function mutate(body: object) {
   return data.status;
 }
 
-export default function SectionalPlayer({ attemptId }: { attemptId: string }) {
+export default function SectionalPlayer({ attemptId, reviewId }: { attemptId: string; reviewId?: string }) {
   const [attempt, setAttempt] = useState<Player | null>(null);
   const [answers, setAnswers] = useState<Record<string, Letter>>({});
   const [position, setPosition] = useState(1);
@@ -46,16 +47,25 @@ export default function SectionalPlayer({ attemptId }: { attemptId: string }) {
     const controller = new AbortController();
     get<Player>("attempt="+encodeURIComponent(attemptId),controller.signal)
       .then(async value => {
+        if (reviewId) {
+          const marked = await get<ArchivedResult>("attempt="+encodeURIComponent(attemptId)+"&archive="+encodeURIComponent(reviewId),controller.signal);
+          if (!controller.signal.aborted) {
+            const {submittedAt,runNumber,correctPoints,wrongPoints,pointsDivisor} = marked;
+            setAttempt({...value,runId:reviewId,submittedAt,runNumber,correctPoints,wrongPoints,pointsDivisor});
+            setAnswers({}); setResult(marked);
+          }
+          return;
+        }
         const marked = value.submittedAt ? await get<Result>("result="+encodeURIComponent(value.runId),controller.signal) : null;
         if (!controller.signal.aborted) { setAttempt(value); setAnswers(value.selected); setResult(marked); }
       })
       .catch(e => { if (!controller.signal.aborted) setError(e instanceof Error ? e.message : "Could not open this attempt."); });
     return () => controller.abort();
-  }, [attemptId]);
+  }, [attemptId, reviewId]);
 
   useEffect(() => {
-    if (result && attempt?.submittedAt) recordSectionalStage("debrief_view", attempt);
-  }, [attempt, result]);
+    if (!reviewId && result && attempt?.submittedAt) recordSectionalStage("debrief_view", attempt);
+  }, [attempt, result, reviewId]);
 
   useEffect(() => {
     if (!attempt || attempt.submittedAt) return;
@@ -107,7 +117,8 @@ export default function SectionalPlayer({ attemptId }: { attemptId: string }) {
           <p className="mt-2 text-sm text-slate-200">{attempt.count} questions · Attempt {attempt.runNumber}</p></div>
         {!attempt.submittedAt && <p className="font-mono text-2xl tabular-nums" aria-label={clock+" remaining"}>{clock}</p>}
       </header>}
-      {result && attempt && <SectionalDebrief key={attempt.runId} result={result} marking={attempt} attemptId={attempt.attemptId} questions={attempt.questions} pending={pending} onRetake={()=>void finish(true)} />}
+      {result && reviewId && <Link href={`/mock-tests/sectional/${attemptId}`} className="inline-flex min-h-11 items-center rounded-xl border border-slate-300 bg-white px-4 text-sm font-bold text-ink">Open current attempt</Link>}
+      {result && attempt && <SectionalDebrief key={attempt.runId} result={result} marking={attempt} attemptId={attempt.attemptId} questions={attempt.questions} pending={pending} onRetake={reviewId ? undefined : ()=>void finish(true)} />}
       {attempt && !attempt.submittedAt && q && <section className="rounded-3xl border border-slate-200 bg-white p-5 sm:p-7">
         <p className="text-sm font-bold text-slate-600">Question {position} of {attempt.count} · {Object.keys(answers).length} answered</p>
         <SectionalQuestionText text={q.stem} className="my-4 text-base sm:text-lg" />

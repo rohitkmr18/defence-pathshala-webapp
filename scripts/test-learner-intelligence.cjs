@@ -364,3 +364,6 @@ test("full papers report completed count, last/best net score and a newer unfini
   // Opened but never answered: no status worth showing.
   assert.equal(data.fullPapers["CDS|2023|I|"].inProgress, null);
 });
+
+// Paid mocks use separate engines and a private SQL projection; exercise them in the same CI check.
+require("./test-learner-mock-insights.cjs");

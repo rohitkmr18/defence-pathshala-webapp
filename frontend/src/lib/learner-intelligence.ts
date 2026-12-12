@@ -1,3 +1,4 @@
+import type { PremiumMockPerformance, PremiumMockSource } from "./mock/learner-insights";
 import { buildPracticeUrl } from "./question-filters";
 import { activeDaySet, istDay, summarizeStreak } from "./streak";
 import { getScoringRules } from "./examScoring";
@@ -80,7 +81,9 @@ export interface LearnerMistake {
   attemptedAt: string | null;
   timeTakenSeconds: number | null;
   understandHref: string;
-  practiceHref: string;
+  practiceHref: string | null;
+  source?: PremiumMockSource;
+  explanation?: string | null;
 }
 
 export interface LearnerIntelligence {
@@ -104,12 +107,13 @@ export interface LearnerIntelligence {
     updatedAt: string;
     resumeHref: string;
   };
+  premiumMocks?: PremiumMockPerformance;
   mistakes: {
     unresolved: number;
     recent: LearnerMistake[];
     practiceHref: string | null;
     /** Every unresolved mistake grouped by subject and topic, largest first, each with a re-drill link. */
-    groups: Array<{ exam: string; subject: string; topic: string; count: number; redrillHref: string }>;
+    groups: Array<{ exam: string; subject: string; topic: string; count: number; redrillHref: string; source?: PremiumMockSource }>;
   };
   needsAttention: AttentionArea[];
   performanceCoach: {

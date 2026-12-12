@@ -1,5 +1,6 @@
 import { NextResponse } from "next/server";
 import { buildAfcatPerformanceV2 } from "@/lib/afcat/performance-v2";
+import { loadPremiumMockInsights } from "@/lib/mock/learner-insights-server";
 import { afcatMockLabel } from "@/lib/afcat/mock-labels";
 import { afcatStagingAdmin, afcatStagingUser } from "@/lib/afcat/staging-server";
 import {
@@ -22,6 +23,7 @@ export async function GET() {
     if (!user) return NextResponse.json({ error: "Sign in required" }, { status: 401 });
     const db = afcatStagingAdmin();
 
+    const premium = await loadPremiumMockInsights(db, user.id, { includeMistakes: false }).catch(() => null);
     const { data: sessions, error: se } = await db.from("afcat_sessions")
       .select("id,test_id,status,elapsed_seconds,started_at,finished_at")
       .eq("user_id", user.id).order("started_at", { ascending: false }).limit(50);
@@ -112,6 +114,7 @@ export async function GET() {
 
     return NextResponse.json({
       attempts,
+      premiumMocks: premium?.premiumMocks.afcat,
       inProgress: inProgress ? { sessionId: inProgress.id, testId: inProgress.test_id, title: (() => { const t = testById.get(inProgress.test_id); return t ? afcatMockLabel(t.code, t.title) : "AFCAT mock"; })() } : null,
       bestScore: scored.length ? Math.max(...scored.map((a) => a.score as number)) : null,
       averageScore: scored.length ? Math.round(scored.reduce((s, a) => s + (a.score as number), 0) / scored.length) : null,
