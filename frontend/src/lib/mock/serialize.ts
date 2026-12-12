@@ -7,7 +7,7 @@ const MAX_PASSAGE_CHARS = 6000;
 export type MockLanguage = "en" | "hi";
 type BilingualText = Record<MockLanguage,string>;
 export type MockLearnerQuestion = {
-  translations?: { stem: BilingualText; context?: BilingualText & {id:string} };
+  translations?: { stem: BilingualText; options?: Record<(typeof KEYS)[number], BilingualText>; context?: BilingualText & {id:string} };
   id: string;
   number: number;
   subject: string;
@@ -53,9 +53,21 @@ export function sanitizeMockQuestion(
   if (statements) out.statements = statements;
   if (passage) out.passage = passage;
   const translated = readBilingual(s.bilingual);
+  const hasOptionTranslations = options.some((option: unknown) => !!option && typeof option === "object" && !Array.isArray(option) && "bilingual" in option);
+  let translatedOptions: Record<(typeof KEYS)[number], BilingualText> | undefined;
+  if (hasOptionTranslations) {
+    if (!translated) throw new Error("Option translations require a translated stem");
+    const entries = opts.map(({key, text}, index) => {
+      const raw = options[index];
+      const textByLanguage = raw && typeof raw === "object" ? readBilingual(raw.bilingual) : undefined;
+      if (!textByLanguage || textByLanguage.en !== text) throw new Error("Invalid option translation");
+      return [key, textByLanguage] as const;
+    });
+    translatedOptions = Object.fromEntries(entries) as Record<(typeof KEYS)[number], BilingualText>;
+  }
   const context = readBilingual(s.shared_context);
   const contextId = s.shared_context_id;
-  const translations = translated ? { stem:translated, ...(context && typeof contextId === "string" && PASSAGE_ID.test(contextId) ? {context:{id:contextId, ...context}} : {}) } : undefined;
+  const translations = translated ? { stem:translated, ...(translatedOptions ? {options:translatedOptions} : {}), ...(context && typeof contextId === "string" && PASSAGE_ID.test(contextId) ? {context:{id:contextId, ...context}} : {}) } : undefined;
   return { id, number, subject, stem: out, options: opts, ...(translations ? {translations} : {}) };
 }
 
@@ -67,8 +79,8 @@ function readBilingual(raw:unknown):BilingualText|undefined {
 
 export function localizeMockQuestion(q:MockLearnerQuestion, language:MockLanguage):MockLearnerQuestion {
   if (!q.translations) return q;
-  const {stem,context}=q.translations;
-  const options = language==="en" ? q.options : q.options.map(o=>({...o,text:localizeNdaOption(o.text)}));
+  const {stem,context,options:translatedOptions}=q.translations;
+  const options = language==="en" ? q.options : q.options.map(o=>({...o,text:translatedOptions?.[o.key].hi ?? localizeNdaOption(o.text)}));
   return {...q, options, stem:{text:stem[language], ...(context ? {passage:{id:context.id,title:language==="hi"?"साझा निर्देश":"Shared instructions",text:context[language]}} : {})}};
 }
 

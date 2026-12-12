@@ -44,13 +44,14 @@ export default async function MockTestsHub({ searchParams }: { searchParams: Pro
   }
 
   const showWallet = walletEnabled();
-  const [cds, capf, afcat, afcatDraft, ndaDrafts, ndaPlayable, mockPrices, afcatPrices] = await Promise.all([
+  const [cds, capf, afcat, afcatDraft, ndaDrafts, ndaPlayable, ndaGat, mockPrices, afcatPrices] = await Promise.all([
     loadCdsPublicMocks(),
     loadCapfPublicMocks(),
     loadAfcatPublicMocks(),
     loadAfcatQaDraft().catch(() => null),
     ndaMathsAvailable() ? [] : loadNdaQaDrafts().catch(() => []),
     loadPublicMockCatalogue("nda-maths"),
+    loadPublicMockCatalogue("nda-gat"),
     showWallet ? loadUnlockPrices("mock") : [],
     showWallet ? loadUnlockPrices("afcat") : [],
   ]);
@@ -62,6 +63,7 @@ export default async function MockTestsHub({ searchParams }: { searchParams: Pro
     ...(afcat ?? []).map((m) => ({ id: m.id, code: m.code, title: m.title, questions: m.expected_questions, durationSeconds: m.duration_seconds, maxMarks: Number(m.max_marks), exam: "AFCAT" as const })),
     ...(afcatDraft ? [{ id: afcatDraft.id, title: afcatDraft.title, questions: afcatDraft.expected_questions, durationSeconds: afcatDraft.duration_seconds, maxMarks: Number(afcatDraft.max_marks), exam: "AFCAT" as const, draftHref: "/mock-tests/afcat-review" }] : []),
     ...(ndaPlayable ?? []).map(m => ({ id: m.id, code: m.code, title: m.title, questions: m.expected_questions, durationSeconds: m.duration_seconds, maxMarks: Number(m.max_marks), exam: "NDA" as const, paper: "nda-maths" as const })),
+    ...(ndaGat ?? []).map(m => ({ id: m.id, code: m.code, title: m.title, questions: m.expected_questions, durationSeconds: m.duration_seconds, maxMarks: Number(m.max_marks), exam: "NDA" as const, paper: "nda-gat" as const })),
     ...ndaDrafts.map((m) => ({ id: m.id, code: m.code, title: m.title, questions: m.expected_questions, durationSeconds: m.duration_seconds, maxMarks: Number(m.max_marks), exam: "NDA" as const, draftHref: `/mock-tests/nda-maths/${m.code}` })),
   ].map((mock) => ({
     ...mock,

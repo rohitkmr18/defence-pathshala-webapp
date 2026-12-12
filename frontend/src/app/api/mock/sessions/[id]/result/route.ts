@@ -1,4 +1,5 @@
 import { NextRequest, NextResponse } from "next/server";
+import { displayCdsMockHistory } from "@/lib/mock/cds-mock-display-server";
 import { mockAdmin, mockUser } from "@/lib/mock/server";
 import { isMockUuid, mockMarks, type MockOption } from "@/lib/mock/engine";
 import { mockExplanationSources, mockExplanationText, sanitizeMockQuestion } from "@/lib/mock/serialize";
@@ -71,8 +72,9 @@ export async function GET(_req: NextRequest, context: Context) {
       Object.keys((test.blueprint ?? {}) as Record<string, number>),
     );
     const attempted = result.correct_count + result.incorrect_count;
+    const [displayTest] = await displayCdsMockHistory(db, [test]);
     return NextResponse.json({
-      status: s.status, code: test.code, paperId: test.paper_id, title: test.title, startedAt: s.started_at, completedAt: result.completed_at,
+      status: s.status, code: test.code, paperId: test.paper_id, title: displayTest?.title ?? test.title, startedAt: s.started_at, completedAt: result.completed_at,
       summary: {
         ...result, score: Number(result.score), max_marks: Number(result.max_marks), attempted,
         accuracyPercent: attempted ? Math.round((result.correct_count / attempted) * 10000) / 100 : 0,
