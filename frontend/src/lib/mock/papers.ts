@@ -1,6 +1,6 @@
 /** Papers served by the generic DP mock engine. Adding a paper here is the only switch the
  *  routes and catalogue need; marking, duration and blueprint always come from mock_tests. */
-export const MOCK_PAPER_IDS = ["cds-gk", "cds-english", "capf-p1", "nda-maths"] as const;
+export const MOCK_PAPER_IDS = ["cds-gk", "cds-english", "capf-p1", "nda-maths", "nda-gat"] as const;
 export type MockPaperId = (typeof MOCK_PAPER_IDS)[number];
 export const DEFAULT_MOCK_PAPER: MockPaperId = "cds-gk";
 
@@ -44,6 +44,17 @@ export const MOCK_PAPER_COPY: Record<MockPaperId, {
     pattern: "UPSC NDA Mathematics pattern",
     related: { href: "/pyqs/nda", label: "Explore NDA PYQs" },
   },
+  "nda-gat": {
+    label: "NDA GAT",
+    badge: "NDA GAT · Full-length mock",
+    headline: "Test your NDA GAT readiness.",
+    empty: "No NDA GAT mock is available yet.",
+    areas: "Performance by GK subject and English topic",
+    signIn: "Sign in to start or resume your NDA GAT mock and see your analysis.",
+    intro: "One timed paper with English in Part A and bilingual General Knowledge in Part B. Switch the GK question language without changing your answers.",
+    pattern: "UPSC NDA GAT pattern · 50 English and 100 General Knowledge questions",
+    related: { href: "/pyqs/nda", label: "Explore NDA PYQs" },
+  },
   "capf-p1": {
     label: "CAPF Paper I",
     badge: "CAPF (AC) Paper I · Full-length mock",
@@ -59,7 +70,7 @@ export const MOCK_PAPER_COPY: Record<MockPaperId, {
 
 /** Paper label used by the shared PYQ analysis engine (mockReviewToPractice). */
 export const MOCK_PRACTICE_PAPER: Record<MockPaperId, string> = {
-  "cds-gk": "General Knowledge", "cds-english": "English", "capf-p1": "General Ability and Intelligence", "nda-maths": "Mathematics",
+  "cds-gk": "General Knowledge", "cds-english": "English", "capf-p1": "General Ability and Intelligence", "nda-maths": "Mathematics", "nda-gat": "General Ability Test",
 };
 
 /** Catalogue and player URLs. Session pages load by session id, so the paper segment is cosmetic

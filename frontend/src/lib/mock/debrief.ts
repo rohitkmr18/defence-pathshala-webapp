@@ -64,18 +64,18 @@ export type LedgerRow = {
 
 /** Per subject, in paper order: net marks against the subject's maximum and where the rest went. */
 export function subjectLedger(review: DebriefRow[], marking: DebriefMarking): LedgerRow[] {
-  const perCorrect = marking.correctPoints / marking.pointsDivisor;
+  const { correctPoints, wrongPoints, pointsDivisor } = marking;
   const map = new Map<string, DebriefRow[]>();
   for (const r of [...review].sort((a, b) => a.position - b.position)) map.set(r.subject, [...(map.get(r.subject) ?? []), r]);
   return [...map.entries()].map(([subject, rows]) => {
     const correct = rows.filter((r) => r.outcome === "CORRECT").length;
     const wrong = rows.filter((r) => r.outcome === "INCORRECT").length;
-    const net = round2(rows.reduce((n, r) => n + r.marks, 0));
-    const max = round2(rows.length * perCorrect);
+    const net = round2((correct * correctPoints - wrong * wrongPoints) / pointsDivisor);
+    const max = round2(rows.length * correctPoints / pointsDivisor);
     const timed = rows.filter((r) => (r.timeSpentSeconds ?? 0) > 0);
     return {
       subject, total: rows.length, correct, wrong, skipped: rows.length - correct - wrong,
-      net, max, lost: round2(max - net), negatives: round2(-rows.filter((r) => r.marks < 0).reduce((n, r) => n + r.marks, 0)),
+      net, max, lost: round2(max - net), negatives: round2(wrong * wrongPoints / pointsDivisor),
       accuracyPercent: correct + wrong ? pct(correct, correct + wrong) : null,
       attemptPercent: pct(correct + wrong, rows.length),
       averageSeconds: timed.length >= 3 ? Math.round(timed.reduce((n, r) => n + (r.timeSpentSeconds ?? 0), 0) / timed.length) : null,

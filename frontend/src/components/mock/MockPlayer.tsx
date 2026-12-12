@@ -3,7 +3,7 @@
 import { useCallback, useEffect, useRef, useState } from "react";
 import Link from "next/link";
 import MockQuestion from "@/components/mock/MockQuestion";
-import { mockSessionHref } from "@/lib/mock/papers";
+import { mockSessionHref, type MockPaperId } from "@/lib/mock/papers";
 import MockResult, { type MockResultReport } from "@/components/mock/MockResult";
 import { trackMockFunnel } from "@/lib/mock/funnel";
 import { backupUnsaved, MockSaveError, MockSaveQueue, readUnsaved, type MockSavePayload, type MockSaveState } from "@/lib/mock/save-queue";
@@ -37,7 +37,7 @@ const SYNC_INTERVAL_MS = 60_000;
 const button =
   "min-h-11 rounded-xl border border-slate-200 bg-white px-4 py-2 text-sm font-semibold hover:border-blue-400 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-blue-600 disabled:opacity-40 disabled:cursor-not-allowed";
 
-export default function MockPlayer({ sessionId }: { sessionId: string }) {
+export default function MockPlayer({ sessionId, initialPaper }: { sessionId: string; initialPaper?: MockPaperId }) {
   const [language, setLanguage] = useState<MockLanguage>("en");
   const [paper, setPaper] = useState<Paper | null>(null);
   const [report, setReport] = useState<MockResultReport | null>(null);
@@ -245,6 +245,8 @@ export default function MockPlayer({ sessionId }: { sessionId: string }) {
   const finished = Boolean(report) || (paper ? paper.session.status !== "IN_PROGRESS" : false);
   const time = `${String(Math.floor(left / 3600)).padStart(2, "0")}:${String(Math.floor((left % 3600) / 60)).padStart(2, "0")}:${String(left % 60).padStart(2, "0")}`;
   const current = question ? answers[question.id] : undefined;
+  const paperId = paper?.session.paperId ?? initialPaper;
+  const exam = paperId === "nda-gat" || paperId === "nda-maths" ? "NDA" : paperId === "capf-p1" ? "CAPF (AC)" : "CDS";
   const m = paper?.session.marking;
   const markLabel = m ? `+${(m.correctPoints / m.pointsDivisor).toFixed(2)} / −${(m.wrongPoints / m.pointsDivisor).toFixed(2)}` : "";
 
@@ -253,7 +255,7 @@ export default function MockPlayer({ sessionId }: { sessionId: string }) {
       <header className="sticky top-0 z-30 bg-[#081b35] text-white shadow-sm">
         <div className="mx-auto flex max-w-7xl items-center justify-between gap-3 px-4 py-3 sm:px-6">
           <div className="min-w-0">
-            <p className="text-[10px] font-bold uppercase tracking-[.18em] text-blue-300">Defence Pathshala · CDS</p>
+            <p className="text-[10px] font-bold uppercase tracking-[.18em] text-blue-300">Defence Pathshala · {exam}</p>
             <h1 className="truncate text-base font-bold sm:text-xl">{paper?.session.title ?? "DP Mock Test"}</h1>
           </div>
           {paper && !report && (
@@ -283,7 +285,7 @@ export default function MockPlayer({ sessionId }: { sessionId: string }) {
           <div role="alert" className="mb-4 space-y-2 rounded-xl border border-amber-300 bg-amber-50 p-4">
             <p>{error}</p>
             {/sign in required/i.test(error) ? (
-              <Link className="font-semibold text-blue-700 underline" href={`/auth/login?next=${encodeURIComponent(mockSessionHref(paper?.session.paperId, sessionId))}`}>Sign in with Defence Pathshala</Link>
+              <Link className="font-semibold text-blue-700 underline" href={`/auth/login?next=${encodeURIComponent(mockSessionHref(paper?.session.paperId ?? initialPaper, sessionId))}`}>Sign in with Defence Pathshala</Link>
             ) : (
               <button className={button} onClick={() => window.location.reload()}>Reload saved attempt</button>
             )}
@@ -313,7 +315,7 @@ export default function MockPlayer({ sessionId }: { sessionId: string }) {
                     <span>{markLabel}</span>
                   </div>
                   <p className="mb-2 flex flex-wrap items-center gap-2 text-[11px] font-semibold uppercase tracking-wider text-slate-400">
-                    <span>DP practice question</span>
+                    <span>{paper.session.paperId === "nda-gat" ? (index < 50 ? "Part A · English" : "Part B · General Knowledge") : "DP practice question"}</span>
                   </p>
                   {question.translations && <div role="group" aria-label="Question language" className="mb-3 inline-flex gap-1 rounded-xl border border-slate-200 bg-white p-1">
                     {(["en","hi"] as const).map(l=><button key={l} type="button" lang={l} aria-pressed={language===l} onClick={()=>setLanguage(l)}

@@ -55,7 +55,8 @@ const card = "rounded-3xl border border-slate-200 bg-white p-5 shadow-xs sm:p-7"
 
 export default function MockResult({ report, sessionId }: { report: MockResultReport; sessionId?: string }) {
   const [language, setLanguage] = useState<MockLanguage>("en");
-  const isNda = report.paperId === "nda-maths";
+  const isNda = report.paperId === "nda-maths" || report.paperId === "nda-gat";
+  const hasTranslatedQuestions = report.review.some((row) => !!row.question.translations);
   const [filter, setFilter] = useState<Filter>("INCORRECT");
   const [subject, setSubject] = useState("ALL");
   const [focus, setFocus] = useState<number | null>(null);
@@ -234,7 +235,7 @@ export default function MockResult({ report, sessionId }: { report: MockResultRe
             </select>
           </label>
         </div>
-        {isNda && <div role="group" aria-label="Question review language" className="inline-flex gap-1 rounded-xl border border-slate-200 bg-white p-1">
+        {hasTranslatedQuestions && <div role="group" aria-label="Question review language" className="inline-flex gap-1 rounded-xl border border-slate-200 bg-white p-1">
           {(["en","hi"] as const).map(l=><button key={l} type="button" lang={l} aria-pressed={language===l} onClick={()=>setLanguage(l)} className="min-h-11 rounded-lg px-4 text-sm font-bold text-ink aria-pressed:bg-ink aria-pressed:text-white">{l==="en"?"English":"हिन्दी"}</button>)}
         </div>}
         {focus !== null && (
@@ -251,7 +252,7 @@ export default function MockResult({ report, sessionId }: { report: MockResultRe
                 {(r.timeSpentSeconds ?? 0) > 0 && <span className="flex items-center gap-1 text-slate-500"><Clock className="h-3 w-3" />{formatMockSeconds(r.timeSpentSeconds!)}</span>}
                 <span className="text-slate-400">DP practice question</span>
               </div>
-              <div lang={isNda ? language : undefined}><MockQuestion question={localizeMockQuestion(r.question,language)} selected={r.selected} correct={r.correct} /></div>
+              <div lang={r.question.translations ? language : "en"}><MockQuestion question={localizeMockQuestion(r.question,language)} selected={r.selected} correct={r.correct} /></div>
               <div className="rounded-2xl border border-blue-100 bg-blue-50/50 p-4 text-sm leading-7">
                 <p className="font-bold text-slate-900">Correct answer: {r.correct}{r.selected === null ? " · you skipped this question" : r.selected !== r.correct ? ` · you chose ${r.selected}` : ""}</p>
                 {r.explanation && <p className="mt-1 whitespace-pre-line text-slate-700">{r.explanation}</p>}

@@ -1,6 +1,8 @@
 import { NextRequest, NextResponse } from "next/server";
+import { presentMockCatalogue } from "@/lib/mock/cds-mock-order";
+import { publishedCdsSuccessors } from "@/lib/mock/cds-mock-display-server";
 import { isMockUuid } from "@/lib/mock/engine";
-import { ndaMathsAvailable } from "@/lib/mock/project-guard";
+import { mockPaperAvailable } from "@/lib/mock/project-guard";
 import { mockAdmin } from "@/lib/mock/server";
 import { DEFAULT_MOCK_PAPER, isMockPaperId } from "@/lib/mock/papers";
 import { walletEnabled } from "@/lib/wallet/config";
@@ -10,7 +12,7 @@ export const dynamic = "force-dynamic";
 /** Published tests for one paper (?paper=cds-gk | cds-english; default cds-gk). */
 export async function GET(request: NextRequest) {
   const requested = request?.nextUrl?.searchParams.get("paper") ?? DEFAULT_MOCK_PAPER;
-  if (!isMockPaperId(requested) || (requested === "nda-maths" && !ndaMathsAvailable())) return NextResponse.json({ error: "Unknown paper" }, { status: 400 });
+  if (!isMockPaperId(requested) || !mockPaperAvailable(requested)) return NextResponse.json({ error: "Unknown paper" }, { status: 400 });
   const testId=request?.nextUrl?.searchParams.get("testId")??null;
   if(testId!==null&&!isMockUuid(testId))return NextResponse.json({error:"Invalid test ID"},{status:400});
   try {
@@ -25,7 +27,8 @@ export async function GET(request: NextRequest) {
     const prices = walletEnabled()
       ? await walletRPC<{ test_id: string; coin_price: number }[]>("dp_wallet_mock_prices", { p_engine: "mock" }).catch(() => null)
       : [];
-    const tests = data ?? [];
+    const rows = data ?? [];
+    const tests = presentMockCatalogue(rows, testId ? await publishedCdsSuccessors(db, rows) : []);
     const pricesById = new Map(prices?.map(({ test_id, coin_price }) => [test_id, coin_price]));
     return NextResponse.json({
       tests,

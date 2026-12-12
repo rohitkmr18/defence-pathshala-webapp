@@ -1,3 +1,18 @@
+import type { MockPaperId } from "./papers";
+
+export function ndaGatAvailable(env = process.env) {
+  return (isStagingMockPreview(env) && env.DP_NDA_GAT_PREVIEW === "1")
+    || (env.VERCEL_ENV === "production" && env.DP_NDA_GAT_PRODUCTION === "1"
+      && env.DP_WALLET_ENABLED === "true" && env.DP_WALLET_PRODUCTION_ENABLED === "true"
+      && isMockProjectAllowed(env.NEXT_PUBLIC_SUPABASE_URL, env.MOCK_PRODUCTION_ENABLED, env.VERCEL_ENV));
+}
+
+export function mockPaperAvailable(paper: MockPaperId, env = process.env) {
+  if (paper === "nda-gat") return ndaGatAvailable(env);
+  if (paper === "nda-maths") return ndaMathsAvailable(env);
+  return true;
+}
+
 // Decides which Supabase project the generic mock engine may talk to. Fails closed.
 // Staging is always allowed. Production is allowed ONLY when MOCK_PRODUCTION_ENABLED is exactly
 // "true" AND the URL host is the known production project.

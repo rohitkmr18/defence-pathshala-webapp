@@ -1,5 +1,6 @@
 import { NextRequest, NextResponse } from "next/server";
-import { ndaMathsAvailable } from "@/lib/mock/project-guard";
+import { mockPaperAvailable } from "@/lib/mock/project-guard";
+import { displayCdsMockHistory } from "@/lib/mock/cds-mock-display-server";
 import { mockAdmin, mockUser } from "@/lib/mock/server";
 import { isMockExpired, isMockUuid, mockDeadline } from "@/lib/mock/engine";
 import { isMockPaperId, MOCK_PAPER_IDS } from "@/lib/mock/papers";
@@ -18,12 +19,12 @@ export async function POST(request: NextRequest) {
     const testId = body && typeof body === "object" ? (body as Record<string, unknown>).testId : undefined;
     if (!isMockUuid(testId)) return NextResponse.json({ error: "Invalid test ID" }, { status: 400 });
     const db = mockAdmin();
-    const ndaEnabled = ndaMathsAvailable();
+    const availablePapers = MOCK_PAPER_IDS.filter((paper) => mockPaperAvailable(paper));
     const { data: test, error: testError } = await db.from("mock_tests")
       .select("id,status,release_version,paper_id").eq("id", testId).eq("status", "PUBLISHED")
-      .in("paper_id", [...MOCK_PAPER_IDS.filter(paper => ndaEnabled || paper !== "nda-maths")]).maybeSingle();
+      .in("paper_id", availablePapers).maybeSingle();
     if (testError) throw testError;
-    if (!test || (test.paper_id === "nda-maths" && !ndaEnabled)) return NextResponse.json({ error: "Test unavailable" }, { status: 404 });
+    if (!test || test.status !== "PUBLISHED" || !isMockPaperId(test.paper_id) || !mockPaperAvailable(test.paper_id)) return NextResponse.json({ error: "Test unavailable" }, { status: 404 });
     // Paid full mocks: starting an attempt needs ownership (free when the wallet is off).
     const blocked = await requireMockAccess(user.id, "mock", test.id);
     if (blocked) return blocked;
@@ -70,7 +71,8 @@ export async function GET() {
     ]);
     if (te) throw te;
     if (re) throw re;
-    const testMap = new Map((tests ?? []).map((t) => [t.id, t]));
+    const titledTests = await displayCdsMockHistory(db, tests ?? []);
+    const testMap = new Map(titledTests.map((t) => [t.id, t]));
     const resultMap = new Map((results ?? []).map((r) => [r.session_id, r]));
     const attempts = (sessions ?? []).flatMap((s) => {
       const t = testMap.get(s.test_id);

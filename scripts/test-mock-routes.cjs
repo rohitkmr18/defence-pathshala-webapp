@@ -48,7 +48,7 @@ const req = (body) => ({ json: async () => { if (body === undefined) throw new E
 const ok = (data) => () => ({ data, error: null });
 const FORBIDDEN = ['correct_option', 'explanation', 'derivation_type', 'parent_pyq_ids', 'validation', 'fingerprint_sha256'];
 
-beforeEach(() => { delete env.DP_WALLET_ENABLED; delete env.DP_NDA_MATHS_PREVIEW; delete env.VERCEL_ENV; delete env.NEXT_PUBLIC_SUPABASE_URL; walletCalls = []; state = { wallet: async () => 'free', user: { id: UID }, results: {}, rpc: async () => ({ data: null, error: null }), db: null }; state.db = fakeDb(); });
+beforeEach(() => { delete env.DP_WALLET_ENABLED; delete env.DP_NDA_MATHS_PREVIEW; delete env.DP_NDA_GAT_PREVIEW; delete env.VERCEL_ENV; delete env.NEXT_PUBLIC_SUPABASE_URL; walletCalls = []; state = { wallet: async () => 'free', user: { id: UID }, results: {}, rpc: async () => ({ data: null, error: null }), db: null }; state.db = fakeDb(); });
 const fresh = () => { state.db = fakeDb(); return state.db; };
 
 test('GET tests: published cds-gk only, includes marking from the row', async () => {
@@ -116,6 +116,25 @@ test('NDA Maths is queryable and startable only on flagged staging', async () =>
   env.VERCEL_ENV='production';
   assert.equal((await post(req({testId:TID}))).status,404);
 });
+test('NDA GAT cannot start while off or DRAFT; flagged staging only selects published GAT', async () => {
+  const request = { nextUrl: new URL('https://x.test/api/mock/tests?paper=nda-gat') };
+  const get = route('tests').GET, post = route('sessions').POST;
+  const mock = { id: TID, status: 'PUBLISHED', release_version: 1, paper_id: 'nda-gat' };
+  state.results.mock_tests = ok(mock);
+  state.results.mock_sessions = ok([{id:SID}]);
+  assert.equal((await get(request)).status,400);
+  assert.equal((await post(req({testId:TID}))).status,404);
+  env.VERCEL_ENV='preview'; env.NEXT_PUBLIC_SUPABASE_URL='https://pxfstrzceyxnweeaydvz.supabase.co'; env.DP_NDA_GAT_PREVIEW='1';
+  state.results.mock_tests = ok({ ...mock, status: 'DRAFT' });
+  assert.equal((await post(req({testId:TID}))).status,404);
+  state.results.mock_tests = ok([mock]);
+  const db=fresh();
+  assert.equal((await get(request)).status,200);
+  const publishedList = db.calls[0].ops.map(op=>op.join(':'));
+  assert.ok(publishedList.includes('eq:status:PUBLISHED') && publishedList.includes('eq:paper_id:nda-gat'));
+  state.results.mock_tests = ok(mock);
+  assert.equal((await post(req({testId:TID}))).body.paperId,'nda-gat');
+});
 test('POST sessions: wallet off makes no wallet call; wallet on gates locked (402), fails closed (503)', async () => {
   const P = route('sessions').POST;
   const setup = () => { fresh(); state.results.mock_tests = ok({ id: TID, status: 'PUBLISHED', release_version: 1, paper_id: 'cds-gk' }); state.results.mock_sessions = () => ({ data: [{ id: SID }], error: null }); };
@@ -153,21 +172,21 @@ test('POST sessions: auth, validation, unpublished', async () => {
 test('POST sessions: resumes in-progress attempt, creates otherwise, recovers 23505 race', async () => {
   const P = route('sessions').POST;
   fresh();
-  state.results.mock_tests = ok({ id: TID, status: 'PUBLISHED', release_version: 1 });
+  state.results.mock_tests = ok({ id: TID, status: 'PUBLISHED', release_version: 1, paper_id: 'cds-gk' });
   state.results.mock_sessions = () => ({ data: [{ id: SID }], error: null });
   let res = await P(req({ testId: TID }));
   assert.deepEqual([res.status, res.body.sessionId, res.body.resumed], [200, SID, true]);
 
   // create
   fresh();
-  state.results.mock_tests = ok({ id: TID, status: 'PUBLISHED', release_version: 1 });
+  state.results.mock_tests = ok({ id: TID, status: 'PUBLISHED', release_version: 1, paper_id: 'cds-gk' });
   state.results.mock_sessions = (c) => c.ops.some((o) => o[0] === 'insert') ? { data: { id: SID }, error: null } : { data: [], error: null };
   res = await P(req({ testId: TID }));
   assert.deepEqual([res.status, res.body.resumed], [201, false]);
 
   // race: insert hits the partial unique index, winner is read back
   fresh();
-  state.results.mock_tests = ok({ id: TID, status: 'PUBLISHED', release_version: 1 });
+  state.results.mock_tests = ok({ id: TID, status: 'PUBLISHED', release_version: 1, paper_id: 'cds-gk' });
   let inserted = false;
   state.results.mock_sessions = (c) => {
     if (c.ops.some((o) => o[0] === 'insert')) { inserted = true; return { data: null, error: { code: '23505' } }; }
@@ -304,4 +323,25 @@ test('server module fails closed on production host without the flag', () => {
     delete process.env.SUPABASE_SERVICE_ROLE_KEY; assert.throws(() => mockAdmin(), /not configured/);
     assert.equal(calls.length, 1);
   } finally { process.env = keep; }
+});
+
+test('published CDS flagship appears first and legacy direct URL keeps identity with display-only title', async () => {
+  const newMock = { id: Q1, code: 'CDS-GK-FLAGSHIP-A-RC1', title: 'CDS GK Full Mock 01' };
+  const legacy = { id: TID, code: 'CDS-GK-M01-V1', title: 'CDS GK Full Mock 01' };
+  const get = route('tests').GET;
+  const request = (query = '') => ({ nextUrl: new URL('https://x.test/api/mock/tests?paper=cds-gk' + query) });
+  state.results.mock_tests = ok([legacy, newMock]);
+  let res = await get(request());
+  assert.deepEqual(Array.from(res.body.tests, (r) => [r.id,r.code,r.title]), [
+    [Q1,newMock.code,'CDS GK Full Mock 01'],[TID,legacy.code,'CDS GK Full Mock 02']
+  ]);
+  fresh();
+  state.results.mock_tests = (c) => ({ data: c.ops.some((o) => o[0] === 'in' && o[1] === 'code') ? [newMock] : [legacy], error: null });
+  res = await get(request('&testId=' + TID));
+  assert.deepEqual(Array.from(res.body.tests, (r) => [r.id,r.code,r.title]), [[TID,legacy.code,'CDS GK Full Mock 02']]);
+  assert.equal(state.db.calls[1].ops.some((o) => o.join(':') === 'eq:status:PUBLISHED'),true);
+  state.results.mock_tests = (c) => ({ data: c.ops.some((o) => o[0] === 'in') ? [] : [legacy], error: null });
+  res = await get(request('&testId=' + TID));
+  assert.equal(res.body.tests[0].title,'CDS GK Full Mock 01');
+  assert.equal(legacy.title,'CDS GK Full Mock 01');
 });

@@ -1,5 +1,6 @@
 "use client";
 
+import { mockCatalogueOrdinal } from "@/lib/mock/cds-mock-order";
 import { useEffect, useMemo, useRef, useState, type ReactNode } from "react";
 import type { PublicMockCatalogueTest } from "@/lib/public-mock-inventory";
 import Link from "next/link";
@@ -28,7 +29,7 @@ export function markingLabel(t: Pick<Test, "correct_points" | "wrong_points" | "
   return `+${f(t.correct_points)} / -${f(t.wrong_points)}`;
 }
 
-export default function MockCatalogue({ embedded = false, paper = DEFAULT_MOCK_PAPER, switchable = false, papers = MOCK_PAPER_IDS.filter(id=>id!=="nda-maths"), initialTests = null, sample, testId }: { initialTests?: Test[] | null; sample?: ReactNode; embedded?: boolean; paper?: MockPaperId; switchable?: boolean; papers?: readonly MockPaperId[]; testId?: string } = {}) {
+export default function MockCatalogue({ embedded = false, paper = DEFAULT_MOCK_PAPER, switchable = false, papers = MOCK_PAPER_IDS.filter(id=>id!=="nda-maths"&&id!=="nda-gat"), initialTests = null, sample, testId }: { initialTests?: Test[] | null; sample?: ReactNode; embedded?: boolean; paper?: MockPaperId; switchable?: boolean; papers?: readonly MockPaperId[]; testId?: string } = {}) {
   const router = useRouter();
   // Each practice tab shows one paper; `switchable` adds a paper switcher where one surface lists both.
   const [active, setActive] = useState<MockPaperId>(paper);
@@ -203,7 +204,7 @@ export default function MockCatalogue({ embedded = false, paper = DEFAULT_MOCK_P
               <div className="grid gap-6 p-5 sm:p-7 lg:grid-cols-[1.3fr_1fr]">
                 <div className="space-y-5">
                   <div className="flex flex-wrap items-center gap-2">
-                    <span className="rounded-full bg-blue-50 px-3 py-1 text-xs font-bold text-blue-800">Mock {String(i + 1).padStart(2, "0")}</span>
+                    <span className="rounded-full bg-blue-50 px-3 py-1 text-xs font-bold text-blue-800">Mock {String(mockCatalogueOrdinal(t,i + 1)).padStart(2, "0")}</span>
                     {price === 0 && <span className="rounded-full bg-emerald-50 px-3 py-1 text-xs font-bold text-emerald-800">Free</span>}
                     {typeof price === "number" && price > 0 && (hasMockAccess(access)
                       ? <span className="rounded-full bg-emerald-50 px-3 py-1 text-xs font-bold text-emerald-800">{access === "grandfathered" ? "Free retakes" : "Access included"}</span>
@@ -287,7 +288,7 @@ export default function MockCatalogue({ embedded = false, paper = DEFAULT_MOCK_P
                 {[
                   { icon: Gauge, t: "Net score & negatives", d: "Marks earned, lost to wrong answers, and left on skips" },
                   { icon: Layers, t: "Subject & topic gaps", d: copy.areas },
-                  { icon: Timer, t: "Time intelligence", d: "Where your two hours went, question by question" },
+                  { icon: Timer, t: "Time intelligence", d: "Where your time went, question by question" },
                   { icon: CheckCircle2, t: "Recoverable marks", d: "Easy and moderate questions you should have converted" },
                 ].map(({ icon: Icon, t: title, d }) => (
                   <li key={title} className="rounded-2xl border border-slate-200 bg-white p-3.5">
@@ -322,7 +323,10 @@ export default function MockCatalogue({ embedded = false, paper = DEFAULT_MOCK_P
             <div className="space-y-4 px-6 py-5 text-sm leading-6 text-slate-700">
               <ul className="list-disc space-y-1.5 pl-5">
                 <li>{briefing.expected_questions} questions, {Math.round(briefing.duration_seconds / 60)} minutes, {Number(briefing.max_marks).toFixed(0)} marks. Each question has one correct answer.</li>
-                <li>Marking: {markingLabel(briefing)} per question. Skipped questions score zero.</li>
+                {paper === "nda-gat" ? <>
+                  <li>Part A: 50 English questions (200 marks). Part B: 100 General Knowledge questions (400 marks), available in English and Hindi.</li>
+                  <li>Marking: +4 correct, −4/3 wrong, zero if skipped.</li>
+                </> : <li>Marking: {markingLabel(briefing)} per question. Skipped questions score zero.</li>}
                 <li>The timer starts as soon as you begin and keeps running if you close the page. The test auto-submits at zero.</li>
                 <li>Use the question palette to jump between questions and <strong>Mark for Review</strong> to come back later.</li>
                 <li>Answers save automatically. If your connection drops, keep going — they sync when you are back online.</li>

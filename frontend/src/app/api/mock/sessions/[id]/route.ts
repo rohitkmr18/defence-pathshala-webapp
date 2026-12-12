@@ -1,4 +1,5 @@
 import { NextRequest, NextResponse } from "next/server";
+import { displayCdsMockHistory } from "@/lib/mock/cds-mock-display-server";
 import { mockAdmin, mockUser } from "@/lib/mock/server";
 import { isMockExpired, isMockUuid, mockDeadline } from "@/lib/mock/engine";
 import { sanitizeMockQuestion } from "@/lib/mock/serialize";
@@ -44,12 +45,13 @@ export async function GET(_request: NextRequest, context: Context) {
       .select("question_id,selected_option,marked_for_review,time_spent_seconds")
       .eq("session_id", session.id).eq("user_id", user.id);
     if (responseError) throw responseError;
+    const [displayTest] = await displayCdsMockHistory(db, [test]);
     return NextResponse.json({
       session: {
         id: session.id, status: session.status, startedAt: session.started_at, finishedAt: session.finished_at ?? null,
         deadline: mockDeadline(session.started_at, test.duration_seconds),
         expired: isMockExpired(session.started_at, test.duration_seconds),
-        title: test.title, code: test.code, paperId: test.paper_id, currentPosition: session.current_position,
+        title: displayTest?.title ?? test.title, code: test.code, paperId: test.paper_id, currentPosition: session.current_position,
         marking: { correctPoints: test.correct_points, wrongPoints: test.wrong_points,
           pointsDivisor: test.points_divisor, maxMarks: Number(test.max_marks) },
         durationSeconds: test.duration_seconds,
