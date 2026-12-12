@@ -37,3 +37,49 @@ test('protected rehearsal describes the live price without blocking an unfunded 
   assert.match(preview, /needsCoins = !learnerPreview/);
   assert.match(preview, /Preview is free\. Live price: \{price\} coins/);
 });
+
+test('admin rate is explicit in the chooser and suppresses the low-balance gate', () => {
+  assert.match(preview, /inventoryData\?\.adminFree === true/);
+  assert.match(preview, /needsCoins = !learnerPreview && !adminFree/);
+  assert.match(preview, /adminFree \? 0 : price/);
+  assert.match(preview, /adminFree \? "Start free test"/);
+});
+
+test('sectional API forwards a zero price ceiling, retains legacy price payload, and uses authenticated identity', async () => {
+  const fixtureUser = '00000000-0000-4000-8000-000000000001';
+  const requestId = '00000000-0000-4000-8000-000000000002';
+  let calls = [];
+  const load = require('./test-support/load-ts.cjs')({
+    'next/server': { NextResponse: { json: (body, init) => ({ body, ...init }) } },
+    '@/lib/mock/sectional-runtime': {
+      sectionalRuntime: () => ({ release: 'dp-sec-prod-fixture', attemptUI: true, startRpc: 'dp_sectional_start' }),
+      sectionalAttemptsAllowed: () => true,
+    },
+    '@/lib/wallet/server': {
+      walletUser: async () => ({ id: fixtureUser }),
+      walletRPC: async (name, args) => {
+        calls.push([name,args]);
+        return args.p_max_price === 0 ? { status: 'price_changed', price: 10 } : { status: 'started', charged: 10 };
+      },
+    },
+  }, { TextDecoder });
+  const route = load('frontend/src/app/api/sectionals/route.ts');
+  const origin = 'http://127.0.0.1:4548';
+  const send = (price, inputOrigin = origin) => route.POST(new Request(origin + '/api/sectionals', {
+    method: 'POST', headers: { origin: inputOrigin, 'Content-Type': 'application/json' },
+    body: JSON.stringify({ requestId, exam: 'CDS', subject: 'Geography', topic: 'Geography',
+      kind: 'mixed', count: 25, confirmSpend: true, price, userId: requestId, adminFree: true }),
+  }));
+  const stale = await send(0);
+  assert.equal(stale.status,409);
+  assert.equal(stale.body.status,'price_changed');
+  assert.equal(calls[0][0],'dp_sectional_start');
+  assert.equal(calls[0][1].p_user,fixtureUser);
+  assert.equal(calls[0][1].p_max_price,0);
+  const legacy = await send(10);
+  assert.equal(legacy.status,201);
+  assert.ok(!('p_max_price' in calls[1][1]));
+  assert.equal((await send(9)).status,400);
+  assert.equal((await send(0,'http://127.0.0.1:4550')).status,403);
+  assert.equal(calls.length,2);
+});

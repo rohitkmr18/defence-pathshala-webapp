@@ -21,7 +21,7 @@ type PoolOrder = { exam:string; subject:string; topic:string; kind:"mixed" | "to
 type GuestStock = { guest: true; order: PoolOrder[] };
 type PoolStock = { exam: string; subject: string; topic: string; kind: "mixed" | "topic"; total: number; available: number; sets?: string[] };
 type ReviewSet = { setId: string; questions: {id: string; position: number; stem: string; options: Record<"A"|"B"|"C"|"D", string>; passage?: string; visualAlt?: string }[] };
-type Stock = { order?: PoolOrder[]; layoutOnly?: boolean; canReview?: boolean; history?: SectionalHistoryEntry[]; balance: number; pools: PoolStock[]; canStart?: boolean };
+type Stock = { adminFree?: boolean; order?: PoolOrder[]; layoutOnly?: boolean; canReview?: boolean; history?: SectionalHistoryEntry[]; balance: number; pools: PoolStock[]; canStart?: boolean };
 type Pool = { category: string; mixed?: boolean; topics?: readonly string[] };
 type Paper = { label: string; subject?: string; pools: readonly Pool[] };
 const mixed = (category: string): Pool => ({ category, mixed: true });
@@ -121,7 +121,8 @@ export default function SectionalPreview({ learnerPreview = false, cdsDiagnostic
   ];
   const canStart = !!inventoryData?.canStart;
   const price = choice === 25 ? 10 : 15;
-  const needsCoins = !learnerPreview && !!inventoryData && inventoryData.balance < price;
+  const adminFree = !learnerPreview && canStart && inventoryData?.adminFree === true;
+  const needsCoins = !learnerPreview && !adminFree && !!inventoryData && inventoryData.balance < price;
   const confirmed = stock && choice !== null && stock.available >= choice / 25;
   const layoutOnly = !learnerPreview && !!inventoryData?.layoutOnly;
   const canReview = !!inventoryData?.canReview;
@@ -159,7 +160,7 @@ export default function SectionalPreview({ learnerPreview = false, cdsDiagnostic
       const requestId = sessionStorage.getItem(key) ?? crypto.randomUUID();
       sessionStorage.setItem(key, requestId);
       const response = await fetch("/api/sectionals", { method:"POST",headers:{"Content-Type":"application/json"},
-        body:JSON.stringify({requestId, exam:stock.exam,subject:stock.subject,topic:stock.topic,kind:stock.kind,count:choice,price,confirmSpend:true}) });
+        body:JSON.stringify({requestId, exam:stock.exam,subject:stock.subject,topic:stock.topic,kind:stock.kind,count:choice,price:adminFree ? 0 : price,confirmSpend:true}) });
       const data = await response.json() as {status?:string;attemptId?:string;charged?:number};
       if (response.ok && typeof data.attemptId === "string") {
         if (response.status === 201 && data.status === "started") {
@@ -167,6 +168,10 @@ export default function SectionalPreview({ learnerPreview = false, cdsDiagnostic
         }
         sessionStorage.removeItem(key);
         router.push("/mock-tests/sectional/" + encodeURIComponent(data.attemptId));
+        return;
+      }
+      if (data.status === "price_changed") {
+        setNotice("Your test price has changed. Refresh to review the latest price. No coins were spent.");
         return;
       }
       if (data.status === "insufficient") { setRecharge(true); setNotice("Your wallet doesn’t have enough coins for this size."); }
@@ -253,7 +258,7 @@ export default function SectionalPreview({ learnerPreview = false, cdsDiagnostic
                 className={`relative min-w-0 rounded-2xl border p-4 text-left outline-offset-2 focus-visible:outline-2 focus-visible:outline-blue-700 motion-safe:transition-colors sm:p-5 ${selected ? "border-ink bg-ink text-white shadow-md" : available ? "border-slate-200 bg-slate-50 text-ink hover:border-slate-500" : "cursor-not-allowed border-slate-200 bg-slate-50 text-slate-600"}`}>
                 <span className="flex flex-wrap items-baseline justify-between gap-2">
                   <span className="text-lg font-black tracking-tight">{questions} questions</span>
-                  <span className={`inline-flex items-center gap-1.5 rounded-full px-2.5 py-1 text-xs font-extrabold ${selected ? "bg-brass-soft text-ink" : "bg-amber-100 text-amber-950"}`}><Coins aria-hidden className="size-3.5" />{coins} coins</span>
+                  <span className={`inline-flex items-center gap-1.5 rounded-full px-2.5 py-1 text-xs font-extrabold ${selected ? "bg-brass-soft text-ink" : "bg-amber-100 text-amber-950"}`}><Coins aria-hidden className="size-3.5" />{adminFree ? "Free" : coins + " coins"}</span>
                 </span>
                 <span className={`mt-3 block text-sm font-bold ${selected ? "text-brass-soft" : ""}`}>{title}</span>
                 <span className={`mt-1 block text-xs leading-relaxed ${selected ? "text-slate-200" : "text-slate-600"}`}>{available ? description : "Needs 50 unused questions."}</span>
@@ -270,12 +275,12 @@ export default function SectionalPreview({ learnerPreview = false, cdsDiagnostic
         </div>}
         {layoutOnly && batchIds.length > 0 && !canReview && <p className="text-sm text-slate-600">Sign in with the approved review account to open the questions.</p>}
         {(canStart || learnerPreview) && confirmed && choice !== null && inventoryData && <div className={`mt-4 rounded-xl border px-4 py-3 text-sm ${needsCoins ? "border-amber-300 bg-amber-50 text-amber-950" : "border-slate-200 bg-slate-50 text-slate-800"}`}>
-          <p className="font-bold">{learnerPreview ? <>Preview is free. Live price: {price} coins for {choice} questions.</> : <>This {choice}-question test uses {price} coins. Your balance: {inventoryData.balance} coins.</>}</p>
+          <p className="font-bold">{learnerPreview ? <>Preview is free. Live price: {price} coins for {choice} questions.</> : adminFree ? "Free for admins. No coins will be spent." : <>This {choice}-question test uses {price} coins. Your balance: {inventoryData.balance} coins.</>}</p>
           <p className="mt-0.5 text-xs text-slate-600">{needsCoins ? `You need ${price - inventoryData.balance} more coins to start. ` : ""}Retaking the same set later is free. Find analysis for completed tests in Previous attempts.</p>
           {needsCoins && <Link href={inDiagnostic ? CDS_DIAGNOSTIC_WALLET : "/dashboard/wallet#recharge-h"} className="mt-2 inline-flex min-h-11 items-center rounded-xl bg-ink px-4 text-sm font-bold text-white focus-visible:outline-2 focus-visible:outline-blue-700">{inDiagnostic ? "Open wallet for welcome coins or recharge" : "Add coins"}</Link>}
         </div>}
         {(canStart || learnerPreview) && confirmed && !needsCoins && <div className="mt-4 flex flex-wrap items-center gap-x-4 gap-y-2">
-          <button type="button" disabled={requestBusy} onClick={()=>void start()} className="inline-flex min-h-12 w-full items-center justify-center gap-2 rounded-xl bg-ink px-5 text-sm font-extrabold text-white outline-offset-2 focus-visible:outline-2 focus-visible:outline-blue-700 disabled:opacity-50 sm:w-auto">{requestBusy ? "Opening test…" : learnerPreview && canStart ? "Start preview test" : "Start for "+price+" coins"}<ArrowRight aria-hidden className="size-4 text-brass-soft" /></button>
+          <button type="button" disabled={requestBusy} onClick={()=>void start()} className="inline-flex min-h-12 w-full items-center justify-center gap-2 rounded-xl bg-ink px-5 text-sm font-extrabold text-white outline-offset-2 focus-visible:outline-2 focus-visible:outline-blue-700 disabled:opacity-50 sm:w-auto">{requestBusy ? "Opening test…" : learnerPreview && canStart ? "Start preview test" : adminFree ? "Start free test" : "Start for "+price+" coins"}<ArrowRight aria-hidden className="size-4 text-brass-soft" /></button>
           {learnerPreview && <span className="inline-flex items-center gap-1.5 text-xs font-semibold text-slate-600"><ShieldCheck aria-hidden className="size-4" />Preview only. No coins will be spent.</span>}
         </div>}
         {learnerPreview && previewConfirmed && <p role="status" className="mt-3 rounded-xl border border-amber-200 bg-amber-50 px-4 py-3 text-sm font-semibold text-amber-950">In the live app, your {choice}-question timed test would open here. No test was started and no coins were spent.</p>}

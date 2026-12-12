@@ -127,20 +127,22 @@ export async function POST(req: Request) {
     const body = await readSmallJson(req);
     if (!body) return out(400, { error: "Invalid request" });
     const { requestId, exam, subject, topic, kind, count, confirmSpend, price } = body;
+    const freeQuote = price === 0 && runtime.startRpc === "dp_sectional_start";
     if (confirmSpend !== true || !requestIdValid(requestId) ||
         typeof exam !== "string" || !["NDA", "CDS", "CAPF", "AFCAT"].includes(exam) ||
         !validLabel(subject) || !validLabel(topic) || (kind !== "mixed" && kind !== "topic") ||
-        (count !== 25 && count !== 50) || price !== (count === 25 ? 10 : 15)) {
+        (count !== 25 && count !== 50) || (!freeQuote && price !== (count === 25 ? 10 : 15))) {
       return out(400, { error: "Confirm the displayed price and a valid sectional selection" });
     }
     const rpc = runtime.startRpc;
     const result = await walletRPC<{ status: string; attemptId?: string; charged?: number }>(rpc, {
       p_user: user.id, p_request: requestId, p_release: release, p_exam: exam,
       p_subject: subject, p_topic: topic, p_kind: kind, p_count: count,
+      ...(freeQuote ? { p_max_price: 0 } : {}),
     });
     if (result.status === "started") return out(201, result);
     if (result.status === "owned") return out(200, result);
-    if (result.status === "insufficient" || result.status === "exhausted" || result.status === "request_mismatch") return out(409, result);
+    if (result.status === "insufficient" || result.status === "exhausted" || result.status === "request_mismatch" || result.status === "price_changed") return out(409, result);
     return notFound();
   } catch { return out(503, { error: "Could not complete sectional start. Retry the same request." }); }
 }
