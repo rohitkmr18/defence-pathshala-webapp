@@ -178,15 +178,15 @@ export default function SectionalPreview({ learnerPreview = false }: { learnerPr
     "";
 
   return <>
-    <header className="relative isolate overflow-hidden rounded-3xl bg-ink px-5 py-6 text-white shadow-lg shadow-slate-900/10 sm:px-8 sm:py-8">
+    <header className="relative isolate overflow-hidden rounded-3xl border border-white/10 bg-gradient-to-br from-ink to-[#123e3e] p-5 text-white shadow-xl shadow-slate-900/10 sm:p-8">
       <div aria-hidden className="dp-blueprint dp-fade-mask absolute inset-0 -z-10" />
-      <div className="font-mono text-[11px] font-bold uppercase tracking-[0.24em] text-brass-soft">Targeted practice</div>
-      <h1 className="mt-2 max-w-xl text-[1.8rem] font-black leading-tight tracking-tight sm:text-4xl">Turn a weak topic into marks</h1>
-      <p className="mt-3 max-w-lg text-sm leading-relaxed text-slate-200 sm:text-base">Practise a whole subject or focus on one topic. Use the timed set to see what’s slowing you down and decide what to revise next.</p>
-      <div className="mt-5 flex flex-wrap gap-x-5 gap-y-2 text-xs font-semibold text-slate-200">
-        <span className="inline-flex items-center gap-2"><Clock3 aria-hidden className="size-4 text-brass-soft" /> Timed practice</span>
-        <span className="inline-flex items-center gap-2"><ListChecks aria-hidden className="size-4 text-brass-soft" /> Fixed question sets</span>
-        <span className="inline-flex items-center gap-2"><Target aria-hidden className="size-4 text-brass-soft" /> Post-test analysis</span>
+      <div className="inline-flex items-center gap-2 rounded-full border border-teal-300/25 bg-teal-300/10 px-3 py-1 font-mono text-[10px] font-semibold uppercase tracking-[0.16em] text-teal-100"><Target aria-hidden className="size-3.5" />Targeted practice</div>
+      <h1 className="mt-3 max-w-xl text-[1.8rem] font-black leading-[1.1] tracking-tight sm:text-4xl">Turn a weak topic into marks</h1>
+      <p className="mt-3 max-w-lg text-sm leading-relaxed text-slate-200 sm:text-base">Choose a subject or zoom in on a topic. See where you lost time and what to revise next.</p>
+      <div className="mt-4 flex flex-wrap gap-1.5 text-[11px] font-semibold text-slate-100">
+        <span className="inline-flex items-center gap-1.5 rounded-full border border-white/20 bg-white/5 px-2.5 py-1"><Clock3 aria-hidden className="size-3.5 text-teal-200" /> Timed practice</span>
+        <span className="inline-flex items-center gap-1.5 rounded-full border border-white/20 bg-white/5 px-2.5 py-1"><ListChecks aria-hidden className="size-3.5 text-teal-200" /> Fixed question sets</span>
+        <span className="inline-flex items-center gap-1.5 rounded-full border border-white/20 bg-white/5 px-2.5 py-1"><Target aria-hidden className="size-3.5 text-teal-200" /> Post-test analysis</span>
       </div>
     </header>
     {attempts.length > 0 && <SectionalAttemptHistory attempts={attempts} />}

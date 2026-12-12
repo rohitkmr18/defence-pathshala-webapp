@@ -1,5 +1,5 @@
 import Link from "next/link";
-import { ArrowRight, BookOpen } from "lucide-react";
+import { ArrowRight, BookOpen, Check, ClipboardList, Crosshair } from "lucide-react";
 import { pageMetadata } from "@/lib/seo-metadata";
 import { loadAfcatPublicMocks, loadCapfPublicMocks, loadCdsPublicMocks, loadPublicMockCatalogue } from "@/lib/public-mock-inventory";
 import MocksHub from "@/components/mock/MocksHub";
@@ -29,17 +29,12 @@ export default async function MockTestsHub({ searchParams }: { searchParams: Pro
   const sectionals = sectionalRuntime();
   const showSectionals = Boolean(sectionals);
   const sectionalMode = showSectionals && mode === "sectional";
-  const modeNav = showSectionals ? (
-    <nav aria-label="Mock test modes" className="grid grid-cols-2 gap-1 rounded-2xl border border-slate-200 bg-white p-1 shadow-sm">
-      {[{ label: "Full Mocks", href: "/mock-tests", active: !sectionalMode }, { label: "Sectional Tests", href: "/mock-tests?mode=sectional", active: sectionalMode }].map(({ label, href, active }) => (
-        <Link key={href} href={href} aria-current={active ? "page" : undefined} className={`flex min-h-12 items-center justify-center rounded-xl px-2 text-center text-sm font-bold focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-blue-700 motion-safe:transition-colors ${active ? "bg-ink text-white shadow-sm" : "text-slate-700 hover:bg-slate-100"}`}>{label}</Link>
-      ))}
-    </nav>
-  ) : null;
+  const modeNav = showSectionals ? <MockModeNavigation sectional={sectionalMode} /> : null;
   if (sectionalMode) {
-    return <main className="min-h-screen bg-field"><div className="mx-auto max-w-6xl space-y-5 px-4 py-6 sm:px-6 lg:px-8 lg:py-8">
+    return <main className="min-h-screen bg-field"><div className="mx-auto max-w-6xl space-y-5 px-4 pb-8 pt-4 sm:px-6 sm:pt-6 lg:px-8 lg:py-8">
       {modeNav}
       <SectionalPreview learnerPreview={sectionals?.learnerPreview === true} />
+      <MockModeFooter sectional />
     </div></main>;
   }
 
@@ -76,15 +71,15 @@ export default async function MockTestsHub({ searchParams }: { searchParams: Pro
 
   return (
     <main className="min-h-screen bg-field">
-      <div className="mx-auto max-w-6xl space-y-6 px-4 py-6 sm:px-6 lg:px-8 lg:py-8">
+      <div className="mx-auto max-w-6xl space-y-5 px-4 pb-8 pt-4 sm:space-y-6 sm:px-6 sm:pt-6 lg:px-8 lg:py-8">
         {modeNav}
-        <header className="relative isolate overflow-hidden rounded-3xl bg-ink p-4 text-white shadow-xl shadow-slate-900/10 sm:p-7">
+        <header className="relative isolate overflow-hidden rounded-3xl border border-white/10 bg-gradient-to-br from-ink to-[#172b49] p-5 text-white shadow-xl shadow-slate-900/10 sm:p-8">
           <div aria-hidden className="dp-blueprint dp-fade-mask absolute inset-0 -z-10" />
           <div aria-hidden className="absolute -right-24 -top-24 -z-10 h-72 w-72 rounded-full bg-blue-600/25 blur-[100px]" />
-          <p className="font-mono text-[11px] font-semibold uppercase tracking-[0.22em] text-brass-soft">{showWallet ? "// Mock tests" : "// Free mock tests"}</p>
-          <h1 className="mt-2 text-[1.6rem] font-black leading-[1.15] tracking-tight sm:text-4xl">Know where you’re losing marks before exam day</h1>
+          <p className="inline-flex items-center gap-2 rounded-full border border-indigo-300/25 bg-indigo-300/10 px-3 py-1 font-mono text-[10px] font-semibold uppercase tracking-[0.16em] text-indigo-100"><ClipboardList aria-hidden className="size-3.5" />{showWallet ? "Exam simulation" : "Free exam simulation"}</p>
+          <h1 className="mt-3 max-w-2xl text-[1.8rem] font-black leading-[1.1] tracking-tight sm:text-4xl">Practise like it’s exam day</h1>
           <p className="mt-2.5 max-w-2xl text-sm leading-relaxed text-slate-300 sm:text-base">
-            Practise with exam-style questions that make you think twice: close options, familiar concepts in unfamiliar forms, and choices worth skipping. Finish with a clear plan for what to revise before your next attempt, not just another score.
+            Sit a complete paper under exam conditions, then see which topics and decisions cost you marks.
           </p>
           <ul aria-label="What every mock includes" className="mt-3 flex flex-wrap gap-1.5 text-[11px] font-semibold text-slate-100">
             {["Real timer", "Negative marking", "Topic and time breakdown", "Explanations and priorities"].map((t) => (
@@ -113,12 +108,65 @@ export default async function MockTestsHub({ searchParams }: { searchParams: Pro
               <p className="mt-1 text-sm text-slate-600">Sit any past CDS or CAPF paper under exam conditions, or browse the <Link href="/pyqs/cds" className="font-semibold text-blue-700 hover:underline">CDS PYQs</Link> and <Link href="/pyqs/capf" className="font-semibold text-blue-700 hover:underline">CAPF PYQs</Link>.</p>
             </div>
           </div>
-          <Link href="/dashboard/practice?mode=full_paper" className="inline-flex min-h-11 shrink-0 items-center justify-center gap-2 rounded-xl bg-ink px-5 text-sm font-bold text-white hover:bg-slate-800">
+          <Link href="/dashboard/practice?mode=full_paper" className="inline-flex min-h-11 shrink-0 items-center justify-center gap-2 rounded-xl bg-ink px-5 text-sm font-bold text-white hover:bg-slate-800 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-blue-700">
             Past papers <ArrowRight className="h-4 w-4" />
           </Link>
         </section>
+        {showSectionals && <MockModeFooter sectional={false} />}
       </div>
     </main>
+  );
+}
+
+const MOCK_MODES = [
+  { label: "Full Mocks", description: "Complete exam papers", href: "/mock-tests", icon: ClipboardList,
+    current: "border-indigo-800 bg-indigo-800 text-white shadow-sm", idle: "border-indigo-200 bg-indigo-50 text-indigo-950 hover:bg-indigo-100",
+    secondaryCurrent: "text-indigo-100", secondaryIdle: "text-indigo-800",
+    button: "bg-indigo-800 text-white hover:bg-indigo-900", panel: "border-indigo-200 bg-indigo-50",
+    footerTitle: "Ready to sit a complete paper?", footerText: "Switch to an exam-length mock and put your pacing to the test." },
+  { label: "Sectional Tests", description: "Targeted topic practice", href: "/mock-tests?mode=sectional", icon: Crosshair,
+    current: "border-teal-800 bg-teal-800 text-white shadow-sm", idle: "border-teal-200 bg-teal-50 text-teal-950 hover:bg-teal-100",
+    secondaryCurrent: "text-teal-100", secondaryIdle: "text-teal-800",
+    button: "bg-teal-800 text-white hover:bg-teal-900", panel: "border-teal-200 bg-teal-50",
+    footerTitle: "Want to work on a weak topic?", footerText: "Switch to a shorter timed set focused on a subject or topic." },
+] as const;
+
+function MockModeNavigation({ sectional }: { sectional: boolean }) {
+  return (
+    <nav aria-label="Mock test modes" className="grid grid-cols-2 gap-2 rounded-2xl border border-slate-200 bg-white p-1.5 shadow-sm sm:gap-3 sm:p-2">
+      {MOCK_MODES.map(({ label, description, href, icon: Icon, current, idle, secondaryCurrent, secondaryIdle }, index) => {
+        const active = sectional === (index === 1);
+        return (
+          <Link key={href} href={href} aria-current={active ? "page" : undefined} className={`flex min-h-14 min-w-0 items-center gap-1.5 rounded-xl border px-2 py-2 text-left focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-blue-700 motion-safe:transition-colors sm:min-h-16 sm:gap-3 sm:px-4 ${active ? current : idle}`}>
+            <Icon aria-hidden className="size-4 shrink-0 sm:size-5" />
+            <span className="min-w-0">
+              <span className="block text-xs font-extrabold leading-tight sm:text-sm">{label}</span>
+              <span className={`mt-0.5 hidden text-xs font-medium leading-tight sm:block ${active ? secondaryCurrent : secondaryIdle}`}>{description}</span>
+            </span>
+            {active && <Check aria-hidden className="ml-auto size-3.5 shrink-0 sm:size-4" />}
+          </Link>
+        );
+      })}
+    </nav>
+  );
+}
+
+function MockModeFooter({ sectional }: { sectional: boolean }) {
+  const target = MOCK_MODES[sectional ? 0 : 1];
+  const Icon = target.icon;
+  return (
+    <footer aria-label="Switch mock test mode" className={`flex flex-col gap-4 rounded-3xl border p-5 sm:flex-row sm:items-center sm:justify-between sm:p-6 ${target.panel}`}>
+      <div className="flex items-start gap-3">
+        <span className="flex size-10 shrink-0 items-center justify-center rounded-xl border border-slate-200 bg-white text-ink"><Icon aria-hidden className="size-5" /></span>
+        <div>
+          <h2 className="font-black text-ink">{target.footerTitle}</h2>
+          <p className="mt-1 text-sm leading-relaxed text-slate-700">{target.footerText}</p>
+        </div>
+      </div>
+      <Link href={target.href} className={`inline-flex min-h-11 shrink-0 items-center justify-center gap-2 rounded-xl px-5 text-sm font-bold focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-blue-700 motion-safe:transition-colors ${target.button}`}>
+        {target.label} <ArrowRight aria-hidden className="size-4" />
+      </Link>
+    </footer>
   );
 }
 
