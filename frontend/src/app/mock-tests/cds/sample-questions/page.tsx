@@ -6,7 +6,7 @@ import { ENGLISH_SAMPLES, GK_SAMPLES, type SampleQuestion } from "@/lib/mock/sam
 export const metadata = {
   ...pageMetadata({
     title: "CDS Sample Questions with Answers: GK and English (UPSC Previous Year)",
-    description: "Practise 20 real CDS previous year questions with answers and explanations: 10 General Knowledge and 10 English. Then attempt a free full-length CDS mock test.",
+    description: "Practise 20 real CDS previous year questions with answers and explanations: 10 General Knowledge and 10 English. Then explore timed full-length CDS mocks.",
     path: "/mock-tests/cds/sample-questions",
   }),
   robots: { index: process.env.VERCEL_ENV !== "preview", follow: true },
@@ -100,7 +100,7 @@ export default function CdsSampleQuestionsPage() {
           </section>
           <section className="rounded-2xl border border-slate-200 bg-white p-6">
             <h2 className="text-2xl font-black">Ready for a full-length CDS mock test?</h2>
-            <p className="mt-3 leading-7 text-slate-700">Attempt a free 120-question, 2-hour mock with UPSC-style negative marking, then review your score, topic-wise accuracy and explanations.</p>
+            <p className="mt-3 leading-7 text-slate-700">Explore a 120-question, 2-hour mock with UPSC-style negative marking, then review your score, topic-wise accuracy and explanations.</p>
             <div className="mt-4 flex flex-wrap gap-3">
               <Link href="/mock/cds-gk" className="inline-flex min-h-11 items-center rounded-xl bg-blue-700 px-4 py-2 font-bold text-white">Attempt CDS GK mock</Link>
               <Link href="/mock/cds-english" className="inline-flex min-h-11 items-center rounded-xl bg-blue-700 px-4 py-2 font-bold text-white">Attempt CDS English mock</Link>

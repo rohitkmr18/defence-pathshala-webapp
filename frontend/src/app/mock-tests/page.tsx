@@ -1,4 +1,5 @@
 import Link from "next/link";
+import { isCdsDiagnosticPreset } from "@/lib/mock/cds-diagnostic";
 import { ArrowRight, BookOpen } from "lucide-react";
 import { pageMetadata } from "@/lib/seo-metadata";
 import { loadAfcatPublicMocks, loadCapfPublicMocks, loadCdsPublicMocks, loadPublicMockCatalogue } from "@/lib/public-mock-inventory";
@@ -24,8 +25,8 @@ export const metadata = {
 };
 
 /** One hub for every published mock, with the learner's status per mock once signed in. */
-export default async function MockTestsHub({ searchParams }: { searchParams: Promise<{ mode?: string | string[]; exam?: string | string[]; paper?: string | string[] }> }) {
-  const { mode, exam, paper } = await searchParams;
+export default async function MockTestsHub({ searchParams }: { searchParams: Promise<{ mode?: string | string[]; exam?: string | string[]; paper?: string | string[]; start?: string | string[] }> }) {
+  const { mode, exam, paper, start } = await searchParams;
   const sectionals = sectionalRuntime();
   const showSectionals = Boolean(sectionals);
   const sectionalMode = showSectionals && mode === "sectional";
@@ -39,7 +40,7 @@ export default async function MockTestsHub({ searchParams }: { searchParams: Pro
   if (sectionalMode) {
     return <main className="min-h-screen bg-field"><div className="mx-auto max-w-6xl space-y-5 px-4 py-6 sm:px-6 lg:px-8 lg:py-8">
       {modeNav}
-      <SectionalPreview learnerPreview={sectionals?.learnerPreview === true} />
+      <SectionalPreview key={isCdsDiagnosticPreset(start) ? "cds-diagnostic" : "selector"} cdsDiagnostic={isCdsDiagnosticPreset(start)} learnerPreview={sectionals?.learnerPreview === true} />
     </div></main>;
   }
 

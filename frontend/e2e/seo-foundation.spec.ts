@@ -408,7 +408,7 @@ test("CDS I 2027 is the primary guide on mobile and the old eligibility is archi
   await pattern.locator("summary").click();
   await expect(pattern.locator("p")).toContainText("OTA has English and General Knowledge only");
   await expect(cdsFaq.getByRole("link", { name: "Read the official UPSC notification" })).toHaveAttribute("href", /Notif-CDSE-I-27/);
-  const mockLink = page.getByRole("link", { name: "Take a free CDS GK or English mock" });
+  const mockLink = page.getByRole("link", { name: "Explore CDS mock tests", exact: true });
   await expect(mockLink).toHaveAttribute("href", "/mock-tests/cds");
   await expect(page.getByRole("link", { name: "Apply on UPSC" })).toHaveAttribute("href", "https://upsconline.nic.in/");
   await page.getByRole("link", { name: "Check academy eligibility" }).click();

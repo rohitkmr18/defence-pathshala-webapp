@@ -13,6 +13,7 @@ import {
   ArrowLeft,
 } from "lucide-react";
 import Link from "next/link";
+import PracticeMockCta from "@/components/mock/PracticeMockCta";
 import { createClient } from "@/lib/supabase/client";
 import { fullPaperDestination } from "@/lib/full-paper-intent";
 import { safeLearningReturn } from "@/lib/learning-navigation";
@@ -293,6 +294,8 @@ export default function PracticePageClient() {
           </div>
         </div>
       </div>
+
+      <PracticeMockCta exams={activeFilters.allExamsSelected ? [] : activeFilters.exams} paper={paperTabParam} />
 
       <SignInRequiredDialog
         open={showAuthGate}
