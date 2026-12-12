@@ -10,11 +10,11 @@ for (const width of [320, 390, 1440]) {
     await expect(capf).toHaveAttribute('aria-pressed', 'true');
     const heroRegion = page.getByRole('region', { name: 'Exam preparation' });
     await expect(heroRegion.getByRole('link', { name: 'Attempt PYQs', exact: true })).toHaveAttribute('href', /\/dashboard\/practice\?.*exam=CAPF-AC/);
-    await expect(heroRegion.getByRole('link', { name: 'DP Mock Tests' })).toHaveAttribute('href', '/mock-tests');
+    await expect(heroRegion.getByRole('link', { name: 'Premium Mock Tests' })).toHaveAttribute('href', '/mock-tests');
     await page.reload(); await expect(capf).toHaveAttribute('aria-pressed', 'true');
     await page.getByRole('button', { name: 'AFCAT', exact: true }).click();
     await expect(page.getByRole('region', { name: 'Exam preparation' }).getByRole('link', { name: 'AFCAT Exam Guide' })).toHaveAttribute('href', '/exams/afcat');
-    await expect(page.getByRole('region', { name: 'Exam preparation' }).getByRole('link', { name: 'DP Mock Tests' })).toHaveAttribute('href', '/mock-tests');
+    await expect(page.getByRole('region', { name: 'Exam preparation' }).getByRole('link', { name: 'Premium Mock Tests' })).toHaveAttribute('href', '/mock-tests');
     await page.goBack(); await expect(capf).toHaveAttribute('aria-pressed', 'true');
     await page.getByRole('button', { name: 'CDS', exact: true }).click();
     const hero = page.getByRole('region', { name: 'Exam preparation' });
@@ -38,6 +38,14 @@ for (const width of [320, 390, 1440]) {
     expect(events).toContain('landing_exam_selection');
     await page.screenshot({ path: `../test-results/landing-refined-${width}.png`, fullPage: true });
     await expect(hero.getByRole('link', { name: 'Attempt PYQs', exact: true })).toHaveAttribute('href', /practice\?origin=home&paper=gs&exam=CDS/);
+    if (width < 1024) {
+      await page.evaluate(() => {
+        const hero = document.querySelector('[aria-label="Exam preparation"]');
+        if (hero) window.scrollTo(0, window.scrollY + hero.getBoundingClientRect().bottom + 40);
+      });
+      await expect(page.getByRole('link', { name: 'Attempt Premium Mocks', exact: true })).toHaveAttribute('href', '/mock-tests');
+      await page.evaluate(() => window.scrollTo(0, 0));
+    }
     const ndaButton = page.getByRole('button', { name: 'NDA', exact: true });
     if (await ndaButton.count()) {
       await ndaButton.click();
