@@ -91,7 +91,7 @@ export default function HeroSection() {
             <Link href={links.mocks} onClick={() => {
                 trackLearningEvent("home_tile_click", { tile: "dp_mock_tests", exam });
                 trackLearningEvent("landing_cta_click", { section: "hero", cta: "dp_mock_tests", exam });
-              }} className={`${styles.mockCta} relative isolate inline-flex min-h-12 flex-1 items-center justify-center overflow-hidden rounded-xl border px-5 py-3 font-bold text-white transition-colors ${focusRing}`}>
+              }} className={`${styles.mockCta} relative isolate inline-flex min-h-12 flex-1 items-center justify-center overflow-hidden rounded-xl border-2 px-5 py-3 font-bold text-white transition-colors ${focusRing}`}>
               <span className="relative z-10">{links.nda ? links.mockLabel : "Premium Mock Tests"}</span>
             </Link>
           </div>
