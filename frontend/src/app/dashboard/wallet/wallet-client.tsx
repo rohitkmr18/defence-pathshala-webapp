@@ -7,6 +7,7 @@ import { CONTACT_EMAIL } from "@/lib/contact";
 import { recordRechargeCheckout, recordWelcomeCoins } from "@/lib/mock/paid-growth-events";
 import { useCallback, useEffect, useRef, useState } from "react";
 import { useSearchParams } from "next/navigation";
+import { welcomeCoinMocksHref } from "@/lib/auth-redirect";
 import { hasMockAccess, notifyWalletChanged, readWalletSnapshot as read, type WalletProduct } from "@/lib/wallet/client";
 
 type State = Awaited<ReturnType<typeof read>>;
@@ -59,6 +60,7 @@ export default function WalletClient() {
   const [busy, setBusy] = useState("");
   const params = useSearchParams();
   const focus = params.get("unlock");
+  const fromMocks = welcomeCoinMocksHref(params.get("from"));
   const fromDiagnostic = isCdsDiagnosticPreset(params.get("from"));
   const busyRef = useRef(false);
 
@@ -130,7 +132,7 @@ export default function WalletClient() {
     return (
       <main className="mx-auto max-w-2xl p-6 sm:p-10">
         <h1 className="text-2xl font-black text-slate-900">Wallet</h1>
-        <p className="mt-2 text-slate-600">The coin wallet has not opened yet. Everything you use today stays free.</p>
+        <p className="dp-description mt-2 text-slate-600">The coin wallet has not opened yet. Everything you use today stays free.</p>
         <Link href="/dashboard" className="mt-4 inline-block font-semibold text-slate-900 underline">Back to Command Centre</Link>
       </main>
     );
@@ -144,7 +146,8 @@ export default function WalletClient() {
       <header>
         <p className="font-mono text-xs font-semibold uppercase tracking-[0.2em] text-[#8a6d12]">Defence Pathshala</p>
         <h1 className="mt-1 text-3xl font-black tracking-tight text-ink">Wallet</h1>
-        <p className="mt-2 text-sm text-slate-600">All PYQs in Decode and Drill and daily Current Affairs stay free. Coins unlock full mocks and sectional tests.</p>
+        <p className="dp-description mt-2 text-sm text-slate-600">All PYQs in Decode and Drill and daily Current Affairs stay free. Coins unlock full mocks and sectional tests.</p>
+        {fromMocks && <Link href={fromMocks} className="mt-2 inline-flex min-h-11 items-center font-semibold text-blue-700 underline">Back to mocks</Link>}
         {fromDiagnostic && <Link href={CDS_DIAGNOSTIC_HREF} className="mt-2 inline-flex min-h-11 items-center font-semibold text-blue-700 underline">Back to your CDS 25-question diagnostic</Link>}
       </header>
       <p role="status" aria-live="polite" className={notice ? "rounded-xl border border-brass/40 bg-[#fbf6e4] px-4 py-3 text-sm font-medium text-ink" : "sr-only"}>{notice}</p>
@@ -204,7 +207,7 @@ export default function WalletClient() {
         {locked.length > 0 && (
           <section aria-labelledby="unlock-h" className={CARD}>
             <h2 id="unlock-h" className="text-xl font-bold tracking-tight text-ink">Premium full mocks</h2>
-            <p className="mt-1 text-sm text-slate-600">One unlock is yours for good: unlimited retakes, answer key, explanations and analysis.</p>
+            <p className="dp-description mt-1 text-sm text-slate-600">One unlock is yours for good: unlimited retakes, answer key, explanations and analysis.</p>
             <ul className="mt-4 space-y-3">
               {locked.map((p) => {
                 const short = Math.max(0, p.coin_price - total);
@@ -258,14 +261,14 @@ export default function WalletClient() {
       <section aria-labelledby="coins-guide-h" className={CARD}>
         <p className="font-mono text-[11px] font-bold uppercase tracking-[0.16em] text-[#755a0d]">Wallet guide</p>
         <h2 id="coins-guide-h" className="mt-1 text-xl font-bold tracking-tight text-ink">How coins work</h2>
-        <p className="mt-1 text-sm text-slate-600">Coins unlock premium full mocks. Decode and Drill PYQs and daily Current Affairs stay free.</p>
+        <p className="dp-description mt-1 text-sm text-slate-600">Coins unlock premium full mocks. Decode and Drill PYQs and daily Current Affairs stay free.</p>
         <div className="mt-4 divide-y divide-slate-200 border-t border-slate-200">
           {COIN_FAQS.map(([question, answer]) => (
             <details key={question} className="group">
               <summary className={`flex min-h-11 cursor-pointer list-none items-center justify-between gap-3 rounded-lg py-3 text-sm font-semibold text-ink [&::-webkit-details-marker]:hidden ${FOCUS}`}>
                 {question}<ChevronDown className="h-4 w-4 shrink-0 transition-transform group-open:rotate-180" aria-hidden="true" />
               </summary>
-              <p className="pb-4 pr-6 text-sm leading-relaxed text-slate-600">{answer}</p>
+              <p className="dp-description pb-4 pr-6 text-sm leading-relaxed text-slate-600">{answer}</p>
             </details>
           ))}
         </div>
@@ -273,7 +276,7 @@ export default function WalletClient() {
       <footer className={`flex flex-wrap items-center justify-between gap-3 ${CARD}`}>
         <div>
           <h2 className="font-bold text-ink">Having an issue?</h2>
-          <p className="mt-1 text-sm text-slate-600">Tell us what happened. Include your payment reference if there is one. Never send an OTP or card details.</p>
+          <p className="dp-description mt-1 text-sm text-slate-600">Tell us what happened. Include your payment reference if there is one. Never send an OTP or card details.</p>
         </div>
         <a href={`mailto:${CONTACT_EMAIL}?subject=${encodeURIComponent("Defence Pathshala wallet support")}`}
           className={`inline-flex min-h-11 items-center gap-2 rounded-xl border border-slate-300 px-4 text-sm font-semibold text-ink hover:border-brass hover:bg-[#fbf6e4] ${FOCUS}`}>

@@ -26,7 +26,7 @@ export default function ObjectionAndFinalCtaSection() {
           <div className="lg:sticky lg:top-28 lg:self-start">
             <Reveal><Eyebrow>Questions</Eyebrow></Reveal>
             <Reveal delay={0.05}><h2 id="faq-title" className="mt-4 text-3xl font-black leading-tight tracking-tight text-ink sm:text-4xl">Defence Exam Preparation FAQs</h2></Reveal>
-            <Reveal delay={0.1}><p className="mt-4 text-base text-slate-600">Answers about CDS, CAPF AC, NDA and AFCAT preparation on Defence Pathshala.</p></Reveal>
+            <Reveal delay={0.1}><p className="dp-description mt-4 text-base text-slate-600">Answers about CDS, CAPF AC, NDA and AFCAT preparation on Defence Pathshala.</p></Reveal>
           </div>
           <div className="divide-y divide-slate-200 border-y border-slate-200">
             {HOME_FAQS.map((faq, index) => {
@@ -53,7 +53,7 @@ export default function ObjectionAndFinalCtaSection() {
         <div className="relative mx-auto max-w-3xl px-4 text-center sm:px-6">
           <Reveal><Eyebrow tone="dark">Your next mission</Eyebrow></Reveal>
           <Reveal delay={0.05}><h2 id="final-cta-title" className="mt-5 text-4xl font-black leading-tight tracking-tight sm:text-6xl">Your next mock deserves a <span className="bg-gradient-to-r from-blue-300 to-brass-soft bg-clip-text text-transparent">debrief.</span></h2></Reveal>
-          <Reveal delay={0.1}><p className="mx-auto mt-5 max-w-xl text-base leading-relaxed text-slate-300 sm:text-lg">Start decoding {examLabel(exam)} PYQs today. Sign in when you want your analysis saved and your dashboard switched on.</p></Reveal>
+          <Reveal delay={0.1}><p className="dp-description mx-auto mt-5 max-w-xl text-base leading-relaxed text-slate-300 sm:text-lg">Start decoding {examLabel(exam)} PYQs today. Sign in when you want your analysis saved and your dashboard switched on.</p></Reveal>
           <Reveal delay={0.15}>
             <div className="mx-auto mt-9 flex max-w-md flex-col gap-3 sm:flex-row">
               <Link href={links.primary} onClick={() => { remember(); trackLearningEvent("landing_cta_click", { section: "final", cta: links.afcat ? "afcat_exam_guide" : "decode_pyqs", exam }); }}

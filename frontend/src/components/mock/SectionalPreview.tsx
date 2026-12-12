@@ -189,7 +189,7 @@ export default function SectionalPreview({ learnerPreview = false, cdsDiagnostic
       <div aria-hidden className="dp-blueprint dp-fade-mask absolute inset-0 -z-10" />
       <div className="font-mono text-[11px] font-bold uppercase tracking-[0.24em] text-brass-soft">Targeted practice</div>
       <h1 className="mt-2 max-w-xl text-[1.8rem] font-black leading-tight tracking-tight sm:text-4xl">{inDiagnostic ? "CDS 25-Question Diagnostic" : "Turn a weak topic into marks"}</h1>
-      <p className="mt-3 max-w-lg text-sm leading-relaxed text-slate-200 sm:text-base">{inDiagnostic ? "Start with a timed CDS General Knowledge set on mixed Geography topics. After you submit, see where you lost marks and what to revise next." : "Practise a whole subject or focus on one topic. Use the timed set to see what’s slowing you down and decide what to revise next."}</p>
+      <p className="dp-description mt-3 max-w-lg text-sm leading-relaxed text-slate-200 sm:text-base">{inDiagnostic ? "Start with a timed CDS General Knowledge set on mixed Geography topics. After you submit, see where you lost marks and what to revise next." : "Practise a whole subject or focus on one topic. Use the timed set to see what’s slowing you down and decide what to revise next."}</p>
       {inDiagnostic && !learnerPreview && <p className="mt-3 text-sm font-semibold text-brass-soft">25 questions · 10 coins. Eligible learners can use their welcome coins.</p>}
       {inDiagnostic && guest && <Link className="mt-4 inline-flex min-h-11 items-center rounded-xl bg-brass-soft px-4 text-sm font-bold text-ink" href={authUrl("/auth/login", CDS_DIAGNOSTIC_HREF)}>Sign in and continue</Link>}
       <div className="mt-5 flex flex-wrap gap-x-5 gap-y-2 text-xs font-semibold text-slate-200">
@@ -243,7 +243,7 @@ export default function SectionalPreview({ learnerPreview = false, cdsDiagnostic
       <div className="border-t border-slate-200 p-5 sm:p-8">
         {!layoutOnly && stock && stock.available > 0 && <fieldset disabled={requestBusy} className="min-w-0">
           <legend className="flex items-center gap-2 px-0 text-xl font-black tracking-tight text-ink"><StepNumber value="3" /> Start with</legend>
-          <p className="mb-4 mt-1 text-sm text-slate-600">Choose the number of questions for this test.</p>
+          <p className="dp-description mb-4 mt-1 text-sm text-slate-600">Choose the number of questions for this test.</p>
           <div className="grid gap-3 sm:grid-cols-2">
             {sizes.map(({ questions, coins, title, description }) => {
               const available = stock.available >= questions / 25;

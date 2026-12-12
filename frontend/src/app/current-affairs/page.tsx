@@ -91,7 +91,7 @@ export default async function CurrentAffairsPage() {
           <div className="rounded-3xl border border-slate-200 bg-white p-8 text-center shadow-sm">
             <FileText className="mx-auto h-8 w-8 text-slate-400" aria-hidden="true" />
             <h2 className="mt-4 text-lg font-bold text-slate-900">No edition published yet</h2>
-            <p className="mt-2 text-sm text-slate-500">The next structured Current Affairs edition will appear here automatically.</p>
+            <p className="dp-description mt-2 text-sm text-slate-500">The next structured Current Affairs edition will appear here automatically.</p>
           </div>
         ) : (
           <div className="space-y-6">
@@ -139,12 +139,12 @@ export default async function CurrentAffairsPage() {
           <h2 id="ca-study-method" className="text-xl font-bold text-slate-950">
             How to revise daily current affairs for defence exams
           </h2>
-          <p className="mt-3 max-w-3xl text-sm leading-6 text-slate-600">
+          <p className="dp-description mt-3 max-w-3xl text-sm leading-6 text-slate-600">
             Start with a dated edition and identify what happened, why the development matters,
             and which static concepts it connects to. Then attempt the edition&apos;s MCQs.
             Use the monthly archive to revisit earlier dates instead of relying on a single day&apos;s reading.
           </p>
-          <p className="mt-3 max-w-3xl text-sm leading-6 text-slate-600">
+          <p className="dp-description mt-3 max-w-3xl text-sm leading-6 text-slate-600">
             These editions are designed for CDS, CAPF AC, AFCAT and NDA preparation.
             They are a revision aid, not a substitute for the official examination syllabus or source documents.
           </p>

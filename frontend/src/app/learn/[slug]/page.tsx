@@ -60,7 +60,7 @@ export default async function KnowledgeArticlePage({ params }: Props) {
             ? <h2 key={index} className="pt-5 text-2xl font-bold">{block.text}</h2>
             : block.type === "list"
               ? <ul key={index} className="list-disc space-y-2 pl-6">{(block.items ?? []).map((item, i) => <li key={i}>{item}</li>)}</ul>
-              : <p key={index} className="text-slate-800">{block.text}</p>)}
+              : <p key={index} className="dp-description text-slate-800">{block.text}</p>)}
         </div>
         {sources.length > 0 && <section className="mt-12 border-t pt-6" aria-label="Sources">
           <h2 className="text-xl font-bold">Sources and references</h2>

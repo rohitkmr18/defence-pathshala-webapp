@@ -15,14 +15,14 @@ export default function WhyDefencePathshalaSection() {
         <div>
           <Eyebrow>Why Defence Pathshala?</Eyebrow>
           <h2 id="why-dp-title" className="mt-4 max-w-xl text-3xl font-black leading-tight tracking-tight text-ink sm:text-5xl">Stop practising what you already know.</h2>
-          <p className="mt-4 max-w-lg text-sm leading-relaxed text-slate-600 sm:text-base">You have limited study time. A score tells you how the last attempt went. Defence Pathshala helps you decide what to do in the next one.</p>
+          <p className="dp-description mt-4 max-w-lg text-sm leading-relaxed text-slate-600 sm:text-base">You have limited study time. A score tells you how the last attempt went. Defence Pathshala helps you decide what to do in the next one.</p>
           <ul className="mt-6 space-y-4">
             {takeaways.map(({ title,detail,Icon })=><li key={title} className="flex items-start gap-3">
               <span className="shrink-0 rounded-xl bg-amber-100 p-2.5 text-amber-950"><Icon className="size-4.5" aria-hidden /></span>
-              <div><h3 className="font-extrabold text-ink">{title}</h3><p className="mt-0.5 text-sm text-slate-600">{detail}</p></div>
+              <div><h3 className="font-extrabold text-ink">{title}</h3><p className="dp-description mt-0.5 text-sm text-slate-600">{detail}</p></div>
             </li>)}
           </ul>
-          <p className="mt-5 text-sm leading-relaxed text-slate-600">Full and sectional mocks help you practise at different scales. The analysis tells you what to work on before the next one.</p>
+          <p className="dp-description mt-5 text-sm leading-relaxed text-slate-600">Full and sectional mocks help you practise at different scales. The analysis tells you what to work on before the next one.</p>
           <Link href={authUrl("/auth/login","/dashboard")} className="mt-7 inline-flex min-h-12 w-full items-center justify-center gap-2 rounded-xl bg-ink px-5 text-sm font-extrabold text-white outline-offset-4 hover:bg-slate-800 focus-visible:outline-2 focus-visible:outline-blue-700 sm:w-auto">Sign in to save your progress <ArrowRight className="size-4 text-brass-soft" aria-hidden /></Link>
           <Link href="/mock-tests" className="mt-3 inline-flex min-h-11 items-center gap-1.5 text-sm font-extrabold text-ink underline decoration-brass underline-offset-4 hover:text-blue-700 sm:ml-4">See full and sectional mocks <ArrowRight aria-hidden className="size-4" /></Link>
         </div>
@@ -32,9 +32,9 @@ export default function WhyDefencePathshalaSection() {
           <p className="mt-4 text-2xl font-black leading-snug tracking-tight">What should I revise tomorrow?</p>
           <div className="mt-5 grid gap-2 sm:grid-cols-2">
             <div className="rounded-2xl border border-white/12 bg-white/[0.06] p-4"><p className="text-xs font-bold text-slate-300">What happened</p><p className="mt-2 text-sm font-extrabold">Polity: lost marks on eye-catching distractors.</p></div>
-            <div className="rounded-2xl border border-white/12 bg-white/[0.06] p-4"><p className="text-xs font-bold text-slate-300">What can wait</p><p className="mt-2 text-sm font-extrabold">Geography: keep it in rotation, not today's priority.</p></div>
+            <div className="rounded-2xl border border-white/12 bg-white/[0.06] p-4"><p className="text-xs font-bold text-slate-300">What can wait</p><p className="dp-description mt-2 text-sm font-extrabold">Geography: keep it in rotation, not today's priority.</p></div>
           </div>
-          <div className="mt-3 flex items-start gap-3 rounded-2xl bg-brass-soft p-4 text-ink"><CircleCheck aria-hidden className="mt-0.5 size-5 shrink-0" /><div><p className="font-mono text-[10px] font-bold uppercase tracking-wider">Next session</p><p className="mt-1 text-sm font-extrabold">Review the Polity explanations and try a fresh set.</p></div></div>
+          <div className="mt-3 flex items-start gap-3 rounded-2xl bg-brass-soft p-4 text-ink"><CircleCheck aria-hidden className="mt-0.5 size-5 shrink-0" /><div><p className="font-mono text-[10px] font-bold uppercase tracking-wider">Next session</p><p className="dp-description mt-1 text-sm font-extrabold">Review the Polity explanations and try a fresh set.</p></div></div>
         </figure>
       </div>
     </section>

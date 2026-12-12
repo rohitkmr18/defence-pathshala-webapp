@@ -178,7 +178,7 @@ export default async function ExamYearSubjectPyqPage({ params }: PageProps) {
         <h1 className="text-3xl font-extrabold tracking-tight text-white sm:text-4xl">
           {examDb} {yearNum} {subjectCoverage.subject} Previous Year Questions
         </h1>
-        <p className="mt-3 text-base text-slate-300 sm:text-lg max-w-3xl leading-relaxed">
+        <p className="dp-description mt-3 text-base text-slate-300 sm:text-lg max-w-3xl leading-relaxed">
           Explore the {subjectCoverage.questionCount} eligible {subjectCoverage.subject} questions currently available from the UPSC {examDb} {yearNum} archive. Coverage is not a claim about the complete official paper.
         </p>
 
@@ -247,7 +247,7 @@ export default async function ExamYearSubjectPyqPage({ params }: PageProps) {
             <Calendar className="h-5 w-5 text-blue-600" />
             {subjectCoverage.subject} Across Other {examDb} Years
           </h2>
-          <p className="text-sm text-slate-500 mb-5">
+          <p className="dp-description text-sm text-slate-500 mb-5">
             Compare question trends and practice {subjectCoverage.subject} from other examination years.
           </p>
 
@@ -277,7 +277,7 @@ export default async function ExamYearSubjectPyqPage({ params }: PageProps) {
             <Layers className="h-5 w-5 text-blue-600" />
             Other Subjects in {examDb} {yearNum}
           </h2>
-          <p className="text-sm text-slate-500 mb-5">
+          <p className="dp-description text-sm text-slate-500 mb-5">
             Explore remaining subjects tested in the {yearNum} question paper.
           </p>
 
@@ -375,7 +375,7 @@ async function ExamSubjectTopicPyqPage({
         <h1 className="text-3xl font-extrabold tracking-tight text-white sm:text-4xl">
           {examCoverage.label} {archive.topic} Previous Year Questions
         </h1>
-        <p className="mt-3 max-w-3xl text-base leading-relaxed text-slate-300 sm:text-lg">
+        <p className="dp-description mt-3 max-w-3xl text-base leading-relaxed text-slate-300 sm:text-lg">
           Practice {archive.totalQuestions} eligible {examCoverage.label} questions tagged to {archive.topic} within {archive.subject}, covering {yearText}. The statistics and question set below are generated from Defence Pathshala&apos;s canonical PYQ intelligence corpus.
         </p>
 
@@ -417,7 +417,7 @@ async function ExamSubjectTopicPyqPage({
 
       <section className="mb-10 rounded-2xl border border-slate-200/80 bg-white p-6 shadow-sm">
         <h2 className="text-xl font-bold text-slate-900">Year-wise {archive.topic} frequency</h2>
-        <p className="mt-1 text-sm text-slate-500">Observed question counts in the currently verified corpus; this is historical evidence, not a future-paper prediction.</p>
+        <p className="dp-description mt-1 text-sm text-slate-500">Observed question counts in the currently verified corpus; this is historical evidence, not a future-paper prediction.</p>
         <div className="mt-5 grid grid-cols-2 gap-3 sm:grid-cols-3 md:grid-cols-5">
           {archive.years.map((y) => (
             <div key={y.year} className="rounded-xl border border-slate-200 bg-slate-50 p-4">
@@ -433,7 +433,7 @@ async function ExamSubjectTopicPyqPage({
           <h2 className="text-2xl font-bold text-slate-900">
             {archive.totalQuestions} {examCoverage.label} {archive.topic} PYQs
           </h2>
-          <p className="mt-1 text-sm text-slate-600">
+          <p className="dp-description mt-1 text-sm text-slate-600">
             Server-rendered question text from the eligible PYQ corpus. Use Practice mode for answer tracking and personalised analytics.
           </p>
         </div>

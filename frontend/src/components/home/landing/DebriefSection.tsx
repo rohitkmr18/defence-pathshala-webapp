@@ -40,7 +40,7 @@ function Leaks({ a }: { a: SampleAttempt }) {
           <div className="mt-1.5"><Bar pct={s.accuracy} delay={i * 0.06} className={tone(i, s.accuracy)} /></div>
         </div>
       ))}
-      <p className="rounded-xl bg-amber-50 px-4 py-3 text-sm text-amber-900 ring-1 ring-amber-200"><strong>{sorted[0].subject}</strong> cost you the most accuracy. It becomes your next revision target.</p>
+      <p className="dp-description rounded-xl bg-amber-50 px-4 py-3 text-sm text-amber-900 ring-1 ring-amber-200"><strong>{sorted[0].subject}</strong> cost you the most accuracy. It becomes your next revision target.</p>
     </div>
   );
 }
@@ -82,7 +82,7 @@ function Time({ a }: { a: SampleAttempt }) {
   const max = Math.max(...a.subjects.map((s) => s.avgSeconds), pace) * 1.1;
   return (
     <div className="space-y-4">
-      <p className="text-sm text-slate-600">Exam pace for this paper: <strong className="text-ink">{pace}s per question</strong> ({a.minutes} min ÷ {a.totalQuestions} questions).</p>
+      <p className="dp-description text-sm text-slate-600">Exam pace for this paper: <strong className="text-ink">{pace}s per question</strong> ({a.minutes} min ÷ {a.totalQuestions} questions).</p>
       <div className="relative space-y-3">
         {a.subjects.map((s, i) => (
           <div key={s.subject} className="grid grid-cols-[7.5rem_1fr_3rem] items-center gap-3 text-sm">
@@ -138,7 +138,7 @@ export default function DebriefSection() {
         <div className="max-w-2xl">
           <Reveal><Eyebrow tone="dark">Debrief · Post-mock analysis</Eyebrow></Reveal>
           <Reveal delay={0.05}><h2 id="debrief-title" className="mt-4 text-3xl font-black leading-tight tracking-tight sm:text-5xl">Your mock doesn&apos;t end at submit.</h2></Reveal>
-          <Reveal delay={0.1}><p className="mt-5 text-base leading-relaxed text-slate-300 sm:text-lg">A score tells you how you did. A debrief tells you why, and what to do about it. Every attempt is broken down the moment you submit.</p></Reveal>
+          <Reveal delay={0.1}><p className="dp-description mt-5 text-base leading-relaxed text-slate-300 sm:text-lg">A score tells you how you did. A debrief tells you why, and what to do about it. Every attempt is broken down the moment you submit.</p></Reveal>
         </div>
 
         <Reveal delay={0.1}>
@@ -181,7 +181,7 @@ export default function DebriefSection() {
                 <div key={title} className="rounded-2xl border border-white/10 bg-white/[0.04] p-4">
                   <Icon className="h-5 w-5 text-brass-soft" aria-hidden />
                   <p className="mt-2 font-bold text-white">{title}</p>
-                  <p className="mt-1 text-sm leading-relaxed text-slate-400">{text}</p>
+                  <p className="dp-description mt-1 text-sm leading-relaxed text-slate-400">{text}</p>
                 </div>
               ))}
               <Link href={links.mocks} onClick={() => trackLearningEvent("landing_cta_click", { section: "debrief", cta: "dp_mock_tests", exam })}

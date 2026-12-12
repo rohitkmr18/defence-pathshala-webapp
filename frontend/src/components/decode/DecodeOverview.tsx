@@ -82,7 +82,7 @@ export default function DecodeOverview({ exams, paper, paperLabel }: { exams: De
         <div aria-hidden className="absolute -right-24 -top-24 -z-10 h-72 w-72 rounded-full bg-blue-600/25 blur-[100px]" />
         <p className="font-mono text-[11px] font-semibold uppercase tracking-[0.22em] text-brass-soft">{`// Decode · ${paperLabel}`}</p>
         <h1 className="mt-3 text-3xl font-black tracking-tight sm:text-4xl">What UPSC keeps asking</h1>
-        <p className="mt-2 max-w-2xl text-sm leading-relaxed text-slate-300">
+        <p className="dp-description mt-2 max-w-2xl text-sm leading-relaxed text-slate-300">
           Every count below is a real PYQ from the published papers. Click any cell or topic to drill exactly those questions.
         </p>
         {exams.length > 1 && (

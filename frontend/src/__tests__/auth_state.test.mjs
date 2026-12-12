@@ -1,6 +1,6 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
-import { authEntryDestination, authUrl, resolveAuthDestination, safeAuthNext, completeAuthCallback } from '../lib/auth-redirect.ts';
+import { authEntryDestination, authUrl, resolveAuthDestination, safeAuthNext, completeAuthCallback, welcomeCoinMocksHref, welcomeCoinsWalletHref, WELCOME_COINS_AUTH, WELCOME_COINS_WALLET } from '../lib/auth-redirect.ts';
 import { readAuthState, readProfile } from '../lib/profile-store.ts';
 import { fullPaperDestination } from '../lib/full-paper-intent.ts';
 import { createSetupSaver } from '../lib/onboarding-save.ts';
@@ -97,4 +97,22 @@ test('duplicate client submits share one request; failed save permits retry with
   const retry = save(input); release();
   assert.equal((await retry).onboarding_completed, true);
   assert.equal(requests, 2);
+});
+
+
+test('welcome bonus preserves mock mode safely through sign-in, onboarding and Wallet', async () => {
+  for (const [from, mocks] of [['full-mocks', '/mock-tests'], ['sectional-mocks', '/mock-tests?mode=sectional']]) {
+    const route = `${WELCOME_COINS_AUTH}?from=${from}`;
+    const wallet = `/dashboard/wallet?from=${from}#claim-welcome-coins`;
+    assert.equal(welcomeCoinMocksHref(from), mocks);
+    assert.equal(welcomeCoinsWalletHref(from), wallet);
+    assert.equal(authEntryDestination('guest', WELCOME_COINS_AUTH, null, route), null);
+    assert.equal(nextOf(authEntryDestination('incomplete', WELCOME_COINS_AUTH, null, route)), wallet);
+    assert.equal(nextOf(await completeAuthCallback(new URLSearchParams({ code: 'ok', next: wallet }), async () => ({ error: null }))), wallet);
+    assert.equal(authEntryDestination('complete', WELCOME_COINS_AUTH, null, route), wallet);
+  }
+  for (const injected of [null, '//external.test', '/dashboard/admin', 'sectional-mocks#other']) {
+    assert.equal(welcomeCoinMocksHref(injected), null);
+    assert.equal(welcomeCoinsWalletHref(injected), WELCOME_COINS_WALLET);
+  }
 });

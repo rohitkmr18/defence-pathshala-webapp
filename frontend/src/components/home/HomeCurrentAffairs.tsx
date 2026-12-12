@@ -16,7 +16,7 @@ export function CurrentAffairsEntries({ edition, quizHref }: { edition?: Current
       <div className="mx-auto max-w-6xl px-4 sm:px-6">
         <Eyebrow>The daily briefing</Eyebrow>
         <h2 id="home-current-affairs" className="mt-3 max-w-2xl text-3xl font-black leading-tight tracking-tight text-ink sm:text-5xl">Current Affairs That Actually Matter.</h2>
-        <p className="mt-3 max-w-lg text-sm leading-relaxed text-slate-600 sm:text-base">Read the stories worth knowing, check what stuck, and come back to them at revision time.</p>
+        <p className="dp-description mt-3 max-w-lg text-sm leading-relaxed text-slate-600 sm:text-base">Read the stories worth knowing, check what stuck, and come back to them at revision time.</p>
         <div className="mt-7 grid gap-4 lg:grid-cols-12">
           <div className="relative isolate overflow-hidden rounded-3xl bg-ink p-5 text-white shadow-lg sm:p-8 lg:col-span-7">
             <div aria-hidden className="dp-blueprint dp-fade-mask absolute inset-0 -z-10" />
@@ -26,7 +26,7 @@ export function CurrentAffairsEntries({ edition, quizHref }: { edition?: Current
             {priorities.length > 0 && <ol aria-label="Inside the edition" className="mt-5 divide-y divide-white/10 border-y border-white/10">
               {priorities.map((story,index)=><li key={story.id} className="grid grid-cols-[2rem_1fr] gap-2 py-3">
                 <span aria-hidden className="mt-0.5 font-mono text-xs font-bold text-brass-soft">0{index+1}</span>
-                <div>{(story.subject || story.category) && <p className="font-mono text-[10px] uppercase tracking-wider text-slate-400">{story.subject || story.category}</p>}<p className="mt-0.5 text-sm font-semibold leading-snug text-white">{story.headline}</p></div>
+                <div>{(story.subject || story.category) && <p className="font-mono text-[10px] uppercase tracking-wider text-slate-400">{story.subject || story.category}</p>}<p className="dp-description mt-0.5 text-sm font-semibold leading-snug text-white">{story.headline}</p></div>
               </li>)}
             </ol>}
             <Link href={edition ? `/current-affairs/${edition.date}` : "/current-affairs"} className="mt-5 inline-flex min-h-11 items-center gap-2 rounded-xl bg-brass-soft px-4 text-sm font-extrabold text-ink outline-offset-4 hover:bg-white focus-visible:outline-2 focus-visible:outline-brass-soft">{edition ? "Read the latest brief" : "Explore current affairs"}<ArrowUpRight className="size-4" aria-hidden /></Link>
@@ -36,7 +36,7 @@ export function CurrentAffairsEntries({ edition, quizHref }: { edition?: Current
               { title: "Daily CA Quiz", label: "Test recall", copy: "Turn headlines into exam questions.", href: quizHref, Icon:ListChecks },
               { title: "Monthly CA Capsule", label: "Revision file", copy: "Revisit the month without rereading every daily brief.", href: capsule ? `/current-affairs/monthly/${capsule.edition}` : undefined, Icon:CalendarDays },
             ].map(({title,label,copy,href,Icon})=>{
-              const body=<><span className="inline-flex w-fit rounded-xl bg-amber-100 p-2.5 text-amber-950"><Icon className="size-5" aria-hidden /></span><p className="mt-3 font-mono text-[10px] font-bold uppercase tracking-wider text-slate-500">{label}</p><h3 className="mt-1 text-lg font-extrabold leading-tight text-ink">{title}</h3><p className="mt-2 text-sm leading-relaxed text-slate-600">{copy}</p>{href && <ArrowUpRight className="absolute right-4 top-4 size-4 text-slate-500 group-hover:text-ink" aria-hidden />}{!href && <p className="mt-2 text-xs font-semibold text-slate-500">Check back for a published edition.</p>}</>;
+              const body=<><span className="inline-flex w-fit rounded-xl bg-amber-100 p-2.5 text-amber-950"><Icon className="size-5" aria-hidden /></span><p className="mt-3 font-mono text-[10px] font-bold uppercase tracking-wider text-slate-500">{label}</p><h3 className="mt-1 text-lg font-extrabold leading-tight text-ink">{title}</h3><p className="dp-description mt-2 text-sm leading-relaxed text-slate-600">{copy}</p>{href && <ArrowUpRight className="absolute right-4 top-4 size-4 text-slate-500 group-hover:text-ink" aria-hidden />}{!href && <p className="mt-2 text-xs font-semibold text-slate-500">Check back for a published edition.</p>}</>;
               return href ? <Link key={title} href={href} className={smallLink}>{body}</Link> : <div key={title} className={smallLink}>{body}</div>;
             })}
             <div aria-labelledby="home-free-library" className="relative isolate overflow-hidden rounded-2xl border border-slate-200 bg-white p-5 shadow-sm sm:col-span-2">
@@ -44,7 +44,7 @@ export function CurrentAffairsEntries({ edition, quizHref }: { edition?: Current
                 <div className="min-w-0">
                   <p className="inline-flex items-center gap-1.5 font-mono text-[10px] font-bold uppercase tracking-[0.15em] text-slate-600"><BookOpen className="size-4" aria-hidden />Revision library</p>
                   <h3 id="home-free-library" className="mt-2 text-xl font-black leading-tight tracking-tight text-ink">Free eBook Library</h3>
-                  <p className="mt-2 text-sm leading-relaxed text-slate-600">Exam-focused books with practice MCQs and instant scorecards.</p>
+                  <p className="dp-description mt-2 text-sm leading-relaxed text-slate-600">Exam-focused books with practice MCQs and instant scorecards.</p>
                   <Link href="/library" className="mt-3 inline-flex min-h-11 items-center gap-1.5 rounded-xl border border-slate-200 px-3 text-sm font-extrabold text-ink outline-offset-4 hover:border-slate-500 focus-visible:outline-2 focus-visible:outline-blue-700">Browse library <ArrowUpRight className="size-4" aria-hidden /></Link>
                 </div>
                 <div data-ebook-cover-stack className="relative mx-auto h-36 w-28 shrink-0 sm:h-40 sm:w-32" aria-hidden="true">

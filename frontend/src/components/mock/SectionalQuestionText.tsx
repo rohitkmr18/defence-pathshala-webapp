@@ -1,8 +1,14 @@
 import MathText from "@/components/common/MathText";
+import { parseMatchStem } from "@/lib/mock/match-list";
 import { splitMatchingStem } from "@/lib/sectional-matching";
 
 export default function SectionalQuestionText({ text, className = "" }: { text: string; className?: string }) {
-  const match = splitMatchingStem(text);
+  const explicit = parseMatchStem(text);
+  const match = explicit ? {
+    lead: explicit.intro,
+    columns: [explicit.left, explicit.right].map(list => ({ heading: list.title, entries: list.items })),
+    closing: explicit.prompt,
+  } : splitMatchingStem(text);
   const wrap = "min-w-0 max-w-full whitespace-pre-line [overflow-wrap:anywhere] [&_.katex-display]:overflow-x-auto";
   if (!match) return <p className={`${wrap} overflow-x-auto font-semibold leading-relaxed ${className}`}><MathText text={text} /></p>;
   return <div className={`${wrap} ${className}`}>

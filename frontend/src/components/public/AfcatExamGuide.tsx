@@ -81,7 +81,7 @@ export default function AfcatExamGuide() {
       <div className="mb-8 max-w-4xl">
         <p className="text-xs font-bold uppercase tracking-widest text-blue-700">Indian Air Force examination guide</p>
         <h1 className="mt-2 text-3xl font-extrabold tracking-tight text-slate-900 sm:text-4xl">AFCAT Exam Guide: Eligibility, Pattern and Syllabus</h1>
-        <p className="mt-3 text-base leading-7 text-slate-600">
+        <p className="dp-description mt-3 text-base leading-7 text-slate-600">
           The Air Force Common Admission Test (AFCAT) is how graduates join the Indian Air Force as commissioned officers in the Flying and Ground Duty branches.
           The written test has 100 questions for 300 marks in 2 hours, followed by the Air Force Selection Board (AFSB) and a medical examination.
         </p>
@@ -101,11 +101,11 @@ export default function AfcatExamGuide() {
       <div className="space-y-10">
         <section id="overview" aria-labelledby="afcat-overview" className="scroll-mt-24">
           <h2 id="afcat-overview" className="text-2xl font-bold text-slate-900">What is the AFCAT exam?</h2>
-          <p className="mt-3 max-w-4xl leading-7 text-slate-700">
+          <p className="dp-description mt-3 max-w-4xl leading-7 text-slate-700">
             AFCAT is conducted by the Indian Air Force twice a year for Short Service Commission entry into the Flying branch and the Ground Duty (Technical and Non-Technical) branches.
             Separate entries cover NCC Special Entry and, for technical roles, GATE Score Entry. Unlike UPSC exams, AFCAT is an online test run by the Air Force and conducted in English.
           </p>
-          <p className="mt-4 rounded-xl border border-amber-200 bg-amber-50 p-4 text-sm leading-6 text-amber-950">
+          <p className="dp-description mt-4 rounded-xl border border-amber-200 bg-amber-50 p-4 text-sm leading-6 text-amber-950">
             <strong>Cycle-specific information:</strong> dates, age windows and qualifications on this page follow the AFCAT 01/2027 notification. The AFCAT 02/2027 notification will set the rules for the next cycle. This page is not an application notice.
           </p>
         </section>
@@ -119,7 +119,7 @@ export default function AfcatExamGuide() {
               <tbody>{dates.map(([k, v]) => <tr key={k} className="border-t border-slate-200 align-top"><th scope="row" className={th}>{k}</th><td className={td}>{v}</td></tr>)}</tbody>
             </table>
           </div>
-          <p className="mt-2 text-xs leading-5 text-slate-600">The Air Force can change dates. Confirm them on the official AFCAT portal.</p>
+          <p className="dp-description mt-2 text-xs leading-5 text-slate-600">The Air Force can change dates. Confirm them on the official AFCAT portal.</p>
         </section>
 
         <section id="eligibility" aria-labelledby="afcat-eligibility" className="scroll-mt-24">
@@ -131,12 +131,12 @@ export default function AfcatExamGuide() {
               <tbody>{eligibility.map(([k, v]) => <tr key={k} className="border-t border-slate-200 align-top"><th scope="row" className={th}>{k}</th><td className={td}>{v}</td></tr>)}</tbody>
             </table>
           </div>
-          <p className="mt-3 text-sm leading-6 text-slate-700">Minimum marks, branch-wise degree lists, nationality, marital status and physical and medical standards are in the official notification.</p>
+          <p className="dp-description mt-3 text-sm leading-6 text-slate-700">Minimum marks, branch-wise degree lists, nationality, marital status and physical and medical standards are in the official notification.</p>
         </section>
 
         <section id="pattern" aria-labelledby="afcat-pattern" className="scroll-mt-24">
           <h2 id="afcat-pattern" className="text-2xl font-bold text-slate-900">AFCAT exam pattern</h2>
-          <p className="mt-4 max-w-4xl text-sm leading-7 text-slate-700">
+          <p className="dp-description mt-4 max-w-4xl text-sm leading-7 text-slate-700">
             The written test is online and objective, in English, with 100 questions for 300 marks in 2 hours, covering General Awareness, Verbal Ability in English, Numerical Ability, and Reasoning and Military Aptitude. A correct answer earns 3 marks, a wrong answer loses 1 mark and unattempted questions carry no penalty.
             Technical branches have historically had a separate 50-question Engineering Knowledge Test; check the notification to see whether it applies to your cycle.
           </p>
@@ -144,8 +144,8 @@ export default function AfcatExamGuide() {
 
         <section id="syllabus" aria-labelledby="afcat-syllabus" className="scroll-mt-24">
           <h2 id="afcat-syllabus" className="text-2xl font-bold text-slate-900">AFCAT syllabus</h2>
-          <div className="mt-3 grid gap-3 md:grid-cols-2">{syllabus.map(([name, desc]) => <div key={name} className="rounded-xl border border-slate-200 p-4"><h3 className="font-bold text-slate-900">{name}</h3><p className="mt-2 text-sm leading-6 text-slate-600">{desc}</p></div>)}</div>
-          <p className="mt-3 text-sm leading-6 text-slate-700">The Air Force does not publish a detailed topic list; these are the areas that recur in AFCAT papers. Question difficulty is roughly graduate level, with the English and reasoning sections tested for speed.</p>
+          <div className="mt-3 grid gap-3 md:grid-cols-2">{syllabus.map(([name, desc]) => <div key={name} className="rounded-xl border border-slate-200 p-4"><h3 className="font-bold text-slate-900">{name}</h3><p className="dp-description mt-2 text-sm leading-6 text-slate-600">{desc}</p></div>)}</div>
+          <p className="dp-description mt-3 text-sm leading-6 text-slate-700">The Air Force does not publish a detailed topic list; these are the areas that recur in AFCAT papers. Question difficulty is roughly graduate level, with the English and reasoning sections tested for speed.</p>
         </section>
 
         <section id="selection" aria-labelledby="afcat-selection" className="scroll-mt-24">
@@ -160,7 +160,7 @@ export default function AfcatExamGuide() {
 
         <section id="preparation" aria-labelledby="afcat-preparation" className="scroll-mt-24">
           <h2 id="afcat-preparation" className="text-2xl font-bold text-slate-900">How to prepare for AFCAT</h2>
-          <p className="mt-3 max-w-4xl text-sm leading-7 text-slate-700">
+          <p className="dp-description mt-3 max-w-4xl text-sm leading-7 text-slate-700">
             AFCAT rewards speed and accuracy because a wrong answer costs a third of a correct one. Take timed full-length mocks, review which sections lose you marks, and build daily habits in English and arithmetic.
             For General Awareness, revise static topics and the last six months of current affairs.
           </p>
@@ -173,7 +173,7 @@ export default function AfcatExamGuide() {
 
         <section id="faq" aria-labelledby="afcat-faq" className="scroll-mt-24">
           <h2 id="afcat-faq" className="text-2xl font-bold text-slate-900">Frequently asked questions</h2>
-          <div className="mt-4 space-y-3">{faqs.map((f) => <details key={f.q} className="rounded-xl border border-slate-200 bg-white p-4"><summary className="cursor-pointer font-semibold text-slate-900">{f.q}</summary><p className="mt-3 text-sm leading-6 text-slate-700">{f.a}</p></details>)}</div>
+          <div className="mt-4 space-y-3">{faqs.map((f) => <details key={f.q} className="rounded-xl border border-slate-200 bg-white p-4"><summary className="cursor-pointer font-semibold text-slate-900">{f.q}</summary><p className="dp-description mt-3 text-sm leading-6 text-slate-700">{f.a}</p></details>)}</div>
         </section>
 
         <section id="sources" aria-labelledby="afcat-sources" className="scroll-mt-24 rounded-xl border border-slate-200 bg-slate-50 p-5">
@@ -182,7 +182,7 @@ export default function AfcatExamGuide() {
             <li><a href={portal} target="_blank" rel="noopener noreferrer" className="underline">AFCAT portal: notification and online application</a></li>
             <li><a href={careers} target="_blank" rel="noopener noreferrer" className="underline">Indian Air Force careers portal</a></li>
           </ul>
-          <p className="mt-3 text-xs leading-5 text-slate-600">Prepared with reference to the AFCAT 01/2027 notification on 5 December 2026. Check the latest notification before applying.</p>
+          <p className="dp-description mt-3 text-xs leading-5 text-slate-600">Prepared with reference to the AFCAT 01/2027 notification on 5 December 2026. Check the latest notification before applying.</p>
         </section>
       </div>
       <script type="application/ld+json" dangerouslySetInnerHTML={{ __html: JSON.stringify(schema).replace(/</g, "\\u003c") }} />
