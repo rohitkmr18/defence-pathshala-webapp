@@ -1,9 +1,14 @@
 import Link from "next/link";
+import { notFound } from "next/navigation";
+import { checkIsAdmin } from "@/lib/admin";
 import { ArrowLeft } from "lucide-react";
 import CurrentAffairsUploader from "@/components/CurrentAffairsUploader";
 import StructuredCurrentAffairsImporter from "@/components/current-affairs/StructuredCurrentAffairsImporter";
 
-export default function CurrentAffairsAdminPage() {
+export default async function CurrentAffairsAdminPage() {
+  const { isAdmin } = await checkIsAdmin();
+  if (!isAdmin) notFound();
+
   return (
     <main className="min-h-screen bg-gray-50 text-slate-900">
       <div className="mx-auto max-w-5xl px-6 py-8 lg:px-10 lg:py-10">

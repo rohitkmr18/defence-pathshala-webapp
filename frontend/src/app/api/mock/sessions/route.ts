@@ -3,6 +3,8 @@ import { mockAdmin, mockUser } from "@/lib/mock/server";
 import { isMockExpired, isMockUuid, mockDeadline } from "@/lib/mock/engine";
 import { isMockPaperId, MOCK_PAPER_IDS } from "@/lib/mock/papers";
 
+import { requireMockAccess } from "@/lib/wallet/access";
+
 export const dynamic = "force-dynamic";
 const NO_STORE = { "Cache-Control": "no-store" };
 
@@ -20,6 +22,9 @@ export async function POST(request: NextRequest) {
       .in("paper_id", [...MOCK_PAPER_IDS]).maybeSingle();
     if (testError) throw testError;
     if (!test) return NextResponse.json({ error: "Test unavailable" }, { status: 404 });
+    // Paid full mocks: starting an attempt needs ownership (free when the wallet is off).
+    const blocked = await requireMockAccess(user.id, "mock", test.id);
+    if (blocked) return blocked;
     // Reuse an in-progress attempt instead of creating a duplicate on refresh.
     const { data: existing, error: lookupError } = await db.from("mock_sessions")
       .select("id").eq("user_id", user.id).eq("test_id", test.id).eq("status", "IN_PROGRESS")

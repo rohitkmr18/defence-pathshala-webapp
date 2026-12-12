@@ -53,6 +53,7 @@ export const MOCK_PRACTICE_PAPER: Record<MockPaperId, string> = {
 
 /** Catalogue and player URLs. Session pages load by session id, so the paper segment is cosmetic
  *  but kept accurate for sharing, sign-in redirects and analytics. */
-export const mockCatalogueHref = (paper: MockPaperId) => `/mock/${paper}`;
+export const mockCatalogueHref = (paper: MockPaperId, testId?: string) =>
+  `/mock/${paper}${testId ? `?testId=${encodeURIComponent(testId)}` : ""}`;
 export const mockSessionHref = (paper: string | null | undefined, sessionId: string) =>
   `/mock/${isMockPaperId(paper) ? paper : DEFAULT_MOCK_PAPER}/${sessionId}`;

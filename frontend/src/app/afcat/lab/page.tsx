@@ -16,6 +16,7 @@ import {
   AFCAT_SECTIONS,
   type AfcatSection,
 } from "@/lib/afcat/results-analytics";
+import { throwIfWalletRequired, startWithWallet } from "@/lib/wallet/client";
 type Test = {
   id: string;
   code: string;
@@ -56,6 +57,7 @@ async function api(url: string, init?: RequestInit) {
     signal: AbortSignal.timeout(20000),
   });
   const data = await response.json();
+  throwIfWalletRequired(response.status, data);
   if (!response.ok) throw new Error(data.error || "Request failed");
   return data;
 }
@@ -307,11 +309,17 @@ export default function AfcatLab() {
     setLoading(true);
     setError("");
     try {
-      const started = await api("/api/afcat/sessions", {
-        method: "POST",
-        headers: { "Content-Type": "application/json" },
-        body: JSON.stringify({ testId }),
-      });
+      const result = await startWithWallet(
+        () => api("/api/afcat/sessions", {
+          method: "POST",
+          headers: { "Content-Type": "application/json" },
+          body: JSON.stringify({ testId }),
+        }),
+        { engine: "afcat", test_id: testId, title: tests.find((t) => t.id === testId)?.title ?? "AFCAT full mock" },
+      );
+      if (result.kind === "recharge") { window.location.assign(result.href); return; }
+      if (result.kind !== "started") return;
+      const started = result.value;
       await load(started.sessionId);
       trackAfcatFunnel("afcat_mock_start", { resumed: Boolean(started.resumed) }, `start:${started.sessionId}`);
     } catch (e) {

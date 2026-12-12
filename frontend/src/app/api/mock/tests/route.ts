@@ -1,10 +1,12 @@
 import { NextRequest, NextResponse } from "next/server";
 import { mockAdmin } from "@/lib/mock/server";
 import { DEFAULT_MOCK_PAPER, isMockPaperId } from "@/lib/mock/papers";
+import { walletEnabled } from "@/lib/wallet/config";
+import { walletRPC } from "@/lib/wallet/server";
 
 export const dynamic = "force-dynamic";
 /** Published tests for one paper (?paper=cds-gk | cds-english; default cds-gk). */
-export async function GET(request?: NextRequest) {
+export async function GET(request: NextRequest) {
   const requested = request?.nextUrl?.searchParams.get("paper") ?? DEFAULT_MOCK_PAPER;
   if (!isMockPaperId(requested)) return NextResponse.json({ error: "Unknown paper" }, { status: 400 });
   try {
@@ -13,7 +15,16 @@ export async function GET(request?: NextRequest) {
       .select("id,code,paper_id,title,duration_seconds,expected_questions,correct_points,wrong_points,points_divisor,max_marks,blueprint,release_version")
       .eq("status", "PUBLISHED").eq("paper_id", requested).order("code");
     if (error) throw error;
-    return NextResponse.json({ tests: data ?? [] }, { headers: { "Cache-Control": "no-store" } });
+    // A wallet outage must not hide the catalogue or mislabel a premium mock as free.
+    const prices = walletEnabled()
+      ? await walletRPC<{ test_id: string; coin_price: number }[]>("dp_wallet_mock_prices", { p_engine: "mock" }).catch(() => null)
+      : [];
+    const tests = data ?? [];
+    const pricesById = new Map(prices?.map(({ test_id, coin_price }) => [test_id, coin_price]));
+    return NextResponse.json({
+      tests,
+      coinPrices: prices === null ? null : Object.fromEntries(tests.map(({ id }) => [id, pricesById.get(id) ?? 0])),
+    }, { headers: { "Cache-Control": "no-store" } });
   } catch {
     return NextResponse.json({ error: "Mock tests unavailable" }, { status: 503 });
   }

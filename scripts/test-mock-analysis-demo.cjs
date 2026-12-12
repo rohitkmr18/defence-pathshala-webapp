@@ -1,0 +1,112 @@
+// Guards the catalogue analysis demo and the premium Mocks tab: the demo is illustrative, uses no
+// question content, previews only analysis the result screen really has, and stays crawlable.
+const { test } = require('node:test');
+const assert = require('node:assert/strict');
+const fs = require('node:fs');
+const React = require('../frontend/node_modules/react');
+const { renderToStaticMarkup } = require('../frontend/node_modules/react-dom/server');
+const load = require('./test-support/load-ts.cjs')({ 'lucide-react': new Proxy({}, { get: () => () => null }) });
+const Demo = load('frontend/src/components/mock/MockAnalysisDemo.tsx').default;
+const html = (paper) => renderToStaticMarkup(React.createElement(Demo, { paper }));
+
+for (const paper of ['cds-gk', 'cds-english', 'capf-p1']) {
+  test(`analysis demo (${paper}): collapsed, labelled illustrative, crawlable`, () => {
+    const out = html(paper);
+    assert.match(out, /<details/);
+    assert.doesNotMatch(out, /<details[^>]*\bopen\b/, 'closed by default');
+    assert.match(out, /Know what to fix before your next attempt/);
+    assert.match(out, /Illustrative example · not a real student’s result/);
+    assert.match(out, /<summary/);
+    assert.match(out, /aria-labelledby="analysis-demo-title"/);
+    assert.match(out, /id="analysis-demo-title"/);
+  });
+}
+test('analysis demo previews only analysis the result screen implements', () => {
+  const result = fs.readFileSync('frontend/src/components/mock/MockResult.tsx', 'utf8') + fs.readFileSync('frontend/src/components/mock/MockDebrief.tsx', 'utf8');
+  for (const real of ['The score story', 'Subject ledger', 'Where your marks went', 'Next best move', 'Review filter', 'vs your previous attempt', 'Accuracy', 'Lost to negatives'])
+    assert.ok(result.toLowerCase().includes(real.toLowerCase()) || /NextBestMove/.test(result), `result screen lacks ${real}`);
+  const out = html('cds-gk');
+  for (const promised of ['Accuracy by subject', 'The score story', 'Where your marks went', 'Next best move'] ) assert.match(out, new RegExp(promised));
+  // No features the app does not have.
+  assert.doesNotMatch(out, /\b(rank|percentile|leaderboard|AI tutor|predict|certificate|badge)\b/i);
+});
+test('analysis demo has no question content, no real student data, and arithmetic is consistent', () => {
+  const out = html('cds-gk');
+  assert.doesNotMatch(out, /DUMMY|Option [A-D]|UPSC CDS (I|II) \d{4}|@|student\.preview/i);
+  assert.match(out, /\+58\.33/); assert.match(out, /−8\.33/); assert.match(out, /50\.00/);
+  assert.ok(Math.abs(70 * (15 / 18) - 58.33) < 0.01 && Math.abs(30 * (5 / 18) - 8.33) < 0.01 && Math.abs(58.33 - 8.33 - 50) < 0.001);
+});
+test('catalogue shows the demo near the top and the old sample question is gone', () => {
+  const catalogue = fs.readFileSync('frontend/src/components/mock/MockCatalogue.tsx', 'utf8');
+  assert.ok(catalogue.indexOf('{sample}') < catalogue.indexOf('Mock cards'), 'demo renders above the mock cards');
+  assert.equal((catalogue.match(/\{sample\}/g) || []).length, 1);
+  const summary = fs.readFileSync('frontend/src/components/mock/PublicMockSummary.tsx', 'utf8');
+  assert.doesNotMatch(summary, /Try a sample question|PublicMockSample/);
+  for (const f of ['cds-gk', 'cds-english', 'capf-p1']) {
+    const page = fs.readFileSync(`frontend/src/app/mock/${f}/page.tsx`, 'utf8');
+    assert.match(page, new RegExp(`<MockAnalysisDemo paper="${f}" />`));
+    assert.match(page, /<PublicMockSummary/, 'SEO summary and FAQ stay');
+  }
+});
+test('bottom-bar Mocks tab is premium, keeps the active indicator, label and focus', () => {
+  const shell = fs.readFileSync('frontend/src/components/layout/DashboardShell.tsx', 'utf8');
+  assert.match(shell, /const premium = tab\.key === "mocks"/);
+  assert.match(shell, /\{active && <span aria-hidden className="absolute top-0 h-\[3px\] w-8 rounded-b bg-brass"/, 'active indicator kept');
+  assert.match(shell, /aria-current=\{active \? "page" : undefined\}/);
+  assert.match(shell, /focus-visible:outline-brass-soft!/);
+  assert.match(shell, /\{tab\.label\}/, 'visible text label is the accessible name');
+  assert.equal((shell.match(/label: "Mocks"/g) || []).length, 1);
+});
+test('closed demo shows proof of value, labelled illustrative, and is the anchor target', () => {
+  const out = html('cds-gk');
+  assert.match(out, /id="analysis-demo"/);
+  const closedStrip = out.slice(out.indexOf('<summary'), out.indexOf('</summary>'));
+  assert.ok(closedStrip.length > 0, 'proof sits inside <summary> so it shows while the details is closed');
+  assert.match(closedStrip, /group-open:hidden/, 'strip hides once the card is open');
+  assert.match(closedStrip, /Example: 50\.00 net/);
+  assert.match(closedStrip, /Illustrative, not a real result/);
+});
+test('hub hero: outcome, concrete promise, honest paid terms, anchors, no forbidden claims', () => {
+  const page = fs.readFileSync('frontend/src/app/mock-tests/page.tsx', 'utf8');
+  assert.match(page, /Know where you’re losing marks before exam day/);
+  for (const t of ['Real timer', 'Negative marking', 'Topic and time breakdown', 'Explanations and priorities']) assert.ok(page.includes(t), t);
+  assert.match(page, /id="available-mocks"/);
+  assert.match(page, /showWallet \? "\/\/ Mock tests" : "\/\/ Free mock tests"/, 'no "free" when the wallet is on');
+  assert.match(page, /Some mocks unlock with coins/);
+  const hero = page.slice(page.indexOf('<header'), page.indexOf('</header>'));
+  assert.doesNotMatch(hero, /\b(rank|percentile|guarantee|improve your score|boost|increase your score|topper)\b/i);
+  assert.doesNotMatch(hero, /sample question/i);
+  assert.match(page, /title: walletEnabled\(\) \? "Defence Exam Mock Tests – CDS, CAPF and AFCAT" : "Free Defence Exam Mock Tests – CDS, CAPF and AFCAT"/, 'SEO title unchanged');
+  assert.match(page, /\{showDemo && <MockAnalysisDemo paper="cds-gk" \/>\}/);
+});
+test('hero actions: anchors work without script, reduced motion respected, keyboard focus moves', () => {
+  const src = fs.readFileSync('frontend/src/components/mock/HubHeroActions.tsx', 'utf8');
+  assert.match(src, /href="#available-mocks"/);
+  assert.match(src, /href="#analysis-demo"/);
+  assert.match(src, /prefers-reduced-motion: reduce/);
+  assert.match(src, /behavior: reducedMotion\(\) \? "auto" : "smooth"/);
+  assert.match(src, /focus\(\{ preventScroll: true \}\)/);
+  assert.match(src, /illustrative example/);
+});
+test('Mocks tab motion: press feedback plus one-time accents, none infinite, all off under reduced motion', () => {
+  const shell = fs.readFileSync('frontend/src/components/layout/DashboardShell.tsx', 'utf8');
+  assert.match(shell, /motion-safe:group-active:scale-90/);
+  assert.match(shell, /dp-tab-settle/); assert.match(shell, /dp-tab-ring/);
+  const css = fs.readFileSync('frontend/src/app/globals.css', 'utf8');
+  for (const name of ['dp-tab-settle', 'dp-tab-ring']) {
+    const rule = css.match(new RegExp(`\\.${name} \\{[^}]*\\}`))[0];
+    assert.match(rule, / 1 both| 1 both;/); assert.doesNotMatch(rule, /infinite/);
+  }
+  assert.match(css, /@media \(prefers-reduced-motion: reduce\) \{ \.dp-tab-settle, \.dp-tab-ring \{ animation: none; \} \}/);
+});
+test('briefing states the coin cost honestly and the hub labels locked starts', () => {
+  const cat = fs.readFileSync('frontend/src/components/mock/MockCatalogue.tsx', 'utf8');
+  assert.match(cat, /<BriefingCost price=\{coinPrices\?\.\[briefing\.id\]\}/);
+  assert.match(cat, /uses \$\{price\} coins from your wallet\. You’ll be asked to confirm before anything is spent/);
+  assert.match(cat, /already included\. Starting or retaking it won’t use any coins/);
+  const dialogSrc = cat.slice(cat.indexOf('<dialog'), cat.indexOf('</dialog>'));
+  assert.doesNotMatch(dialogSrc, /bg-\[#081b35\]|bg-blue-600|text-blue-300/, 'briefing uses the ink/brass palette');
+  const hub = fs.readFileSync('frontend/src/components/mock/MocksHub.tsx', 'utf8');
+  assert.match(hub, /"Unlock and start" : "Start mock"/);
+  assert.match(hub, /mock\.coinPrice && access !== undefined && !hasMockAccess\(access\)/, 'only when price and access are known');
+});

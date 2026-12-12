@@ -4,7 +4,7 @@ This integration replaces paid Search Console wrappers with Google's own free AP
 
 ## Architecture
 
-DP calls Google Search Console server-to-server using a Google service account.
+DP calls Google Search Console server-to-server. Diagnostics use a read-only OAuth scope. Sitemap submission uses a separate service account and write scope.
 
 The integration supports:
 
@@ -27,7 +27,8 @@ The application route is protected and is not exposed as a public analytics endp
 4. Create a JSON key for that service account.
 5. In Google Search Console, open the property:
    `sc-domain:defencepathshala.in`
-6. Add the service-account email as a user with sufficient permission to read Search Console data. Use Full permission if sitemap submission is required.
+6. Grant the diagnostics service account enough property access to read Search Console data.
+7. If using sitemap submission, create a separate service account and grant it the property access required to submit sitemaps.
 
 No OAuth consent screen or interactive user login is required for this server-to-server integration.
 
@@ -38,7 +39,10 @@ Configure these server-side variables:
 - `GOOGLE_SEARCH_CONSOLE_SITE_URL=sc-domain:defencepathshala.in`
 - `GOOGLE_SEARCH_CONSOLE_CLIENT_EMAIL=<service-account-email>`
 - `GOOGLE_SEARCH_CONSOLE_PRIVATE_KEY=<private-key>`
-- `ADMIN_API_KEY=<strong-random-secret>`
+- `GOOGLE_SEARCH_CONSOLE_WRITE_CLIENT_EMAIL=<sitemap-service-account-email>` for sitemap submission
+- `GOOGLE_SEARCH_CONSOLE_WRITE_PRIVATE_KEY=<sitemap-service-account-key>` for sitemap submission
+- `SEARCH_CONSOLE_READ_TOKEN=<strong-random-secret>` for optional automated diagnostics
+- `SEARCH_CONSOLE_WRITE_TOKEN=<distinct-strong-random-secret>` for optional automated sitemap submission
 
 For the private key, Vercel may store the multiline PEM directly. The application also accepts a single-line key containing literal `\n` sequences.
 
@@ -46,12 +50,9 @@ Never use a `NEXT_PUBLIC_` prefix for Google credentials.
 
 ## Protected API
 
-All requests require either:
+Human administrators use a verified Supabase session and an administrator role in the protected `public.profiles` table. The browser must use the application's own origin for sitemap submission.
 
-- `x-admin-key: <ADMIN_API_KEY>`, or
-- `Authorization: Bearer <ADMIN_API_KEY>`
-
-A future Vercel Cron integration may use `CRON_SECRET` as a Bearer token.
+Automated integrations use `Authorization: Bearer <SEARCH_CONSOLE_READ_TOKEN>` for diagnostics and `Authorization: Bearer <SEARCH_CONSOLE_WRITE_TOKEN>` for sitemap submission. Migrate any approved clients using the retired shared admin or cron credentials before releasing R1A.
 
 ### Overview
 
@@ -90,7 +91,7 @@ Uses the latest settled 28-day period, ending three days before execution to avo
 
 `POST /api/admin/seo/search-console?action=submit-sitemap`
 
-Optional JSON body:
+The request defaults to the approved sitemap. If supplying a JSON body, use its canonical URL.
 
 ```json
 {
@@ -100,7 +101,7 @@ Optional JSON body:
 
 ## Release gate
 
-Do not enable scheduled monitoring until all of these pass in Preview:
+R1A production deployment requires founder approval, independent verification of the hosted role protections and administrator roster, and the staging checks below.
 
 1. `action=sites` returns `sc-domain:defencepathshala.in`.
 2. `action=sitemaps` returns the production sitemap.

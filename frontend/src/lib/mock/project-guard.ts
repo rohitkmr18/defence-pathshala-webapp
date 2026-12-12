@@ -4,15 +4,23 @@
 export const MOCK_STAGING_PROJECT = "pxfstrzceyxnweeaydvz";
 export const MOCK_PRODUCTION_PROJECT = "afhwegrxnvgsqbqadvwr";
 
+export function isStagingMockPreview(env = process.env) {
+  return env.VERCEL_ENV === "preview" && env.NEXT_PUBLIC_SUPABASE_URL === `https://${MOCK_STAGING_PROJECT}.supabase.co`;
+}
+
 export function isMockProjectAllowed(
   supabaseUrl: string | undefined,
   productionEnabled: string | undefined,
   vercelEnvironment?: string,
+  nodeEnvironment?: string,
 ): boolean {
   if (!supabaseUrl) return false;
   let host: string;
   try {
     const u = new URL(supabaseUrl);
+    // Test fixtures only: a loopback service under `next dev`, never on Vercel or a production build.
+    if (nodeEnvironment === "development" && !vercelEnvironment && u.protocol === "http:"
+      && ["127.0.0.1", "[::1]"].includes(u.hostname)) return true;
     if (u.protocol !== "https:") return false;
     host = u.hostname;
   } catch {

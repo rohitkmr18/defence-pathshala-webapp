@@ -1,5 +1,6 @@
 import type { Metadata } from "next";
 import DashboardShell from "@/components/layout/DashboardShell";
+import { walletEnabled } from "@/lib/wallet/config";
 import { pageMetadata } from "@/lib/seo-metadata";
 
 export const metadata: Metadata = pageMetadata({
@@ -14,5 +15,5 @@ export default function CurrentAffairsLayout({
 }: {
   children: React.ReactNode;
 }) {
-  return <DashboardShell publicContent>{children}</DashboardShell>;
+  return <DashboardShell publicContent walletOpen={walletEnabled()}>{children}</DashboardShell>;
 }

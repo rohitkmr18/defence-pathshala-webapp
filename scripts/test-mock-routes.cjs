@@ -36,14 +36,19 @@ const mocks = {
     mockUser: async () => state.user,
   },
 };
-const load = createLoader(mocks);
+// Exercise the real wallet gate under production-like settings, without inheriting
+// host env (or credentials) from the Actions process. The wallet is OFF unless a test enables it.
+const env = { NODE_ENV: 'production' };
+let walletCalls;
+mocks['@/lib/wallet/server'] = { walletRPC: async (fn, args) => { walletCalls.push([fn, args]); return state.wallet(fn, args); } };
+const load = createLoader(mocks, { process: { env } });
 const route = (p) => load(`frontend/src/app/api/mock/${p}/route.ts`);
 const ctx = (id = SID) => ({ params: Promise.resolve({ id }) });
 const req = (body) => ({ json: async () => { if (body === undefined) throw new Error('no body'); return body; } });
 const ok = (data) => () => ({ data, error: null });
 const FORBIDDEN = ['correct_option', 'explanation', 'derivation_type', 'parent_pyq_ids', 'validation', 'fingerprint_sha256'];
 
-beforeEach(() => { state = { user: { id: UID }, results: {}, rpc: async () => ({ data: null, error: null }), db: null }; state.db = fakeDb(); });
+beforeEach(() => { delete env.DP_WALLET_ENABLED; walletCalls = []; state = { wallet: async () => 'free', user: { id: UID }, results: {}, rpc: async () => ({ data: null, error: null }), db: null }; state.db = fakeDb(); });
 const fresh = () => { state.db = fakeDb(); return state.db; };
 
 test('GET tests: published cds-gk only, includes marking from the row', async () => {
@@ -54,6 +59,23 @@ test('GET tests: published cds-gk only, includes marking from the row', async ()
   const ops = db.calls[0].ops.map((o) => o.join(':'));
   assert.ok(ops.includes('eq:status:PUBLISHED') && ops.includes('eq:paper_id:cds-gk'));
   assert.equal(res.body.tests[0].max_marks, '100.00');
+  assert.equal(res.body.coinPrices[TID], 0);
+  assert.equal(walletCalls.length, 0);
+});
+test('GET tests: shows verified prices and keeps them unknown if the wallet cannot answer', async () => {
+  fresh();
+  state.results.mock_tests = ok([{ id: TID }, { id: Q1 }]);
+  env.DP_WALLET_ENABLED = 'true';
+  state.wallet = async () => [{ test_id: TID, coin_price: 40 }, { test_id: Q2, coin_price: 40 }];
+  const get = route('tests').GET;
+  const priced = await get();
+  assert.deepEqual({ ...priced.body.coinPrices }, { [TID]: 40, [Q1]: 0 });
+  assert.equal(walletCalls[0][0], 'dp_wallet_mock_prices');
+  assert.equal(walletCalls[0][1].p_engine, 'mock');
+  state.wallet = async () => { throw new Error('wallet temporarily unavailable'); };
+  const unknown = await get();
+  assert.equal(unknown.status, 200);
+  assert.equal(unknown.body.coinPrices, null);
 });
 test('GET tests: ?paper selects an allow-listed paper; unknown papers are rejected', async () => {
   const db = fresh();
@@ -76,6 +98,23 @@ test('POST sessions: only engine papers can be started and the paper id is retur
   assert.deepEqual([res.status, res.body.paperId], [200, 'cds-english']);
   const inOp = db.calls[0].ops.find((o) => o[0] === 'in');
   assert.equal(JSON.stringify(inOp), JSON.stringify(['in', 'paper_id', ['cds-gk', 'cds-english', 'capf-p1']]));
+});
+test('POST sessions: wallet off makes no wallet call; wallet on gates locked (402), fails closed (503)', async () => {
+  const P = route('sessions').POST;
+  const setup = () => { fresh(); state.results.mock_tests = ok({ id: TID, status: 'PUBLISHED', release_version: 1, paper_id: 'cds-gk' }); state.results.mock_sessions = () => ({ data: [{ id: SID }], error: null }); };
+  setup();
+  assert.equal((await P(req({ testId: TID }))).status, 200);
+  assert.equal(walletCalls.length, 0);
+  env.DP_WALLET_ENABLED = 'true';
+  setup(); state.wallet = async () => 'locked';
+  let res = await P(req({ testId: TID }));
+  assert.deepEqual([res.status, res.body.code], [402, 'wallet_locked']);
+  assert.equal(walletCalls[0][0], 'dp_wallet_mock_access');
+  assert.equal(walletCalls[0][1].p_buy, false);
+  setup(); state.wallet = async () => { throw new Error('db down'); };
+  assert.equal((await P(req({ testId: TID }))).status, 503);
+  setup(); state.wallet = async () => 'owned';
+  assert.equal((await P(req({ testId: TID }))).status, 200);
 });
 test('GET tests: 503 without leaking error details', async () => {
   fresh(); state.results.mock_tests = () => ({ data: null, error: new Error('secret db detail') });
