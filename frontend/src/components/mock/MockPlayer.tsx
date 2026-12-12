@@ -7,7 +7,7 @@ import { mockSessionHref } from "@/lib/mock/papers";
 import MockResult, { type MockResultReport } from "@/components/mock/MockResult";
 import { trackMockFunnel } from "@/lib/mock/funnel";
 import { backupUnsaved, MockSaveError, MockSaveQueue, readUnsaved, type MockSavePayload, type MockSaveState } from "@/lib/mock/save-queue";
-import type { MockLearnerQuestion } from "@/lib/mock/serialize";
+import { localizeMockQuestion, type MockLanguage, type MockLearnerQuestion } from "@/lib/mock/serialize";
 
 type Key = "A" | "B" | "C" | "D";
 type Answer = { selected: Key | null; markedForReview: boolean };
@@ -38,6 +38,7 @@ const button =
   "min-h-11 rounded-xl border border-slate-200 bg-white px-4 py-2 text-sm font-semibold hover:border-blue-400 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-blue-600 disabled:opacity-40 disabled:cursor-not-allowed";
 
 export default function MockPlayer({ sessionId }: { sessionId: string }) {
+  const [language, setLanguage] = useState<MockLanguage>("en");
   const [paper, setPaper] = useState<Paper | null>(null);
   const [report, setReport] = useState<MockResultReport | null>(null);
   const [index, setIndex] = useState(0);
@@ -314,8 +315,14 @@ export default function MockPlayer({ sessionId }: { sessionId: string }) {
                   <p className="mb-2 flex flex-wrap items-center gap-2 text-[11px] font-semibold uppercase tracking-wider text-slate-400">
                     <span>DP practice question</span>
                   </p>
-                  <MockQuestion key={question.id} question={question} selected={current?.selected ?? null} disabled={!active || blocked}
-                    onSelect={(selected) => void save(question.id, { selected, markedForReview: current?.markedForReview ?? false })} />
+                  {question.translations && <div role="group" aria-label="Question language" className="mb-3 inline-flex gap-1 rounded-xl border border-slate-200 bg-white p-1">
+                    {(["en","hi"] as const).map(l=><button key={l} type="button" lang={l} aria-pressed={language===l} onClick={()=>setLanguage(l)}
+                      className="min-h-11 rounded-lg px-4 text-sm font-bold text-ink aria-pressed:bg-ink aria-pressed:text-white">{l==="en"?"English":"हिन्दी"}</button>)}
+                  </div>}
+                  <div lang={question.translations ? language : undefined}>
+                    <MockQuestion key={question.id} question={localizeMockQuestion(question,language)} selected={current?.selected ?? null} disabled={!active || blocked}
+                      onSelect={(selected) => void save(question.id, { selected, markedForReview: current?.markedForReview ?? false })} />
+                  </div>
                 </div>
                 <div className="flex flex-wrap gap-2">
                   <button className={button} disabled={!active || blocked} aria-pressed={current?.markedForReview ?? false}

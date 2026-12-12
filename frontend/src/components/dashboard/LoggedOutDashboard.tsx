@@ -1,3 +1,4 @@
+import CurrentAffairsArchiveCard from "@/components/dashboard/CurrentAffairsArchiveCard";
 import Link from "next/link";
 import DecodePyqTabs from "@/components/layout/DecodePyqTabs";
 import {
@@ -95,6 +96,7 @@ export default async function LoggedOutDashboard() {
           </div>
         </div>
       </section>
+      <div className="mx-auto max-w-7xl px-4 pt-5 sm:px-6 lg:px-10"><CurrentAffairsArchiveCard /></div>
 
       <section className="mx-auto max-w-7xl px-4 py-12 sm:px-6 lg:px-10">
         <p className="font-mono text-[11px] font-semibold uppercase tracking-[0.2em] text-slate-500">Unlocks when you sign in</p>

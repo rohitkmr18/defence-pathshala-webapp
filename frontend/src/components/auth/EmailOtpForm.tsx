@@ -7,10 +7,12 @@ import { ArrowRight, Loader2 } from "lucide-react";
 import { createClient } from "@/lib/supabase/client";
 import { requestEmailCode, verifyEmailCode } from "@/lib/email-otp";
 
-import { authUrl } from "@/lib/auth-redirect";
+import { authUrl, WELCOME_COINS_WALLET } from "@/lib/auth-redirect";
 
-export default function EmailOtpForm({ mode = "login" }: { mode?: "login" | "signup" }) {
+export default function EmailOtpForm({ mode = "login", variant = "default" }: { mode?: "login" | "signup"; variant?: "default" | "welcome-coins" }) {
   const searchParams = useSearchParams();
+  const welcome = variant === "welcome-coins";
+  const next = welcome ? WELCOME_COINS_WALLET : searchParams.get("next");
   const [email, setEmail] = useState("");
   const [sentEmail, setSentEmail] = useState<string | null>(null);
   const [code, setCode] = useState("");
@@ -85,7 +87,7 @@ export default function EmailOtpForm({ mode = "login" }: { mode?: "login" | "sig
     try {
       await verifyEmailCode(createClient().auth, sentEmail, code);
       // Authentication establishes the session; the canonical resolver owns routing.
-      window.location.replace(authUrl("/auth/continue", searchParams.get("next")));
+      window.location.replace(authUrl("/auth/continue", next));
     } catch (failure) {
       setError(failure instanceof Error ? failure.message : "That code could not be verified. Please try again.");
       inFlight.current = false;
@@ -93,7 +95,7 @@ export default function EmailOtpForm({ mode = "login" }: { mode?: "login" | "sig
     }
   }
 
-  const inputClass = "mt-2 block w-full rounded-xl border border-slate-200 bg-slate-50/50 px-4 py-3.5 text-sm text-slate-900 shadow-sm focus:border-blue-500 focus:bg-white focus:outline-none focus:ring-2 focus:ring-blue-500/20";
+  const inputClass = "mt-2 block w-full rounded-xl border border-slate-200 bg-slate-50/50 px-4 py-3.5 text-sm text-slate-900 shadow-sm focus:bg-white focus:outline-none focus:ring-2 " + (welcome ? "focus:border-amber-600 focus:ring-amber-500/25" : "focus:border-blue-500 focus:ring-blue-500/20");
   return (
     <form onSubmit={submit} className="space-y-5">
       {/* Email OTP only for this release; Google implementation is retained separately. */}
@@ -128,14 +130,14 @@ export default function EmailOtpForm({ mode = "login" }: { mode?: "login" | "sig
       )}
       {error && <p role="alert" className="rounded-xl border border-red-100 bg-red-50 px-4 py-3 text-sm text-red-700">{error}</p>}
       <button type="submit" disabled={busy || (!sentEmail && cooldown > 0)}
-        className="flex w-full items-center justify-center gap-2 rounded-xl bg-blue-600 px-4 py-3.5 text-sm font-bold text-white shadow-lg shadow-blue-600/25 hover:bg-blue-500 focus:outline-none focus-visible:ring-2 focus-visible:ring-blue-500 disabled:cursor-not-allowed disabled:opacity-60">
+        className={`flex min-h-12 w-full items-center justify-center gap-2 rounded-xl px-4 py-3.5 text-sm font-bold focus:outline-none focus-visible:ring-2 disabled:cursor-not-allowed disabled:opacity-60 ${welcome ? "bg-ink text-white shadow-sm hover:bg-slate-800 focus-visible:ring-amber-600" : "bg-blue-600 text-white shadow-lg shadow-blue-600/25 hover:bg-blue-500 focus-visible:ring-blue-500"}`}>
         {busy ? <><Loader2 className="h-4 w-4 animate-spin" />{sentEmail ? "Verifying…" : "Sending code…"}</> :
-          <>{sentEmail ? "Verify & Continue" : cooldown > 0 ? `Try again in ${cooldown}s` : "Continue with email"}<ArrowRight className="h-4 w-4" /></>}
+          <>{sentEmail ? "Verify & Continue" : cooldown > 0 ? `Try again in ${cooldown}s` : welcome ? "Email me a sign-in code" : "Continue with email"}<ArrowRight className="h-4 w-4" /></>}
       </button>
-      <p className="text-center text-sm text-slate-500">
-        <Link href={authUrl(mode === "login" ? "/auth/signup" : "/auth/login", searchParams.get("next"))}
+      {!welcome && <p className="text-center text-sm text-slate-500">
+        <Link href={authUrl(mode === "login" ? "/auth/signup" : "/auth/login", next)}
           className="font-semibold text-blue-600">{mode === "login" ? "Create an account" : "Log in"}</Link>
-      </p>
+      </p>}
       <p className="text-center text-xs text-slate-500">New here? Your account is created when you verify your email.</p>
     </form>
   );

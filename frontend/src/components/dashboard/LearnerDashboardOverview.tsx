@@ -1,5 +1,6 @@
 "use client";
 
+import CurrentAffairsArchiveCard from "@/components/dashboard/CurrentAffairsArchiveCard";
 import { useEffect, useState } from "react";
 import Link from "next/link";
 import { useSearchParams } from "next/navigation";
@@ -172,6 +173,8 @@ export default function LearnerDashboardOverview({ firstName, targetExams }: Pro
           </div>
         </div>
       </section>
+
+      <CurrentAffairsArchiveCard />
 
       {/* ── One recommendation + quick routes ─────────────────────────────────────────── */}
       <div className="grid gap-5 lg:grid-cols-[1.45fr_1fr]">

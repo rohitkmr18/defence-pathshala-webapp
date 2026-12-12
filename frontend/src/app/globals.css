@@ -183,3 +183,46 @@ section,
 @keyframes dp-sheen { 0%, 70% { transform: translateX(-120%); } 100% { transform: translateX(120%); } }
 .dp-sheen { background: linear-gradient(105deg, transparent 35%, rgb(227 199 102 / 0.16) 50%, transparent 65%); animation: dp-sheen 6s ease-in-out infinite; }
 @media (prefers-reduced-motion: reduce) { .dp-sheen { animation: none; display: none; } }
+
+/* Mobile Mocks tab: one-time accents only (never a loop). Active: the chip settles in. Inactive: one soft brass ring after load. */
+@keyframes dp-tab-settle { 0% { transform: scale(0.82); } 60% { transform: scale(1.08); } 100% { transform: scale(1); } }
+@keyframes dp-tab-ring { 0% { box-shadow: 0 0 0 0 rgb(227 199 102 / 0.55); } 100% { box-shadow: 0 0 0 10px rgb(227 199 102 / 0); } }
+.dp-tab-settle { animation: dp-tab-settle 0.45s cubic-bezier(0.22, 1, 0.36, 1) 1 both; }
+.dp-tab-ring { animation: dp-tab-ring 1.1s ease-out 0.8s 1 both; }
+@media (prefers-reduced-motion: reduce) { .dp-tab-settle, .dp-tab-ring { animation: none; } }
+
+/* Brass Mocks crown: brief entrance glint, one time, reduced-motion safe. */
+.dp-mocks-crown { overflow: hidden; }
+@keyframes dp-crown-glint { from { transform: translateX(-150%) skewX(-20deg); } to { transform: translateX(440%) skewX(-20deg); } }
+@media (prefers-reduced-motion: no-preference) {
+  .dp-mocks-crown::after {
+    content: ""; position: absolute; inset-block: 0; left: -22%; width: 38%;
+    pointer-events: none; background: linear-gradient(90deg, transparent, #fff9d369, transparent);
+    transform: translateX(-150%) skewX(-20deg);
+    animation: dp-crown-glint 950ms cubic-bezier(.22,1,.36,1) 350ms 1 both;
+  }
+}
+
+/* Hero-only blueprint: slow diagonal movement behind stationary content. */
+.dp-hero-grid {
+  background-image:
+    linear-gradient(to right, rgb(157 184 225 / 0.145) 1px, transparent 1px),
+    linear-gradient(to bottom, rgb(157 184 225 / 0.145) 1px, transparent 1px),
+    linear-gradient(to right, rgb(227 199 102 / 0.11) 1px, transparent 1px),
+    linear-gradient(to bottom, rgb(227 199 102 / 0.11) 1px, transparent 1px);
+  background-size: 24px 24px, 24px 24px, 96px 96px, 96px 96px;
+}
+@keyframes dp-hero-grid-drift { from { transform: translate3d(-25px, -18px, 0); } to { transform: translate3d(25px, 18px, 0); } }
+@keyframes dp-hero-contour-drift { from { transform: translate3d(0, -8px, 0); } to { transform: translate3d(-22px, 9px, 0); } }
+@keyframes dp-trend-draw { from { stroke-dashoffset: 1; } to { stroke-dashoffset: 0; } }
+@keyframes dp-trend-reveal { from { opacity: 0; } to { opacity: 1; } }
+@keyframes dp-trend-bar-rise { from { transform: scaleX(0); } to { transform: scaleX(1); } }
+@media (prefers-reduced-motion: no-preference) {
+  .dp-hero-grid { animation: dp-hero-grid-drift 9s cubic-bezier(.42,0,.58,1) -3s infinite alternate; }
+  .dp-hero-contours { animation: dp-hero-contour-drift 15s ease-in-out infinite alternate; }
+  .dp-landing-hero[data-motion-paused="true"] :is(.dp-hero-grid, .dp-hero-contours) { animation-play-state: paused; }
+  .dp-chart-ready .dp-trend-line { stroke-dasharray: 1 1; animation: dp-trend-draw 1.45s cubic-bezier(.35,0,.2,1) 1 both; }
+  .dp-chart-ready .dp-trend-area { animation: dp-trend-reveal .7s ease-out .55s 1 both; }
+  .dp-chart-ready .dp-trend-point { animation: dp-trend-reveal .25s ease-out 1 both; }
+  .dp-chart-ready .dp-trend-bar { animation: dp-trend-bar-rise .95s cubic-bezier(.22,1,.36,1) .1s 1 both; }
+}

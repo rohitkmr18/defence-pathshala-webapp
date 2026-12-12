@@ -1,6 +1,7 @@
 import { Suspense } from "react";
 import DecodePyqTabs from "@/components/layout/DecodePyqTabs";
 import LearnerDashboardOverview from "@/components/dashboard/LearnerDashboardOverview";
+import PurchasesCard from "@/components/dashboard/PurchasesCard";
 import LoggedOutDashboard from "@/components/dashboard/LoggedOutDashboard";
 import { getSafeProfile } from "@/lib/profile-server";
 
@@ -33,6 +34,7 @@ export default async function DashboardPage() {
             targetExams={profile.target_exams || []}
           />
         </Suspense>
+        <div className="mt-6"><PurchasesCard /></div>
       </div>
     </main>
   );

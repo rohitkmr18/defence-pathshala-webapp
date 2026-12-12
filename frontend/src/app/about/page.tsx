@@ -5,7 +5,7 @@ import { SOCIAL_CHANNELS } from "@/lib/social-links";
 import { InstagramLogo, WhatsAppLogo, YouTubeLogo } from "@/components/public/SocialLinks";
 import { FOUNDER } from "@/lib/brand";
 
-const CONTACT_EMAIL = "awareness3600@gmail.com";
+import { CONTACT_EMAIL } from "@/lib/contact";
 const MAILTO = `mailto:${CONTACT_EMAIL}?subject=${encodeURIComponent("Query from a Defence Pathshala aspirant")}&body=${encodeURIComponent(
   "Hi Defence Pathshala team,\n\nName:\nTarget exam (CDS / AFCAT / NDA / CAPF):\nAttempt / year:\n\nMy query:\n\n\nThanks!",
 )}`;

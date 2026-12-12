@@ -1,7 +1,10 @@
 import { NextRequest, NextResponse } from "next/server";
+import { ndaMathsAvailable } from "@/lib/mock/project-guard";
 import { mockAdmin, mockUser } from "@/lib/mock/server";
 import { isMockExpired, isMockUuid, mockDeadline } from "@/lib/mock/engine";
 import { isMockPaperId, MOCK_PAPER_IDS } from "@/lib/mock/papers";
+
+import { requireMockAccess } from "@/lib/wallet/access";
 
 export const dynamic = "force-dynamic";
 const NO_STORE = { "Cache-Control": "no-store" };
@@ -15,11 +18,15 @@ export async function POST(request: NextRequest) {
     const testId = body && typeof body === "object" ? (body as Record<string, unknown>).testId : undefined;
     if (!isMockUuid(testId)) return NextResponse.json({ error: "Invalid test ID" }, { status: 400 });
     const db = mockAdmin();
+    const ndaEnabled = ndaMathsAvailable();
     const { data: test, error: testError } = await db.from("mock_tests")
       .select("id,status,release_version,paper_id").eq("id", testId).eq("status", "PUBLISHED")
-      .in("paper_id", [...MOCK_PAPER_IDS]).maybeSingle();
+      .in("paper_id", [...MOCK_PAPER_IDS.filter(paper => ndaEnabled || paper !== "nda-maths")]).maybeSingle();
     if (testError) throw testError;
-    if (!test) return NextResponse.json({ error: "Test unavailable" }, { status: 404 });
+    if (!test || (test.paper_id === "nda-maths" && !ndaEnabled)) return NextResponse.json({ error: "Test unavailable" }, { status: 404 });
+    // Paid full mocks: starting an attempt needs ownership (free when the wallet is off).
+    const blocked = await requireMockAccess(user.id, "mock", test.id);
+    if (blocked) return blocked;
     // Reuse an in-progress attempt instead of creating a duplicate on refresh.
     const { data: existing, error: lookupError } = await db.from("mock_sessions")
       .select("id").eq("user_id", user.id).eq("test_id", test.id).eq("status", "IN_PROGRESS")

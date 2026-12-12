@@ -1,15 +1,17 @@
 import type { Metadata } from "next";
 import MockCatalogue from "@/components/mock/MockCatalogue";
 import PublicNavbar from "@/components/public/PublicNavbar";
-import PublicMockSummary, { PublicMockSample } from "@/components/mock/PublicMockSummary";
+import PublicMockSummary from "@/components/mock/PublicMockSummary";
+import MockAnalysisDemo from "@/components/mock/MockAnalysisDemo";
 import { loadPublicMockCatalogue } from "@/lib/public-mock-inventory";
+import { walletEnabled } from "@/lib/wallet/config";
 import { SITE_URL } from "@/lib/seo-metadata";
 import { serializeJsonLd } from "@/lib/seo-schema";
 
 export const dynamic = "force-dynamic";
 
-const TITLE = "CDS English Full-Length Mock Test (Free, 2027 Pattern)";
-const DESCRIPTION = "120 questions, 2 hours, 100 marks. Take a free full-length CDS English mock with original passages, UPSC-style negative marking and topic-wise analysis.";
+const TITLE = "CDS English Full-Length Mock Test " + (walletEnabled() ? "(2027 Pattern)" : "(Free, 2027 Pattern)");
+const DESCRIPTION = "120 questions, 2 hours, 100 marks. Take a full-length CDS English mock with original passages, UPSC-style negative marking and topic-wise analysis.";
 
 export const metadata: Metadata = {
   title: TITLE,
@@ -30,13 +32,14 @@ const JSON_LD = {
   ],
 };
 
-export default async function CdsEnglishMockCatalogue() {
-  const tests = await loadPublicMockCatalogue("cds-english");
+export default async function CdsEnglishMockCatalogue({ searchParams }: { searchParams: Promise<{ testId?: string | string[] }> }) {
+  const {testId} = await searchParams;
+  const tests=await loadPublicMockCatalogue("cds-english",typeof testId === "string" ? testId : undefined);
   return (
     <>
       <script type="application/ld+json" dangerouslySetInnerHTML={{ __html: serializeJsonLd(JSON_LD) }} />
       <PublicNavbar />
-      <MockCatalogue paper="cds-english" initialTests={tests} sample={<PublicMockSample paper="cds-english" />} />
+      <MockCatalogue paper="cds-english" initialTests={tests} testId={typeof testId === "string" ? testId : undefined} sample={<MockAnalysisDemo paper="cds-english" />} />
       <PublicMockSummary paper="cds-english" />
     </>
   );

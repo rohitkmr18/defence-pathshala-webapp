@@ -5,11 +5,13 @@ import { mockCatalogueHref } from "@/lib/mock/papers";
 import { SITE_URL } from "@/lib/seo-metadata";
 import { serializeJsonLd } from "@/lib/seo-schema";
 
+import { walletEnabled } from "@/lib/wallet/config";
+
 export const dynamic = "force-dynamic";
 export const metadata = {
   ...pageMetadata({
-    title: "Free CDS Mock Test 2027 Online – CDS GK and English Full Mocks",
-    description: "Free CDS GK and CDS English full-length mock tests online: 120 questions, 2 hours, UPSC-pattern negative marking, explanations and topic-wise performance analysis.",
+    title: (walletEnabled() ? "" : "Free ") + "CDS Mock Test 2027 Online – CDS GK and English Full Mocks",
+    description: "CDS GK and CDS English full-length mock tests online: 120 questions, 2 hours, UPSC-pattern negative marking, explanations and topic-wise performance analysis.",
     path: "/mock-tests/cds",
     image: "/mock/cds-gk-banner.jpg",
     imageWidth: 1200,
@@ -19,7 +21,9 @@ export const metadata = {
 };
 
 const faqs = [
-  ["Where can I take a free CDS mock test online?", "Defence Pathshala provides free full-length CDS General Knowledge and CDS English mocks. Pick a published mock below and sign in to begin, resume or review an attempt."],
+  walletEnabled()
+    ? ["Where can I take a CDS mock test online?", "Pick a published mock below to see its price and sign in to begin, resume or review an attempt."]
+    : ["Where can I take a free CDS mock test online?", "Defence Pathshala provides free full-length CDS General Knowledge and CDS English mocks. Pick a published mock below and sign in to begin, resume or review an attempt."],
   ["What is the CDS mock test pattern?", "The CDS General Knowledge and English papers each have 120 questions, 100 marks and a two-hour duration. DP mocks follow this format, with +0.83 for a correct answer and −0.28 for a wrong one."],
   ["Is there negative marking in CDS GK and English?", "An incorrect answer costs one-third of the marks assigned to a question. Unanswered questions receive zero marks."],
   ["What can I review after a CDS mock?", "Review the score, subject-level performance, difficulty breakdown, answers and explanations to plan the next revision session."],
@@ -28,6 +32,7 @@ const faqs = [
 
 export default async function CdsMockSearchPage() {
   const tests = await loadCdsPublicMocks();
+  const free = !walletEnabled();
   const jsonLd = {
     "@context": "https://schema.org",
     "@graph": [
@@ -41,7 +46,7 @@ export default async function CdsMockSearchPage() {
       ...(tests && tests.length
         ? [{
             "@type": "ItemList",
-            name: "Free CDS full-length mock tests",
+            name: (free ? "Free " : "") + "CDS full-length mock tests",
             itemListElement: tests.map((test, i) => ({
               "@type": "ListItem",
               position: i + 1,
@@ -64,17 +69,17 @@ export default async function CdsMockSearchPage() {
         <section className="bg-slate-950 px-4 py-12 text-white sm:px-6 sm:py-20">
           <div className="mx-auto max-w-5xl">
             <Link href="/mock-tests" className="text-sm font-semibold text-blue-300 hover:underline">All defence mock tests</Link>
-            <h1 className="mt-4 text-4xl font-black tracking-tight sm:text-5xl">Free CDS Mock Test 2027</h1>
+            <h1 className="mt-4 text-4xl font-black tracking-tight sm:text-5xl">{free ? "Free " : ""}CDS Mock Test 2027</h1>
             <p className="mt-4 max-w-2xl leading-7 text-slate-200">Attempt full-length CDS General Knowledge and English mocks online. Simulate the UPSC paper pattern, review explanations and identify topics that need revision.</p>
             <dl className="mt-6 grid max-w-xl grid-cols-3 gap-2 text-center">{[["120","Questions"],["120 min","Duration"],["100","Marks"]].map(([value,label]) => <div key={label} className="rounded-xl bg-white/10 p-3"><dt className="text-xs text-slate-300">{label}</dt><dd className="mt-1 text-xl font-black">{value}</dd></div>)}</dl>
-            <a href="#cds-available-mocks" className="mt-6 inline-flex min-h-12 items-center rounded-xl bg-blue-600 px-5 py-3 font-bold text-white hover:bg-blue-500">Explore free CDS mocks</a>
+            <a href="#cds-available-mocks" className="mt-6 inline-flex min-h-12 items-center rounded-xl bg-blue-600 px-5 py-3 font-bold text-white hover:bg-blue-500">Explore {free ? "free " : ""}CDS mocks</a>
           </div>
         </section>
         <div className="mx-auto max-w-5xl space-y-10 px-4 py-10 sm:px-6">
           <section id="cds-available-mocks" className="scroll-mt-24" aria-labelledby="cds-catalogue-title">
             <h2 id="cds-catalogue-title" className="text-2xl font-black">Available CDS full-length mock tests</h2>
             <p className="mt-2 text-sm text-slate-600">Published tests only. Sign in when you are ready to attempt a mock.</p>
-            {tests === null ? <p className="mt-4 rounded-xl border bg-white p-4">The live catalogue is temporarily unavailable. Check the test player for availability.</p> : tests.length === 0 ? <p className="mt-4 rounded-xl border bg-white p-4">No CDS full mocks are currently published.</p> : <ul className="mt-5 grid gap-4 sm:grid-cols-2">{tests.map(test => <li key={test.id} className="rounded-2xl border border-slate-200 bg-white p-5"><p className="text-xs font-bold text-emerald-700">Free · {test.paper_id === "cds-english" ? "CDS English" : "CDS GK"}</p><h3 className="mt-2 text-xl font-bold">{test.title}</h3><p className="mt-3 text-sm text-slate-600">{test.expected_questions} questions · {Math.round(test.duration_seconds / 60)} min · {test.max_marks} marks</p><Link href={mockCatalogueHref(test.paper_id)} className="mt-4 inline-flex min-h-11 items-center rounded-xl bg-blue-700 px-4 py-2 font-bold text-white">Attempt {test.paper_id === "cds-english" ? "CDS English" : "CDS GK"} mock</Link></li>)}</ul>}
+            {tests === null ? <p className="mt-4 rounded-xl border bg-white p-4">The live catalogue is temporarily unavailable. Check the test player for availability.</p> : tests.length === 0 ? <p className="mt-4 rounded-xl border bg-white p-4">No CDS full mocks are currently published.</p> : <ul className="mt-5 grid gap-4 sm:grid-cols-2">{tests.map(test => <li key={test.id} className="rounded-2xl border border-slate-200 bg-white p-5"><p className="text-xs font-bold text-emerald-700">{free ? "Free · " : ""}{test.paper_id === "cds-english" ? "CDS English" : "CDS GK"}</p><h3 className="mt-2 text-xl font-bold">{test.title}</h3><p className="mt-3 text-sm text-slate-600">{test.expected_questions} questions · {Math.round(test.duration_seconds / 60)} min · {test.max_marks} marks</p><Link href={mockCatalogueHref(test.paper_id, test.id)} className="mt-4 inline-flex min-h-11 items-center rounded-xl bg-blue-700 px-4 py-2 font-bold text-white">Attempt {test.paper_id === "cds-english" ? "CDS English" : "CDS GK"} mock</Link></li>)}</ul>}
             {tests === null && <Link href="/mock/cds-gk" className="mt-3 inline-flex min-h-11 items-center font-bold text-blue-700 underline">Check live mock catalogue</Link>}
           </section>
           <section className="rounded-2xl border border-slate-200 bg-white p-6">

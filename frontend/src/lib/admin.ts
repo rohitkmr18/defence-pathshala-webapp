@@ -1,51 +1,42 @@
 import { createClient } from "@/lib/supabase/server";
+import type { User } from "@supabase/supabase-js";
 
-export async function checkIsAdmin(): Promise<{
-  isAdmin: boolean;
-  user: import("@supabase/supabase-js").User | null;
-}> {
-  const supabase = await createClient();
-  const {
-    data: { user },
-  } = await supabase.auth.getUser();
+type AdminAccess =
+  | { isAdmin: true; user: User; accessToken: string; supabase: Awaited<ReturnType<typeof createClient>> }
+  | { isAdmin: false; user: User | null };
 
-  if (!user) {
-    return { isAdmin: false, user: null };
-  }
-
-  const email = user.email?.toLowerCase();
-  const appMeta = user.app_metadata || {};
-  const userMeta = user.user_metadata || {};
-
-  // Check configured admin email or metadata
-  const adminEmails = [
-    "rohitcool423@gmail.com",
-    process.env.NEXT_PUBLIC_ADMIN_EMAIL?.toLowerCase(),
-  ].filter(Boolean);
-
-  if (
-    adminEmails.includes(email) ||
-    appMeta.role === "admin" ||
-    userMeta.role === "admin"
-  ) {
-    return { isAdmin: true, user };
-  }
-
-  // Check profiles table role
+export async function checkIsAdmin(): Promise<AdminAccess> {
+  let user: User | null = null;
   try {
-    const { data: profile } = await supabase
+    const supabase = await createClient();
+    const { data: { session }, error: sessionError } = await supabase.auth.getSession();
+    const accessToken = session?.access_token;
+    if (sessionError || !accessToken) return { isAdmin: false, user: null };
+
+    // Verify the same token this request can forward to the dataset backend.
+    const { data, error } = await supabase.auth.getUser(accessToken);
+    if (error || !data.user?.id || data.user.role !== "authenticated" || data.user.is_anonymous) {
+      return { isAdmin: false, user: null };
+    }
+    user = data.user;
+
+    const { data: profile, error: profileError } = await supabase
       .from("profiles")
       .select("role")
       .eq("id", user.id)
       .maybeSingle();
 
-    if (profile?.role === "admin") {
-      return { isAdmin: true, user };
+    if (!profileError && profile?.role === "admin") {
+      return { isAdmin: true, user, accessToken, supabase };
     }
   } catch {
-    // ignore
+    // Authentication or role lookups may fail during upstream outages.
   }
-
   return { isAdmin: false, user };
 }
 
+export function hasSameOrigin(request: Request): boolean {
+  const origin = request.headers.get("origin");
+  const fetchSite = request.headers.get("sec-fetch-site");
+  return origin === new URL(request.url).origin && (!fetchSite || fetchSite === "same-origin");
+}

@@ -1,0 +1,90 @@
+{
+  "encoding": "UTF-8 exact ordered IDs, LF joined, no trailing newline",
+  "sets": [
+    {
+      "topic": "Algebra",
+      "slot": 1,
+      "membership_sha256": "73677309a3b574513d854be64c40d3cc563e13480b9d40b0f4104969c0d2289a"
+    },
+    {
+      "topic": "Algebra",
+      "slot": 2,
+      "membership_sha256": "dad6b741a963959faa71663df20bf6a85c6d9e3b6ef484704cf14d8963e86598"
+    },
+    {
+      "topic": "Algebra",
+      "slot": 3,
+      "membership_sha256": "2dee048798e9acad174d36bee1942b8effde27bcaf44582ffcf1ebddaa5a7a5c"
+    },
+    {
+      "topic": "Algebra",
+      "slot": 4,
+      "membership_sha256": "7496cd2c51c9c1f8aa067794cd9e56650a4c54ecafcbff73f7c792c9f7b99c9f"
+    },
+    {
+      "topic": "Analytical Geometry",
+      "slot": 1,
+      "membership_sha256": "1fbde06ea526bde2b151aabce39b75e11e9408144793b05a5b4be9de44b4c077"
+    },
+    {
+      "topic": "Analytical Geometry",
+      "slot": 2,
+      "membership_sha256": "e79588774b0b3c595a5fb00b9db151c0f03008efd5111e1314a9c40875e92834"
+    },
+    {
+      "topic": "Differential Calculus",
+      "slot": 1,
+      "membership_sha256": "de51550a39bf36f9753d302ecbbe44ab35fb768e7c15e08c1444e2e833a5bb99"
+    },
+    {
+      "topic": "Differential Calculus",
+      "slot": 2,
+      "membership_sha256": "ebc6d5ce14fbcd82ed95ac6907a7521dd79c2b056a900300fa2316b7ab4e2225"
+    },
+    {
+      "topic": "Integral Calculus and Differential Equations",
+      "slot": 1,
+      "membership_sha256": "37f8843f2c56aa722637f18ec54baade969ddc835f748646eac4667824302f4d"
+    },
+    {
+      "topic": "Integral Calculus and Differential Equations",
+      "slot": 2,
+      "membership_sha256": "9dcca504b17a18ba63a42e0405e3d45f42f9f57542302927674e6e6ea2117f17"
+    },
+    {
+      "topic": "Matrices and Determinants",
+      "slot": 1,
+      "membership_sha256": "556028891c70426ece4a70cb6237d1f63ce81dd0f5c84e50569cc006147bc130"
+    },
+    {
+      "topic": "Matrices and Determinants",
+      "slot": 2,
+      "membership_sha256": "3c245e7e1e7eb772b95eb9b16fce66d7b8b8ffde555034e42929a98f260482f2"
+    },
+    {
+      "topic": "Probability",
+      "slot": 1,
+      "membership_sha256": "aa723bae3b2802cef19853cd0d5a8c0ce001fb29b8eb489fe135a1d324b03c91"
+    },
+    {
+      "topic": "Statistics",
+      "slot": 1,
+      "membership_sha256": "7789d418d7aebcb07cb565dc1286ee05bf252a03336623ffd6b545ebaa798647"
+    },
+    {
+      "topic": "Trigonometry",
+      "slot": 1,
+      "membership_sha256": "25726ba63e016f871a9b5eb18210d643477b4a51365f74e8b40a785a7bccacc2"
+    },
+    {
+      "topic": "Trigonometry",
+      "slot": 2,
+      "membership_sha256": "107a58a3014a65b88ed7040933d60309311c5dfe9a6be8f2bdf5a16463bcbd07"
+    },
+    {
+      "topic": "Vector Algebra",
+      "slot": 1,
+      "membership_sha256": "91789c557b5feda65e63fd1ba87e731e81940c8be10257d5a699946ca8d298f3"
+    }
+  ]
+}

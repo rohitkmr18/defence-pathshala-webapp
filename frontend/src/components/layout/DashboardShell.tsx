@@ -2,7 +2,7 @@
 
 import { Suspense, useEffect, useState } from "react";
 import { usePathname, useRouter, useSearchParams } from "next/navigation";
-import { authUrl } from "@/lib/auth-redirect";
+import { authUrl, WELCOME_COINS_AUTH } from "@/lib/auth-redirect";
 import LearnerModeKeeper from "./LearnerModeKeeper";
 import { showGlobalMobileNav } from "@/lib/learning-navigation";
 import Link from "next/link";
@@ -17,7 +17,9 @@ import {
   LayoutDashboard,
   Radar,
   Crosshair,
-  ClipboardCheck,
+  Crown,
+  Coins,
+  Plus,
 } from "lucide-react";
 import { initialsOf, useProfileName } from "@/lib/use-profile-name";
 import { activeNavKey } from "./DashboardSidebar";
@@ -25,6 +27,7 @@ import { useActivePaper, useRememberedExamMode, withPaper } from "@/lib/learner-
 import type { User as SupabaseUser } from "@supabase/supabase-js";
 import EditTargetModal from "@/components/dashboard/EditTargetModal";
 import DPLogo from "@/components/common/DPLogo";
+import { useWalletSnapshot, type WalletSnapshot } from "@/lib/wallet/client";
 
 // ─── User avatar / menu ──────────────────────────────────────────────────────
 
@@ -122,7 +125,7 @@ const TABS = [
   { key: "command", label: "Dashboard", href: "/dashboard", icon: LayoutDashboard, keepPaper: true },
   { key: "decode", label: "Decode", href: "/dashboard/question-bank", icon: Radar, keepPaper: true },
   { key: "drill", label: "Drill", href: "/dashboard/practice", icon: Crosshair, keepPaper: true },
-  { key: "mocks", label: "Mocks", href: "/mock-tests", icon: ClipboardCheck, keepPaper: false },
+  { key: "mocks", label: "Mocks", href: "/mock-tests", icon: Crown, keepPaper: false },
 ] as const;
 
 function MobileTabBar() {
@@ -137,11 +140,19 @@ function MobileTabBar() {
         {TABS.map((tab) => {
           const Icon = tab.icon;
           const active = current === tab.key;
+          const premium = tab.key === "mocks";
           return (
             <Link key={tab.key} href={tab.key === "command" && afcatMode ? "/afcat/dashboard" : tab.keepPaper ? withPaper(tab.href, paper) : tab.href} aria-current={active ? "page" : undefined}
-              className={`relative flex min-h-[4.25rem] flex-col items-center justify-center gap-1 text-[11px] font-semibold transition-colors ${active ? "text-white" : "text-slate-400 hover:text-white"}`}>
+              className={`relative flex min-h-[4.25rem] flex-col items-center justify-center gap-1 text-[11px] font-semibold transition-colors focus-visible:outline-brass-soft! focus-visible:outline-offset-[-4px]! ${premium ? "group" : ""} ${active ? "text-white" : premium ? "text-brass-soft hover:text-white" : "text-slate-400 hover:text-white"}`}>
               {active && <span aria-hidden className="absolute top-0 h-[3px] w-8 rounded-b bg-brass" />}
-              <Icon className={`h-5 w-5 ${active ? "text-brass-soft" : ""}`} aria-hidden />
+              {premium ? (
+                // The Mock tab is the premium product: a small brass-edged chip, filled when active. The top bar above stays the active indicator.
+                <span aria-hidden className={`dp-mocks-crown relative -my-1 flex h-8 w-11 items-center justify-center rounded-xl border motion-safe:transition-transform motion-safe:group-active:scale-90 ${active ? "dp-tab-settle border-brass bg-gradient-to-b from-[#fff0aa] to-[#bd8a35] text-ink shadow-[0_2px_14px_#e7c65a40]" : "dp-tab-ring border-brass/50 bg-gradient-to-b from-[#5b412b] to-[#2b211a] text-brass-soft group-hover:border-brass"}`}>
+                  <Icon className="h-[19px] w-[19px] motion-safe:transition-transform motion-safe:group-hover:-translate-y-0.5" strokeWidth={2.15} />
+                </span>
+              ) : (
+                <Icon className={`h-5 w-5 ${active ? "text-brass-soft" : ""}`} aria-hidden />
+              )}
               {tab.label}
             </Link>
           );
@@ -155,8 +166,10 @@ function MobileTabBar() {
 
 function DashboardShellContent({
   children,
+  walletOpen = false,
 }: {
   children: React.ReactNode;
+  walletOpen?: boolean;
 }) {
   const [collapsed, setCollapsed] = useState(false);
   const [mobileOpen, setMobileOpen] = useState(false);
@@ -164,6 +177,28 @@ function DashboardShellContent({
   const [authLoading, setAuthLoading] = useState(true);
   const pathname = usePathname();
   const showMobileNav = showGlobalMobileNav(pathname);
+  const userId = user?.id;
+  const showHeaderWallet = walletOpen && (pathname === "/mock-tests" || pathname.startsWith("/mock-tests/"));
+  const wallet = useWalletSnapshot(showHeaderWallet && !!userId, userId, "summary");
+  const [adminCapability, setAdminCapability] = useState<{ userId: string; pathname: string } | null>(null);
+  const canManageDataset = !!userId && adminCapability?.userId === userId && adminCapability.pathname === pathname;
+
+  useEffect(() => {
+    if (!userId) return;
+    const controller = new AbortController();
+    fetch("/api/admin/capabilities", { cache: "no-store", signal: controller.signal })
+      .then(async (response) => {
+        const data: unknown = response.ok ? await response.json() : null;
+        if (!controller.signal.aborted) {
+          setAdminCapability(data && typeof data === "object" && "canManageDataset" in data &&
+            data.canManageDataset === true ? { userId, pathname } : null);
+        }
+      })
+      .catch(() => {
+        if (!controller.signal.aborted) setAdminCapability(null);
+      });
+    return () => controller.abort();
+  }, [userId, pathname]);
 
   // Fetch auth state client-side
   useEffect(() => {
@@ -199,6 +234,8 @@ function DashboardShellContent({
           collapsed={collapsed}
           setCollapsed={setCollapsed}
           user={user}
+          canManageDataset={canManageDataset}
+          walletOpen={walletOpen}
         />
       </Suspense>
 
@@ -222,6 +259,8 @@ function DashboardShellContent({
             collapsed={false}
             closeMobile={() => setMobileOpen(false)}
             user={user}
+            canManageDataset={canManageDataset}
+          walletOpen={walletOpen}
           />
         </Suspense>
       </div>
@@ -243,12 +282,14 @@ function DashboardShellContent({
             {/* Brand */}
             <Link href="/" className="flex items-center gap-2" aria-label="Defence Pathshala home">
               <DPLogo className="h-8 w-auto" />
-              <span className="text-sm font-extrabold tracking-tight text-white">
+              <span className="hidden text-sm font-extrabold tracking-tight text-white sm:inline">
                 Defence Pathshala
               </span>
             </Link>
 
             {/* Auth state in top bar */}
+            <div className="flex items-center gap-2">
+            {showHeaderWallet && !authLoading && <HeaderWallet signedIn={!!userId} wallet={wallet} />}
             {authLoading ? (
               <div className="h-8 w-8 rounded-full bg-white/10 animate-pulse" />
             ) : user ? (
@@ -256,8 +297,10 @@ function DashboardShellContent({
             ) : (
 <Suspense fallback={null}><LoginLink /></Suspense>
             )}
+            </div>
           </div>
         </header>
+        {showHeaderWallet && !authLoading && <header className="hidden justify-end border-b border-slate-200 bg-white px-5 py-2 lg:flex" aria-label="Wallet controls"><HeaderWallet signedIn={!!userId} wallet={wallet} /></header>}
 
         {/* Page content */}
         <div className="w-full">{children}</div>
@@ -268,11 +311,24 @@ function DashboardShellContent({
   );
 }
 
+function HeaderWallet({ signedIn, wallet }: { signedIn: boolean; wallet: WalletSnapshot | null | undefined }) {
+  const button = "inline-flex min-h-9 items-center gap-1.5 rounded-lg bg-slate-100 px-2.5 text-xs font-bold text-slate-900 hover:bg-slate-200 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-blue-500";
+  if (!signedIn) return <Link href={WELCOME_COINS_AUTH} className={button} aria-label="Sign in to claim your welcome coins"><Coins className="h-4 w-4" aria-hidden />Welcome coins</Link>;
+  const balance = wallet ? wallet.balance.purchased + wallet.balance.promotional : null;
+  const rechargeOpen = !!(wallet?.checkout && wallet.plans.length);
+  return (
+    <div className="inline-flex items-center gap-1" aria-label="Wallet">
+      <Link href="/dashboard/wallet" className={button} aria-label={balance === null ? "Open wallet" : `${balance} available coins. Open wallet`}><Coins className="h-4 w-4" aria-hidden /><span aria-live="polite">{balance === null ? "Wallet" : balance}</span></Link>
+      <Link href="/dashboard/wallet#recharge-h" className={button} aria-label={rechargeOpen ? "Add coins" : "Recharge is closed. Open wallet"} title={rechargeOpen ? "Add coins" : "Recharge is closed"}><Plus className="h-4 w-4" aria-hidden /></Link>
+    </div>
+  );
+}
+
 /**
  * The page renders once, in place: only the parts that read the query string (sidebar, login link,
  * bottom bar) sit in their own Suspense boundaries. Wrapping the whole page in one boundary used to
  * ship every public page twice in the HTML (fallback copy plus streamed copy).
  */
-export default function DashboardShell({ children }: { children: React.ReactNode; publicContent?: boolean }) {
-  return <><DashboardShellContent>{children}</DashboardShellContent></>;
+export default function DashboardShell({ children, walletOpen = false }: { children: React.ReactNode; publicContent?: boolean; walletOpen?: boolean }) {
+  return <><DashboardShellContent walletOpen={walletOpen}>{children}</DashboardShellContent></>;
 }
