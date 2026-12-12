@@ -68,8 +68,7 @@ export default function SectionalPreview({ learnerPreview = false }: { learnerPr
     return () => controller.abort();
   }, []);
   const papers = catalogue[exam];
-  const paper = papers[paperIndex];
-  const pool = paper.pools.find((entry) => entry.category === category);
+  const basePaper = papers[paperIndex];
   const examCode = exam === "CAPF (AC)" ? "CAPF" : exam;
   const subjectLabel = exam === "NDA" && paperIndex === 0 ? "Mathematics" : category;
   const normalizeTopic = (value:string) => value === "Biology" ? "Biology/Life Sciences" : value === "Defence Technology" ? "Defence & Military Technology" : value;
@@ -78,6 +77,18 @@ export default function SectionalPreview({ learnerPreview = false }: { learnerPr
   const guest = inventory && typeof inventory === "object" && "guest" in inventory ? inventory : null;
   const isMath = exam === "NDA" && paperIndex === 0;
   const browserOrder = inventoryData?.order ?? guest?.order ?? [];
+  // Keep new Bank A subjects hidden until the selected release actually contains them.
+  const additionalBankGk = examCode === "CDS" || examCode === "CAPF"
+    ? ["Environment", "International Relations"].filter((subject) => {
+        const matches = (row: PoolOrder) => row.exam === examCode && row.subject === subject &&
+          row.topic === subject && row.kind === "mixed";
+        return browserOrder.some(matches) || !!inventoryData?.pools.some((row) => row.total > 0 && matches(row));
+      }).map(mixed)
+    : [];
+  const paper = additionalBankGk.length
+    ? { ...basePaper, pools: [...basePaper.pools, ...additionalBankGk] }
+    : basePaper;
+  const pool = paper.pools.find((entry) => entry.category === category);
   function rankFor(entry:Pool, focus="") {
     const subject = isMath ? "Mathematics" : entry.category;
     const topic = normalizeTopic(focus) || entry.category;
