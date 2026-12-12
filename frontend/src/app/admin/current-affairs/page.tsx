@@ -25,6 +25,9 @@ export default function CurrentAffairsAdminPage() {
           </Link>
         </div>
 
+        <Link href="/admin/current-affairs/review" prefetch={false} className="mb-6 inline-flex rounded-lg bg-blue-700 px-4 py-2 font-semibold text-white">
+          Open private editorial review
+        </Link>
         <StructuredCurrentAffairsImporter />
 
         <details className="mt-10 rounded-3xl border border-slate-200 bg-white p-6 shadow-sm">
