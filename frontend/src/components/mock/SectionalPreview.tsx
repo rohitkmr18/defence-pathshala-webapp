@@ -79,7 +79,7 @@ export default function SectionalPreview({ learnerPreview = false }: { learnerPr
   const browserOrder = inventoryData?.order ?? guest?.order ?? [];
   // Keep new Bank A subjects hidden until the selected release actually contains them.
   const additionalBankGk = examCode === "CDS" || examCode === "CAPF"
-    ? ["Environment", "International Relations"].filter((subject) => {
+    ? ["Environment", "International Relations", "Defence & Security"].filter((subject) => {
         const matches = (row: PoolOrder) => row.exam === examCode && row.subject === subject &&
           row.topic === subject && row.kind === "mixed";
         return browserOrder.some(matches) || !!inventoryData?.pools.some((row) => row.total > 0 && matches(row));
