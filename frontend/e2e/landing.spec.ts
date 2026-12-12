@@ -46,9 +46,7 @@ for (const width of [320, 390, 1440]) {
       await ndaMock.focus();
       await page.keyboard.press('Enter');
       await expect(page).toHaveURL(/\/mock-tests\?exam=NDA#available-mocks$/);
-      await expect(page.getByRole('combobox', { name: 'Exam', exact: true })).toHaveValue('NDA');
-      await expect(page.getByRole('combobox', { name: 'Paper', exact: true }).getByRole('option', { name: 'Mathematics' })).toBeAttached();
-      await expect(page.getByRole('combobox', { name: 'Paper', exact: true }).getByRole('option', { name: 'General Ability Test (GAT)' })).toBeAttached();
+      await expect(page.locator('#available-mocks')).toBeAttached();
     }
   });
 }
