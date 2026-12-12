@@ -1,7 +1,10 @@
 "use client";
 
 import Link from "next/link";
+import { CDS_DIAGNOSTIC_HREF, CDS_DIAGNOSTIC_SUBJECT, CDS_DIAGNOSTIC_WALLET } from "@/lib/mock/cds-diagnostic";
+import { authUrl } from "@/lib/auth-redirect";
 import { useRouter } from "next/navigation";
+import { recordSectionalStage } from "@/lib/mock/paid-growth-events";
 import SectionalAttemptHistory, { type SectionalHistoryEntry } from "./SectionalAttemptHistory";
 import MathText from "@/components/common/MathText";
 import SectionalQuestionText from "./SectionalQuestionText";
@@ -33,13 +36,13 @@ const catalogue: Record<Exam, readonly Paper[]> = {
   AFCAT: [{ label: "AFCAT", pools: ["English", "Numerical Ability", "General Knowledge", "Reasoning"].map(mixed) }],
 };
 
-export default function SectionalPreview({ learnerPreview = false }: { learnerPreview?: boolean }) {
+export default function SectionalPreview({ learnerPreview = false, cdsDiagnostic = false }: { learnerPreview?: boolean; cdsDiagnostic?: boolean }) {
   const router = useRouter();
-  const [exam, setExam] = useState<Exam>("NDA");
+  const [exam, setExam] = useState<Exam>(cdsDiagnostic ? "CDS" : "NDA");
   const [paperIndex, setPaperIndex] = useState(0);
-  const [category, setCategory] = useState("");
+  const [category, setCategory] = useState(cdsDiagnostic ? CDS_DIAGNOSTIC_SUBJECT : "");
   const [topic, setTopic] = useState("");
-  const [choice, setChoice] = useState<number | null>(null);
+  const [choice, setChoice] = useState<number | null>(cdsDiagnostic ? 25 : null);
   const [previewConfirmed, setPreviewConfirmed] = useState(false);
   const [requestBusy, setRequestBusy] = useState(false);
   const requestInFlight = useRef(false);
@@ -125,6 +128,7 @@ export default function SectionalPreview({ learnerPreview = false }: { learnerPr
   const batchIds = stock?.sets ?? [];
   const attempts = inventoryData?.history ?? [];
   const mathPaper = exam === "NDA" && paperIndex === 0;
+  const inDiagnostic = cdsDiagnostic && exam === "CDS" && category === CDS_DIAGNOSTIC_SUBJECT && !topic && choice === 25;
   const areaLabel = mathPaper ? "Maths topic" : "Subject";
   const selectableArea = category ? (topic || category) : "";
   const modeLabel = pool?.mixed && !topic ? "Mixed topics" : "Topic practice";
@@ -156,8 +160,11 @@ export default function SectionalPreview({ learnerPreview = false }: { learnerPr
       sessionStorage.setItem(key, requestId);
       const response = await fetch("/api/sectionals", { method:"POST",headers:{"Content-Type":"application/json"},
         body:JSON.stringify({requestId, exam:stock.exam,subject:stock.subject,topic:stock.topic,kind:stock.kind,count:choice,price,confirmSpend:true}) });
-      const data = await response.json() as {status?:string;attemptId?:string};
+      const data = await response.json() as {status?:string;attemptId?:string;charged?:number};
       if (response.ok && typeof data.attemptId === "string") {
+        if (response.status === 201 && data.status === "started") {
+          recordSectionalStage("start", { exam: stock.exam, count: choice, attemptId: data.attemptId, charged: data.charged });
+        }
         sessionStorage.removeItem(key);
         router.push("/mock-tests/sectional/" + encodeURIComponent(data.attemptId));
         return;
@@ -181,8 +188,10 @@ export default function SectionalPreview({ learnerPreview = false }: { learnerPr
     <header className="relative isolate overflow-hidden rounded-3xl bg-ink px-5 py-6 text-white shadow-lg shadow-slate-900/10 sm:px-8 sm:py-8">
       <div aria-hidden className="dp-blueprint dp-fade-mask absolute inset-0 -z-10" />
       <div className="font-mono text-[11px] font-bold uppercase tracking-[0.24em] text-brass-soft">Targeted practice</div>
-      <h1 className="mt-2 max-w-xl text-[1.8rem] font-black leading-tight tracking-tight sm:text-4xl">Turn a weak topic into marks</h1>
-      <p className="mt-3 max-w-lg text-sm leading-relaxed text-slate-200 sm:text-base">Practise a whole subject or focus on one topic. Use the timed set to see what’s slowing you down and decide what to revise next.</p>
+      <h1 className="mt-2 max-w-xl text-[1.8rem] font-black leading-tight tracking-tight sm:text-4xl">{inDiagnostic ? "CDS 25-Question Diagnostic" : "Turn a weak topic into marks"}</h1>
+      <p className="mt-3 max-w-lg text-sm leading-relaxed text-slate-200 sm:text-base">{inDiagnostic ? "Start with a timed CDS General Knowledge set on mixed Geography topics. After you submit, see where you lost marks and what to revise next." : "Practise a whole subject or focus on one topic. Use the timed set to see what’s slowing you down and decide what to revise next."}</p>
+      {inDiagnostic && !learnerPreview && <p className="mt-3 text-sm font-semibold text-brass-soft">25 questions · 10 coins. Eligible learners can use their welcome coins.</p>}
+      {inDiagnostic && guest && <Link className="mt-4 inline-flex min-h-11 items-center rounded-xl bg-brass-soft px-4 text-sm font-bold text-ink" href={authUrl("/auth/login", CDS_DIAGNOSTIC_HREF)}>Sign in and continue</Link>}
       <div className="mt-5 flex flex-wrap gap-x-5 gap-y-2 text-xs font-semibold text-slate-200">
         <span className="inline-flex items-center gap-2"><Clock3 aria-hidden className="size-4 text-brass-soft" /> Timed practice</span>
         <span className="inline-flex items-center gap-2"><ListChecks aria-hidden className="size-4 text-brass-soft" /> Fixed question sets</span>
@@ -263,7 +272,7 @@ export default function SectionalPreview({ learnerPreview = false }: { learnerPr
         {(canStart || learnerPreview) && confirmed && choice !== null && inventoryData && <div className={`mt-4 rounded-xl border px-4 py-3 text-sm ${needsCoins ? "border-amber-300 bg-amber-50 text-amber-950" : "border-slate-200 bg-slate-50 text-slate-800"}`}>
           <p className="font-bold">{learnerPreview ? <>Preview is free. Live price: {price} coins for {choice} questions.</> : <>This {choice}-question test uses {price} coins. Your balance: {inventoryData.balance} coins.</>}</p>
           <p className="mt-0.5 text-xs text-slate-600">{needsCoins ? `You need ${price - inventoryData.balance} more coins to start. ` : ""}Retaking the same set later is free. Find analysis for completed tests in Previous attempts.</p>
-          {needsCoins && <Link href="/dashboard/wallet#recharge-h" className="mt-2 inline-flex min-h-11 items-center rounded-xl bg-ink px-4 text-sm font-bold text-white focus-visible:outline-2 focus-visible:outline-blue-700">Add coins</Link>}
+          {needsCoins && <Link href={inDiagnostic ? CDS_DIAGNOSTIC_WALLET : "/dashboard/wallet#recharge-h"} className="mt-2 inline-flex min-h-11 items-center rounded-xl bg-ink px-4 text-sm font-bold text-white focus-visible:outline-2 focus-visible:outline-blue-700">{inDiagnostic ? "Open wallet for welcome coins or recharge" : "Add coins"}</Link>}
         </div>}
         {(canStart || learnerPreview) && confirmed && !needsCoins && <div className="mt-4 flex flex-wrap items-center gap-x-4 gap-y-2">
           <button type="button" disabled={requestBusy} onClick={()=>void start()} className="inline-flex min-h-12 w-full items-center justify-center gap-2 rounded-xl bg-ink px-5 text-sm font-extrabold text-white outline-offset-2 focus-visible:outline-2 focus-visible:outline-blue-700 disabled:opacity-50 sm:w-auto">{requestBusy ? "Opening test…" : learnerPreview && canStart ? "Start preview test" : "Start for "+price+" coins"}<ArrowRight aria-hidden className="size-4 text-brass-soft" /></button>
@@ -271,7 +280,7 @@ export default function SectionalPreview({ learnerPreview = false }: { learnerPr
         </div>}
         {learnerPreview && previewConfirmed && <p role="status" className="mt-3 rounded-xl border border-amber-200 bg-amber-50 px-4 py-3 text-sm font-semibold text-amber-950">In the live app, your {choice}-question timed test would open here. No test was started and no coins were spent.</p>}
         {notice && <p role="alert" className="mt-3 text-sm text-slate-800">{notice}</p>}
-        {recharge && <Link href="/dashboard/wallet#recharge-h" className="mt-2 inline-flex min-h-11 items-center text-sm font-bold text-blue-700 underline">Add coins to your wallet</Link>}
+        {recharge && <Link href={inDiagnostic ? CDS_DIAGNOSTIC_WALLET : "/dashboard/wallet#recharge-h"} className="mt-2 inline-flex min-h-11 items-center text-sm font-bold text-blue-700 underline">Add coins to your wallet</Link>}
         {status && <p className={`${layoutOnly && batchIds.length ? "mt-4" : ""} text-sm text-slate-600`} role="status">{status}</p>}
       </div>
     </section>

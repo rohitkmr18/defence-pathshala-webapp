@@ -1,6 +1,7 @@
 "use client";
 
 import Link from "next/link";
+import { recordSectionalStage } from "@/lib/mock/paid-growth-events";
 import MathText from "@/components/common/MathText";
 import SectionalQuestionText from "./SectionalQuestionText";
 import SectionalDebrief, { type SectionalResult } from "./SectionalDebrief";
@@ -52,6 +53,10 @@ export default function SectionalPlayer({ attemptId }: { attemptId: string }) {
   }, [attemptId]);
 
   useEffect(() => {
+    if (result && attempt?.submittedAt) recordSectionalStage("debrief_view", attempt);
+  }, [attempt, result]);
+
+  useEffect(() => {
     if (!attempt || attempt.submittedAt) return;
     const end = Date.parse(attempt.expiresAt);
     const offset = Date.parse(attempt.serverTime)-Date.now();
@@ -82,6 +87,7 @@ export default function SectionalPlayer({ attemptId }: { attemptId: string }) {
     try {
       const state = await mutate({ action:retake?"retake":"submit",runId:attempt.runId,attemptId:attempt.attemptId });
       if (retake ? !["restarted","resumed"].includes(state??"") : state!=="submitted") throw new Error("Please retry.");
+      if (!retake) recordSectionalStage("submit", attempt);
       await reload();
     } catch(e) { setError(e instanceof Error?e.message:"Please retry."); }
     finally { setPending(false); }

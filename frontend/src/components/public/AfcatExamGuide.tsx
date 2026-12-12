@@ -86,7 +86,7 @@ export default function AfcatExamGuide() {
           The written test has 100 questions for 300 marks in 2 hours, followed by the Air Force Selection Board (AFSB) and a medical examination.
         </p>
         <div className="mt-5 flex flex-wrap gap-3">
-          <Link href="/afcat" className="inline-flex items-center gap-2 rounded-xl bg-blue-600 px-5 py-3 text-sm font-bold text-white hover:bg-blue-700">Free AFCAT mocks <ArrowRight className="h-4 w-4" /></Link>
+          <Link href="/afcat" className="inline-flex items-center gap-2 rounded-xl bg-blue-600 px-5 py-3 text-sm font-bold text-white hover:bg-blue-700">AFCAT mocks <ArrowRight className="h-4 w-4" /></Link>
           <Link href="/library" className="rounded-xl border border-blue-200 px-5 py-3 text-sm font-bold text-blue-700 hover:bg-blue-50">Free revision library</Link>
         </div>
       </div>
@@ -165,7 +165,7 @@ export default function AfcatExamGuide() {
             For General Awareness, revise static topics and the last six months of current affairs.
           </p>
           <div className="mt-4 flex flex-wrap gap-3">
-            <Link href="/afcat" className="rounded-xl bg-blue-600 px-5 py-3 text-sm font-bold text-white hover:bg-blue-700">Attempt free AFCAT mocks</Link>
+            <Link href="/afcat" className="rounded-xl bg-blue-600 px-5 py-3 text-sm font-bold text-white hover:bg-blue-700">Explore AFCAT mocks</Link>
             <Link href="/current-affairs" className="rounded-xl border border-blue-200 px-5 py-3 text-sm font-bold text-blue-700 hover:bg-blue-50">Daily current affairs</Link>
             <Link href="/library" className="rounded-xl border border-blue-200 px-5 py-3 text-sm font-bold text-blue-700 hover:bg-blue-50">Free revision eBooks</Link>
           </div>

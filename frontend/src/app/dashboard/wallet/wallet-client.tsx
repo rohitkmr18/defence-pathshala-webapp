@@ -1,8 +1,10 @@
 "use client";
 
 import Link from "next/link";
+import { CDS_DIAGNOSTIC_HREF, isCdsDiagnosticPreset } from "@/lib/mock/cds-diagnostic";
 import { ChevronDown, Mail } from "lucide-react";
 import { CONTACT_EMAIL } from "@/lib/contact";
+import { recordRechargeCheckout, recordWelcomeCoins } from "@/lib/mock/paid-growth-events";
 import { useCallback, useEffect, useRef, useState } from "react";
 import { useSearchParams } from "next/navigation";
 import { hasMockAccess, notifyWalletChanged, readWalletSnapshot as read, type WalletProduct } from "@/lib/wallet/client";
@@ -55,7 +57,9 @@ export default function WalletClient() {
   const [closed, setClosed] = useState(false);
   const [notice, setNotice] = useState("");
   const [busy, setBusy] = useState("");
-  const focus = useSearchParams().get("unlock");
+  const params = useSearchParams();
+  const focus = params.get("unlock");
+  const fromDiagnostic = isCdsDiagnosticPreset(params.get("from"));
   const busyRef = useRef(false);
 
   const refresh = useCallback(async () => {
@@ -85,6 +89,7 @@ export default function WalletClient() {
     const { status, data } = await post("claim", {});
     if (status === 401) { setNotice("Sign in again to claim your welcome coins."); return; }
     if (status >= 500) { setNotice("The welcome bonus couldn’t be checked. Try again shortly."); return; }
+    if (status === 200) recordWelcomeCoins(data.result);
     setNotice({
       claimed: "Welcome coins added.", already_claimed: "You have already claimed the welcome bonus.",
       duplicate_identity: "The welcome bonus was already claimed with this e-mail identity.",
@@ -117,6 +122,7 @@ export default function WalletClient() {
       });
       rzp.on("payment.failed", () => setNotice("Payment failed. No coins were added and nothing was charged."));
       rzp.open();
+      recordRechargeCheckout(created.data.amount, created.data.order);
     });
   });
 
@@ -138,7 +144,8 @@ export default function WalletClient() {
       <header>
         <p className="font-mono text-xs font-semibold uppercase tracking-[0.2em] text-[#8a6d12]">Defence Pathshala</p>
         <h1 className="mt-1 text-3xl font-black tracking-tight text-ink">Wallet</h1>
-        <p className="mt-2 text-sm text-slate-600">All PYQs in Decode and Drill and daily Current Affairs stay free. Coins unlock premium full mocks.</p>
+        <p className="mt-2 text-sm text-slate-600">All PYQs in Decode and Drill and daily Current Affairs stay free. Coins unlock full mocks and sectional tests.</p>
+        {fromDiagnostic && <Link href={CDS_DIAGNOSTIC_HREF} className="mt-2 inline-flex min-h-11 items-center font-semibold text-blue-700 underline">Back to your CDS 25-question diagnostic</Link>}
       </header>
       <p role="status" aria-live="polite" className={notice ? "rounded-xl border border-brass/40 bg-[#fbf6e4] px-4 py-3 text-sm font-medium text-ink" : "sr-only"}>{notice}</p>
       {!state ? <div className="h-40 animate-pulse rounded-3xl bg-slate-200/70" aria-label="Loading wallet" /> : (

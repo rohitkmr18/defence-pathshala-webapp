@@ -2,6 +2,8 @@ import { notFound } from "next/navigation";
 import ContentHero from "@/components/content/ContentHero";
 import type { Metadata } from "next";
 import Link from "next/link";
+import { sectionalRuntime } from "@/lib/mock/sectional-runtime";
+import { CDS_DIAGNOSTIC_HREF } from "@/lib/mock/cds-diagnostic";
 import {
   slugToExam,
   getExamCoverage,
@@ -106,8 +108,8 @@ export default async function ExamPyqArchivePage({ params }: PageProps) {
           <div className="flex flex-wrap items-center gap-x-5 gap-y-3">
             <Link href={coverage.slug === "cds" ? "#choose-cds-paper" : practiceHref} className="inline-flex min-h-11 items-center rounded-xl bg-brass px-5 text-sm font-black text-ink hover:bg-brass-soft">{coverage.slug === "cds" ? "Choose CDS paper" : `Start ${label} PYQ practice`}</Link>
             <Link href={`/exams/${coverage.slug}`} className="text-sm font-semibold text-brass-soft hover:underline">Read the {label} exam guide</Link>
-            {coverage.slug === "cds" && <Link href="/mock-tests/cds" className="text-sm font-semibold text-brass-soft underline">Attempt a free CDS GK mock test</Link>}
-            {coverage.slug === "capf" && <Link href="/mock/capf-p1" className="text-sm font-semibold text-brass-soft underline">Attempt a free CAPF Paper I mock test</Link>}
+            {coverage.slug === "cds" && <Link href={sectionalRuntime() ? CDS_DIAGNOSTIC_HREF : "/mock-tests/cds"} className="text-sm font-semibold text-brass-soft underline">{sectionalRuntime() ? "Try the 25-question CDS GK diagnostic" : "Explore CDS mock tests"}</Link>}
+            {coverage.slug === "capf" && <Link href="/mock/capf-p1" className="text-sm font-semibold text-brass-soft underline">Explore the CAPF Paper I mock test</Link>}
           </div>
         </ContentHero>
       </div>

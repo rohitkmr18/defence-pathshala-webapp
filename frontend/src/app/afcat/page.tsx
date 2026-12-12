@@ -1,4 +1,5 @@
 import Link from "next/link";
+import { walletEnabled } from "@/lib/wallet/config";
 import { loadAfcatPublicMocks } from "@/lib/public-mock-inventory";
 
 export const dynamic = "force-dynamic";
@@ -12,21 +13,21 @@ import PublicExploreLinks from "@/components/public/PublicExploreLinks";
 import { ArrowRight, BarChart3, BookOpenCheck, CheckCircle2, Clock3, ShieldCheck, Target } from "lucide-react";
 
 export const metadata: Metadata = {
-  title: "Free AFCAT Mock Test 2027 Online",
-  description: "Explore free AFCAT mock tests online with timed full-length practice, exam-pattern scoring and detailed performance analysis on Defence Pathshala.",
+  title: "AFCAT Mock Test 2027 Online",
+  description: "Explore AFCAT mock tests online with timed full-length practice, exam-pattern scoring and detailed performance analysis on Defence Pathshala.",
   alternates: { canonical: "/afcat" },
   robots: { index: process.env.VERCEL_ENV !== "preview", follow: true },
   openGraph: {
     type: "website",
     url: "https://www.defencepathshala.in/afcat",
     siteName: "Defence Pathshala",
-    title: "Free AFCAT Mock Test 2027 Online | Defence Pathshala",
+    title: "AFCAT Mock Test 2027 Online | Defence Pathshala",
     description: "Attempt published AFCAT mocks, review saved scores and learn from detailed performance analysis.",
     images: [{ url: "/og/afcat-full-mock-01.png", width: 1200, height: 630, alt: "Defence Pathshala AFCAT mock test preparation" }],
   },
   twitter: {
     card: "summary_large_image",
-    title: "Free AFCAT Mock Test 2027 Online",
+    title: "AFCAT Mock Test 2027 Online",
     description: "Explore AFCAT full mocks and review your performance on Defence Pathshala.",
     images: ["/og/afcat-full-mock-01.png"],
   },
@@ -72,10 +73,10 @@ export default async function AfcatPage() {
             <CheckCircle2 className="h-4 w-4" aria-hidden="true" /> AFCAT preparation
           </p>
           <h1 id="afcat-hero" className="mt-5 max-w-4xl text-4xl font-black leading-[1.12] tracking-tight sm:text-5xl lg:text-6xl">
-            Free AFCAT Mock Test 2027. <span className="text-blue-300">Practice online. Improve with analysis.</span>
+            AFCAT Mock Test 2027. <span className="text-blue-300">Practice online. Improve with analysis.</span>
           </h1>
           <p className="mt-5 max-w-2xl text-base leading-7 text-slate-200 sm:text-lg">
-            {publishedMocks?.length ? `Choose from ${publishedMocks.length} free full-length AFCAT ${publishedMocks.length === 1 ? "mock" : "mocks"}.` : "Explore timed AFCAT practice."} See your score, section accuracy and which topics to revise after you submit.
+            {publishedMocks?.length ? `Choose from ${publishedMocks.length} full-length AFCAT ${publishedMocks.length === 1 ? "mock" : "mocks"}.` : "Explore timed AFCAT practice."} See your score, section accuracy and which topics to revise after you submit.
           </p>
           <div className="mt-8 flex flex-col gap-3 sm:flex-row sm:items-center">
             <AfcatCtaLink href="#available-mocks" placement="hero_catalogue"
@@ -139,7 +140,7 @@ export default async function AfcatPage() {
         <section aria-labelledby="afcat-faq-heading" className="rounded-3xl border border-slate-200 bg-white p-6 sm:p-8">
           <h2 id="afcat-faq-heading" className="text-2xl font-black">AFCAT mock test FAQs</h2>
           <dl className="mt-5 space-y-5">
-            <div><dt className="font-bold">Where can I attempt a free AFCAT mock test online?</dt><dd className="mt-1 text-sm leading-6 text-slate-700">Defence Pathshala offers free published AFCAT full mocks. Choose an available test above and sign in to start or resume.</dd></div>
+            <div><dt className="font-bold">Where can I attempt an AFCAT mock test online?</dt><dd className="mt-1 text-sm leading-6 text-slate-700">Choose a published AFCAT full mock and sign in to start or resume. {walletEnabled() && "The next screen shows the coin price if the mock is not already unlocked."}</dd></div>
             <div><dt className="font-bold">What is the AFCAT written exam pattern?</dt><dd className="mt-1 text-sm leading-6 text-slate-700">The standard AFCAT written paper has 100 questions, 300 marks and two hours, with +3 for correct answers, −1 for incorrect answers and zero for unanswered questions. Refer to the applicable <a href="https://afcat.cdac.in/" className="font-semibold text-blue-700 underline">official AFCAT notification</a> for current rules.</dd></div>
             <div><dt className="font-bold">Can I analyse my performance after an AFCAT mock?</dt><dd className="mt-1 text-sm leading-6 text-slate-700">Yes. Review your score, section accuracy, answers, question timing and topic-level results after submitting.</dd></div>
             <div><dt className="font-bold">Are these official AFCAT papers?</dt><dd className="mt-1 text-sm leading-6 text-slate-700">No. They are independent AFCAT-pattern practice mocks, not official papers or predicted exam results.</dd></div>

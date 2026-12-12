@@ -1,6 +1,8 @@
 import { notFound } from "next/navigation";
 import type { Metadata } from "next";
 import Link from "next/link";
+import { sectionalRuntime } from "@/lib/mock/sectional-runtime";
+import { CDS_DIAGNOSTIC_HREF } from "@/lib/mock/cds-diagnostic";
 import Image from "next/image";
 import {
   slugToExam,
@@ -325,9 +327,9 @@ export default async function ExamPublicPage({ params }: PageProps) {
             <a href={CDS_NOTICE} target="_blank" rel="noopener noreferrer" className="mt-3 inline-block text-sm font-semibold text-blue-700 underline">Read UPSC Notice 04/2027 (PDF)</a>
             <div className="mt-5 rounded-xl border border-blue-200 bg-blue-50 p-4 sm:p-5">
               <h3 className="font-bold text-slate-900">Practise after checking your eligibility</h3>
-              <p className="mt-1 text-sm leading-6 text-slate-700">Try a full-length CDS General Knowledge or English mock, then review the explanations and topics you missed.</p>
-              <Link href="/mock-tests/cds" className="mt-3 inline-flex min-h-11 items-center gap-2 rounded-xl bg-blue-600 px-4 text-sm font-bold text-white hover:bg-blue-700">
-                Take a free CDS GK or English mock <ArrowRight className="h-4 w-4" aria-hidden="true" />
+              <p className="mt-1 text-sm leading-6 text-slate-700">Start with targeted CDS GK practice or explore full-length General Knowledge and English mocks. Review the explanations and topics you missed after submitting.</p>
+              <Link href={sectionalRuntime() ? CDS_DIAGNOSTIC_HREF : "/mock-tests/cds"} className="mt-3 inline-flex min-h-11 items-center gap-2 rounded-xl bg-blue-600 px-4 text-sm font-bold text-white hover:bg-blue-700">
+                {sectionalRuntime() ? "Try the 25-question CDS GK diagnostic" : "Explore CDS mock tests"} <ArrowRight className="h-4 w-4" aria-hidden="true" />
               </Link>
             </div>
             <details className="mt-5 rounded-xl border border-slate-200 bg-slate-50 p-4">

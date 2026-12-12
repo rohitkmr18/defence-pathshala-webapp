@@ -64,7 +64,7 @@ export const metadata: Metadata = {
     card: "summary_large_image",
     title: "Defence Pathshala | CDS, NDA, CAPF & AFCAT preparation",
     description:
-      "CDS, NDA & CAPF PYQs • Free AFCAT mocks • Daily current affairs",
+      "CDS, NDA & CAPF PYQs • AFCAT mocks • Daily current affairs",
     images: ["/og-image.png"],
   },
 

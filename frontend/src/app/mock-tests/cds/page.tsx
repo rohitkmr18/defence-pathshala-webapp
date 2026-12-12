@@ -1,16 +1,18 @@
 import Link from "next/link";
+import { CDS_DIAGNOSTIC_HREF } from "@/lib/mock/cds-diagnostic";
 import { pageMetadata } from "@/lib/seo-metadata";
 import { loadCdsPublicMocks } from "@/lib/public-mock-inventory";
 import { mockCatalogueHref } from "@/lib/mock/papers";
 import { SITE_URL } from "@/lib/seo-metadata";
 import { serializeJsonLd } from "@/lib/seo-schema";
 
+import { sectionalRuntime } from "@/lib/mock/sectional-runtime";
 import { walletEnabled } from "@/lib/wallet/config";
 
 export const dynamic = "force-dynamic";
 export const metadata = {
   ...pageMetadata({
-    title: (walletEnabled() ? "" : "Free ") + "CDS Mock Test 2027 Online – CDS GK and English Full Mocks",
+    title: "CDS Mock Test 2027 Online – CDS GK and English Full Mocks",
     description: "CDS GK and CDS English full-length mock tests online: 120 questions, 2 hours, UPSC-pattern negative marking, explanations and topic-wise performance analysis.",
     path: "/mock-tests/cds",
     image: "/mock/cds-gk-banner.jpg",
@@ -33,6 +35,7 @@ const faqs = [
 export default async function CdsMockSearchPage() {
   const tests = await loadCdsPublicMocks();
   const free = !walletEnabled();
+  const showDiagnostic = Boolean(sectionalRuntime());
   const jsonLd = {
     "@context": "https://schema.org",
     "@graph": [
@@ -69,10 +72,14 @@ export default async function CdsMockSearchPage() {
         <section className="bg-slate-950 px-4 py-12 text-white sm:px-6 sm:py-20">
           <div className="mx-auto max-w-5xl">
             <Link href="/mock-tests" className="text-sm font-semibold text-blue-300 hover:underline">All defence mock tests</Link>
-            <h1 className="mt-4 text-4xl font-black tracking-tight sm:text-5xl">{free ? "Free " : ""}CDS Mock Test 2027</h1>
+            <h1 className="mt-4 text-4xl font-black tracking-tight sm:text-5xl">CDS Mock Test 2027</h1>
             <p className="mt-4 max-w-2xl leading-7 text-slate-200">Attempt full-length CDS General Knowledge and English mocks online. Simulate the UPSC paper pattern, review explanations and identify topics that need revision.</p>
             <dl className="mt-6 grid max-w-xl grid-cols-3 gap-2 text-center">{[["120","Questions"],["120 min","Duration"],["100","Marks"]].map(([value,label]) => <div key={label} className="rounded-xl bg-white/10 p-3"><dt className="text-xs text-slate-300">{label}</dt><dd className="mt-1 text-xl font-black">{value}</dd></div>)}</dl>
-            <a href="#cds-available-mocks" className="mt-6 inline-flex min-h-12 items-center rounded-xl bg-blue-600 px-5 py-3 font-bold text-white hover:bg-blue-500">Explore {free ? "free " : ""}CDS mocks</a>
+            <div className="mt-6 flex flex-wrap items-center gap-3">
+              {showDiagnostic && <Link href={CDS_DIAGNOSTIC_HREF} className="inline-flex min-h-12 items-center rounded-xl bg-blue-600 px-5 py-3 font-bold text-white hover:bg-blue-500">Try the 25-question CDS GK diagnostic</Link>}
+              <a href="#cds-available-mocks" className="inline-flex min-h-12 items-center rounded-xl border border-white/30 px-5 py-3 font-bold text-white">Explore CDS full mocks</a>
+            </div>
+            {showDiagnostic && <p className="mt-2 text-sm text-slate-300">Sectional: 10 coins. Eligible learners can use their welcome coins; full mocks have separate pricing.</p>}
           </div>
         </section>
         <div className="mx-auto max-w-5xl space-y-10 px-4 py-10 sm:px-6">

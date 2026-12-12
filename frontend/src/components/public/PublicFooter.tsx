@@ -83,7 +83,7 @@ export default function PublicFooter() {
               </li>
               <li>
                 <Link href="/afcat" className="text-slate-400 hover:text-white transition">
-                  Free AFCAT Mock Test
+                  AFCAT Mock Tests
                 </Link>
               </li>
               <li>
