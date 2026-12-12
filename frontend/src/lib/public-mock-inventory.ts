@@ -1,3 +1,5 @@
+import { ndaMathsAvailable } from "@/lib/mock/project-guard";
+import { isMockUuid } from "@/lib/mock/engine";
 import { mockAdmin } from "@/lib/mock/server";
 import { type MockPaperId } from "@/lib/mock/papers";
 import { afcatStagingAdmin } from "@/lib/afcat/staging-server";
@@ -62,11 +64,14 @@ export type PublicMockCatalogueTest = PublicMock & {
   blueprint: Record<string, number>;
 };
 
-export async function loadPublicMockCatalogue(paper: MockPaperId): Promise<PublicMockCatalogueTest[] | null> {
+export async function loadPublicMockCatalogue(paper: MockPaperId, testId?: string): Promise<PublicMockCatalogueTest[] | null> {
+  if ((paper === "nda-maths" && !ndaMathsAvailable()) || (testId !== undefined && !isMockUuid(testId))) return [];
   try {
-    const { data, error } = await mockAdmin().from("mock_tests")
+    let query = mockAdmin().from("mock_tests")
       .select("id,code,title,expected_questions,duration_seconds,max_marks,correct_points,wrong_points,points_divisor,blueprint")
       .eq("status", "PUBLISHED").eq("paper_id", paper).order("code");
+    if (testId) query=query.eq("id",testId);
+    const {data,error}=await query;
     if (error) throw error;
     return data ?? [];
   } catch {

@@ -1,8 +1,8 @@
 "use client";
 
-import { useEffect } from "react";
+import { useEffect, useState } from "react";
 import Link from "next/link";
-import { ArrowRight, Check } from "lucide-react";
+import { ArrowRight, Check, Pause, Play } from "lucide-react";
 import { trackLearningEvent } from "@/lib/learning-events";
 import { rememberExamMode, rememberPaperChoice } from "@/lib/learner-mode";
 import { FOUNDER } from "@/lib/brand";
@@ -14,6 +14,7 @@ const focusRing = "focus-visible:outline-2 focus-visible:outline-offset-4 focus-
 
 export default function HeroSection() {
   const [exam, setExam] = useLandingExam();
+  const [motionPaused, setMotionPaused] = useState(false);
   useEffect(() => { trackLearningEvent("landing_view", { surface: "home" }); }, []);
   const links = examLinks(exam);
 
@@ -30,10 +31,20 @@ export default function HeroSection() {
   }
 
   return (
-    <section aria-label="Exam preparation" className="relative isolate overflow-hidden bg-ink text-white">
+    <section aria-label="Exam preparation" data-motion-paused={motionPaused} className="dp-landing-hero relative isolate overflow-hidden bg-ink text-white">
+      <button
+        type="button"
+        aria-label={motionPaused ? "Resume background motion" : "Pause background motion"}
+        onClick={() => setMotionPaused((paused) => !paused)}
+        className={`absolute right-2 top-1 z-10 hidden size-11 place-items-center rounded-full text-slate-300 hover:text-white motion-safe:grid sm:right-4 sm:top-3 ${focusRing}`}
+      >
+        <span className="grid size-7 place-items-center rounded-full border border-white/15 bg-ink/70">
+          {motionPaused ? <Play aria-hidden className="size-3" /> : <Pause aria-hidden className="size-3" />}
+        </span>
+      </button>
       {/* Backdrop: blueprint grid, contour lines, glow */}
-      <div aria-hidden className="dp-blueprint dp-fade-mask absolute inset-0 -z-10" />
-      <svg aria-hidden className="dp-contour absolute -right-40 -top-20 -z-10 h-[720px] w-[1100px] opacity-[0.12]" viewBox="0 0 1100 720" fill="none">
+      <div aria-hidden className="dp-blueprint dp-fade-mask dp-hero-grid absolute -inset-8 -z-10" />
+      <svg aria-hidden className="dp-contour dp-hero-contours absolute -right-40 -top-20 -z-10 h-[720px] w-[1100px] opacity-[0.12]" viewBox="0 0 1100 720" fill="none">
         {Array.from({ length: 9 }, (_, i) => (
           <path key={i} d={`M ${-50 + i * 20} ${380 + i * 26} C ${220 + i * 10} ${160 + i * 30}, ${520 - i * 8} ${560 - i * 18}, ${1150} ${220 + i * 34}`} stroke="#e3c766" strokeWidth="1" />
         ))}
@@ -50,7 +61,7 @@ export default function HeroSection() {
             <span className="block bg-gradient-to-r from-blue-300 via-blue-400 to-brass-soft bg-clip-text text-transparent">Every mock debriefed.</span>
           </h1>
           <p style={{ animationDelay: "0.12s" }} className="dp-rise mx-auto mt-5 max-w-xl text-[15px] leading-relaxed text-slate-300 sm:text-lg lg:mx-0">
-            Prepare like an officer, analyse like an engineer. Free PYQ practice, UPSC-pattern mocks and a debrief after every attempt that shows where your marks leaked and exactly what to revise next.
+            Prepare like an officer, analyse like a commander. Free PYQ practice, UPSC-pattern mocks and a debrief after every attempt that shows where your marks leaked and exactly what to revise next.
           </p>
 
           <fieldset style={{ animationDelay: "0.18s" }} className="dp-rise mt-7">
@@ -74,7 +85,7 @@ export default function HeroSection() {
 
           <div style={{ animationDelay: "0.24s" }} className="dp-rise mx-auto mt-5 flex max-w-md flex-col gap-2.5 sm:flex-row lg:mx-0">
             <Link href={links.primary} onClick={intent} className={`group inline-flex min-h-12 flex-1 items-center justify-center gap-2 rounded-xl bg-blue-600 px-5 py-3 font-bold text-white shadow-lg shadow-blue-600/30 transition hover:bg-blue-500 ${focusRing}`}>
-              {links.primaryLabel}<ArrowRight className="h-4 w-4 transition-transform group-hover:translate-x-0.5" aria-hidden />
+              {links.afcat ? links.primaryLabel : "Attempt PYQs"}<ArrowRight className="h-4 w-4 transition-transform group-hover:translate-x-0.5" aria-hidden />
             </Link>
             {links.mocks ? (
               <Link href={links.mocks} onClick={() => {
@@ -88,7 +99,7 @@ export default function HeroSection() {
             )}
           </div>
           <ul style={{ animationDelay: "0.3s" }} className="dp-rise mx-auto mt-4 flex max-w-md flex-wrap justify-center gap-x-4 gap-y-1 text-xs font-medium text-slate-400 lg:mx-0 lg:justify-start">
-            {["100% free", "No sign-up to start", "Exact UPSC marking"].map((t) => (
+            {["Daily Current Affairs", "Premium Ebooks"].map((t) => (
               <li key={t} className="inline-flex items-center gap-1.5"><Check className="h-3.5 w-3.5 text-emerald-400" aria-hidden />{t}</li>
             ))}
           </ul>

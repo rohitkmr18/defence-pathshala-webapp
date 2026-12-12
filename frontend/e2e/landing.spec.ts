@@ -9,7 +9,7 @@ for (const width of [320, 390, 1440]) {
     await capf.focus(); await page.keyboard.press('Enter');
     await expect(capf).toHaveAttribute('aria-pressed', 'true');
     const heroRegion = page.getByRole('region', { name: 'Exam preparation' });
-    await expect(heroRegion.getByRole('link', { name: 'Decode PYQs' })).toHaveAttribute('href', /\/dashboard\/practice\?.*exam=CAPF-AC/);
+    await expect(heroRegion.getByRole('link', { name: 'Attempt PYQs', exact: true })).toHaveAttribute('href', /\/dashboard\/practice\?.*exam=CAPF-AC/);
     await expect(heroRegion.getByRole('link', { name: 'DP Mock Tests' })).toHaveAttribute('href', '/mock-tests');
     await page.reload(); await expect(capf).toHaveAttribute('aria-pressed', 'true');
     await page.getByRole('button', { name: 'AFCAT', exact: true }).click();
@@ -23,10 +23,12 @@ for (const width of [320, 390, 1440]) {
     // The final CTA follows the exam chosen in the hero.
     await expect(page.getByRole('region', { name: /Your next mock deserves a/ }).getByRole('link', { name: 'Decode PYQs' })).toHaveAttribute('href', /practice\?.*exam=CDS/);
     const ca = page.getByRole('region', { name: 'Current Affairs That Actually Matter.' });
-    // Three Current Affairs entries plus the Free Library link share the "daily arsenal" band.
+    // The editorial brief, quiz, capsule and library are four distinct links.
     await expect(ca.getByRole('link')).toHaveCount(4);
-    await expect(ca.getByRole('link', { name: /Browse Free Library/ })).toHaveAttribute('href', '/library');
-    await expect(ca.getByRole('link', { name: /Daily Current Affairs/ })).toHaveAttribute('href', '/current-affairs');
+    await expect(ca.getByRole('link', { name: 'Browse library', exact: true })).toHaveAttribute('href', '/library');
+    await expect(ca.getByRole('link', { name: 'Read the latest brief', exact: true })).toHaveAttribute('href', '/current-affairs/2030-01-01');
+    await expect(ca.locator('[data-ebook-cover-stack] img')).toHaveCount(4);
+    await expect(page.getByRole('link', { name: /Explore today’s current affairs/ })).toHaveAttribute('href', '/current-affairs');
     await expect(ca.getByRole('link', { name: /Daily CA Quiz/ })).toHaveAttribute('href', /current-affairs\/2030-01-01#quiz/);
     await expect(ca.getByRole('link', { name: /Monthly CA Capsule/ })).toHaveAttribute('href', /current-affairs\/monthly\//);
     expect(await page.evaluate(() => document.documentElement.scrollWidth <= innerWidth)).toBe(true);
@@ -35,7 +37,7 @@ for (const width of [320, 390, 1440]) {
     expect(events).toContain('landing_view');
     expect(events).toContain('landing_exam_selection');
     await page.screenshot({ path: `../test-results/landing-refined-${width}.png`, fullPage: true });
-    await expect(hero.getByRole('link', { name: 'Decode PYQs', exact: true })).toHaveAttribute('href', /practice\?origin=home&paper=gs&exam=CDS/);
+    await expect(hero.getByRole('link', { name: 'Attempt PYQs', exact: true })).toHaveAttribute('href', /practice\?origin=home&paper=gs&exam=CDS/);
     const ndaButton = page.getByRole('button', { name: 'NDA', exact: true });
     if (await ndaButton.count()) {
       await ndaButton.click();

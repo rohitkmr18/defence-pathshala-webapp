@@ -23,6 +23,9 @@ export function safeAuthNext(value: string | null | undefined): string {
   return `${url.pathname}${url.search}${url.hash}`;
 }
 
+export const WELCOME_COINS_AUTH = "/auth/welcome-coins";
+export const WELCOME_COINS_WALLET = "/dashboard/wallet#claim-welcome-coins";
+
 export type AuthState = "guest" | "incomplete" | "complete" | "error";
 
 export function authUrl(path: string, next: string | null | undefined): string {
@@ -42,6 +45,9 @@ export function authEntryDestination(
   state: AuthState, pathname: string, next: string | null, current: string,
 ): string | null {
   if (pathname === "/auth/continue") return resolveAuthDestination(state, next);
+  if (pathname === WELCOME_COINS_AUTH) {
+    return state === "guest" ? null : resolveAuthDestination(state, WELCOME_COINS_WALLET);
+  }
   if (pathname === "/auth/login" || pathname === "/auth/signup") {
     return state === "guest" ? null : resolveAuthDestination(state, next);
   }

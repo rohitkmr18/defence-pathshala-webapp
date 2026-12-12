@@ -13,11 +13,13 @@ import PublicExploreLinks from "@/components/public/PublicExploreLinks";
 import SocialLinks from "@/components/public/SocialLinks";
 import { MotionProvider } from "@/components/home/landing/motion";
 import LandingNav from "@/components/home/landing/LandingNav";
+import PremiumMocksTeaser from "@/components/home/landing/PremiumMocksTeaser";
 import ProofStrip from "@/components/home/landing/ProofStrip";
 import DpLoopSection from "@/components/home/landing/DpLoopSection";
 import PyqIntelSection from "@/components/home/landing/PyqIntelSection";
 import DebriefSection from "@/components/home/landing/DebriefSection";
 import CommandCentreSection from "@/components/home/landing/CommandCentreSection";
+import WhyDefencePathshalaSection from "@/components/home/landing/WhyDefencePathshalaSection";
 import VerificationSection from "@/components/home/landing/VerificationSection";
 import FounderSection from "@/components/home/landing/FounderSection";
 import CoverageMatrix from "@/components/home/landing/CoverageMatrix";
@@ -63,9 +65,11 @@ export default async function HomePage() {
         <HeroSection />
         <ProofStrip proof={insights.proof} />
         <DpLoopSection />
+        <PremiumMocksTeaser />
         <PyqIntelSection heatmaps={insights.heatmaps} />
         <DebriefSection />
         <CommandCentreSection />
+        <WhyDefencePathshalaSection />
         <VerificationSection />
         <FounderSection />
         <Suspense fallback={<CurrentAffairsEntries />}><HomeCurrentAffairs /></Suspense>

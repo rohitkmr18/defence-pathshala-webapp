@@ -3,6 +3,7 @@ import {
   afcatStagingAdmin,
   afcatStagingUser,
 } from "@/lib/afcat/staging-server";
+import { requireMockAccess } from "@/lib/wallet/access";
 
 export const dynamic = "force-dynamic";
 export async function POST(request: NextRequest) {
@@ -30,6 +31,9 @@ export async function POST(request: NextRequest) {
     if (testError) throw testError;
     if (!test)
       return NextResponse.json({ error: "Test unavailable" }, { status: 404 });
+    // Paid full mocks: starting an attempt needs ownership (free when the wallet is off).
+    const blocked = await requireMockAccess(user.id, "afcat", test.id);
+    if (blocked) return blocked;
     // Reuse an in-progress test attempt instead of creating a duplicate on refresh.
     // The partial unique index serializes concurrent starts; recover its winning row below.
     const { data: existing, error: lookupError } = await db

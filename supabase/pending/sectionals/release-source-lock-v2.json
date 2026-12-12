@@ -1,0 +1,1197 @@
+{
+  "schemaVersion": 1,
+  "releaseState": "hold",
+  "snapshotUtc": "2026-12-11",
+  "source": "private-staging",
+  "fixedBatchSources": [
+    {
+      "batchId": "AFCAT-SEC-ENG-01",
+      "version": 4,
+      "contentSha256": "1504c07a76e74e5468a94830d749b02ec59035c59f9c9f74c9c50576e3bc8797",
+      "eligibleExams": [
+        "AFCAT"
+      ],
+      "subject": "English",
+      "topic": "AFCAT sectional",
+      "questionCount": 25
+    },
+    {
+      "batchId": "AFCAT-SEC-GK-01",
+      "version": 4,
+      "contentSha256": "2e265905bc893e2c40fc643d10320b6e18780eae4813cd589c0c5b22d3859092",
+      "eligibleExams": [
+        "AFCAT"
+      ],
+      "subject": "General Knowledge",
+      "topic": "AFCAT sectional",
+      "questionCount": 25
+    },
+    {
+      "batchId": "AFCAT-SEC-NUM-01",
+      "version": 4,
+      "contentSha256": "6f7851a4edde5633ab003eeeb83754a2dfd9243a6d5617dd364564079d03a04a",
+      "eligibleExams": [
+        "AFCAT"
+      ],
+      "subject": "Numerical Ability",
+      "topic": "AFCAT sectional",
+      "questionCount": 25
+    },
+    {
+      "batchId": "AFCAT-SEC-REA-01",
+      "version": 5,
+      "contentSha256": "4c8b572bbf1df39ddebaf721f27eca1d8ee1c2a6863fc29ca862d3a161ec3ecf",
+      "eligibleExams": [
+        "AFCAT"
+      ],
+      "subject": "Reasoning",
+      "topic": "AFCAT sectional",
+      "questionCount": 25
+    },
+    {
+      "batchId": "QF-BANKA-HIST-HF01",
+      "version": 2,
+      "contentSha256": "3a44fbcec263dc42e4fd787e2ff8407cc79f403be4b362c90ad4663c8aca91b4",
+      "eligibleExams": [
+        "CDS",
+        "CAPF-AC"
+      ],
+      "subject": "History",
+      "topic": "History-wide",
+      "questionCount": 25
+    },
+    {
+      "batchId": "QF-BANKA-HIST-HF02",
+      "version": 2,
+      "contentSha256": "c368f99255e13b38b313e99456b30959cf8f8d22a8c5d8ae474d0a2cd9b9c69b",
+      "eligibleExams": [
+        "CDS",
+        "CAPF-AC"
+      ],
+      "subject": "History",
+      "topic": "History-wide",
+      "questionCount": 25
+    },
+    {
+      "batchId": "QF-PILOT-01",
+      "version": 1,
+      "contentSha256": "fe4af961cb8c9a5f60373c45c11a1c3f6c82e7e3d985b890f78ef47abb226a37",
+      "eligibleExams": [
+        "CDS",
+        "CAPF-AC"
+      ],
+      "subject": "Science & Technology",
+      "topic": "Physics",
+      "questionCount": 25
+    },
+    {
+      "batchId": "QF-PILOT-01-BIO",
+      "version": 2,
+      "contentSha256": "6c29104ff76324f7d3876a706c5ea787501a2a9f7eb0227234da59aae0b65c4d",
+      "eligibleExams": [
+        "CDS",
+        "CAPF-AC"
+      ],
+      "subject": "Science & Technology",
+      "topic": "Biology/Life Sciences",
+      "questionCount": 25
+    },
+    {
+      "batchId": "QF-PILOT-01-CHEM",
+      "version": 4,
+      "contentSha256": "8854080fda863b63fb604833e228afa5031c71af3e382ca6c5e1ca2ae04ed07b",
+      "eligibleExams": [
+        "CDS",
+        "CAPF-AC"
+      ],
+      "subject": "Science & Technology",
+      "topic": "Chemistry",
+      "questionCount": 25
+    },
+    {
+      "batchId": "QF-PILOT-01-DEFTECH",
+      "version": 2,
+      "contentSha256": "38ffb32153bbca02a239a19614c13e500780910eea55526d5850ab1608de9b9c",
+      "eligibleExams": [
+        "CDS",
+        "CAPF-AC"
+      ],
+      "subject": "Science & Technology",
+      "topic": "Defence & Military Technology",
+      "questionCount": 25
+    },
+    {
+      "batchId": "QF-PILOT-01-HIST",
+      "version": 2,
+      "contentSha256": "24787271320409bb2abfc5435482ff16577cf1d1791d8e6fbf5a91ebf41c773f",
+      "eligibleExams": [
+        "CDS",
+        "CAPF-AC"
+      ],
+      "subject": "History",
+      "topic": "Ancient History",
+      "questionCount": 25
+    },
+    {
+      "batchId": "QF-PILOT-01-ICT",
+      "version": 2,
+      "contentSha256": "f3fd0a0658a0d4e9830953ab26fcc203e50284f2e62e343732bc6aba316a3494",
+      "eligibleExams": [
+        "CDS",
+        "CAPF-AC"
+      ],
+      "subject": "Science & Technology",
+      "topic": "ICT & Computing",
+      "questionCount": 25
+    },
+    {
+      "batchId": "QF-PILOT-01-SPACE",
+      "version": 1,
+      "contentSha256": "5a02c1761ae69eec4d999a6aaf7d558812f56e7aa6154bb97bbba7fb473aa763",
+      "eligibleExams": [
+        "CDS",
+        "CAPF-AC"
+      ],
+      "subject": "Science & Technology",
+      "topic": "Space Technology & Astronomy",
+      "questionCount": 25
+    },
+    {
+      "batchId": "QF-PILOT-02-BIO",
+      "version": 2,
+      "contentSha256": "7e6569d8412fa4899644420268233b3543f20e60f26ef0ac190a1247771fbb54",
+      "eligibleExams": [
+        "CDS",
+        "CAPF-AC"
+      ],
+      "subject": "Science & Technology",
+      "topic": "Biology/Life Sciences",
+      "questionCount": 25
+    },
+    {
+      "batchId": "QF-PILOT-02-CHEM",
+      "version": 3,
+      "contentSha256": "b82f2d2a43bf8c3086ace30ded6ac38a96d62abc08392d84aae834759ce6767f",
+      "eligibleExams": [
+        "CDS",
+        "CAPF-AC"
+      ],
+      "subject": "Science & Technology",
+      "topic": "Chemistry",
+      "questionCount": 25
+    },
+    {
+      "batchId": "QF-PILOT-02-DEFTECH",
+      "version": 3,
+      "contentSha256": "25609187329afde45338c54e5dc29dc9a7e56ae5257c929024421281418b9cbe",
+      "eligibleExams": [
+        "CDS",
+        "CAPF-AC"
+      ],
+      "subject": "Science & Technology",
+      "topic": "Defence & Military Technology",
+      "questionCount": 25
+    },
+    {
+      "batchId": "QF-PILOT-02-HIST",
+      "version": 2,
+      "contentSha256": "56c5336309e1b7a3543a4f9f07c7748d89db642e556cd11635016877bc54b0d4",
+      "eligibleExams": [
+        "CDS",
+        "CAPF-AC"
+      ],
+      "subject": "History",
+      "topic": "Ancient History",
+      "questionCount": 25
+    },
+    {
+      "batchId": "QF-PILOT-02-ICT",
+      "version": 2,
+      "contentSha256": "8838fadd65b99cc821b3ec2cd265402c1e6e63ace60cc6e56d12f77fc9bb5466",
+      "eligibleExams": [
+        "CDS",
+        "CAPF-AC"
+      ],
+      "subject": "Science & Technology",
+      "topic": "ICT & Computing",
+      "questionCount": 25
+    },
+    {
+      "batchId": "QF-PILOT-02-PHY",
+      "version": 2,
+      "contentSha256": "7795518790141c0d28a85685e9be06aef996cb43623b0f21281dd07fc923f763",
+      "eligibleExams": [
+        "CDS",
+        "CAPF-AC"
+      ],
+      "subject": "Science & Technology",
+      "topic": "Physics",
+      "questionCount": 25
+    },
+    {
+      "batchId": "QF-PILOT-02-SPACE",
+      "version": 2,
+      "contentSha256": "aae91a2608218585adc57225c236806ec1abed1bb64a9460a9b3ee357834e327",
+      "eligibleExams": [
+        "CDS",
+        "CAPF-AC"
+      ],
+      "subject": "Science & Technology",
+      "topic": "Space Technology & Astronomy",
+      "questionCount": 25
+    },
+    {
+      "batchId": "QF-PILOT-03-BIO",
+      "version": 2,
+      "contentSha256": "f6152c48088e451a58526a02527d54c56d3ce7ba6a616f5e64f6bfdd906f49ff",
+      "eligibleExams": [
+        "CDS",
+        "CAPF-AC"
+      ],
+      "subject": "Science & Technology",
+      "topic": "Biology/Life Sciences",
+      "questionCount": 25
+    },
+    {
+      "batchId": "QF-PILOT-03-HIST",
+      "version": 2,
+      "contentSha256": "69ef350fe3b73666bad536de3518b3aa02e270debf0a038357d9451c32bd54fc",
+      "eligibleExams": [
+        "CDS",
+        "CAPF-AC"
+      ],
+      "subject": "History",
+      "topic": "Ancient History",
+      "questionCount": 25
+    },
+    {
+      "batchId": "QF-PILOT-03-PHY",
+      "version": 2,
+      "contentSha256": "5c03e9dfe57e21267a23b8e91f36ccca12c36af1e898d64fd11eaf9bf9e5eecc",
+      "eligibleExams": [
+        "CDS",
+        "CAPF-AC"
+      ],
+      "subject": "Science & Technology",
+      "topic": "Physics",
+      "questionCount": 25
+    },
+    {
+      "batchId": "QF-PILOT-04-BIO",
+      "version": 2,
+      "contentSha256": "d78b1ba69730732f507fee727506bea055a3517cc8a2aa62fcb024bf49837a6d",
+      "eligibleExams": [
+        "CDS",
+        "CAPF-AC"
+      ],
+      "subject": "Science & Technology",
+      "topic": "Biology/Life Sciences",
+      "questionCount": 25
+    },
+    {
+      "batchId": "QF-PILOT-04-CHEM",
+      "version": 3,
+      "contentSha256": "e11a3dff524951fa27a4eea5fb11badc5b20730822560cf461cc5726a8f5b6cc",
+      "eligibleExams": [
+        "CDS",
+        "CAPF-AC"
+      ],
+      "subject": "Science & Technology",
+      "topic": "Chemistry",
+      "questionCount": 25
+    },
+    {
+      "batchId": "QF-PILOT-04-HIST",
+      "version": 2,
+      "contentSha256": "a36a2abc21a684c5b96ed102b7eb5ad408f548bab7756fe1c949af5d9c62dfb3",
+      "eligibleExams": [
+        "CDS",
+        "CAPF-AC"
+      ],
+      "subject": "History",
+      "topic": "Ancient History",
+      "questionCount": 25
+    },
+    {
+      "batchId": "QF-PILOT-04-PHY",
+      "version": 4,
+      "contentSha256": "daa9766f763714b5a49a684fdf6ba00e42bb92188c3989dfdbaf4380924e0393",
+      "eligibleExams": [
+        "CDS",
+        "CAPF-AC"
+      ],
+      "subject": "Science & Technology",
+      "topic": "Physics",
+      "questionCount": 25
+    },
+    {
+      "batchId": "QF-PILOT-05-HIST",
+      "version": 2,
+      "contentSha256": "2d0b1fe113d0b287cc3be933d21ac0921dbeda05b213c2ddd1b9dd844052fa00",
+      "eligibleExams": [
+        "CDS",
+        "CAPF-AC"
+      ],
+      "subject": "History",
+      "topic": "Medieval History",
+      "questionCount": 25
+    },
+    {
+      "batchId": "QF-PILOT-06-HIST",
+      "version": 2,
+      "contentSha256": "7a3ed8d6c7a4285b6fba2d07bbda082fa538aab3efd18bcae7bd11a7ca893df3",
+      "eligibleExams": [
+        "CDS",
+        "CAPF-AC"
+      ],
+      "subject": "History",
+      "topic": "Medieval History",
+      "questionCount": 25
+    },
+    {
+      "batchId": "QF-PILOT-07-HIST",
+      "version": 3,
+      "contentSha256": "ff73cedcc425c280dd57a3b31d33505776f2734b9fd9c4a637e2245948381f96",
+      "eligibleExams": [
+        "CDS",
+        "CAPF-AC"
+      ],
+      "subject": "History",
+      "topic": "Medieval History",
+      "questionCount": 25
+    },
+    {
+      "batchId": "QF-PILOT-08-HIST",
+      "version": 3,
+      "contentSha256": "2627714829badd94f0ec9d09e0f2fa064721a3003475f021714ecba382bb4aa3",
+      "eligibleExams": [
+        "CDS",
+        "CAPF-AC"
+      ],
+      "subject": "History",
+      "topic": "Medieval History",
+      "questionCount": 25
+    },
+    {
+      "batchId": "QF-PILOT-09-HIST",
+      "version": 3,
+      "contentSha256": "a011c6d62ecfd6dabaf4a39d7929afc06d935ebb200904f7fe4886f7e4e3c3f2",
+      "eligibleExams": [
+        "CDS",
+        "CAPF-AC"
+      ],
+      "subject": "History",
+      "topic": "Modern History",
+      "questionCount": 25
+    },
+    {
+      "batchId": "QF-PILOT-10-HIST",
+      "version": 2,
+      "contentSha256": "440227690c3be37074c32754ad7dfdefb32dba0c514eb97e2844e463f973b0b8",
+      "eligibleExams": [
+        "CDS",
+        "CAPF-AC"
+      ],
+      "subject": "History",
+      "topic": "Modern History",
+      "questionCount": 25
+    },
+    {
+      "batchId": "QF-PILOT-11-HIST",
+      "version": 2,
+      "contentSha256": "e747bbd5b36dc5a85784f968ba7dd16c0e754f51319335ae04bb53e4a97dd0e7",
+      "eligibleExams": [
+        "CDS",
+        "CAPF-AC"
+      ],
+      "subject": "History",
+      "topic": "Modern History",
+      "questionCount": 25
+    },
+    {
+      "batchId": "QF-PILOT-12-HIST",
+      "version": 2,
+      "contentSha256": "cd2d4253e0b4257e59e6543f351a7276dbdde8726dc5f1ab2f9b3b3fa1a6f5e9",
+      "eligibleExams": [
+        "CDS",
+        "CAPF-AC"
+      ],
+      "subject": "History",
+      "topic": "Modern History",
+      "questionCount": 25
+    },
+    {
+      "batchId": "QF-PILOT-13-HIST",
+      "version": 2,
+      "contentSha256": "f909d2e5a29596db429e0026f61309c4b575ae27a608f3cd039c32bd59755cdf",
+      "eligibleExams": [
+        "CDS",
+        "CAPF-AC"
+      ],
+      "subject": "History",
+      "topic": "Art & Culture",
+      "questionCount": 25
+    },
+    {
+      "batchId": "QF-PILOT-14-HIST",
+      "version": 2,
+      "contentSha256": "f48e95ab6f5342812366e9bd8ea9257051b30c65788d6982d29f2ecb34ee852c",
+      "eligibleExams": [
+        "CDS",
+        "CAPF-AC"
+      ],
+      "subject": "History",
+      "topic": "Art & Culture",
+      "questionCount": 25
+    },
+    {
+      "batchId": "QF-PILOT-15-HIST",
+      "version": 3,
+      "contentSha256": "881cfc98bec7f98f49b2890a8d1b3d39336dc8d7a0c867f6392364e3acf46802",
+      "eligibleExams": [
+        "CDS",
+        "CAPF-AC"
+      ],
+      "subject": "History",
+      "topic": "World History",
+      "questionCount": 25
+    },
+    {
+      "batchId": "QF-PILOT-B01-BANKA-GEO-MX",
+      "version": 2,
+      "contentSha256": "27523ea2f402340f20f0ec71c8db483bc28c644b3ce89cbb55e7b9ab8bcdc63a",
+      "eligibleExams": [
+        "CDS",
+        "CAPF-AC"
+      ],
+      "subject": "Geography",
+      "topic": "Mixed Geography",
+      "questionCount": 25
+    },
+    {
+      "batchId": "QF-PILOT-B01-BANKA-POL-MX",
+      "version": 3,
+      "contentSha256": "8e6088ae4f801caf88e860958366e05936e22655337c64783e8f9fc4b7dc6060",
+      "eligibleExams": [
+        "CDS",
+        "CAPF-AC"
+      ],
+      "subject": "Polity",
+      "topic": "Mixed Polity",
+      "questionCount": 25
+    },
+    {
+      "batchId": "QF-PILOT-B01-BANKA-SNT-MX",
+      "version": 2,
+      "contentSha256": "ecc793ff16f183c597f464680444cf8e92c579ac98374f497006b25554181d86",
+      "eligibleExams": [
+        "CDS",
+        "CAPF-AC"
+      ],
+      "subject": "Science & Technology",
+      "topic": "Mixed Science & Technology",
+      "questionCount": 25
+    },
+    {
+      "batchId": "QF-PILOT-B01-BIO",
+      "version": 1,
+      "contentSha256": "219512801482095cc0714a6c85c234089a6364a3d2aec4860515fe4cdc5bfc88",
+      "eligibleExams": [
+        "NDA"
+      ],
+      "subject": "Science & Technology",
+      "topic": "Biology/Life Sciences",
+      "questionCount": 25
+    },
+    {
+      "batchId": "QF-PILOT-B01-CHEM",
+      "version": 1,
+      "contentSha256": "53603182e4795cacb36844ae60f6d0ebd819c3cc72384b2c9b6d22140e918577",
+      "eligibleExams": [
+        "NDA"
+      ],
+      "subject": "Science & Technology",
+      "topic": "Chemistry",
+      "questionCount": 25
+    },
+    {
+      "batchId": "QF-PILOT-B01-GEO",
+      "version": 2,
+      "contentSha256": "5ea7c9ff9016349cb3a029a6ee25316cfcb961cd1898d6c1d4e8302a5f59be87",
+      "eligibleExams": [
+        "NDA"
+      ],
+      "subject": "Geography",
+      "topic": "Geography",
+      "questionCount": 25
+    },
+    {
+      "batchId": "QF-PILOT-B01-NDA-ECO-MX",
+      "version": 3,
+      "contentSha256": "764b10e98e969cd2078a373a20abb43f235a87aed2fa9c7f2cf7a5d334f40c11",
+      "eligibleExams": [
+        "NDA"
+      ],
+      "subject": "Economy",
+      "topic": "Mixed Economy",
+      "questionCount": 25
+    },
+    {
+      "batchId": "QF-PILOT-B01-NDA-ENV-MX",
+      "version": 2,
+      "contentSha256": "8c1475cf72dcb7badf9a9d8e16d746b773b2713e7e1a43fc3b760d7b0e18c949",
+      "eligibleExams": [
+        "NDA"
+      ],
+      "subject": "Environment",
+      "topic": "Mixed Environment",
+      "questionCount": 25
+    },
+    {
+      "batchId": "QF-PILOT-B01-NDA-IR-MX",
+      "version": 2,
+      "contentSha256": "54bda44d314fa4b173d9485f8e729883801d45285c21191cd8df1ddf8e3f047e",
+      "eligibleExams": [
+        "NDA"
+      ],
+      "subject": "International Relations",
+      "topic": "Mixed International Relations",
+      "questionCount": 25
+    },
+    {
+      "batchId": "QF-PILOT-B01-NDA-POL-MX",
+      "version": 2,
+      "contentSha256": "caea288a9b877d696c1a3b6d6c45b7893600d69b51be1da2438e70f8a91d93c6",
+      "eligibleExams": [
+        "NDA"
+      ],
+      "subject": "Polity",
+      "topic": "Mixed Polity",
+      "questionCount": 25
+    },
+    {
+      "batchId": "QF-PILOT-B01-NDA-SCI-MX",
+      "version": 2,
+      "contentSha256": "604a8229986521ae199f487cf7c545d41ca8625b936531bc93f6da6a849089f5",
+      "eligibleExams": [
+        "NDA"
+      ],
+      "subject": "Science & Technology",
+      "topic": "Science-wide mixed sectionals",
+      "questionCount": 25
+    },
+    {
+      "batchId": "QF-PILOT-B01-PHY",
+      "version": 3,
+      "contentSha256": "0e9186ae82a6771602256e4a81576cccbe948594fcafc6600af3defa31eb4aec",
+      "eligibleExams": [
+        "NDA"
+      ],
+      "subject": "Science & Technology",
+      "topic": "Physics",
+      "questionCount": 25
+    },
+    {
+      "batchId": "QF-PILOT-B02-BANKA-GEO-MX",
+      "version": 2,
+      "contentSha256": "e60c1b87dfa7eb86d693bbccd11618819842cc03e88213a7c47adaac9492d53f",
+      "eligibleExams": [
+        "CDS",
+        "CAPF-AC"
+      ],
+      "subject": "Geography",
+      "topic": "Mixed Geography",
+      "questionCount": 25
+    },
+    {
+      "batchId": "QF-PILOT-B02-BANKA-POL-MX",
+      "version": 2,
+      "contentSha256": "4691f4b107aa6f8e1c1b91920cdb35d424a03741e0f69cb0dd668f7b084e4be9",
+      "eligibleExams": [
+        "CDS",
+        "CAPF-AC"
+      ],
+      "subject": "Polity",
+      "topic": "Mixed Polity",
+      "questionCount": 25
+    },
+    {
+      "batchId": "QF-PILOT-B02-BANKA-SNT-MX",
+      "version": 2,
+      "contentSha256": "b6cb1eb5a56c79678e254b0e7718dcab48fd7bf6a085da8300e2c55e113fa5b8",
+      "eligibleExams": [
+        "CDS",
+        "CAPF-AC"
+      ],
+      "subject": "Science & Technology",
+      "topic": "Mixed Science & Technology",
+      "questionCount": 25
+    },
+    {
+      "batchId": "QF-PILOT-B02-BIO",
+      "version": 2,
+      "contentSha256": "20d11db9a9a825e77cd87f9863828a4ff45a45765a57989cf16e4b0e24ec724e",
+      "eligibleExams": [
+        "NDA"
+      ],
+      "subject": "Science & Technology",
+      "topic": "Biology/Life Sciences",
+      "questionCount": 25
+    },
+    {
+      "batchId": "QF-PILOT-B02-CHEM",
+      "version": 2,
+      "contentSha256": "7afd3099cd9980cd6ab4e97850a57e8650bedc68f07447f5636b826087ef6fef",
+      "eligibleExams": [
+        "NDA"
+      ],
+      "subject": "Science & Technology",
+      "topic": "Chemistry",
+      "questionCount": 25
+    },
+    {
+      "batchId": "QF-PILOT-B02-GEO",
+      "version": 2,
+      "contentSha256": "b35c52eabc154f41ea97765f15fe9e5ebff7fa7908a6dc1d99ede0e9e709217e",
+      "eligibleExams": [
+        "NDA"
+      ],
+      "subject": "Geography",
+      "topic": "Geography",
+      "questionCount": 25
+    },
+    {
+      "batchId": "QF-PILOT-B02-NDA-POL-MX",
+      "version": 2,
+      "contentSha256": "780808c01052a0722f4e8c1f5dccea36dcfc81e3fbf7fa01ef0fd9707b9efcb1",
+      "eligibleExams": [
+        "NDA"
+      ],
+      "subject": "Polity",
+      "topic": "Mixed Polity",
+      "questionCount": 25
+    },
+    {
+      "batchId": "QF-PILOT-B02-NDA-SCI-MX",
+      "version": 3,
+      "contentSha256": "7947c999272d070ef14d67faac0e0501308a9442f206c896c35a1788aef99fc5",
+      "eligibleExams": [
+        "NDA"
+      ],
+      "subject": "Science & Technology",
+      "topic": "Science-wide mixed sectionals",
+      "questionCount": 25
+    },
+    {
+      "batchId": "QF-PILOT-B02-PHY",
+      "version": 2,
+      "contentSha256": "b9a1608ce89836b231f94c4acbe684526ed2fa1f9f69cc4d21e4477d2291f6fc",
+      "eligibleExams": [
+        "NDA"
+      ],
+      "subject": "Science & Technology",
+      "topic": "Physics",
+      "questionCount": 25
+    },
+    {
+      "batchId": "QF-PILOT-B03-BANKA-GEO-MX",
+      "version": 2,
+      "contentSha256": "2cea969686df9c7c918f0a3c83c6f22ee0cc69065efdc0154c142ca3d5cf3a30",
+      "eligibleExams": [
+        "CDS",
+        "CAPF-AC"
+      ],
+      "subject": "Geography",
+      "topic": "Mixed Geography",
+      "questionCount": 25
+    },
+    {
+      "batchId": "QF-PILOT-B03-BANKA-POL-MX",
+      "version": 2,
+      "contentSha256": "e6c561506260b0cf067752905dc13ed9c90dc8f320d553b7149df19e39657936",
+      "eligibleExams": [
+        "CDS",
+        "CAPF-AC"
+      ],
+      "subject": "Polity",
+      "topic": "Mixed Polity",
+      "questionCount": 25
+    },
+    {
+      "batchId": "QF-PILOT-B03-BANKA-SNT-MX",
+      "version": 2,
+      "contentSha256": "e7f25a755f50347e0db07225f84f393f4f047742a1699f98a4c99b9b9973136c",
+      "eligibleExams": [
+        "CDS",
+        "CAPF-AC"
+      ],
+      "subject": "Science & Technology",
+      "topic": "Mixed Science & Technology",
+      "questionCount": 25
+    },
+    {
+      "batchId": "QF-PILOT-B03-BIO",
+      "version": 2,
+      "contentSha256": "7f158fd56f2e330e37ada88e6054d73018cbbc162276171aa1215934a8193ada",
+      "eligibleExams": [
+        "NDA"
+      ],
+      "subject": "Science & Technology",
+      "topic": "Biology/Life Sciences",
+      "questionCount": 25
+    },
+    {
+      "batchId": "QF-PILOT-B03-CHEM",
+      "version": 2,
+      "contentSha256": "68f7d3368207e4850533931e99e47d832c459596e846a3c555cd3bb13255a541",
+      "eligibleExams": [
+        "NDA"
+      ],
+      "subject": "Science & Technology",
+      "topic": "Chemistry",
+      "questionCount": 25
+    },
+    {
+      "batchId": "QF-PILOT-B03-GEO",
+      "version": 2,
+      "contentSha256": "0b17cac3603464fe26eb70b2df748785de524a09b86fd922e5a0ca90277ec2e8",
+      "eligibleExams": [
+        "NDA"
+      ],
+      "subject": "Geography",
+      "topic": "Geography",
+      "questionCount": 25
+    },
+    {
+      "batchId": "QF-PILOT-B03-NDA-SCI-MX",
+      "version": 3,
+      "contentSha256": "7ffbc665e1d138fda0003bb307eba94a899c99fc8860b1fe7e8e24c2733ca947",
+      "eligibleExams": [
+        "NDA"
+      ],
+      "subject": "Science & Technology",
+      "topic": "Science-wide mixed sectionals",
+      "questionCount": 25
+    },
+    {
+      "batchId": "QF-PILOT-B03-PHY",
+      "version": 3,
+      "contentSha256": "78072686f013ec5587f3911b35c2c397ba707f481bcad49ef972e43b2e7b6996",
+      "eligibleExams": [
+        "NDA"
+      ],
+      "subject": "Science & Technology",
+      "topic": "Physics",
+      "questionCount": 25
+    },
+    {
+      "batchId": "QF-PILOT-B04-BANKA-GEO-MX",
+      "version": 2,
+      "contentSha256": "0de1675fadc3fa55ef828d0b43dd1c03b1ef0608a0d962ce29692a0762a06be7",
+      "eligibleExams": [
+        "CDS",
+        "CAPF-AC"
+      ],
+      "subject": "Geography",
+      "topic": "Mixed Geography",
+      "questionCount": 25
+    },
+    {
+      "batchId": "QF-PILOT-B04-BANKA-POL-MX",
+      "version": 2,
+      "contentSha256": "380a07904e1ef4fa32444c729ee43c2b480e13ef13574facd59c745e3dfed8ed",
+      "eligibleExams": [
+        "CDS",
+        "CAPF-AC"
+      ],
+      "subject": "Polity",
+      "topic": "Mixed sectional",
+      "questionCount": 25
+    },
+    {
+      "batchId": "QF-PILOT-B04-BANKA-SNT-MX",
+      "version": 2,
+      "contentSha256": "173b5ed622c8f8ad708302f0d79582be767d519ff77029803f2c74d6adcf7f8d",
+      "eligibleExams": [
+        "CDS",
+        "CAPF-AC"
+      ],
+      "subject": "Science & Technology",
+      "topic": "Mixed sectional",
+      "questionCount": 25
+    },
+    {
+      "batchId": "QF-PILOT-B04-CHEM",
+      "version": 3,
+      "contentSha256": "bd5ec140334aff85f252e1e9fd75b9e7b6004dbf091a005242918d5e6debab56",
+      "eligibleExams": [
+        "NDA"
+      ],
+      "subject": "Science & Technology",
+      "topic": "Chemistry",
+      "questionCount": 25
+    },
+    {
+      "batchId": "QF-PILOT-B04-GEO",
+      "version": 2,
+      "contentSha256": "ec4dbbc557f43ae87935e5e499b646a227d81f48c7f564c54fc82b77ef1504bf",
+      "eligibleExams": [
+        "NDA"
+      ],
+      "subject": "Geography",
+      "topic": "Geography",
+      "questionCount": 25
+    },
+    {
+      "batchId": "QF-PILOT-B04-NDA-SCI-MX",
+      "version": 2,
+      "contentSha256": "650da1f5a52a69bae5ab579d868d49587b0ece333896f4bbcc17fa0bbc1c7936",
+      "eligibleExams": [
+        "NDA"
+      ],
+      "subject": "Science & Technology",
+      "topic": "Science-wide mixed sectionals",
+      "questionCount": 25
+    },
+    {
+      "batchId": "QF-PILOT-B04-PHY",
+      "version": 2,
+      "contentSha256": "662c52f4028411225561c8c57484c6496ea666135490d88a5974bc4ebea25f76",
+      "eligibleExams": [
+        "NDA"
+      ],
+      "subject": "Science & Technology",
+      "topic": "Physics",
+      "questionCount": 25
+    },
+    {
+      "batchId": "QF-PILOT-B05-BANKA-GEO-MX",
+      "version": 2,
+      "contentSha256": "60b175731241a1b05cf494ece5733c9a25b4ff1189a7311addbbcafe3f0bc575",
+      "eligibleExams": [
+        "CDS",
+        "CAPF-AC"
+      ],
+      "subject": "Geography",
+      "topic": "Mixed Geography",
+      "questionCount": 25
+    },
+    {
+      "batchId": "QF-PILOT-B05-BANKA-POL-MX",
+      "version": 2,
+      "contentSha256": "ac58afb7a0ef444155af4fb862b853ad971e68202ae9ffcf59037c1743f818bd",
+      "eligibleExams": [
+        "CDS",
+        "CAPF-AC"
+      ],
+      "subject": "Polity",
+      "topic": "Mixed sectional",
+      "questionCount": 25
+    },
+    {
+      "batchId": "QF-PILOT-B05-BANKA-SNT-MX",
+      "version": 2,
+      "contentSha256": "3bd519c31670f5c7d0c8f99d97998fa50fcdb9f9ed9a5df9c17320917eaccb25",
+      "eligibleExams": [
+        "CDS",
+        "CAPF-AC"
+      ],
+      "subject": "Science & Technology",
+      "topic": "Mixed sectional",
+      "questionCount": 25
+    },
+    {
+      "batchId": "QF-PILOT-B05-CHEM",
+      "version": 2,
+      "contentSha256": "a5c47471b9fda2340eb8065212770a4dcd391bd3139767e494dd28ca03b55209",
+      "eligibleExams": [
+        "NDA"
+      ],
+      "subject": "Science & Technology",
+      "topic": "Chemistry",
+      "questionCount": 25
+    },
+    {
+      "batchId": "QF-PILOT-B05-GEO",
+      "version": 2,
+      "contentSha256": "10dcf6933561fc98f633a60ad01da450f3a489b2a9ae8c21c110e1571b62eb77",
+      "eligibleExams": [
+        "NDA"
+      ],
+      "subject": "Geography",
+      "topic": "Geography",
+      "questionCount": 25
+    },
+    {
+      "batchId": "QF-PILOT-B05-NDA-SCI-MX",
+      "version": 3,
+      "contentSha256": "eb2915540c37e4a170e10bf4ef6b5ee99c430077e36e71e5c554b82ffe33bc5c",
+      "eligibleExams": [
+        "NDA"
+      ],
+      "subject": "Science & Technology",
+      "topic": "Science-wide mixed sectionals",
+      "questionCount": 25
+    },
+    {
+      "batchId": "QF-PILOT-B05-PHY",
+      "version": 2,
+      "contentSha256": "844d6447d0a50b2f23452df7a65dd0c8ef78f77896bff18b52717c28083f8b7f",
+      "eligibleExams": [
+        "NDA"
+      ],
+      "subject": "Science & Technology",
+      "topic": "Physics",
+      "questionCount": 25
+    },
+    {
+      "batchId": "QF-PILOT-B06-BANKA-GEO-MX",
+      "version": 2,
+      "contentSha256": "93450029b51c440c9eb0c6007d8d8c02df2a339365bad6fb255fbfad79acc39d",
+      "eligibleExams": [
+        "CDS",
+        "CAPF-AC"
+      ],
+      "subject": "Geography",
+      "topic": "Mixed Geography",
+      "questionCount": 25
+    },
+    {
+      "batchId": "QF-PILOT-B06-BANKA-POL-MX",
+      "version": 2,
+      "contentSha256": "d83f06b4000c3b887ddc8ec001bd4229a66d1796c38104be46d2f1442a3e3f77",
+      "eligibleExams": [
+        "CDS",
+        "CAPF-AC"
+      ],
+      "subject": "Polity",
+      "topic": "Mixed sectional",
+      "questionCount": 25
+    },
+    {
+      "batchId": "QF-PILOT-B06-BANKA-SNT-MX",
+      "version": 2,
+      "contentSha256": "c5e048f24e4dc487dd81f4e521da13fe22eb7bdd30cda12b23cffd82788cd79b",
+      "eligibleExams": [
+        "CDS",
+        "CAPF-AC"
+      ],
+      "subject": "Science & Technology",
+      "topic": "Mixed sectional",
+      "questionCount": 25
+    },
+    {
+      "batchId": "QF-PILOT-B06-NDA-SCI-MX",
+      "version": 2,
+      "contentSha256": "032cef82ef8f62f1423818fe681183b970994a152f073b5315de50817c1e1765",
+      "eligibleExams": [
+        "NDA"
+      ],
+      "subject": "Science & Technology",
+      "topic": "Science-wide mixed sectionals",
+      "questionCount": 25
+    },
+    {
+      "batchId": "QF-PILOT-B06-PHY",
+      "version": 2,
+      "contentSha256": "549ad75128cac9954eebf476e10505159b0bdcaffb0d74a20fdf2c8e2e3ee9df",
+      "eligibleExams": [
+        "NDA"
+      ],
+      "subject": "Science & Technology",
+      "topic": "Physics",
+      "questionCount": 25
+    },
+    {
+      "batchId": "QF-PILOT-B07-BANKA-GEO-MX",
+      "version": 3,
+      "contentSha256": "e02a5c7be720b1fbc84aeb055eee47e412556853218e73a4525b51ee8e0bca37",
+      "eligibleExams": [
+        "CDS",
+        "CAPF-AC"
+      ],
+      "subject": "Geography",
+      "topic": "Mixed Geography",
+      "questionCount": 25
+    },
+    {
+      "batchId": "QF-PILOT-B07-BANKA-POL-MX",
+      "version": 2,
+      "contentSha256": "d8cf4011eb168c5563a22010d8357ff30b45b260b5ca66a92f785db605c4705c",
+      "eligibleExams": [
+        "CDS",
+        "CAPF-AC"
+      ],
+      "subject": "Polity",
+      "topic": "Mixed sectional",
+      "questionCount": 25
+    },
+    {
+      "batchId": "QF-PILOT-B07-BANKA-SNT-MX",
+      "version": 2,
+      "contentSha256": "70cbe80ed33846598d8cfb31941b39042eb40fad9f91e5a184574cba586c4624",
+      "eligibleExams": [
+        "CDS",
+        "CAPF-AC"
+      ],
+      "subject": "Science & Technology",
+      "topic": "Mixed sectional",
+      "questionCount": 25
+    },
+    {
+      "batchId": "QF-PILOT-B07-NDA-SCI-MX",
+      "version": 3,
+      "contentSha256": "f7e315de1629547a404c28c441e0ee562f20b2fa8c7584251ef4e47c241e1a02",
+      "eligibleExams": [
+        "NDA"
+      ],
+      "subject": "Science & Technology",
+      "topic": "Science-wide mixed",
+      "questionCount": 25
+    },
+    {
+      "batchId": "QF-PILOT-B07-PHY",
+      "version": 3,
+      "contentSha256": "9155ae83a6df90653dd757193a815413e65c91cb6a7fbb0faa307189d34560f8",
+      "eligibleExams": [
+        "NDA"
+      ],
+      "subject": "Science & Technology",
+      "topic": "Physics",
+      "questionCount": 25
+    },
+    {
+      "batchId": "QF-PILOT-B08-BANKA-GEO-MX",
+      "version": 2,
+      "contentSha256": "0eba1180aff48c0057a58c06557aedb8a3988ddebccad4ae12512e6da80ef447",
+      "eligibleExams": [
+        "CDS",
+        "CAPF-AC"
+      ],
+      "subject": "Geography",
+      "topic": "Mixed Geography",
+      "questionCount": 25
+    },
+    {
+      "batchId": "QF-PILOT-B08-NDA-SCI-MX",
+      "version": 2,
+      "contentSha256": "d29f5bf57d44b59781149f84f819285295202f9a4a6ce1620d9788e5142e217b",
+      "eligibleExams": [
+        "NDA"
+      ],
+      "subject": "Science & Technology",
+      "topic": "Science-wide mixed",
+      "questionCount": 25
+    },
+    {
+      "batchId": "QF-PILOT-B08-PHY",
+      "version": 2,
+      "contentSha256": "0c8435b38b80f37b3e650ce5432d12259dfae4b593a542815c8a04b668ffc7f7",
+      "eligibleExams": [
+        "NDA"
+      ],
+      "subject": "Science & Technology",
+      "topic": "Physics",
+      "questionCount": 25
+    },
+    {
+      "batchId": "QF-BANKA-HIST-HF03",
+      "version": 4,
+      "contentSha256": "0afbdf6dad6cbc1e488ca02091eb0fbd143b1aca590057c9274bd8031e86acd7",
+      "eligibleExams": [
+        "CDS",
+        "CAPF-AC"
+      ],
+      "subject": "History",
+      "topic": "History-wide",
+      "questionCount": 25
+    },
+    {
+      "batchId": "QF-BANKA-HIST-HF04",
+      "version": 2,
+      "contentSha256": "09f72752e7994b4df6ffd897fd8c4b2d4118a3f81f3e6d1284398dd6e11ea203",
+      "eligibleExams": [
+        "CDS",
+        "CAPF-AC"
+      ],
+      "subject": "History",
+      "topic": "History-wide",
+      "questionCount": 25
+    },
+    {
+      "batchId": "QF-PILOT-B08-BANKA-POL-MX",
+      "version": 3,
+      "contentSha256": "cacb5e70a2d6ed3904ce3b99fa787907f179c0728cea21f9a126e4b3fd0fb10d",
+      "eligibleExams": [
+        "CDS",
+        "CAPF-AC"
+      ],
+      "subject": "Polity",
+      "topic": "Polity",
+      "questionCount": 25
+    },
+    {
+      "batchId": "QF-PILOT-B08-BANKA-SNT-MX",
+      "version": 3,
+      "contentSha256": "1a83bd192b45cae29edbb63595a350261ddf45e1023d797d9f1ed8e8026ac931",
+      "eligibleExams": [
+        "CDS",
+        "CAPF-AC"
+      ],
+      "subject": "Science & Technology",
+      "topic": "Science & Technology",
+      "questionCount": 25
+    }
+  ],
+  "ndaMathematics": {
+    "allocator": "Notion-ordered fixed sets; resolve members in private exporter; never import entire legacy mixed batch",
+    "expectedSetCount": 17,
+    "expectedQuestionCount": 425,
+    "setsByTopic": {
+      "Algebra": 4,
+      "Differential Calculus": 2,
+      "Analytical Geometry": 2,
+      "Integral Calculus and Differential Equations": 2,
+      "Matrices and Determinants": 2,
+      "Probability": 1,
+      "Statistics": 1,
+      "Trigonometry": 2,
+      "Vector Algebra": 1
+    }
+  },
+  "exclusions": [
+    {
+      "batchId": "QF-PILOT-03-CHEM",
+      "reason": "Not all members are eligible for CDS or CAPF"
+    },
+    {
+      "topic": "NDA Mathematics / Probability / Set 2",
+      "reason": "Allocation is incomplete"
+    },
+    {
+      "topic": "NDA History",
+      "reason": "Full-subject-only inventory"
+    }
+  ],
+  "parentHeldRelease": "dp-sec-20261211-qa",
+  "nextHeldRelease": "dp-sec-20261211-qa-v2",
+  "supplements": {
+    "passages": [
+      {
+        "set_id": "AFCAT-SEC-ENG-01",
+        "starter_ref": "CLOZE",
+        "content_sha256": "854739bd3c9ae61072c66421802440628132687b34097bf24b72f854a160ae5b"
+      },
+      {
+        "set_id": "AFCAT-SEC-ENG-01",
+        "starter_ref": "RC",
+        "content_sha256": "2de43cf70b31b3279c07665693cf32dfdd23f1926d0ae188a702eff0c04b355c"
+      }
+    ],
+    "diagrams": {
+      "setId": "AFCAT-SEC-REA-01",
+      "sealedWithSourceBatch": true,
+      "expected": 10
+    }
+  }
+}

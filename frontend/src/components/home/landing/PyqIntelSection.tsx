@@ -31,8 +31,8 @@ export default function PyqIntelSection({ heatmaps }: { heatmaps: HeatmapData[] 
     <section id="pyqs" aria-labelledby="pyq-intel-title" className="relative scroll-mt-20 overflow-hidden bg-field py-20 sm:py-28">
       <div aria-hidden className="dp-blueprint-light absolute inset-0" />
       <div className="relative mx-auto max-w-6xl px-4 sm:px-6">
-        <div className="grid gap-12 lg:grid-cols-[0.9fr_1.1fr] lg:items-center">
-          <div>
+        <div className="grid min-w-0 grid-cols-[minmax(0,1fr)] gap-12 lg:grid-cols-[minmax(0,0.9fr)_minmax(0,1.1fr)] lg:items-center">
+          <div className="min-w-0">
             <Reveal><Eyebrow>Intel · The role of PYQs</Eyebrow></Reveal>
             <Reveal delay={0.05}>
               <h2 id="pyq-intel-title" className="mt-4 text-3xl font-black leading-tight tracking-tight text-ink sm:text-5xl">UPSC repeats itself.<br /><span className="text-blue-700">We measured how much.</span></h2>
@@ -78,21 +78,22 @@ export default function PyqIntelSection({ heatmaps }: { heatmaps: HeatmapData[] 
             </Reveal>
           </div>
 
-          <Reveal delay={0.1}>
-            <figure className="rounded-3xl border border-slate-200 bg-white p-4 shadow-[0_24px_60px_-30px_rgba(10,22,40,0.35)] sm:p-6">
+          <Reveal delay={0.1} className="min-w-0">
+            <figure className="w-full min-w-0 overflow-hidden rounded-3xl border border-slate-200 bg-white p-4 shadow-[0_24px_60px_-30px_rgba(10,22,40,0.35)] sm:p-6">
               <div className="flex flex-wrap items-center justify-between gap-3">
                 <figcaption className="font-mono text-[11px] font-semibold uppercase tracking-[0.18em] text-slate-500">Questions per subject · per year</figcaption>
-                <div role="tablist" aria-label="Exam archive" className="flex gap-1 rounded-xl bg-slate-100 p-1">
+                <div role="tablist" aria-label="Exam archive" className="flex max-w-full flex-wrap gap-1 rounded-xl bg-slate-100 p-1">
                   {heatmaps.map((h) => (
                     <button key={h.exam} role="tab" type="button" aria-selected={h.exam === data.exam} onClick={() => setActive(h.exam)}
-                      className={`min-h-9 rounded-lg px-3 text-xs font-bold transition ${h.exam === data.exam ? "bg-white text-ink shadow-sm" : "text-slate-500 hover:text-ink"}`}>
+                      className={`min-h-9 rounded-lg px-2 text-xs font-bold transition sm:px-3 ${h.exam === data.exam ? "bg-white text-ink shadow-sm" : "text-slate-500 hover:text-ink"}`}>
                       {h.exam === "capf" ? "CAPF AC" : h.exam.toUpperCase()}
                     </button>
                   ))}
                 </div>
               </div>
 
-              <div className="mt-5 overflow-x-auto">
+              <p className="mt-4 text-xs font-semibold text-slate-500 sm:hidden">Swipe the table to see more years.</p>
+              <div role="region" aria-label="Scrollable questions by subject and year" tabIndex={0} className="mt-2 w-full min-w-0 max-w-full overflow-x-auto overscroll-x-contain rounded-xl outline-offset-2 focus-visible:outline-2 focus-visible:outline-blue-700 sm:mt-5">
                 <table className="w-full min-w-[360px] border-separate" style={{ borderSpacing: 4 }}>
                   <caption className="sr-only">{data.label} previous year questions by subject and year</caption>
                   <thead>
@@ -104,7 +105,7 @@ export default function PyqIntelSection({ heatmaps }: { heatmaps: HeatmapData[] 
                   <tbody>
                     {data.subjects.map((s, row) => (
                       <tr key={`${data.exam}-${s.subject}`}>
-                        <th scope="row" className="max-w-[7.5rem] truncate pr-2 text-left text-xs font-semibold text-slate-700 sm:text-[13px]">{s.subject}</th>
+                        <th scope="row" className="max-w-[7.5rem] whitespace-normal break-words pr-2 text-left text-xs font-semibold text-slate-700 sm:text-[13px]">{s.subject}</th>
                         {s.counts.map((v, col) => (
                           <td key={col} className="p-0">
                             <m.div

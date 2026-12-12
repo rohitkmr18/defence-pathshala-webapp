@@ -1,5 +1,7 @@
 # Trusted administrator Search Console diagnostics (release candidate)
 
+> Historical release record. For R1A authorization and operations, see the [current Search Console guide](../seo-direct-search-console.md) and the [profile role integrity proposal](../security/r1a-profile-role-proposal.md).
+
 ## Why this exists
 
 The original `/api/admin/seo/search-console` requires `ADMIN_API_KEY` or `CRON_SECRET`. Vercel stores those values securely; they are not available to external Codex sessions, so anonymous requests correctly returned HTTP 401 before reaching Google.

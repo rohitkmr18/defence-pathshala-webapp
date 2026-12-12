@@ -1,6 +1,6 @@
 import { createServerClient } from "@supabase/ssr";
 import { NextResponse, type NextRequest } from "next/server";
-import { authEntryDestination } from "@/lib/auth-redirect";
+import { authEntryDestination, WELCOME_COINS_AUTH } from "@/lib/auth-redirect";
 import { readAuthState } from "@/lib/profile-store";
 
 export async function updateSession(request: NextRequest) {
@@ -34,7 +34,7 @@ export async function updateSession(request: NextRequest) {
   );
 
   const pathname = request.nextUrl.pathname;
-  const guarded = ["/auth/login", "/auth/signup", "/auth/continue", "/onboarding", "/dashboard"].includes(pathname)
+  const guarded = ["/auth/login", "/auth/signup", WELCOME_COINS_AUTH, "/auth/continue", "/onboarding", "/dashboard"].includes(pathname)
     || pathname.startsWith("/dashboard/");
   if (guarded) {
     const state = await readAuthState(supabase);

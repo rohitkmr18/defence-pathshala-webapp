@@ -1,15 +1,17 @@
 import type { Metadata } from "next";
 import MockCatalogue from "@/components/mock/MockCatalogue";
 import PublicNavbar from "@/components/public/PublicNavbar";
-import PublicMockSummary, { PublicMockSample } from "@/components/mock/PublicMockSummary";
+import PublicMockSummary from "@/components/mock/PublicMockSummary";
+import MockAnalysisDemo from "@/components/mock/MockAnalysisDemo";
 import { loadPublicMockCatalogue } from "@/lib/public-mock-inventory";
+import { walletEnabled } from "@/lib/wallet/config";
 import { SITE_URL } from "@/lib/seo-metadata";
 import { serializeJsonLd } from "@/lib/seo-schema";
 
 const BANNER = "https://www.defencepathshala.in/mock/cds-gk-banner.jpg";
 export const dynamic = "force-dynamic";
 
-const TITLE = "CDS GK Full-Length Mock Test (Free, 2027 Pattern)";
+const TITLE = "CDS GK Full-Length Mock Test " + (walletEnabled() ? "(2027 Pattern)" : "(Free, 2027 Pattern)");
 const DESCRIPTION = "120 questions, 2 hours, 100 marks. Sit a full CDS General Knowledge mock with UPSC-pattern marking and instant analysis.";
 
 export const metadata: Metadata = {
@@ -36,13 +38,14 @@ const JSON_LD = {
   ],
 };
 
-export default async function CdsGkMockCatalogue() {
-  const tests = await loadPublicMockCatalogue("cds-gk");
+export default async function CdsGkMockCatalogue({ searchParams }: { searchParams: Promise<{ testId?: string | string[] }> }) {
+  const {testId} = await searchParams;
+  const tests=await loadPublicMockCatalogue("cds-gk",typeof testId === "string" ? testId : undefined);
   return (
     <>
       <script type="application/ld+json" dangerouslySetInnerHTML={{ __html: serializeJsonLd(JSON_LD) }} />
       <PublicNavbar />
-      <MockCatalogue paper="cds-gk" initialTests={tests} sample={<PublicMockSample paper="cds-gk" />} />
+      <MockCatalogue paper="cds-gk" initialTests={tests} testId={typeof testId === "string" ? testId : undefined} sample={<MockAnalysisDemo paper="cds-gk" />} />
       <PublicMockSummary paper="cds-gk" />
     </>
   );

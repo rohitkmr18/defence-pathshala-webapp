@@ -220,10 +220,13 @@ test("selected landing mock yields exactly one Start CTA and ignores unknown IDs
     { id: "mock-three", code: "AFCAT-FM04-V1", title: "AFCAT Full Mock 03", expected_questions: 100, duration_seconds: 7200 },
   ];
   let postedTestId: string | null = null;
+  let requestedTestId: string | null = null;
   await page.route("**/api/afcat/**", async (route) => {
-    const path = new URL(route.request().url()).pathname;
+    const requestUrl = new URL(route.request().url());
+    const path = requestUrl.pathname;
     if (path.endsWith("/tests")) {
-      await route.fulfill({ json: { tests } });
+      requestedTestId = requestUrl.searchParams.get("testId");
+      await route.fulfill({ json: { tests: requestedTestId ? tests.filter(t=>t.id===requestedTestId) : tests } });
     } else if (path.endsWith("/sessions") && route.request().method() === "POST") {
       postedTestId = (route.request().postDataJSON() as { testId: string }).testId;
       await route.fulfill({ status: 401, json: { error: "Sign in required" } });
@@ -235,7 +238,8 @@ test("selected landing mock yields exactly one Start CTA and ignores unknown IDs
   await expect(page.getByRole("heading", { name: "AFCAT Full Mock 02" })).toBeVisible();
   await expect(page.getByRole("button", { name: "Start AFCAT Full Mock 02" })).toHaveCount(1);
   await expect(page.getByRole("button", { name: /^Start (?:AFCAT|Full Mock)/ })).toHaveCount(1);
-  await expect(page.getByRole("link", { name: /Choose a different mock/ })).toBeVisible();
+  expect(requestedTestId).toBe("mock-two");
+  await expect(page.getByRole("link", { name: /Back to your mocks/ })).toHaveAttribute("href","/mock-tests?exam=AFCAT#available-mocks");
   await page.getByRole("button", { name: "Start AFCAT Full Mock 02" }).click();
   expect(postedTestId).toBe("mock-two");
   await page.goto("/afcat/lab?testId=unknown-test");

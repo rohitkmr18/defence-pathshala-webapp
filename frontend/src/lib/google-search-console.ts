@@ -4,6 +4,12 @@ const GOOGLE_TOKEN_URL = "https://oauth2.googleapis.com/token";
 const WEBMASTERS_BASE = "https://www.googleapis.com";
 const URL_INSPECTION_BASE = "https://searchconsole.googleapis.com";
 const SEARCH_CONSOLE_SCOPE = "https://www.googleapis.com/auth/webmasters";
+type SearchConsoleCapability = "read" | "write";
+
+const credentialNames = {
+  read: { email: "GOOGLE_SEARCH_CONSOLE_CLIENT_EMAIL", key: "GOOGLE_SEARCH_CONSOLE_PRIVATE_KEY" },
+  write: { email: "GOOGLE_SEARCH_CONSOLE_WRITE_CLIENT_EMAIL", key: "GOOGLE_SEARCH_CONSOLE_WRITE_PRIVATE_KEY" },
+} as const;
 
 export const DEFAULT_SEARCH_CONSOLE_SITE =
   process.env.GOOGLE_SEARCH_CONSOLE_SITE_URL || "sc-domain:defencepathshala.in";
@@ -105,19 +111,16 @@ function normalizePrivateKey(value: string): string {
   return normalized.slice(beginIndex, endIndex + end.length).trim();
 }
 
-async function getGoogleAccessToken(): Promise<string> {
-  const clientEmail = normalizeClientEmail(
-    requiredEnv("GOOGLE_SEARCH_CONSOLE_CLIENT_EMAIL"),
-  );
-  const privateKey = normalizePrivateKey(
-    requiredEnv("GOOGLE_SEARCH_CONSOLE_PRIVATE_KEY"),
-  );
+async function getGoogleAccessToken(capability: SearchConsoleCapability): Promise<string> {
+  const names = credentialNames[capability];
+  const clientEmail = normalizeClientEmail(requiredEnv(names.email));
+  const privateKey = normalizePrivateKey(requiredEnv(names.key));
 
   const signingKey = await importPKCS8(privateKey, "RS256");
   const now = Math.floor(Date.now() / 1000);
 
   const assertion = await new SignJWT({
-    scope: SEARCH_CONSOLE_SCOPE,
+    scope: capability === "read" ? `${SEARCH_CONSOLE_SCOPE}.readonly` : SEARCH_CONSOLE_SCOPE,
   })
     .setProtectedHeader({ alg: "RS256", typ: "JWT" })
     .setIssuer(clientEmail)
@@ -153,8 +156,9 @@ async function getGoogleAccessToken(): Promise<string> {
 async function googleFetch<T>(
   url: string,
   init: RequestInit = {},
+  capability: SearchConsoleCapability = "read",
 ): Promise<T> {
-  const accessToken = await getGoogleAccessToken();
+  const accessToken = await getGoogleAccessToken(capability);
   const response = await fetch(url, {
     ...init,
     headers: {
@@ -189,11 +193,13 @@ async function googleFetch<T>(
   return payload as T;
 }
 
-export function isSearchConsoleConfigured(): boolean {
-  return Boolean(
-    process.env.GOOGLE_SEARCH_CONSOLE_CLIENT_EMAIL &&
-      process.env.GOOGLE_SEARCH_CONSOLE_PRIVATE_KEY,
-  );
+export function isSearchConsoleConfigured(capability: SearchConsoleCapability = "read"): boolean {
+  const names = credentialNames[capability];
+  const email = process.env[names.email];
+  if (!email || !process.env[names.key]) return false;
+  const readEmail = process.env[credentialNames.read.email];
+  return capability === "read" || !readEmail ||
+    normalizeClientEmail(email).toLowerCase() !== normalizeClientEmail(readEmail).toLowerCase();
 }
 
 export async function listSearchConsoleSites() {
@@ -237,6 +243,7 @@ export async function submitSearchConsoleSitemap(
   return googleFetch<unknown>(
     `${WEBMASTERS_BASE}/webmasters/v3/sites/${encodedSite}/sitemaps/${encodedSitemap}`,
     { method: "PUT" },
+    "write",
   );
 }
 

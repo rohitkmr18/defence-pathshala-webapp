@@ -1,5 +1,6 @@
 import type { Metadata } from "next";
 import DashboardShell from "@/components/layout/DashboardShell";
+import { walletEnabled } from "@/lib/wallet/config";
 
 export const metadata: Metadata = {
   title: "Dashboard – Defence Pathshala",
@@ -16,5 +17,5 @@ export default function DashboardLayout({
 }: {
   children: React.ReactNode;
 }) {
-  return <DashboardShell>{children}</DashboardShell>;
+  return <DashboardShell walletOpen={walletEnabled()}>{children}</DashboardShell>;
 }

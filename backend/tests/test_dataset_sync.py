@@ -4,10 +4,16 @@ Tests for Google Sheets -> Supabase Dataset Sync System.
 
 from __future__ import annotations
 
+from datetime import datetime, timedelta, timezone
+from types import SimpleNamespace
+
+import jwt
 import pandas as pd
 import pytest
 from fastapi.testclient import TestClient
 
+from app.core import security
+from app.core.supabase import supabase
 from app.core.config import settings
 from app.main import app
 from app.services.sync_dataset import (
@@ -18,6 +24,46 @@ from app.services.sync_dataset import (
 from app.services.validate_dataset import validate_dataset
 
 client = TestClient(app)
+ADMIN_ID = "00000000-0000-4000-8000-000000000001"
+
+
+def human_headers(**claims):
+    payload = {
+        "sub": ADMIN_ID,
+        "iss": security.ISSUER,
+        "aud": "authenticated",
+        "role": "authenticated",
+        "exp": datetime.now(timezone.utc) + timedelta(minutes=5),
+        **claims,
+    }
+    return {"Authorization": f"Bearer {jwt.encode(payload, settings.supabase_jwt_secret, algorithm='HS256')}"}
+
+
+@pytest.fixture
+def dataset_role(monkeypatch):
+    lookup = SimpleNamespace(role="admin", error=None, returned_error=None, reads=0)
+    original_table = supabase.table
+
+    class Profiles:
+        def select(self, fields):
+            assert fields == "role"
+            return self
+
+        def eq(self, field, value):
+            assert field == "id" and value == ADMIN_ID
+            return self
+
+        def execute(self):
+            lookup.reads += 1
+            if lookup.error:
+                raise lookup.error
+            rows = [] if lookup.role is None else [{"role": lookup.role}]
+            return SimpleNamespace(data=rows, error=lookup.returned_error)
+
+    monkeypatch.setattr(supabase, "table", lambda name: Profiles() if name == "profiles" else original_table(name))
+    monkeypatch.setattr(settings, "google_sheet_id", "offline-sheet")
+    return lookup
+
 
 
 def create_sample_row(**overrides) -> dict:
@@ -177,13 +223,12 @@ def test_sync_dataset_invalid_key() -> None:
     assert response.status_code == 401
 
 
-def test_sync_dataset_with_admin_key_dry_run(monkeypatch) -> None:
-    monkeypatch.setattr(settings, "google_sheet_id", "offline-sheet")
+def test_sync_dataset_with_database_admin_dry_run(monkeypatch, dataset_role, caplog) -> None:
+    caplog.set_level("INFO", logger="app.api.routes.admin")
     monkeypatch.setattr("app.api.routes.admin.download_worksheet_csv", lambda **kwargs: pd.DataFrame([create_sample_row()]))
-    service_role = settings.supabase_service_role_key
     response = client.post(
         "/admin/sync-dataset?dry_run=true",
-        headers={"Authorization": f"Bearer {service_role}"},
+        headers={**human_headers(), "X-Actor-Id": "untrusted-actor"},
     )
     assert response.status_code == 200
     data = response.json()
@@ -193,6 +238,8 @@ def test_sync_dataset_with_admin_key_dry_run(monkeypatch) -> None:
     assert "inserted" in data
     assert "updated" in data
     assert "duration_seconds" in data
+    assert ADMIN_ID in caplog.text
+    assert "untrusted-actor" not in caplog.text
 
 
 def test_sync_stats_unauthenticated() -> None:
@@ -200,13 +247,11 @@ def test_sync_stats_unauthenticated() -> None:
     assert response.status_code == 401
 
 
-def test_sync_stats_with_admin_key(monkeypatch) -> None:
-    monkeypatch.setattr(settings, "google_sheet_id", "offline-sheet")
+def test_sync_stats_with_database_admin(monkeypatch, dataset_role) -> None:
     monkeypatch.setattr("app.api.routes.admin.download_worksheet_csv", lambda **kwargs: pd.DataFrame([create_sample_row()]))
-    service_role = settings.supabase_service_role_key
     response = client.get(
         "/admin/sync-stats",
-        headers={"Authorization": f"Bearer {service_role}"},
+        headers={**human_headers(), "X-Actor-Id": "untrusted-actor"},
     )
     assert response.status_code == 200
     data = response.json()
@@ -216,3 +261,68 @@ def test_sync_stats_with_admin_key(monkeypatch) -> None:
     assert "updated_questions" in data
     assert data["current_db_count"] == 1
     assert data["incoming_sheet_count"] == 1
+
+
+def assert_dataset_response(expected, headers):
+    assert client.get("/admin/sync-stats", headers=headers).status_code == expected
+    assert client.post("/admin/sync-dataset", headers=headers).status_code == expected
+
+
+@pytest.mark.parametrize("claims", [
+    {},
+    {"user_metadata": {"role": "admin"}},
+    {"app_metadata": {"role": "admin"}},
+    {"email": "administrator@fixture.invalid"},
+])
+def test_direct_dataset_rejects_student_and_untrusted_claims(dataset_role, claims):
+    dataset_role.role = "student"
+    assert_dataset_response(403, human_headers(**claims))
+    assert dataset_role.reads == 2
+
+
+@pytest.mark.parametrize("profile_role", [None, "owner", "ADMIN"])
+def test_direct_dataset_rejects_missing_and_invalid_profile_roles(dataset_role, profile_role):
+    dataset_role.role = profile_role
+    assert_dataset_response(403, human_headers())
+
+
+def test_direct_dataset_denies_role_lookup_errors_and_revoked_admin(monkeypatch, dataset_role):
+    monkeypatch.setattr("app.api.routes.admin.download_worksheet_csv", lambda **kwargs: pd.DataFrame([create_sample_row()]))
+    session = human_headers()
+    assert client.get("/admin/sync-stats", headers=session).status_code == 200
+
+    dataset_role.role = "student"
+    assert_dataset_response(403, session)
+    dataset_role.role = "admin"
+    dataset_role.returned_error = {"message": "role lookup failed"}
+    assert_dataset_response(403, session)
+    dataset_role.error = RuntimeError("database offline")
+    assert_dataset_response(403, session)
+
+
+def test_direct_dataset_denies_machine_credentials_before_database_lookup(dataset_role):
+    assert_dataset_response(401, {"Authorization": f"Bearer {settings.supabase_service_role_key}"})
+    assert_dataset_response(401, human_headers(role="service_role"))
+    assert_dataset_response(401, {"Authorization": "Bearer unrelated-machine-credential"})
+    assert_dataset_response(403, human_headers(is_anonymous=True))
+    assert dataset_role.reads == 0
+
+
+@pytest.mark.parametrize("query", ["sheet_id=unapproved-sheet", "worksheet_name=unapproved-tab"])
+def test_direct_dataset_rejects_sources_outside_configuration(monkeypatch, dataset_role, query):
+    def no_download(**kwargs):
+        pytest.fail("Unapproved source reached downloader")
+
+    monkeypatch.setattr("app.api.routes.admin.download_worksheet_csv", no_download)
+    assert client.get(f"/admin/sync-stats?{query}", headers=human_headers()).status_code == 403
+    assert client.post(f"/admin/sync-dataset?{query}", headers=human_headers()).status_code == 403
+
+
+def test_dataset_stats_fail_when_live_counts_are_unavailable(monkeypatch, dataset_role):
+    def offline(**kwargs):
+        raise DatasetSyncError("synthetic upstream error")
+
+    monkeypatch.setattr("app.api.routes.admin.download_worksheet_csv", offline)
+    response = client.get("/admin/sync-stats", headers=human_headers())
+    assert response.status_code == 502
+    assert response.json() == {"detail": "Live dataset statistics unavailable"}
