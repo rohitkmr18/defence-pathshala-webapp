@@ -456,13 +456,18 @@ test('wallet screen hides the claim CTA only when grants are paused or already c
         useRef: (initial) => ({ current: initial }), useCallback: (fn) => fn },
       'next/navigation': { useSearchParams: () => new URLSearchParams() },
       'next/link': ({ children, ...props }) => react.createElement('a', props, children),
-      'lucide-react': { ChevronDown: () => null, Mail: () => null },
+      'lucide-react': Object.fromEntries(['ArrowLeft', 'BarChart3', 'ChevronDown', 'Coins', 'History', 'Mail', 'Play'].map((icon) => [icon, () => null])),
     });
     const View = load('frontend/src/app/dashboard/wallet/wallet-client.tsx').default;
     return renderToStaticMarkup(react.createElement(View));
   };
   const normal = render(snapshot({ signup_bonus_coins: 30, welcome_claim_available: true, checkout: false }));
   assert.match(normal, /<button[^>]*id="claim-welcome-coins"[^>]*>Claim your 30 welcome coins<\/button>/);
+  assert.match(normal, /Back to mocks/);
+  assert.match(normal, /110<\/p><p[^>]*>total coins/);
+  assert.match(normal, /Sectional · 25 questions/);
+  assert.match(normal, /Sectional · 50 questions/);
+  assert.match(normal, /<details[^>]*><summary[^>]*>[\s\S]*?Attempt history/);
   const paymentOnly = render(snapshot({ signup_bonus_coins: 30, welcome_claim_available: false, checkout: true }));
   assert.doesNotMatch(paymentOnly, /<button[^>]*id="claim-welcome-coins"/);
   assert.match(paymentOnly, /Welcome coins aren’t available in this payment-only preview\./);
@@ -485,4 +490,41 @@ test('wallet summary and focused checkout never include unselected paid catalogu
   assert.equal(one.status,200);assert.equal(one.body.products.length,1);assert.equal(one.body.products[0].test_id,T1);
   assert.doesNotMatch(JSON.stringify(one.body),new RegExp(extra));
   assert.equal((await get('?product=invalid')).status,400);
+});
+
+test('wallet attempt history only reads the current learner and is never cached', async () => {
+  const section = '00000000-0000-4000-8000-000000000201';
+  const calls = [];
+  const route = (user) => createLoader({
+    'next/server': { NextResponse: { json } },
+    '@/lib/wallet/config': { walletEnabled: () => true },
+    '@/lib/wallet/server': {
+      walletUser: async () => user,
+      walletRPC: async (name, args) => {
+        calls.push([name, args.p_user, args.p_release]);
+        return [{ attemptId: section, exam: 'CDS', subject: 'History', topic: 'Modern History', count: 25, completed: true,
+          createdAt: '2026-12-12T08:00:00Z', omittedWalletField: 'not returned' }];
+      },
+    },
+    '@/lib/mock/sectional-runtime': { sectionalRuntime: () => ({ release: 'scoped-review-release' }), sectionalAttemptsAllowed: (id) => id === U },
+    '@/lib/public-mock-inventory': {
+      loadCdsPublicMocks: async () => [{ id: T1, title: 'CDS GK Full Mock 01', expected_questions: 120, duration_seconds: 7200, max_marks: 100, paper_id: 'cds-gk' }],
+      loadCapfPublicMocks: async () => [], loadAfcatPublicMocks: async () => [], loadPublicMockCatalogue: async () => [],
+    },
+    '@/lib/mock/full-hub-server': { loadFullHubPersonal: async (_catalogue, readWallet) => {
+      assert.equal(readWallet, false);
+      return { progress: new Map([[T1, { review: '/mock-tests/cds-gk?session=' + T1, score: 62, max: 100, lastAt: '2026-12-12T07:00:00Z' }]]) };
+    } },
+  })('frontend/src/app/api/wallet/attempt-history/route.ts');
+  const guest = await route(null).GET();
+  assert.equal(guest.status, 401);
+  assert.equal(guest.headers['Cache-Control'], 'private, no-store');
+  assert.equal(calls.length, 0);
+  const response = await route({ id: U }).GET();
+  assert.equal(response.status, 200);
+  assert.equal(response.headers['Cache-Control'], 'private, no-store');
+  same(calls, [['dp_sectional_history', U, 'scoped-review-release']]);
+  same(response.body.full.map(x => [x.title, x.action, x.detail]), [['CDS GK Full Mock 01', 'See analysis', 'CDS · 62 / 100']]);
+  same(response.body.sectional.map(x => [x.title, x.action, x.href]), [['Modern History', 'See analysis', '/mock-tests/sectional/' + section]]);
+  assert.equal(response.body.sectional[0].omittedWalletField, undefined);
 });

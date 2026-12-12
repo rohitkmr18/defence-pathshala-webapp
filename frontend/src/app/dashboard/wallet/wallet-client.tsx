@@ -1,7 +1,7 @@
 "use client";
 
 import Link from "next/link";
-import { ChevronDown, Mail } from "lucide-react";
+import { ArrowLeft, BarChart3, ChevronDown, Coins, History, Mail, Play } from "lucide-react";
 import { CONTACT_EMAIL } from "@/lib/contact";
 import { useCallback, useEffect, useRef, useState } from "react";
 import { useSearchParams } from "next/navigation";
@@ -10,6 +10,8 @@ import { hasMockAccess, notifyWalletChanged, readWalletSnapshot as read, type Wa
 type State = Awaited<ReturnType<typeof read>>;
 type Product = WalletProduct;
 type Plan = State["plans"][number];
+type Attempt = { title: string; format: "Full mock" | "Sectional test"; href: string; action: "See analysis" | "Resume"; date?: string; detail?: string };
+type AttemptState = { status: "idle" | "loading" | "error" } | { status: "ready"; full: Attempt[] | null; sectional: Attempt[] | null };
 type CheckoutResponse = { razorpay_order_id: string; razorpay_payment_id: string; razorpay_signature: string };
 type RazorpayCtor = new (o: Record<string, unknown>) => { open(): void; on(e: string, cb: () => void): void };
 
@@ -48,6 +50,70 @@ function loadCheckout(): Promise<RazorpayCtor> {
     s.onerror = () => reject(Error("checkout"));
     document.head.appendChild(s);
   });
+}
+
+function BackToMocks() {
+  return (
+    <Link href="/mock-tests" className={`inline-flex min-h-11 items-center gap-2 rounded-xl border border-slate-200 bg-white px-3.5 text-sm font-extrabold text-ink shadow-sm hover:border-brass hover:bg-[#fbf6e4] ${FOCUS}`}>
+      <ArrowLeft className="size-4" aria-hidden="true" /> Back to mocks
+    </Link>
+  );
+}
+
+function WalletAttemptHistory() {
+  const [history, setHistory] = useState<AttemptState>({ status: "idle" });
+  const pending = useRef(false);
+  async function load() {
+    if (pending.current) return;
+    pending.current = true;
+    setHistory({ status: "loading" });
+    try {
+      const response = await fetch("/api/wallet/attempt-history", { cache: "no-store" });
+      if (!response.ok) throw new Error("Attempts unavailable");
+      const data = await response.json() as { full: Attempt[] | null; sectional: Attempt[] | null };
+      setHistory({ status: "ready", ...data });
+    } catch {
+      setHistory({ status: "error" });
+    } finally {
+      pending.current = false;
+    }
+  }
+  return <details className="group rounded-2xl border border-slate-200/80 bg-white shadow-sm"
+    onToggle={(event) => { if (event.currentTarget.open && history.status === "idle") void load(); }}>
+    <summary className={`flex min-h-16 cursor-pointer list-none items-center gap-3 rounded-2xl p-4 sm:p-5 [&::-webkit-details-marker]:hidden ${FOCUS}`}>
+      <span className="grid size-10 shrink-0 place-items-center rounded-xl bg-[#fbf6e4] text-[#755a0d]"><History className="size-5" aria-hidden="true" /></span>
+      <span className="min-w-0 flex-1">
+        <span className="block font-black text-ink">Attempt history</span>
+        <span className="block text-xs leading-relaxed text-slate-600">Resume a test or revisit your analysis.</span>
+      </span>
+      <ChevronDown className="size-4 shrink-0 text-slate-600 motion-safe:transition-transform group-open:rotate-180" aria-hidden="true" />
+    </summary>
+    <div className="space-y-4 border-t border-slate-200 px-4 py-3 sm:px-5">
+      {history.status === "loading" && <p role="status" className="text-sm text-slate-600">Loading your attempts…</p>}
+      {history.status === "error" && <div className="flex flex-wrap items-center gap-2">
+        <p role="status" className="text-sm text-slate-600">We couldn’t load your attempts.</p>
+        <button type="button" className={`min-h-11 rounded-lg border border-slate-300 px-3 text-sm font-bold text-ink ${FOCUS}`} onClick={() => void load()}>Try again</button>
+      </div>}
+      {history.status === "ready" && ([
+        { label: "Full mocks", rows: history.full, href: "/mock-tests" },
+        { label: "Sectional tests", rows: history.sectional, href: "/mock-tests?mode=sectional" },
+      ]).map(({ label, rows, href }) => <section aria-label={label} key={label}>
+        <h3 className="text-sm font-extrabold text-ink">{label}</h3>
+        {rows === null ? <p className="mt-1 text-sm text-slate-600">History is temporarily unavailable. <Link href={href} className="font-bold underline">Open {label.toLowerCase()}</Link></p>
+          : rows.length === 0 ? <p className="mt-1 text-sm text-slate-600">No attempts yet.</p>
+          : <ul className="mt-2 divide-y divide-slate-100 rounded-xl border border-slate-200 bg-slate-50/60 px-3">
+            {rows.map(({ title, href, date, action, detail }) => <li key={action + ":" + href} className="flex flex-wrap items-center justify-between gap-x-3 gap-y-1 py-2">
+              <div className="min-w-0"><p className="text-sm font-bold text-ink [overflow-wrap:anywhere]">{title}</p>
+                <p className="text-xs text-slate-600">{[detail, date && Number.isFinite(Date.parse(date)) ? new Intl.DateTimeFormat("en-IN", { day: "numeric", month: "short", year: "numeric", timeZone: "Asia/Kolkata" }).format(new Date(date)) : null].filter(Boolean).join(" · ")}</p>
+              </div>
+              <Link href={href} aria-label={action + ": " + title} className={`inline-flex min-h-11 items-center gap-1.5 rounded-lg border border-slate-200 bg-white px-3 text-xs font-extrabold text-ink hover:border-brass ${FOCUS}`}>
+                {action === "Resume" ? <Play className="size-3.5" aria-hidden="true" /> : <BarChart3 className="size-3.5" aria-hidden="true" />}{action}
+              </Link>
+            </li>)}
+          </ul>}
+      </section>)}
+    </div>
+  </details>;
 }
 
 export default function WalletClient() {
@@ -123,9 +189,9 @@ export default function WalletClient() {
   if (closed) {
     return (
       <main className="mx-auto max-w-2xl p-6 sm:p-10">
-        <h1 className="text-2xl font-black text-slate-900">Wallet</h1>
+        <BackToMocks />
+        <h1 className="mt-4 text-2xl font-black text-slate-900">Wallet</h1>
         <p className="mt-2 text-slate-600">The coin wallet has not opened yet. Everything you use today stays free.</p>
-        <Link href="/dashboard" className="mt-4 inline-block font-semibold text-slate-900 underline">Back to Command Centre</Link>
       </main>
     );
   }
@@ -136,9 +202,10 @@ export default function WalletClient() {
   return (
     <main className="mx-auto max-w-3xl space-y-4 px-4 py-5 sm:space-y-5 sm:px-6 sm:py-8">
       <header>
-        <p className="font-mono text-xs font-semibold uppercase tracking-[0.2em] text-[#8a6d12]">Defence Pathshala</p>
+        <BackToMocks />
+        <p className="mt-4 font-mono text-xs font-semibold uppercase tracking-[0.2em] text-[#8a6d12]">Defence Pathshala</p>
         <h1 className="mt-1 text-3xl font-black tracking-tight text-ink">Wallet</h1>
-        <p className="mt-2 text-sm text-slate-600">All PYQs in Decode and Drill and daily Current Affairs stay free. Coins unlock premium full mocks.</p>
+        <p className="mt-2 text-sm text-slate-600">All PYQs in Decode and Drill and daily Current Affairs stay free. Coins unlock premium full mocks and sectional tests.</p>
       </header>
       <p role="status" aria-live="polite" className={notice ? "rounded-xl border border-brass/40 bg-[#fbf6e4] px-4 py-3 text-sm font-medium text-ink" : "sr-only"}>{notice}</p>
       {!state ? <div className="h-40 animate-pulse rounded-3xl bg-slate-200/70" aria-label="Loading wallet" /> : (
@@ -168,19 +235,26 @@ export default function WalletClient() {
         {!state ? <p className="mt-3 text-sm text-slate-600">Loading recharge packs…</p> : state.plans.length === 0 ? <p className="mt-3 text-sm text-slate-600">Recharge is not open yet.</p> : (
           <>
             {!state.checkout && <p className="mt-3 text-sm text-slate-600">You can compare packs. Checkout is currently unavailable.</p>}
-            <ul className="mt-4 grid gap-3 sm:grid-cols-3">
+            <ul className="mt-4 grid gap-3 md:grid-cols-3">
               {[...state.plans].sort((a, b) => a.amount_paise - b.amount_paise).map((plan) => {
                 const recommended = plan.code === "POPULAR";
                 const coins = plan.purchased + plan.promotional;
                 return (
                   <li key={plan.code} className={`flex flex-col rounded-2xl border p-4 ${recommended ? "border-brass bg-[#fbf6e4] ring-1 ring-brass/60" : "border-slate-200 bg-[#fcfbf8]"}`}>
-                    <div className="min-h-6">
-                      {recommended && <span className="inline-block rounded-full bg-brass-soft px-2.5 py-1 text-[10px] font-extrabold uppercase tracking-[0.1em] text-ink">Recommended</span>}
+                    <div className="mb-4 flex items-center justify-between gap-3">
+                      <div className="min-w-0">
+                        {recommended && <span className="mb-1 inline-block rounded-full bg-brass-soft px-2 py-0.5 text-[9px] font-extrabold uppercase tracking-wide text-ink">Recommended</span>}
+                        <p className="text-[clamp(1.25rem,6vw,1.75rem)] font-black leading-none tabular-nums tracking-tight text-ink">{rupees(plan.amount_paise)}</p>
+                        <p className="mt-1.5 text-xs leading-snug text-slate-600">≈ {perCoin(plan.amount_paise, coins)} per coin</p>
+                      </div>
+                      <div className="shrink-0 border-l border-brass/35 pl-2 text-right sm:pl-3">
+                        <p className="flex items-center justify-end gap-1.5 text-[clamp(1.5rem,7vw,2.125rem)] font-black leading-none tabular-nums tracking-tight text-ink">
+                          <Coins className="size-4 shrink-0 text-[#8a6d12]" aria-hidden="true" />{coins.toLocaleString("en-IN")}
+                        </p>
+                        <p className="mt-1 text-xs font-bold leading-tight text-slate-700">total coins</p>
+                      </div>
                     </div>
-                    <p className="mt-1 text-3xl font-black tabular-nums tracking-tight text-ink">{rupees(plan.amount_paise)}</p>
-                    <p className="mt-1 text-sm font-semibold text-slate-800">{coins} coins</p>
-                    <p className="text-xs text-slate-600">{plan.purchased} purchased + {plan.promotional} bonus</p>
-                    <p className="mb-4 mt-1 text-xs text-slate-600">≈ {perCoin(plan.amount_paise, coins)} per coin</p>
+                    <p className="mb-3 text-xs leading-relaxed text-slate-600">{plan.purchased} purchased + {plan.promotional} bonus</p>
                     <button onClick={() => recharge(plan)} disabled={!!busy || !state.checkout}
                       className={`mt-auto w-full ${PRIMARY}`}>
                       {busy === "plan:" + plan.code ? "Opening…" : state.checkout ? `Recharge for ${rupees(plan.amount_paise)}` : "Checkout unavailable"}
@@ -192,6 +266,8 @@ export default function WalletClient() {
           </>
         )}
       </section>
+
+      <WalletAttemptHistory />
 
       {state && <>
         {locked.length > 0 && (
@@ -251,7 +327,15 @@ export default function WalletClient() {
       <section aria-labelledby="coins-guide-h" className={CARD}>
         <p className="font-mono text-[11px] font-bold uppercase tracking-[0.16em] text-[#755a0d]">Wallet guide</p>
         <h2 id="coins-guide-h" className="mt-1 text-xl font-bold tracking-tight text-ink">How coins work</h2>
-        <p className="mt-1 text-sm text-slate-600">Coins unlock premium full mocks. Decode and Drill PYQs and daily Current Affairs stay free.</p>
+        <p className="mt-1 text-sm text-slate-600">Decode and Drill PYQs and daily Current Affairs stay free.</p>
+        <dl className="mt-4 grid gap-2 sm:grid-cols-3">
+          {[["Full mock","40"], ["Sectional · 25 questions","10"], ["Sectional · 50 questions","15"]].map(([label, coins]) => (
+            <div key={label} className="flex items-center justify-between gap-2 rounded-xl border border-slate-200 bg-slate-50 px-3 py-2.5 sm:flex-col sm:items-start">
+              <dt className="text-xs font-semibold text-slate-700">{label}</dt>
+              <dd className="flex shrink-0 items-center gap-1 text-sm font-black text-ink"><Coins className="size-3.5 text-[#8a6d12]" aria-hidden="true" />{coins} coins</dd>
+            </div>
+          ))}
+        </dl>
         <div className="mt-4 divide-y divide-slate-200 border-t border-slate-200">
           {COIN_FAQS.map(([question, answer]) => (
             <details key={question} className="group">

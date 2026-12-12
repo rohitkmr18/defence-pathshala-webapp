@@ -66,12 +66,12 @@ export default async function HomePage() {
         <ProofStrip proof={insights.proof} />
         <DpLoopSection />
         <PremiumMocksTeaser />
+        <FounderSection />
         <PyqIntelSection heatmaps={insights.heatmaps} />
         <DebriefSection />
         <CommandCentreSection />
         <WhyDefencePathshalaSection />
         <VerificationSection />
-        <FounderSection />
         <Suspense fallback={<CurrentAffairsEntries />}><HomeCurrentAffairs /></Suspense>
         <CoverageMatrix />
         <ObjectionAndFinalCtaSection />
