@@ -29,9 +29,9 @@ export type WalletSnapshot = {
 
 export const hasMockAccess = (access?: string) => access === "owned" || access === "grandfathered" || access === "admin";
 
-type WalletReadScope = "summary" | {product:{engine:"mock"|"afcat";id:string}};
+type WalletReadScope = "summary" | "owned" | {product:{engine:"mock"|"afcat";id:string}};
 export async function readWalletSnapshot(signal?: AbortSignal, scope?:WalletReadScope): Promise<WalletSnapshot> {
-  const query=scope==="summary"?"?scope=summary":scope?`?product=${encodeURIComponent(scope.product.engine+":"+scope.product.id)}`:"";
+  const query=typeof scope==="string"?"?scope="+scope:scope?`?product=${encodeURIComponent(scope.product.engine+":"+scope.product.id)}`:"";
   const response = await fetch("/api/wallet/state"+query, { cache: "no-store", signal });
   if (response.status === 404) throw Error("closed");
   if (!response.ok) throw Error("unavailable");
@@ -45,10 +45,10 @@ export function notifyWalletChanged() {
 }
 
 export function useWalletSnapshot(enabled: boolean, userKey?: string, scope?:WalletReadScope) {
-  const scoped=scope==="summary"?scope:scope?.product;
+  const scoped=typeof scope==="string"?scope:scope?.product;
   const productEngine=typeof scoped==="object"?scoped.engine:undefined;
   const productId=typeof scoped==="object"?scoped.id:undefined;
-  const summary=scoped==="summary";
+  const readScope=typeof scoped==="string"?scoped:undefined;
   const [snapshot, setSnapshot] = useState<{ userKey?: string; value: WalletSnapshot | null }>();
   useEffect(() => {
     if (!enabled) return;
@@ -57,14 +57,14 @@ export function useWalletSnapshot(enabled: boolean, userKey?: string, scope?:Wal
       controller?.abort();
       const current = new AbortController();
       controller = current;
-      readWalletSnapshot(current.signal,summary?"summary":productEngine&&productId?{product:{engine:productEngine,id:productId}}:undefined)
+      readWalletSnapshot(current.signal,readScope??(productEngine&&productId?{product:{engine:productEngine,id:productId}}:undefined))
         .then((value) => { if (!current.signal.aborted) setSnapshot({ userKey, value }); })
         .catch(() => { if (!current.signal.aborted) setSnapshot({ userKey, value: null }); });
     }
     refresh();
     window.addEventListener(WALLET_CHANGED, refresh);
     return () => { controller?.abort(); window.removeEventListener(WALLET_CHANGED, refresh); };
-  }, [enabled, userKey, summary, productEngine, productId]);
+  }, [enabled, userKey, readScope, productEngine, productId]);
   return enabled && snapshot?.userKey === userKey ? snapshot?.value : undefined;
 }
 

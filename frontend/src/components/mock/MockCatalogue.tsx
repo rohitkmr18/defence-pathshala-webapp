@@ -36,13 +36,15 @@ export default function MockCatalogue({ embedded = false, paper = DEFAULT_MOCK_P
   const copy = MOCK_PAPER_COPY[active];
   const [tests, setTests] = useState<Test[]>(initialTests ?? []);
   const [coinPrices, setCoinPrices] = useState<Record<string, number> | null>(null);
-  const wallet = useWalletSnapshot(Object.values(coinPrices ?? {}).some((price) => price > 0),undefined,testId?{product:{engine:"mock",id:testId}}:undefined);
   const [now, setNow] = useState(() => Date.now());
   useEffect(() => { const t = window.setInterval(() => setNow(Date.now()), 30000); return () => window.clearInterval(t); }, []);
   const [loading, setLoading] = useState(initialTests === null);
   const [starting, setStarting] = useState<string | null>(null);
   const [error, setError] = useState("");
   const [briefing, setBriefing] = useState<Test | null>(null);
+  const focusedTest = testId ?? briefing?.id;
+  const wallet = useWalletSnapshot(Object.values(coinPrices ?? {}).some((price) => price > 0), undefined,
+    focusedTest ? { product: { engine: "mock", id: focusedTest } } : "owned");
   const [agreed, setAgreed] = useState(false);
   const dialog = useRef<HTMLDialogElement>(null);
   const startLock = useRef(false);

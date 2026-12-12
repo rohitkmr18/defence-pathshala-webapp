@@ -1,7 +1,7 @@
 import Link from "next/link";
 import { dashboardSectionalFocus } from "@/lib/mock/dashboard-practice";
 import { isCdsDiagnosticPreset } from "@/lib/mock/cds-diagnostic";
-import { ArrowRight, BookOpen, ClipboardList, Coins, Layers3 } from "lucide-react";
+import { ArrowRight, ClipboardList, Coins, Layers3 } from "lucide-react";
 import { pageMetadata } from "@/lib/seo-metadata";
 import { loadAfcatPublicMocks, loadCapfPublicMocks, loadCdsPublicMocks, loadPublicMockCatalogue } from "@/lib/public-mock-inventory";
 import MocksHub from "@/components/mock/MocksHub";
@@ -110,22 +110,10 @@ export default async function MockTestsHub({ searchParams }: { searchParams: Pro
           {mocks.length ? (
             <MocksHub data={data} unavailable={!personal} />
           ) : (
-            <p className="rounded-2xl border border-dashed border-slate-300 bg-white p-5 text-sm text-slate-600">Mocks are being published. Meanwhile, sit a past UPSC paper below.</p>
+            <p className="rounded-2xl border border-dashed border-slate-300 bg-white p-5 text-sm text-slate-600">Full mocks are being published. Check back soon.</p>
           )}
         </div>
 
-        <section className="flex flex-col gap-4 rounded-3xl border border-slate-200 bg-white p-5 sm:flex-row sm:items-center sm:justify-between sm:p-6">
-          <div className="flex items-start gap-3">
-            <span className="flex h-10 w-10 shrink-0 items-center justify-center rounded-2xl bg-ink text-brass-soft"><BookOpen className="h-5 w-5" /></span>
-            <div>
-              <h2 className="font-black text-slate-900">Practise with previous year papers</h2>
-              <p className="dp-description mt-1 text-sm text-slate-600">Sit any past CDS or CAPF paper under exam conditions, or browse the <Link href="/pyqs/cds" className="font-semibold text-blue-700 hover:underline">CDS PYQs</Link> and <Link href="/pyqs/capf" className="font-semibold text-blue-700 hover:underline">CAPF PYQs</Link>.</p>
-            </div>
-          </div>
-          <Link href="/dashboard/practice?mode=full_paper" className="inline-flex min-h-11 shrink-0 items-center justify-center gap-2 rounded-xl bg-ink px-5 text-sm font-bold text-white hover:bg-slate-800">
-            Past papers <ArrowRight className="h-4 w-4" />
-          </Link>
-        </section>
         {showSectionals && <MockModeFooter sectional={false} />}
       </div>
     </main>

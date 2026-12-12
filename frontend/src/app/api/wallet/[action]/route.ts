@@ -64,7 +64,13 @@ export async function GET(req: NextRequest, context: Context) {
     const [engine,test]=select?.split(":")??[];
     if(select!==null&&(!isEngine(engine)||!isUuid(test)||select!==engine+":"+test))return out(400,{error:"Invalid product"});
     const slim=params.get("scope")==="summary";
-    const products=slim?[]:await withTitles(select?{...snapshot,products:snapshot.products?.filter(p=>p.engine===engine&&p.test_id===test)}:snapshot);
+    // The wallet default never exposes the paid catalogue. Only a selected
+    // product or a learner's own prior access rows are eligible for projection.
+    const products=slim ? [] : select
+      ? await withTitles({...snapshot,products:snapshot.products?.filter(p=>p.engine===engine&&p.test_id===test)})
+      : params.get("scope")==="owned"
+        ? await withTitles({...snapshot,products:snapshot.products?.filter(p=>p.access==="owned"||p.access==="grandfathered")})
+        : [];
     return out(200, { ...snapshot, ...(slim?{ledger:[]}:{}), products,
       welcome_claim_available: walletWelcomeClaimEnabled(),
       checkout: razorpayCheckoutConfig(user.id) !== null });
