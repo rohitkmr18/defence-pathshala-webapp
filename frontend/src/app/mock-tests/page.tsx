@@ -76,8 +76,8 @@ export default async function MockTestsHub({ searchParams }: { searchParams: Pro
         <header className="relative isolate overflow-hidden rounded-3xl border border-white/10 bg-gradient-to-br from-ink to-[#172b49] p-5 text-white shadow-xl shadow-slate-900/10 sm:p-8">
           <div aria-hidden className="dp-blueprint dp-fade-mask absolute inset-0 -z-10" />
           <div aria-hidden className="absolute -right-24 -top-24 -z-10 h-72 w-72 rounded-full bg-blue-600/25 blur-[100px]" />
-          <p className="inline-flex items-center gap-2 rounded-full border border-indigo-300/25 bg-indigo-300/10 px-3 py-1 font-mono text-[10px] font-semibold uppercase tracking-[0.16em] text-indigo-100"><ClipboardList aria-hidden className="size-3.5" />{showWallet ? "Exam simulation" : "Free exam simulation"}</p>
-          <h1 className="mt-3 max-w-2xl text-[1.8rem] font-black leading-[1.1] tracking-tight sm:text-4xl">Practise like it’s exam day</h1>
+          <p className="inline-flex items-center gap-2 rounded-full border border-indigo-300/25 bg-indigo-300/10 px-3 py-1 font-mono text-[10px] font-semibold uppercase tracking-[0.16em] text-indigo-100"><ClipboardList aria-hidden className="size-3.5" />{showWallet ? "// Mock tests" : "// Free mock tests"}</p>
+          <h1 className="mt-3 max-w-2xl text-[1.8rem] font-black leading-[1.1] tracking-tight sm:text-4xl">Know where you’re losing marks before exam day</h1>
           <p className="mt-2.5 max-w-2xl text-sm leading-relaxed text-slate-300 sm:text-base">
             Sit a complete paper under exam conditions, then see which topics and decisions cost you marks.
           </p>
