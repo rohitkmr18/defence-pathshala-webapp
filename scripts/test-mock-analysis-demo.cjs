@@ -77,7 +77,9 @@ test('hub hero: outcome, concrete promise, honest paid terms, anchors, no forbid
   assert.doesNotMatch(hero, /\b(rank|percentile|guarantee|improve your score|boost|increase your score|topper)\b/i);
   assert.doesNotMatch(hero, /sample question/i);
   assert.match(page, /title: walletEnabled\(\) \? "Defence Exam Mock Tests – CDS, CAPF and AFCAT" : "Free Defence Exam Mock Tests – CDS, CAPF and AFCAT"/, 'SEO title unchanged');
-  assert.match(page, /\{showDemo && <MockAnalysisDemo paper="cds-gk" \/>\}/);
+  assert.match(page, /\{showDemo && !view\.paper && <MockAnalysisDemo paper="cds-gk" \/>\}/, "default demonstration before a paper is picked");
+  const hub=fs.readFileSync('frontend/src/components/mock/MocksHub.tsx','utf8');
+  assert.match(hub, /<MockAnalysisDemo paper=\{demoPaper\} \/>/, "selected paper gets an appropriate example near the offer");
 });
 test('hero actions: anchors work without script, reduced motion respected, keyboard focus moves', () => {
   const src = fs.readFileSync('frontend/src/components/mock/HubHeroActions.tsx', 'utf8');
@@ -107,8 +109,9 @@ test('briefing states the coin cost honestly and the hub labels locked starts', 
   const dialogSrc = cat.slice(cat.indexOf('<dialog'), cat.indexOf('</dialog>'));
   assert.doesNotMatch(dialogSrc, /bg-\[#081b35\]|bg-blue-600|text-blue-300/, 'briefing uses the ink/brass palette');
   const hub = fs.readFileSync('frontend/src/components/mock/MocksHub.tsx', 'utf8');
-  assert.match(hub, /"Unlock and start" : "Start mock"/);
-  assert.match(hub, /mock\.coinPrice && access !== undefined && !hasMockAccess\(access\)/, 'only when price and access are known');
+  assert.match(hub, /next\.coinPrice\?"Unlock and start your mock":"Start your mock"/);
+  const model=fs.readFileSync('frontend/src/lib/mock/full-hub-model.ts','utf8');
+  assert.match(model, /coinPrice:!p\?\.resume&&!retained\(access\.get\(upNext\.id\)\)&&access\.get\(upNext\.id\)!=="admin"\?upNext\.coinPrice:undefined/, 'existing access and resumable mocks do not ask for coins');
 });
 
 test('full mocks offer the next published paper and keep completed attempts in history', () => {
