@@ -3,6 +3,7 @@ import { getQuestionBankMeta } from "@/lib/question-bank";
 import DecodePyqTabs from "@/components/layout/DecodePyqTabs";
 import QuestionBankExplorer from "@/components/question-bank/QuestionBankExplorer";
 import DecodeOverview from "@/components/decode/DecodeOverview";
+import PracticeMockCta from "@/components/mock/PracticeMockCta";
 import { getDecodeInsights } from "@/lib/decode-insights";
 import { paperTabInfo, parseSeparatePaperTab } from "@/lib/exam-registry";
 
@@ -24,10 +25,12 @@ export default async function QuestionBankPage({ searchParams }: { searchParams:
     <main className="min-h-screen bg-field">
       <div className="mx-auto max-w-7xl px-4 py-6 sm:px-6 sm:py-8 lg:px-10">
         <DecodePyqTabs />
-        {insights.length > 0 && (
+        {insights.length > 0 ? (
           <div className="mb-8">
             <DecodeOverview key={tab ?? "gs"} exams={insights} paper={tab} paperLabel={paperTabInfo(tab).paperLabel} />
           </div>
+        ) : (
+          <div className="mb-8"><PracticeMockCta paper={tab} /></div>
         )}
         <Suspense
           fallback={

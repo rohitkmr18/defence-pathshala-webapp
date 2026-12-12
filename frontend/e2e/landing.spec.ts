@@ -41,8 +41,14 @@ for (const width of [320, 390, 1440]) {
     const ndaButton = page.getByRole('button', { name: 'NDA', exact: true });
     if (await ndaButton.count()) {
       await ndaButton.click();
-      await expect(page.getByRole('region', { name: 'Exam preparation' }).getByText('DP Mocks Coming soon')).toBeVisible();
-      await expect(page.getByRole('region', { name: 'Exam preparation' }).getByRole('link', { name: 'DP Mock Tests' })).toHaveCount(0);
+      const ndaMock = hero.getByRole('link', { name: 'Attempt NDA Mocks', exact: true });
+      await expect(ndaMock).toHaveAttribute('href', '/mock-tests?exam=NDA#available-mocks');
+      await ndaMock.focus();
+      await page.keyboard.press('Enter');
+      await expect(page).toHaveURL(/\/mock-tests\?exam=NDA#available-mocks$/);
+      await expect(page.getByRole('combobox', { name: 'Exam', exact: true })).toHaveValue('NDA');
+      await expect(page.getByRole('combobox', { name: 'Paper', exact: true }).getByRole('option', { name: 'Mathematics' })).toBeAttached();
+      await expect(page.getByRole('combobox', { name: 'Paper', exact: true }).getByRole('option', { name: 'General Ability Test (GAT)' })).toBeAttached();
     }
   });
 }

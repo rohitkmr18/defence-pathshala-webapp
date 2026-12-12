@@ -87,16 +87,12 @@ export default function HeroSection() {
             <Link href={links.primary} onClick={intent} className={`group inline-flex min-h-12 flex-1 items-center justify-center gap-2 rounded-xl bg-blue-600 px-5 py-3 font-bold text-white shadow-lg shadow-blue-600/30 transition hover:bg-blue-500 ${focusRing}`}>
               {links.afcat ? links.primaryLabel : "Attempt PYQs"}<ArrowRight className="h-4 w-4 transition-transform group-hover:translate-x-0.5" aria-hidden />
             </Link>
-            {links.mocks ? (
-              <Link href={links.mocks} onClick={() => {
+            <Link href={links.mocks} onClick={() => {
                 trackLearningEvent("home_tile_click", { tile: "dp_mock_tests", exam });
                 trackLearningEvent("landing_cta_click", { section: "hero", cta: "dp_mock_tests", exam });
               }} className={`inline-flex min-h-12 flex-1 items-center justify-center rounded-xl border border-white/20 bg-white/5 px-5 py-3 font-bold text-white transition hover:border-white/40 hover:bg-white/10 ${focusRing}`}>
-                DP Mock Tests
-              </Link>
-            ) : (
-              <span className="inline-flex min-h-12 flex-1 cursor-not-allowed items-center justify-center rounded-xl border border-white/10 bg-white/[0.03] px-5 py-3 font-bold text-slate-400">DP Mocks Coming soon</span>
-            )}
+              {links.mockLabel}
+            </Link>
           </div>
           <ul style={{ animationDelay: "0.3s" }} className="dp-rise mx-auto mt-4 flex max-w-md flex-wrap justify-center gap-x-4 gap-y-1 text-xs font-medium text-slate-400 lg:mx-0 lg:justify-start">
             {["Daily Current Affairs", "Premium Ebooks"].map((t) => (

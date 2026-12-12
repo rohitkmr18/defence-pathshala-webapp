@@ -43,7 +43,7 @@ export function useLandingExam(): [string, (slug: string) => void] {
 /**
  * Landing destinations (PR #249): the primary button is Decode PYQs, which opens the Practice tab
  * of the combined Practice / Explore page; AFCAT has no UPSC PYQ archive, so its primary is the
- * AFCAT Exam Guide. The secondary is the DP Mock Tests hub; NDA has no DP mocks yet (null).
+ * AFCAT Exam Guide. The secondary opens the DP Mock Tests hub, with NDA preselected for NDA learners.
  */
 export function examLinks(exam: string) {
   const afcat = exam === "afcat";
@@ -59,7 +59,7 @@ export function examLinks(exam: string) {
     primaryLabel: afcat ? "AFCAT Exam Guide" : "Decode PYQs",
     /** Decode PYQs for UPSC exams; null for AFCAT. */
     pyqs: afcat ? null : decode,
-    /** DP Mock Tests hub; null for NDA ("DP Mocks Coming soon"). */
-    mocks: nda ? null : "/mock-tests",
+    mocks: nda ? "/mock-tests?exam=NDA#available-mocks" : "/mock-tests",
+    mockLabel: nda ? "Attempt NDA Mocks" : "DP Mock Tests",
   };
 }

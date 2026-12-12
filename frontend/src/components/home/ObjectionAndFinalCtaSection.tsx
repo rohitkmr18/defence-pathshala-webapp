@@ -60,16 +60,14 @@ export default function ObjectionAndFinalCtaSection() {
                 className="group inline-flex min-h-13 flex-1 items-center justify-center gap-2 rounded-xl bg-blue-600 px-6 py-3.5 font-bold text-white shadow-xl shadow-blue-600/30 transition hover:bg-blue-500">
                 {links.primaryLabel}<ArrowRight className="h-4 w-4 transition-transform group-hover:translate-x-0.5" aria-hidden />
               </Link>
-              {links.mocks && (
-                <Link href={links.mocks} onClick={() => trackLearningEvent("landing_cta_click", { section: "final", cta: "dp_mock_tests", exam })}
+              <Link href={links.mocks} onClick={() => trackLearningEvent("landing_cta_click", { section: "final", cta: "dp_mock_tests", exam })}
                   className="inline-flex min-h-13 flex-1 items-center justify-center rounded-xl border border-white/20 bg-white/5 px-6 py-3.5 font-bold text-white transition hover:bg-white/10">
-                  DP Mock Tests
-                </Link>
-              )}
+                {links.mockLabel}
+              </Link>
             </div>
           </Reveal>
           <ul className="mt-6 flex flex-wrap justify-center gap-x-5 gap-y-1 text-xs font-medium text-slate-400">
-            {["Free", "No sign-up to start", "Built by a serving officer"].map((t) => <li key={t} className="inline-flex items-center gap-1.5"><Check className="h-3.5 w-3.5 text-emerald-400" aria-hidden />{t}</li>)}
+            {["Free PYQs", "No sign-up for PYQs", "Built by a serving officer"].map((t) => <li key={t} className="inline-flex items-center gap-1.5"><Check className="h-3.5 w-3.5 text-emerald-400" aria-hidden />{t}</li>)}
           </ul>
           <p className="mt-8 font-mono text-[11px] uppercase tracking-[0.18em] text-slate-500">{FOUNDER.name} · {FOUNDER.line}</p>
         </div>
