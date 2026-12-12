@@ -193,7 +193,7 @@ function normalizePost(row: RawPost): CurrentAffairsPost {
         .map((mcq, index) => {
           const normalized = normalizeMcq(mcq, index + 1);
           const canonical = approved?.stories[story.story_number - 1];
-          const q = canonical?.mcqs[index];
+          const q = canonical?.mcqs?.[index];
           return q ? { ...normalized, approved: true, question: q.question,
             options: (["A", "B", "C", "D"] as const).map(key => ({ key, text: q.options[key] })),
             correctOption: q.correctOption, explanation: q.explanation, examEdge: q.examEdge,
