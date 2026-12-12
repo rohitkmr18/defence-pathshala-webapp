@@ -179,7 +179,7 @@ function DashboardShellContent({
   const showMobileNav = showGlobalMobileNav(pathname);
   const userId = user?.id;
   const showHeaderWallet = walletOpen && (pathname === "/mock-tests" || pathname.startsWith("/mock-tests/"));
-  const wallet = useWalletSnapshot(showHeaderWallet && !!userId, userId);
+  const wallet = useWalletSnapshot(showHeaderWallet && !!userId, userId, "summary");
   const [adminCapability, setAdminCapability] = useState<{ userId: string; pathname: string } | null>(null);
   const canManageDataset = !!userId && adminCapability?.userId === userId && adminCapability.pathname === pathname;
 

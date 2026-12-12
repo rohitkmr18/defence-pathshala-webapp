@@ -39,7 +39,8 @@ const JSON_LD = {
 };
 
 export default async function CdsGkMockCatalogue({ searchParams }: { searchParams: Promise<{ testId?: string | string[] }> }) {
-  const [tests, { testId }] = await Promise.all([loadPublicMockCatalogue("cds-gk"), searchParams]);
+  const {testId} = await searchParams;
+  const tests=await loadPublicMockCatalogue("cds-gk",typeof testId === "string" ? testId : undefined);
   return (
     <>
       <script type="application/ld+json" dangerouslySetInnerHTML={{ __html: serializeJsonLd(JSON_LD) }} />

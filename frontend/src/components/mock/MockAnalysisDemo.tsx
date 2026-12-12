@@ -9,7 +9,10 @@ import type { MockPaperId } from "@/lib/mock/papers";
  * Server component on a native <details>: the text stays in the page for search engines and the
  * summary is keyboard-operable (Enter / Space) with no script.
  */
-const SUBJECTS: Record<MockPaperId, [string, number][]> = {
+type DemoPaper = MockPaperId | "afcat-full" | "nda-gat";
+const SUBJECTS: Record<DemoPaper, [string, number][]> = {
+  "afcat-full": [["English", 78], ["General Awareness", 61], ["Numerical Ability", 68], ["Reasoning", 55]],
+  "nda-gat": [["English", 78], ["Science", 61], ["History", 68], ["Geography", 55]],
   "nda-maths": [["Algebra", 78], ["Calculus", 61], ["Trigonometry", 68]],
   "cds-gk": [["History", 78], ["Polity", 71], ["Geography", 64], ["Science & Tech", 52]],
   "cds-english": [["Vocabulary", 76], ["Grammar", 69], ["Reading comprehension", 63], ["Sentence organisation", 48]],
@@ -28,7 +31,7 @@ const BENEFITS = [
   "Retake the same mock and see how your score changed against your previous attempt.",
 ];
 
-export default function MockAnalysisDemo({ paper }: { paper: MockPaperId }) {
+export default function MockAnalysisDemo({ paper }: { paper: DemoPaper }) {
   const subjects = SUBJECTS[paper];
   const weakest = subjects.reduce((a, b) => (b[1] < a[1] ? b : a));
   const stats: [string, string, string][] = [
@@ -43,7 +46,7 @@ export default function MockAnalysisDemo({ paper }: { paper: MockPaperId }) {
           <span className="min-w-0 flex-1">
             <span className="block font-mono text-[10px] font-semibold uppercase tracking-[0.18em] text-brass-soft">After you submit</span>
             <span id="analysis-demo-title" className="mt-0.5 block text-base font-black leading-snug tracking-tight sm:text-lg">Know what to fix before your next attempt</span>
-            <span className="mt-0.5 block text-xs text-slate-300 group-open:hidden">See an example of the analysis every mock gives you.</span>
+            <span className="mt-0.5 block text-xs text-slate-300 group-open:hidden">Preview the score, timing and revision insights after submission.</span>
             <span aria-hidden className="mt-2.5 block group-open:hidden">
               <span className="flex flex-wrap gap-[3px]">
                 {MAP.slice(0, 24).map((o, i) => <span key={i} className={`h-2.5 w-2.5 rounded-[3px] ${MAP_STYLE[o as keyof typeof MAP_STYLE]}`} />)}
@@ -65,7 +68,7 @@ export default function MockAnalysisDemo({ paper }: { paper: MockPaperId }) {
 
           <div className="grid gap-4 lg:grid-cols-2">
             <div className="rounded-2xl bg-white p-4 text-slate-900 sm:p-5">
-              <p className="text-xs font-bold uppercase tracking-wider text-slate-600">Example result · 120 questions, 100 marks</p>
+              <p className="text-xs font-bold uppercase tracking-wider text-slate-600">Sample scorecard · numbers are illustrative</p>
               <p className="mt-1 text-4xl font-black tabular-nums text-ink">50.00<span className="text-base font-bold text-slate-500"> / 100</span></p>
               <dl className="mt-3 grid grid-cols-2 gap-2">
                 {stats.map(([k, v, hint]) => (

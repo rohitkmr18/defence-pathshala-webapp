@@ -175,19 +175,19 @@ test('start gate: no-op when off, fails closed when on', async () => {
 
 test('wallet state: hidden when off, authenticated, titled, never exposes payment secrets', async () => {
   s.rpc = async () => snapshot();
-  assert.equal((await walletRoute({ NODE_ENV: 'production' }).GET(null, ctx('state'))).status, 404);
+  assert.equal((await walletRoute({ NODE_ENV: 'production' }).GET(new Request(ORIGIN + '/api/wallet/state'), ctx('state'))).status, 404);
   assert.equal((await walletRoute().GET(null, ctx('other'))).status, 404);
   s.user = null;
-  assert.equal((await walletRoute().GET(null, ctx('state'))).status, 401);
+  assert.equal((await walletRoute().GET(new Request(ORIGIN + '/api/wallet/state'), ctx('state'))).status, 401);
   s.user = { id: U };
-  const res = await walletRoute().GET(null, ctx('state'));
+  const res = await walletRoute().GET(new Request(ORIGIN + '/api/wallet/state'), ctx('state'));
   assert.equal(res.status, 200);
   assert.equal(res.body.products[0].title, 'CDS GK Full Mock 01');
   assert.equal(res.body.checkout, true);
   assert.doesNotMatch(JSON.stringify(res.body), new RegExp(`${SECRET}|${HOOK}`));
   same(s.calls[0], ['dp_wallet_snapshot', { p_user: U }]);
   s.rpc = async () => null;
-  assert.equal((await walletRoute().GET(null, ctx('state'))).status, 404, 'database switch off');
+  assert.equal((await walletRoute().GET(new Request(ORIGIN + '/api/wallet/state'), ctx('state'))).status, 404, 'database switch off');
 });
 
 test('wallet actions: same-origin, identity from the session, price from the database', async () => {
@@ -364,7 +364,7 @@ function learnerStart(engine, { coins, access = 'locked', insufficient = false, 
   const options = { engine, test_id: T1, title: 'Test paper' };
   const client = createLoader({ react: {} }, { AbortSignal, Event, window: { dispatchEvent: () => calls.push('walletChanged') },
     fetch: async (url, init) => {
-      if (url === '/api/wallet/state') {
+      if (url.startsWith('/api/wallet/state')) {
         calls.push('state');
         return { status: 200, ok: true, json: async () => ({ balance: { purchased: state.balance, promotional: 0 }, products: [{ ...options, access: state.access, coin_price: 40 }] }) };
       }
@@ -468,4 +468,21 @@ test('wallet screen hides the claim CTA only when grants are paused or already c
   assert.match(paymentOnly, /Welcome coins aren’t available in this payment-only preview\./);
   const claimed = render(snapshot({ signup_bonus_coins: 30, welcome_claim_available: true, signup_claimed: true }));
   assert.doesNotMatch(claimed, /<button[^>]*id="claim-welcome-coins"/);
+});
+
+
+test('wallet summary and focused checkout never include unselected paid catalogue entries', async () => {
+  const extra = '00000000-0000-4000-8000-000000000159';
+  s.rpc = async () => snapshot({ products:[
+    {engine:'mock',test_id:T1,coin_price:40,access:'locked'},
+    {engine:'mock',test_id:extra,coin_price:40,access:'locked'},
+  ], ledger:[{id:1,kind:'purchase'}] });
+  const R=walletRoute(), get=(q)=>R.GET(new Request(ORIGIN+'/api/wallet/state'+q),ctx('state'));
+  const simple=await get('?scope=summary');
+  assert.equal(simple.status,200); same(simple.body.products,[]);same(simple.body.ledger,[]);
+  assert.doesNotMatch(JSON.stringify(simple.body),new RegExp(extra));
+  const one=await get('?product='+encodeURIComponent('mock:'+T1));
+  assert.equal(one.status,200);assert.equal(one.body.products.length,1);assert.equal(one.body.products[0].test_id,T1);
+  assert.doesNotMatch(JSON.stringify(one.body),new RegExp(extra));
+  assert.equal((await get('?product=invalid')).status,400);
 });

@@ -28,8 +28,10 @@ export type WalletSnapshot = {
 
 export const hasMockAccess = (access?: string) => access === "owned" || access === "grandfathered" || access === "admin";
 
-export async function readWalletSnapshot(signal?: AbortSignal): Promise<WalletSnapshot> {
-  const response = await fetch("/api/wallet/state", { cache: "no-store", signal });
+type WalletReadScope = "summary" | {product:{engine:"mock"|"afcat";id:string}};
+export async function readWalletSnapshot(signal?: AbortSignal, scope?:WalletReadScope): Promise<WalletSnapshot> {
+  const query=scope==="summary"?"?scope=summary":scope?`?product=${encodeURIComponent(scope.product.engine+":"+scope.product.id)}`:"";
+  const response = await fetch("/api/wallet/state"+query, { cache: "no-store", signal });
   if (response.status === 404) throw Error("closed");
   if (!response.ok) throw Error("unavailable");
   return response.json();
@@ -41,7 +43,11 @@ export function notifyWalletChanged() {
   window.dispatchEvent(new Event(WALLET_CHANGED));
 }
 
-export function useWalletSnapshot(enabled: boolean, userKey?: string) {
+export function useWalletSnapshot(enabled: boolean, userKey?: string, scope?:WalletReadScope) {
+  const scoped=scope==="summary"?scope:scope?.product;
+  const productEngine=typeof scoped==="object"?scoped.engine:undefined;
+  const productId=typeof scoped==="object"?scoped.id:undefined;
+  const summary=scoped==="summary";
   const [snapshot, setSnapshot] = useState<{ userKey?: string; value: WalletSnapshot | null }>();
   useEffect(() => {
     if (!enabled) return;
@@ -50,14 +56,14 @@ export function useWalletSnapshot(enabled: boolean, userKey?: string) {
       controller?.abort();
       const current = new AbortController();
       controller = current;
-      readWalletSnapshot(current.signal)
+      readWalletSnapshot(current.signal,summary?"summary":productEngine&&productId?{product:{engine:productEngine,id:productId}}:undefined)
         .then((value) => { if (!current.signal.aborted) setSnapshot({ userKey, value }); })
         .catch(() => { if (!current.signal.aborted) setSnapshot({ userKey, value: null }); });
     }
     refresh();
     window.addEventListener(WALLET_CHANGED, refresh);
     return () => { controller?.abort(); window.removeEventListener(WALLET_CHANGED, refresh); };
-  }, [enabled, userKey]);
+  }, [enabled, userKey, summary, productEngine, productId]);
   return enabled && snapshot?.userKey === userKey ? snapshot?.value : undefined;
 }
 
@@ -88,7 +94,7 @@ export async function startWithWallet<T>(
   const focusHref = `/dashboard/wallet?unlock=${engine}:${testId}`;
   if (locked.wallet !== focusHref) throw new Error("This mock’s access could not be checked. Try again.");
 
-  const snapshot = await readWalletSnapshot(AbortSignal.timeout(15000));
+  const snapshot = await readWalletSnapshot(AbortSignal.timeout(15000),{product:{engine,id:testId}});
   const product = snapshot.products.find((item) => item.engine === engine && item.test_id === testId);
   const recharge = { kind: "recharge", href: `${focusHref}#recharge-h` } as const;
   if (!product) throw new Error("This mock is no longer available to unlock. Refresh and try again.");

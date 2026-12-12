@@ -2,7 +2,9 @@ import Link from "next/link";
 import { ArrowRight, BookOpen } from "lucide-react";
 import { pageMetadata } from "@/lib/seo-metadata";
 import { loadAfcatPublicMocks, loadCapfPublicMocks, loadCdsPublicMocks, loadPublicMockCatalogue } from "@/lib/public-mock-inventory";
-import MocksHub, { type HubMock } from "@/components/mock/MocksHub";
+import MocksHub from "@/components/mock/MocksHub";
+import { fullMockOffer, type HubMock } from "@/lib/mock/full-hub-model";
+import { loadFullHubPersonal } from "@/lib/mock/full-hub-server";
 import SectionalPreview from "@/components/mock/SectionalPreview";
 import MockAnalysisDemo from "@/components/mock/MockAnalysisDemo";
 import HubHeroActions from "@/components/mock/HubHeroActions";
@@ -22,8 +24,8 @@ export const metadata = {
 };
 
 /** One hub for every published mock, with the learner's status per mock once signed in. */
-export default async function MockTestsHub({ searchParams }: { searchParams: Promise<{ mode?: string | string[] }> }) {
-  const { mode } = await searchParams;
+export default async function MockTestsHub({ searchParams }: { searchParams: Promise<{ mode?: string | string[]; exam?: string | string[]; paper?: string | string[] }> }) {
+  const { mode, exam, paper } = await searchParams;
   const sectionals = sectionalRuntime();
   const showSectionals = Boolean(sectionals);
   const sectionalMode = showSectionals && mode === "sectional";
@@ -67,6 +69,10 @@ export default async function MockTestsHub({ searchParams }: { searchParams: Pro
   }));
 
   const showDemo = showWallet && mocks.some((mock) => mock.coinPrice != null);
+  const personal = await loadFullHubPersonal(mocks,showWallet).catch(()=>null);
+  const view = fullMockOffer(mocks,exam,paper,personal?.progress??new Map(),personal?.access??new Map(),personal?.purchasedAt??new Map());
+  // Only the next offer and the learner’s own mocks cross the server/client boundary.
+  const data = personal ? view : {...view,next:null,library:[]};
 
   return (
     <main className="min-h-screen bg-field">
@@ -89,11 +95,11 @@ export default async function MockTestsHub({ searchParams }: { searchParams: Pro
           <HubHeroActions hasDemo={showDemo} />
         </header>
 
-        {showDemo && <MockAnalysisDemo paper="cds-gk" />}
+        {showDemo && !view.paper && <MockAnalysisDemo paper="cds-gk" />}
 
         <div id="available-mocks" tabIndex={-1} className="scroll-mt-20 focus:outline-none">
           {mocks.length ? (
-            <MocksHub mocks={mocks} />
+            <MocksHub data={data} unavailable={!personal} />
           ) : (
             <p className="rounded-2xl border border-dashed border-slate-300 bg-white p-5 text-sm text-slate-600">Mocks are being published. Meanwhile, sit a past UPSC paper below.</p>
           )}

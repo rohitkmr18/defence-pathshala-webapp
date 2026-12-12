@@ -35,7 +35,7 @@ export default function MockCatalogue({ embedded = false, paper = DEFAULT_MOCK_P
   const copy = MOCK_PAPER_COPY[active];
   const [tests, setTests] = useState<Test[]>(initialTests ?? []);
   const [coinPrices, setCoinPrices] = useState<Record<string, number> | null>(null);
-  const wallet = useWalletSnapshot(Object.values(coinPrices ?? {}).some((price) => price > 0));
+  const wallet = useWalletSnapshot(Object.values(coinPrices ?? {}).some((price) => price > 0),undefined,testId?{product:{engine:"mock",id:testId}}:undefined);
   const [now, setNow] = useState(() => Date.now());
   useEffect(() => { const t = window.setInterval(() => setNow(Date.now()), 30000); return () => window.clearInterval(t); }, []);
   const [loading, setLoading] = useState(initialTests === null);
@@ -49,7 +49,7 @@ export default function MockCatalogue({ embedded = false, paper = DEFAULT_MOCK_P
 
   useEffect(() => {
     let cancelled = false;
-    api(`/api/mock/tests?paper=${active}`)
+    api(`/api/mock/tests?paper=${active}${testId?`&testId=${encodeURIComponent(testId)}`:""}`)
       .then((x) => {
         if (cancelled) return;
         setTests(x.tests);
@@ -61,7 +61,7 @@ export default function MockCatalogue({ embedded = false, paper = DEFAULT_MOCK_P
       })
       .finally(() => { if (!cancelled) setLoading(false); });
     return () => { cancelled = true; };
-  }, [active, initialTests, paper]);
+  }, [active, initialTests, paper, testId]);
   useEffect(() => { if (briefing) dialog.current?.showModal(); }, [briefing]);
   function choosePaper(id: MockPaperId) {
     if (id === active) return;
@@ -177,7 +177,7 @@ export default function MockCatalogue({ embedded = false, paper = DEFAULT_MOCK_P
           <p role="status" className="rounded-2xl border border-slate-200 bg-white p-5 text-sm text-slate-600">{testId ? "This mock is unavailable." : copy.empty}</p>
         )}
         {testId && (
-          <Link href={mockCatalogueHref(active)} className="inline-flex text-sm font-semibold text-blue-700 hover:underline">See all {copy.label} mocks</Link>
+          <Link href="/mock-tests" className="inline-flex text-sm font-semibold text-blue-700 hover:underline">Back to your mocks</Link>
         )}
 
         {!embedded && (

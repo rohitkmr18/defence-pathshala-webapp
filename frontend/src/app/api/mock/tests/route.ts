@@ -1,4 +1,5 @@
 import { NextRequest, NextResponse } from "next/server";
+import { isMockUuid } from "@/lib/mock/engine";
 import { ndaMathsAvailable } from "@/lib/mock/project-guard";
 import { mockAdmin } from "@/lib/mock/server";
 import { DEFAULT_MOCK_PAPER, isMockPaperId } from "@/lib/mock/papers";
@@ -10,11 +11,15 @@ export const dynamic = "force-dynamic";
 export async function GET(request: NextRequest) {
   const requested = request?.nextUrl?.searchParams.get("paper") ?? DEFAULT_MOCK_PAPER;
   if (!isMockPaperId(requested) || (requested === "nda-maths" && !ndaMathsAvailable())) return NextResponse.json({ error: "Unknown paper" }, { status: 400 });
+  const testId=request?.nextUrl?.searchParams.get("testId")??null;
+  if(testId!==null&&!isMockUuid(testId))return NextResponse.json({error:"Invalid test ID"},{status:400});
   try {
     const db = mockAdmin();
-    const { data, error } = await db.from("mock_tests")
+    let query = db.from("mock_tests")
       .select("id,code,paper_id,title,duration_seconds,expected_questions,correct_points,wrong_points,points_divisor,max_marks,blueprint,release_version")
       .eq("status", "PUBLISHED").eq("paper_id", requested).order("code");
+    if(testId)query=query.eq("id",testId);
+    const {data,error}=await query;
     if (error) throw error;
     // A wallet outage must not hide the catalogue or mislabel a premium mock as free.
     const prices = walletEnabled()

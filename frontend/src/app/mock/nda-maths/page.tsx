@@ -9,6 +9,7 @@ export const metadata = { title: "NDA Mathematics full mocks", robots: { index: 
 
 export default async function NdaMathsCatalogue({ searchParams }: { searchParams: Promise<{ testId?: string }> }) {
   if (!ndaMathsAvailable()) notFound();
-  const [tests, {testId}] = await Promise.all([loadPublicMockCatalogue("nda-maths"), searchParams]);
+  const {testId} = await searchParams;
+  const tests=await loadPublicMockCatalogue("nda-maths",typeof testId === "string" ? testId : undefined);
   return <><PublicNavbar /><MockCatalogue paper="nda-maths" initialTests={tests} testId={typeof testId === "string" ? testId : undefined} /></>;
 }

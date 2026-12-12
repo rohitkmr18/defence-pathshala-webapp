@@ -153,9 +153,10 @@ export default function AfcatLab() {
     const id = params.get("session");
     // A selected catalogue item is a filter, not an instruction to start a session.
     // The existing session POST continues to enforce authentication and ownership.
+    const picked=params.get("testId");
     // eslint-disable-next-line react-hooks/set-state-in-effect -- browser-only URL, read once after hydration
-    setSelectedTestId(id ? null : params.get("testId"));
-    (id ? load(id) : api("/api/afcat/tests").then((x) => setTests(x.tests)))
+    setSelectedTestId(id ? null : picked);
+    (id ? load(id) : api(picked?`/api/afcat/tests?testId=${encodeURIComponent(picked)}`:"/api/afcat/tests").then((x) => setTests(x.tests)))
       .catch((e) => setError(e.message))
       .finally(() => setLoading(false));
     const update = () => setOnline(navigator.onLine);
@@ -541,13 +542,13 @@ export default function AfcatLab() {
                 <li>You cannot change answers after you submit. Your analysis appears straight away.</li>
               </ul>
             </div>
-            {selectedTestId && !loading && tests.length > 0 && !chosenTest && (
+            {selectedTestId && !loading && !chosenTest && (
               <div role="alert" className="rounded-xl border border-amber-200 bg-amber-50 p-4 text-sm text-amber-900">
-                This mock is not currently published. <Link href="/afcat#available-mocks" className="font-bold underline">Choose an available mock</Link>.
+                This mock is not currently published. <Link href="/mock-tests?exam=AFCAT#available-mocks" className="font-bold underline">Back to your mocks</Link>.
               </div>
             )}
             {selectedTestId && chosenTest && (
-              <Link href="/afcat#available-mocks" className="inline-flex min-h-11 items-center text-sm font-bold text-blue-700 underline">← Choose a different mock</Link>
+              <Link href="/mock-tests?exam=AFCAT#available-mocks" className="inline-flex min-h-11 items-center text-sm font-bold text-blue-700 underline">← Back to your mocks</Link>
             )}
             {!loading && tests.length === 0 && !error && (
               <p role="status" className="rounded-xl border border-slate-200 bg-white p-4 text-sm text-slate-600">

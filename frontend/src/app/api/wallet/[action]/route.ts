@@ -52,14 +52,20 @@ async function withTitles(snapshot: Snapshot) {
   return products.map((p) => ({ ...p, title: titles.get(`${p.engine}:${p.test_id}`) ?? "Full mock" }));
 }
 
-export async function GET(_req: NextRequest, context: Context) {
+export async function GET(req: NextRequest, context: Context) {
   if (!walletEnabled() || (await context.params).action !== "state") return notFound();
   try {
     const user = await walletUser();
     if (!user) return out(401, { error: "Sign in required" });
     const snapshot = await walletRPC<Snapshot | null>("dp_wallet_snapshot", { p_user: user.id });
     if (!snapshot) return notFound(); // The database switch is still off.
-    return out(200, { ...snapshot, products: await withTitles(snapshot),
+    const params=new URL(req.url).searchParams;
+    const select=params.get("product");
+    const [engine,test]=select?.split(":")??[];
+    if(select!==null&&(!isEngine(engine)||!isUuid(test)||select!==engine+":"+test))return out(400,{error:"Invalid product"});
+    const slim=params.get("scope")==="summary";
+    const products=slim?[]:await withTitles(select?{...snapshot,products:snapshot.products?.filter(p=>p.engine===engine&&p.test_id===test)}:snapshot);
+    return out(200, { ...snapshot, ...(slim?{ledger:[]}:{}), products,
       welcome_claim_available: walletWelcomeClaimEnabled(),
       checkout: razorpayCheckoutConfig(user.id) !== null });
   } catch { return out(503, { error: "Wallet unavailable" }); }

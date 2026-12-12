@@ -33,7 +33,8 @@ const JSON_LD = {
 };
 
 export default async function CapfPaperOneMockCatalogue({ searchParams }: { searchParams: Promise<{ testId?: string | string[] }> }) {
-  const [tests, { testId }] = await Promise.all([loadPublicMockCatalogue("capf-p1"), searchParams]);
+  const {testId} = await searchParams;
+  const tests=await loadPublicMockCatalogue("capf-p1",typeof testId === "string" ? testId : undefined);
   return (
     <>
       <script type="application/ld+json" dangerouslySetInnerHTML={{ __html: serializeJsonLd(JSON_LD) }} />
