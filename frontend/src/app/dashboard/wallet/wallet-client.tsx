@@ -59,7 +59,7 @@ export default function WalletClient() {
   const busyRef = useRef(false);
 
   const refresh = useCallback(async () => {
-    try { setState(await read()); setNotice((n) => (n === "Wallet unavailable. Try again shortly." ? "" : n)); }
+    try { setState(await read()); setClosed(false); setNotice((n) => (n === "Wallet unavailable. Try again shortly." ? "" : n)); }
     catch (e) {
       if (e instanceof Error && e.message === "closed") setClosed(true);
       else setNotice("Wallet unavailable. Try again shortly.");
@@ -82,10 +82,13 @@ export default function WalletClient() {
     finally { busyRef.current = false; setBusy(""); await refresh(); notifyWalletChanged(); }
   }
   const claim = () => guarded("claim", async () => {
-    const { data } = await post("claim", {});
+    const { status, data } = await post("claim", {});
+    if (status === 401) { setNotice("Sign in again to claim your welcome coins."); return; }
+    if (status >= 500) { setNotice("The welcome bonus couldn’t be checked. Try again shortly."); return; }
     setNotice({
       claimed: "Welcome coins added.", already_claimed: "You have already claimed the welcome bonus.",
       duplicate_identity: "The welcome bonus was already claimed with this e-mail identity.",
+      disabled: "Welcome coins aren’t available in this payment-only preview.",
       not_eligible: "Finish onboarding with a confirmed e-mail to claim the welcome bonus.",
     }[data.result as string] ?? "Welcome bonus unavailable.");
   });
@@ -144,7 +147,10 @@ export default function WalletClient() {
           <p className="text-xs font-semibold uppercase tracking-[0.18em] text-brass-soft">Available coins</p>
           <p className="mt-2 text-6xl font-black tabular-nums tracking-tight sm:text-7xl">{total}</p>
           <p className="mt-3 text-sm text-slate-300">{state.balance.purchased} purchased · {state.balance.promotional} bonus</p>
-          {!state.signup_claimed && (
+          {!state.signup_claimed && state.welcome_claim_available === false && (
+            <p id="claim-welcome-coins" className="mt-4 text-sm text-slate-300">Welcome coins aren’t available in this payment-only preview.</p>
+          )}
+          {!state.signup_claimed && state.welcome_claim_available !== false && (
             <button id="claim-welcome-coins" onClick={claim} disabled={!!busy} className="mt-5 scroll-mt-24 min-h-11 w-full rounded-xl bg-brass-soft px-4 text-sm font-bold text-ink transition hover:bg-brass active:scale-[.99] disabled:opacity-50 sm:w-auto focus-visible:outline-white!">
               Claim your {state.signup_bonus_coins ?? 50} welcome coins
             </button>

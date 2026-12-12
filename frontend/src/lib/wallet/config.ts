@@ -5,6 +5,9 @@ type Env = NodeJS.ProcessEnv;
 /** Master switch. Off unless the operator sets DP_WALLET_ENABLED=true; the database has its own flag. */
 export const walletEnabled = (env: Env = process.env) => env.DP_WALLET_ENABLED === "true";
 
+/** Keep the real signup grant off during a recharge-only rehearsal, independently of checkout. */
+export const walletWelcomeClaimEnabled = (env: Env = process.env) => env.DP_WALLET_WELCOME_CLAIMS_DISABLED !== "true";
+
 /** A synthetic loopback service is only honoured by `next dev` outside Vercel (tests), never hosted. */
 export function loopbackDevOrigin(value: string | undefined, env: Env = process.env): string | null {
   if (!value || env.NODE_ENV !== "development" || env.VERCEL || env.VERCEL_ENV) return null;

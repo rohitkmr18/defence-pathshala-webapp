@@ -416,3 +416,56 @@ test('production recharge is closed unless explicitly public or assigned to the 
   const preview = walletRoute({ ...env, VERCEL_ENV: 'preview', RAZORPAY_LIVE_CHECKOUT_ENABLED: 'true' });
   assert.equal((await preview.POST(order(), ctx('order'))).status, 503);
 });
+
+
+test('recharge-only wallet advertises no welcome claim and cannot grant coins', async () => {
+  s.rpc = async (name) => {
+    assert.equal(name, 'dp_wallet_snapshot', 'disabled claim must never call the grant RPC');
+    return snapshot({ signup_bonus_coins: 30 });
+  };
+  const r = walletRoute({ ...BASE_ENV, DP_WALLET_WELCOME_CLAIMS_DISABLED: 'true' });
+  const state = await r.GET(new Request(ORIGIN + '/api/wallet/state'), ctx('state'));
+  assert.equal(state.status, 200);
+  assert.equal(state.body.welcome_claim_available, false);
+  assert.equal(state.body.checkout, true, 'checkout and welcome flags are independent');
+  const claim = await r.POST(post('claim'), ctx('claim'));
+  assert.equal(claim.status, 403);
+  assert.equal(claim.body.result, 'disabled');
+  assert.equal(s.calls.some(([action]) => action === 'dp_wallet_claim_signup'), false);
+});
+
+test('normal wallet keeps the 30-coin claim and lets the database enforce one grant', async () => {
+  s.rpc = async (name) => name === 'dp_wallet_snapshot'
+    ? snapshot({ signup_bonus_coins: 30 })
+    : s.calls.filter(([action]) => action === 'dp_wallet_claim_signup').length === 1 ? 'claimed' : 'already_claimed';
+  const r = walletRoute(BASE_ENV);
+  const state = await r.GET(new Request(ORIGIN + '/api/wallet/state'), ctx('state'));
+  assert.equal(state.body.welcome_claim_available, true);
+  assert.equal(state.body.signup_bonus_coins, 30);
+  assert.equal((await r.POST(post('claim'), ctx('claim'))).body.result, 'claimed');
+  assert.equal((await r.POST(post('claim'), ctx('claim'))).body.result, 'already_claimed');
+});
+
+test('wallet screen hides the claim CTA only when grants are paused or already claimed', () => {
+  const react = require('../../frontend/node_modules/react');
+  const { renderToStaticMarkup } = require('../../frontend/node_modules/react-dom/server');
+  const render = (wallet) => {
+    let stateIndex = 0;
+    const load = createLoader({
+      react: { ...react, useState: (initial) => [stateIndex++ === 0 ? wallet : initial, () => {}], useEffect: () => {},
+        useRef: (initial) => ({ current: initial }), useCallback: (fn) => fn },
+      'next/navigation': { useSearchParams: () => new URLSearchParams() },
+      'next/link': ({ children, ...props }) => react.createElement('a', props, children),
+      'lucide-react': { ChevronDown: () => null, Mail: () => null },
+    });
+    const View = load('frontend/src/app/dashboard/wallet/wallet-client.tsx').default;
+    return renderToStaticMarkup(react.createElement(View));
+  };
+  const normal = render(snapshot({ signup_bonus_coins: 30, welcome_claim_available: true, checkout: false }));
+  assert.match(normal, /<button[^>]*id="claim-welcome-coins"[^>]*>Claim your 30 welcome coins<\/button>/);
+  const paymentOnly = render(snapshot({ signup_bonus_coins: 30, welcome_claim_available: false, checkout: true }));
+  assert.doesNotMatch(paymentOnly, /<button[^>]*id="claim-welcome-coins"/);
+  assert.match(paymentOnly, /Welcome coins aren’t available in this payment-only preview\./);
+  const claimed = render(snapshot({ signup_bonus_coins: 30, welcome_claim_available: true, signup_claimed: true }));
+  assert.doesNotMatch(claimed, /<button[^>]*id="claim-welcome-coins"/);
+});

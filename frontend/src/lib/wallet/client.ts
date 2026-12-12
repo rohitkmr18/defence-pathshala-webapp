@@ -21,6 +21,7 @@ export type WalletSnapshot = {
   ledger: { id: number; kind: string; purchased: number; promotional: number; created_at: string }[];
   products: WalletProduct[];
   signup_claimed: boolean;
+  welcome_claim_available?: boolean;
   signup_bonus_coins?: 30 | 50;
   checkout: boolean;
 };

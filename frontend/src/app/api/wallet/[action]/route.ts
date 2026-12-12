@@ -1,6 +1,6 @@
 import { NextResponse, type NextRequest } from "next/server";
 import { randomBytes } from "node:crypto";
-import { walletEnabled } from "@/lib/wallet/config";
+import { walletEnabled, walletWelcomeClaimEnabled } from "@/lib/wallet/config";
 import { object, orderId, paymentId, razorpay, razorpayCheckoutConfig, razorpayConfig, type PaymentEvidence } from "@/lib/wallet/razorpay";
 import { walletAdmin, walletRPC, walletUser } from "@/lib/wallet/server";
 import { isEngine, isUuid, type Engine } from "@/lib/wallet/validate";
@@ -59,7 +59,9 @@ export async function GET(_req: NextRequest, context: Context) {
     if (!user) return out(401, { error: "Sign in required" });
     const snapshot = await walletRPC<Snapshot | null>("dp_wallet_snapshot", { p_user: user.id });
     if (!snapshot) return notFound(); // The database switch is still off.
-    return out(200, { ...snapshot, products: await withTitles(snapshot), checkout: razorpayCheckoutConfig(user.id) !== null });
+    return out(200, { ...snapshot, products: await withTitles(snapshot),
+      welcome_claim_available: walletWelcomeClaimEnabled(),
+      checkout: razorpayCheckoutConfig(user.id) !== null });
   } catch { return out(503, { error: "Wallet unavailable" }); }
 }
 
@@ -86,7 +88,10 @@ export async function POST(req: NextRequest, context: Context) {
     if (!user) return out(401, { error: "Sign in required" });
     const snapshot = await walletRPC<Snapshot | null>("dp_wallet_snapshot", { p_user: user.id });
     if (!snapshot) return notFound();
-    if (action === "claim") return out(200, { result: await walletRPC<string>("dp_wallet_claim_signup", { p_user: user.id }) });
+    if (action === "claim") {
+      if (!walletWelcomeClaimEnabled()) return out(403, { result: "disabled" });
+      return out(200, { result: await walletRPC<string>("dp_wallet_claim_signup", { p_user: user.id }) });
+    }
 
     const raw = await rawBody(req, 4096);
     if (!raw) return out(413, { error: "Payload too large" });
