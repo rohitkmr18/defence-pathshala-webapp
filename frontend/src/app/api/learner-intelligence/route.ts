@@ -10,6 +10,8 @@ import {
   type LearnerSession,
 } from "@/lib/learner-intelligence";
 import { istDay } from "@/lib/streak";
+import { attachPremiumMockInsights } from "@/lib/mock/learner-insights";
+import { loadPremiumMockInsights } from "@/lib/mock/learner-insights-server";
 
 const supabaseUrl =
   process.env.NEXT_PUBLIC_SUPABASE_URL ||
@@ -156,7 +158,7 @@ export async function GET(request: NextRequest) {
     });
 
     await recordVisit(supabase, userId);
-    const [attempts, sessions, corpus, preferenceResult, extraActivity] = await Promise.all([
+    const [attempts, sessions, corpus, preferenceResult, extraActivity, mockInsights] = await Promise.all([
       paged<LearnerAttempt>((from, to) =>
         supabase
           .from("user_attempts")
@@ -183,6 +185,7 @@ export async function GET(request: NextRequest) {
         .select("exam")
         .eq("user_id", userId),
       activityTraces(supabase, userId),
+      loadPremiumMockInsights(supabase, userId),
     ]);
 
     if (preferenceResult.error) throw new Error(preferenceResult.error.message);
@@ -208,7 +211,8 @@ export async function GET(request: NextRequest) {
     });
 
     const tab = parseSeparatePaperTab(request.nextUrl.searchParams.get("paper"));
-    const body = tab ? withPaperLinks(intelligence, tab) : intelligence;
+    const combined = mockInsights ? attachPremiumMockInsights(intelligence, mockInsights) : intelligence;
+    const body = tab ? withPaperLinks(combined, tab) : combined;
     return NextResponse.json(body, {
       headers: { "Cache-Control": "private, no-store" },
     });

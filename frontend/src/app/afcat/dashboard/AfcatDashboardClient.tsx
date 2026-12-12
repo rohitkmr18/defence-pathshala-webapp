@@ -2,8 +2,11 @@
 
 import { useCallback, useEffect, useState } from "react";
 import Link from "next/link";
-import { ArrowRight, Clock3, History, RefreshCw, ShieldCheck } from "lucide-react";
+import { ArrowRight, ClipboardCheck, Clock3, History, Layers3, RefreshCw, ShieldCheck } from "lucide-react";
+import PremiumMockActivity from "@/components/dashboard/PremiumMockActivity";
+import type { LearnerIntelligence } from "@/lib/learner-intelligence";
 import AfcatPerformancePanel from "@/components/afcat/AfcatPerformancePanel";
+import { dashboardMockContext, dashboardMockHref } from "@/lib/mock/dashboard-practice";
 import type { AfcatPerformanceV2 } from "@/lib/afcat/performance-v2";
 
 type Attempt = {
@@ -16,6 +19,7 @@ type Dashboard = {
   attempts: Attempt[]; inProgress: { sessionId: string; title: string } | null;
   bestScore: number | null; averageScore: number | null;
   performanceV2?: AfcatPerformanceV2;
+  premiumMocks?: NonNullable<LearnerIntelligence["premiumMocks"]>["afcat"];
 };
 type LoadState = "loading" | "signin" | "error" | "ready";
 const date = (v: string | null) => v ? new Date(v).toLocaleDateString("en-IN", { day: "numeric", month: "short", year: "numeric" }) : "Date unavailable";
@@ -35,7 +39,7 @@ async function fetchHistory(): Promise<HistoryResult> {
   }
 }
 
-export default function AfcatDashboardClient() {
+export default function AfcatDashboardClient({ showSectionals }: { showSectionals: boolean }) {
   const [data, setData] = useState<Dashboard | null>(null);
   const [mocks, setMocks] = useState<AvailableMock[] | null>(null);
   const [state, setState] = useState<LoadState>("loading");
@@ -53,6 +57,7 @@ export default function AfcatDashboardClient() {
     return () => { active = false; };
   }, [apply]);
 
+  const mockContext = dashboardMockContext(null, [], true);
   const attempts = data?.attempts ?? [];
   const hasHistory = state === "ready" && attempts.length > 0;
   const mostRecent = attempts.find(a => a.score !== null) ?? null;
@@ -136,12 +141,19 @@ export default function AfcatDashboardClient() {
       <p className="mt-2 text-sm leading-6 text-slate-600">If you attempted a mock before, check that you are using the same sign-in account. We do not erase results when the dashboard changes. In-progress attempts can be resumed above.</p>
     </section>}
 
+    {state === "ready" && <PremiumMockActivity activity={data?.premiumMocks} showSectionals={showSectionals} sectionalOnly />}
+
     <section aria-label="Choose AFCAT mock" className="rounded-3xl border border-slate-200 bg-white p-5 sm:p-6">
       <div className="flex items-center gap-2"><Clock3 aria-hidden="true" className="h-4 w-4 text-blue-700"/><h2 className="font-black text-slate-900">{hasHistory ? "Attempt another mock" : "Explore published AFCAT mocks"}</h2></div>
       <p className="mt-2 text-sm text-slate-600">{publishedMock ? `Available full mocks · ${publishedMock.expected_questions} questions · ${Math.round(publishedMock.duration_seconds / 60)} minutes · +3/−1` : "View currently published mocks and their details."}</p>
-      <Link href="/afcat#available-mocks" className="mt-4 inline-flex min-h-11 items-center gap-2 rounded-xl bg-slate-900 px-4 py-2 text-sm font-bold text-white hover:bg-blue-900">
-        View mock catalogue <ArrowRight className="h-4 w-4"/>
-      </Link>
+      <div className="mt-4 flex flex-wrap gap-2" aria-label="AFCAT mock practice options">
+        <Link href={dashboardMockHref(mockContext, "full")} className="inline-flex min-h-11 items-center gap-2 rounded-xl border border-slate-200 px-4 text-sm font-bold text-ink hover:bg-slate-50">
+          <ClipboardCheck className="size-4 text-amber-800" aria-hidden /> Full Mocks
+        </Link>
+        {showSectionals && <Link href={dashboardMockHref(mockContext, "sectional")} className="inline-flex min-h-11 items-center gap-2 rounded-xl border border-amber-200 bg-amber-50/60 px-4 text-sm font-bold text-amber-950 hover:bg-amber-100">
+          <Layers3 className="size-4" aria-hidden /> Sectional Tests
+        </Link>}
+      </div>
     </section>
   </div>;
 }

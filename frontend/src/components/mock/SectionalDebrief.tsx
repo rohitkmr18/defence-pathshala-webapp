@@ -27,7 +27,7 @@ export default function SectionalDebrief({result, marking, questions, pending, o
   marking: {correctPoints?:number;wrongPoints?:number;pointsDivisor?:number};
   questions: {position:number;options:Record<Letter,string>}[];
   pending:boolean;
-  onRetake:()=>void;
+  onRetake?:()=>void;
 }) {
   const [filter,setFilter] = useState<Filter>("all");
   const [topicFilter,setTopicFilter] = useState("");
@@ -147,7 +147,7 @@ export default function SectionalDebrief({result, marking, questions, pending, o
           </div>
         </details>;})}
       </div>
-      <div className="mt-5 flex flex-wrap gap-2"><button type="button" onClick={onRetake} disabled={pending} className="inline-flex min-h-11 items-center gap-2 rounded-xl border border-slate-300 px-4 text-sm font-bold hover:bg-slate-50 disabled:opacity-50"><RotateCcw className="size-4" aria-hidden />Retake this set · no coins</button><Link href="/mock-tests?mode=sectional" className="inline-flex min-h-11 items-center gap-2 rounded-xl bg-ink px-4 text-sm font-bold text-white hover:bg-slate-800 focus-visible:outline-2 focus-visible:outline-blue-700">Practise another area <ArrowUpRight className="size-4" aria-hidden /></Link></div>
+      <div className="mt-5 flex flex-wrap gap-2">{onRetake && <button type="button" onClick={onRetake} disabled={pending} className="inline-flex min-h-11 items-center gap-2 rounded-xl border border-slate-300 px-4 text-sm font-bold hover:bg-slate-50 disabled:opacity-50"><RotateCcw className="size-4" aria-hidden />Retake this set · no coins</button>}<Link href="/mock-tests?mode=sectional" className="inline-flex min-h-11 items-center gap-2 rounded-xl bg-ink px-4 text-sm font-bold text-white hover:bg-slate-800 focus-visible:outline-2 focus-visible:outline-blue-700">Practise another area <ArrowUpRight className="size-4" aria-hidden /></Link></div>
     </section>
   </section>;
 }

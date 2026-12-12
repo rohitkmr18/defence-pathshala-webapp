@@ -140,13 +140,13 @@ export default function MistakeReviewPage({
                   item from your Mistakes queue.
                 </p>
               </div>
-              <Link
+              {mistake.practiceHref && <Link
                 href={mistake.practiceHref}
                 className="inline-flex min-h-11 shrink-0 items-center justify-center gap-2 rounded-xl bg-blue-600 px-4 py-2.5 text-sm font-bold text-white"
               >
                 Practise Related PYQs
                 <ArrowRight className="h-4 w-4" />
-              </Link>
+              </Link>}
             </div>
           </div>
         )}

@@ -5,8 +5,12 @@ import SectionalPlayer from "@/components/mock/SectionalPlayer";
 export const dynamic = "force-dynamic";
 export const metadata = { robots: { index: false, follow: false } };
 
-export default async function Page({ params }: { params: Promise<{ attemptId: string }> }) {
+export default async function Page({ params, searchParams }: {
+  params: Promise<{ attemptId: string }>; searchParams: Promise<{ review?: string | string[] }>;
+}) {
   const { attemptId } = await params;
-  if (!sectionalRuntime()?.attemptUI || !isUuid(attemptId)) notFound();
-  return <SectionalPlayer attemptId={attemptId} />;
+  const { review } = await searchParams;
+  if (!sectionalRuntime()?.attemptUI || !isUuid(attemptId) ||
+    (review !== undefined && (typeof review !== "string" || !isUuid(review)))) notFound();
+  return <SectionalPlayer attemptId={attemptId} reviewId={review} />;
 }

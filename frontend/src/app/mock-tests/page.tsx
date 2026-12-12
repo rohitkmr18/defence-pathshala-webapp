@@ -1,4 +1,5 @@
 import Link from "next/link";
+import { dashboardSectionalFocus } from "@/lib/mock/dashboard-practice";
 import { isCdsDiagnosticPreset } from "@/lib/mock/cds-diagnostic";
 import { ArrowRight, BookOpen } from "lucide-react";
 import { pageMetadata } from "@/lib/seo-metadata";
@@ -38,9 +39,10 @@ export default async function MockTestsHub({ searchParams }: { searchParams: Pro
     </nav>
   ) : null;
   if (sectionalMode) {
+    const focus = dashboardSectionalFocus(exam, paper);
     return <main className="min-h-screen bg-field"><div className="mx-auto max-w-6xl space-y-5 px-4 py-6 sm:px-6 lg:px-8 lg:py-8">
       {modeNav}
-      <SectionalPreview key={isCdsDiagnosticPreset(start) ? "cds-diagnostic" : "selector"} cdsDiagnostic={isCdsDiagnosticPreset(start)} learnerPreview={sectionals?.learnerPreview === true} />
+      <SectionalPreview key={isCdsDiagnosticPreset(start) ? "cds-diagnostic" : `selector-${focus.exam}-${focus.paperIndex}`} initialFocus={focus} cdsDiagnostic={isCdsDiagnosticPreset(start)} learnerPreview={sectionals?.learnerPreview === true} />
     </div></main>;
   }
 

@@ -63,10 +63,11 @@ export async function GET(req: Request) {
     const attempt = params.get("attempt");
     const result = params.get("result");
     const diagram = params.get("diagram");
+    const archive = params.get("archive");
     if (!runtime?.attemptUI) {
       const set = params.get("previewSet");
       const canReview = reviewerAllowed(user.id);
-      if (attempt !== null || result !== null) return notFound();
+      if (attempt !== null || result !== null || archive !== null) return notFound();
       if (set !== null) {
         if (!canReview || !/^[A-Za-z0-9][A-Za-z0-9._-]{2,100}$/.test(set)) return notFound();
         if (diagram !== null) {
@@ -80,6 +81,11 @@ export async function GET(req: Request) {
       const catalogue = await walletRPC<object>("dp_sectional_preview_catalogue", { p_release: release });
       const order = await walletRPC<unknown[]>("dp_sectional_selection_order", { p_release: release, p_user: null }).catch(()=>[]);
       return out(200, { ...catalogue, order, canStart: false, layoutOnly: true, canReview, history: [] });
+    }
+    if (archive !== null) {
+      if (!attemptsAllowed(user.id) || !attempt || !isUuid(attempt) || !isUuid(archive) || diagram !== null || result !== null) return notFound();
+      const data = await walletRPC<object | null>("dp_sectional_archived_result", { p_user: user.id, p_attempt: attempt, p_run: archive });
+      return data ? out(200, data) : notFound();
     }
     if (diagram !== null) {
       if (!attemptsAllowed(user.id) || !attempt || !isUuid(attempt) || result !== null || !/^[1-9][0-9]?$/.test(diagram) || Number(diagram)>50) return notFound();

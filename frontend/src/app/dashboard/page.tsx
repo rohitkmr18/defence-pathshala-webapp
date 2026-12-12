@@ -3,6 +3,7 @@ import DecodePyqTabs from "@/components/layout/DecodePyqTabs";
 import LearnerDashboardOverview from "@/components/dashboard/LearnerDashboardOverview";
 import PurchasesCard from "@/components/dashboard/PurchasesCard";
 import LoggedOutDashboard from "@/components/dashboard/LoggedOutDashboard";
+import { sectionalRuntime } from "@/lib/mock/sectional-runtime";
 import { getSafeProfile } from "@/lib/profile-server";
 
 export const metadata = {
@@ -32,6 +33,7 @@ export default async function DashboardPage() {
           <LearnerDashboardOverview
             firstName={firstName}
             targetExams={profile.target_exams || []}
+            showSectionals={Boolean(sectionalRuntime())}
           />
         </Suspense>
         <div className="mt-6"><PurchasesCard /></div>

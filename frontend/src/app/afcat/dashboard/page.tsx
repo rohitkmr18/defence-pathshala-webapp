@@ -1,4 +1,5 @@
 import DecodePyqTabs from "@/components/layout/DecodePyqTabs";
+import { sectionalRuntime } from "@/lib/mock/sectional-runtime";
 import type { Metadata } from "next";
 import AfcatDashboardClient from "./AfcatDashboardClient";
 
@@ -13,7 +14,7 @@ export default function AfcatDashboardPage() {
     <div className="min-h-screen bg-field text-slate-900">
       <div className="mx-auto max-w-7xl px-4 py-6 sm:px-6 sm:py-8 lg:px-10">
         <DecodePyqTabs dashboard isAfcat />
-        <AfcatDashboardClient />
+        <AfcatDashboardClient showSectionals={Boolean(sectionalRuntime())} />
       </div>
     </div>
   );
