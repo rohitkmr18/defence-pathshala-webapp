@@ -100,7 +100,7 @@ function TeamCard({ member }: { member: Member }) {
         </div>
       </div>
       <div className="space-y-4 p-5 pt-1 sm:p-6 sm:pt-1">
-        <p className="text-sm leading-relaxed text-slate-300 sm:text-[15px]">{member.body}</p>
+        <p className="dp-description text-sm leading-relaxed text-slate-300 sm:text-[15px]">{member.body}</p>
         <ul className="flex flex-wrap gap-2">
           {member.chips.map((chip) => (
             <li key={chip} className="rounded-full border border-brass/30 bg-brass/10 px-3 py-1 text-xs font-bold text-brass-soft">
@@ -127,7 +127,7 @@ export default function AboutPage() {
             <h1 className="text-3xl font-black tracking-tight sm:text-5xl sm:leading-[1.1]">
               One built the method. One built the mission. <span className="text-brass">Both built it for you.</span>
             </h1>
-            <p className="text-base leading-relaxed text-slate-300 sm:text-lg">
+            <p className="dp-description text-base leading-relaxed text-slate-300 sm:text-lg">
               Defence Pathshala turns years of previous-year papers into practice that tells you what to study next, for
               CDS, AFCAT, NDA and CAPF aspirants. Free to start, no coaching-centre noise.
             </p>
@@ -153,7 +153,7 @@ export default function AboutPage() {
               <div key={title} className="dp-rise rounded-2xl border border-slate-200 bg-white p-5 shadow-sm transition hover:-translate-y-0.5 hover:shadow-md" style={{ animationDelay: `${i * 80}ms` }}>
                 <span className="inline-flex h-10 w-10 items-center justify-center rounded-xl bg-ink text-brass"><Icon className="h-5 w-5" aria-hidden /></span>
                 <h3 className="mt-4 font-black">{title}</h3>
-                <p className="mt-1.5 text-sm leading-relaxed text-slate-600">{body}</p>
+                <p className="dp-description mt-1.5 text-sm leading-relaxed text-slate-600">{body}</p>
               </div>
             ))}
           </div>
@@ -177,7 +177,7 @@ export default function AboutPage() {
           <h2 id="journey-heading" className="mt-2 max-w-2xl text-2xl font-black tracking-tight sm:text-3xl">
             From Class XII to AIR 163: the exams Rohit cleared.
           </h2>
-          <p className="mt-2 max-w-2xl text-sm text-slate-400 sm:text-base">
+          <p className="dp-description mt-2 max-w-2xl text-sm text-slate-400 sm:text-base">
             Most exams on this path are the ones Defence Pathshala helps you prepare for today.
           </p>
           <ol className="relative mt-8 space-y-6 border-l border-brass/30 pl-6 sm:grid sm:grid-cols-5 sm:gap-4 sm:space-y-0 sm:border-l-0 sm:border-t sm:pl-0 sm:pt-6">
@@ -186,7 +186,7 @@ export default function AboutPage() {
                 <span aria-hidden className="absolute -left-[29px] top-1 h-3 w-3 rounded-full bg-brass ring-4 ring-ink sm:-top-[31px] sm:left-0" />
                 <p className="font-mono text-xs font-bold text-brass-soft">{step.when}</p>
                 <p className="mt-1 font-black">{step.title}</p>
-                <p className="mt-0.5 text-sm text-slate-400">{step.body}</p>
+                <p className="dp-description mt-0.5 text-sm text-slate-400">{step.body}</p>
               </li>
             ))}
           </ol>
@@ -197,8 +197,8 @@ export default function AboutPage() {
             <blockquote className="mt-3">
               <p className="text-xl font-black leading-snug tracking-tight sm:text-2xl">{FOUNDER.message.headline}</p>
               <div className="mt-4 space-y-3 text-sm leading-relaxed text-slate-300 sm:text-base">
-                {FOUNDER.message.paragraphs.map((p) => <p key={p}>{p}</p>)}
-                <p className="text-white">{FOUNDER.message.closing}</p>
+                {FOUNDER.message.paragraphs.map((p) => <p className="dp-description" key={p}>{p}</p>)}
+                <p className="dp-description text-white">{FOUNDER.message.closing}</p>
               </div>
             </blockquote>
             <figcaption className="mt-5">
@@ -220,7 +220,7 @@ export default function AboutPage() {
               <div aria-hidden className="absolute -right-10 -top-10 -z-10 h-40 w-40 rounded-full bg-[#E1306C]/25 blur-3xl transition group-hover:bg-[#E1306C]/40" />
               <span className="inline-flex items-center gap-2 text-sm font-bold text-brass-soft"><MessageCircleQuestion className="h-4 w-4" aria-hidden /> Doubts</span>
               <p className="mt-2 text-xl font-black">DM us on Instagram</p>
-              <p className="mt-1.5 text-sm leading-relaxed text-slate-300">Send the question, or a screenshot of it, to @defencepathshala.in and we will help you work it out.</p>
+              <p className="dp-description mt-1.5 text-sm leading-relaxed text-slate-300">Send the question, or a screenshot of it, to @defencepathshala.in and we will help you work it out.</p>
               <span className="mt-4 inline-flex items-center gap-2 text-sm font-bold">
                 <InstagramLogo /> Open Instagram <ArrowRight className="h-4 w-4 transition group-hover:translate-x-0.5" aria-hidden />
               </span>
@@ -228,7 +228,7 @@ export default function AboutPage() {
             <a href={MAILTO} className="group rounded-2xl border border-slate-200 bg-white p-6 shadow-sm transition hover:-translate-y-0.5 hover:shadow-md">
               <span className="inline-flex items-center gap-2 text-sm font-bold text-slate-500"><Mail className="h-4 w-4" aria-hidden /> Email</span>
               <p className="mt-2 text-xl font-black">Write to us</p>
-              <p className="mt-1.5 text-sm leading-relaxed text-slate-600">Feedback, partnerships or anything longer than a DM. Opens a ready-to-send draft.</p>
+              <p className="dp-description mt-1.5 text-sm leading-relaxed text-slate-600">Feedback, partnerships or anything longer than a DM. Opens a ready-to-send draft.</p>
               <span className="mt-4 inline-flex items-center gap-2 break-all text-sm font-bold text-ink">
                 <Send className="h-4 w-4 shrink-0" aria-hidden /> {CONTACT_EMAIL}
               </span>

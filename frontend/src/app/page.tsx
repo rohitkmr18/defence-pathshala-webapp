@@ -92,7 +92,7 @@ export default async function HomePage() {
                   <span className="rounded-lg bg-white p-1"><DPLogo className="h-7 w-auto" /></span>
                   <span className="font-bold text-white">Defence Pathshala</span>
                 </div>
-                <p className="mt-4 max-w-xs text-sm leading-relaxed">Free PYQ practice, UPSC-pattern mocks and post-mock analysis for CDS, CAPF AC, NDA and AFCAT.</p>
+                <p className="dp-description mt-4 max-w-xs text-sm leading-relaxed">Free PYQ practice, UPSC-pattern mocks and post-mock analysis for CDS, CAPF AC, NDA and AFCAT.</p>
                 <p className="mt-4 font-mono text-[10px] uppercase leading-relaxed tracking-[0.16em] text-slate-500">Built by {FOUNDER.name}<br />{FOUNDER.line}</p>
               </div>
               <div className="grid grid-cols-2 gap-8 sm:grid-cols-4">

@@ -38,7 +38,7 @@ export default function PyqIntelSection({ heatmaps }: { heatmaps: HeatmapData[] 
               <h2 id="pyq-intel-title" className="mt-4 text-3xl font-black leading-tight tracking-tight text-ink sm:text-5xl">UPSC repeats itself.<br /><span className="text-blue-700">We measured how much.</span></h2>
             </Reveal>
             <Reveal delay={0.1}>
-              <p className="mt-5 max-w-lg text-base leading-relaxed text-slate-600 sm:text-lg">
+              <p className="dp-description mt-5 max-w-lg text-base leading-relaxed text-slate-600 sm:text-lg">
                 Previous year questions are the closest thing to UPSC&apos;s answer key for <em>what</em> to study. Every PYQ here is tagged by subject, topic and year, so the pattern stops being a feeling and becomes a number.
               </p>
             </Reveal>

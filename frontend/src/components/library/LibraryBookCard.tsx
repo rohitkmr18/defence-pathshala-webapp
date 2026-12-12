@@ -21,7 +21,7 @@ export default function LibraryBookCard({ book }: { book: LibraryBook }) {
       <div className="flex min-w-0 flex-1 flex-col">
         <p className="text-[11px] font-bold uppercase tracking-[0.14em] text-blue-600">{book.subject} · Free eBook</p>
         <h3 className="mt-1 text-lg font-black tracking-tight text-slate-950 sm:text-xl">{book.title}</h3>
-        <p className="mt-1.5 line-clamp-3 text-sm leading-6 text-slate-600">{book.description}</p>
+        <p className="dp-description mt-1.5 line-clamp-3 text-sm leading-6 text-slate-600">{book.description}</p>
         <p className="mt-2 inline-flex items-center gap-1.5 text-xs font-semibold text-slate-500">
           <ClipboardCheck className="h-3.5 w-3.5 text-emerald-600" aria-hidden="true" />
           {book.mcqCount > 0 ? `${book.mcqCount} MCQs with score card · ` : ""}For {book.exams.join(", ")}

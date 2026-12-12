@@ -16,8 +16,8 @@ export default function FounderSection() {
           <Reveal delay={0.05}><h2 id="founder-title" className="mt-4 text-3xl font-black leading-tight tracking-tight sm:text-5xl">{FOUNDER.message.headline}</h2></Reveal>
           <Reveal delay={0.1}>
             <div className="mt-6 space-y-4 text-base leading-relaxed text-slate-300 sm:text-lg">
-              {FOUNDER.message.paragraphs.map((p) => <p key={p}>{p}</p>)}
-              <p className="text-white">{FOUNDER.message.closing}</p>
+              {FOUNDER.message.paragraphs.map((p) => <p key={p} className="dp-description">{p}</p>)}
+              <p className="dp-description text-white">{FOUNDER.message.closing}</p>
             </div>
           </Reveal>
           <Reveal delay={0.15}>

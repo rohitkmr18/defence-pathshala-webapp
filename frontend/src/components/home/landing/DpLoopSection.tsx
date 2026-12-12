@@ -48,7 +48,7 @@ export default function DpLoopSection() {
             <h2 id="loop-title" className="mt-4 text-3xl font-black leading-tight tracking-tight text-ink sm:text-5xl">Intel. Drill. Debrief. Command.</h2>
           </Reveal>
           <Reveal delay={0.1}>
-            <p className="mt-5 text-base leading-relaxed text-slate-600 sm:text-lg">Officers don&apos;t just study. They run a cycle, measure it and run it again. Every feature on Defence Pathshala is one step of that cycle.</p>
+            <p className="dp-description mt-5 text-base leading-relaxed text-slate-600 sm:text-lg">Officers don&apos;t just study. They run a cycle, measure it and run it again. Every feature on Defence Pathshala is one step of that cycle.</p>
           </Reveal>
         </div>
 
@@ -68,7 +68,7 @@ export default function DpLoopSection() {
                     <div>
                       <p className="font-mono text-[11px] font-semibold uppercase tracking-[0.22em] text-brass">{s.code} — {s.name}</p>
                       <h3 className="mt-2 text-2xl font-black tracking-tight text-ink">{s.title}</h3>
-                      <p className="mt-3 max-w-md text-base leading-relaxed text-slate-600">{s.text}</p>
+                      <p className="dp-description mt-3 max-w-md text-base leading-relaxed text-slate-600">{s.text}</p>
                       {i === STEPS.length - 1 && (
                         <p className="mt-4 inline-flex items-center gap-2 rounded-full bg-brass/10 px-3 py-1.5 text-xs font-bold text-[#8a6d10] ring-1 ring-brass/30"><RotateCcw className="h-3.5 w-3.5" aria-hidden />Back to Intel, on your weakest topic</p>
                       )}
@@ -93,7 +93,7 @@ export default function DpLoopSection() {
                   <div>
                     <p className="font-mono text-[11px] font-semibold uppercase tracking-[0.22em] text-brass">{s.code} — {s.name}</p>
                     <h3 className="mt-1 text-xl font-black tracking-tight text-ink">{s.title}</h3>
-                    <p className="mt-2 text-sm leading-relaxed text-slate-600">{s.text}</p>
+                    <p className="dp-description mt-2 text-sm leading-relaxed text-slate-600">{s.text}</p>
                   </div>
                 </div>
                 <div className="border-t border-slate-100 bg-field p-4"><s.Vignette /></div>

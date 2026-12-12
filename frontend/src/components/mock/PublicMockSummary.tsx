@@ -40,7 +40,7 @@ export default function PublicMockSummary({ paper }: { paper: SummaryPaper }) {
     <div className="bg-slate-50"><section aria-labelledby="mock-summary-title" className="mx-auto max-w-5xl space-y-6 px-4 pb-12 text-slate-900 sm:px-6">
       <div className="rounded-2xl border border-slate-200 bg-white p-6">
         <h2 id="mock-summary-title" className="text-2xl font-black">{pricingEnabled ? "" : "Free "}{label} full-length mock test</h2>
-        <p className="mt-4 text-sm leading-6 text-slate-700">
+        <p className="dp-description mt-4 text-sm leading-6 text-slate-700">
           {isCapf ? "Built around UPSC CAPF Paper I patterns and previous-year themes, with original questions. This is independent practice, not an official UPSC paper." : "Questions are original and written in the latest UPSC pattern. This is independent practice, not an official UPSC paper."}
           After you submit, review your score, topic-wise accuracy and explanations.
         </p>

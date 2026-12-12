@@ -17,7 +17,7 @@ export default function PublicFooter() {
                 Defence Pathshala
               </span>
             </Link>
-            <p className="text-sm text-slate-400 leading-relaxed">
+            <p className="dp-description text-sm text-slate-400 leading-relaxed">
               Targeted previous year question intelligence and mock practice for UPSC CDS and CAPF (AC) aspirants.
             </p>
           </div>

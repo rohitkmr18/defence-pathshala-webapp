@@ -18,7 +18,7 @@ export default function EditorialMarkdown({ source }: { source: string }) {
           : "";
         return sectionHeading.test(label)
           ? <h3 className="font-bold text-slate-950">{children}</h3>
-          : <p>{children}</p>;
+          : <p className="dp-description">{children}</p>;
       },
       a: ({ children, href }) => href ? <a href={href} target="_blank" rel="noopener noreferrer" className="font-semibold text-blue-700 underline underline-offset-4">{children}</a> : <span>{children}</span>,
       img: ({ src, alt }) => typeof src === "string" && src.startsWith("https://")

@@ -38,7 +38,7 @@ export default async function LoggedOutDashboard() {
               Your preparation,
               <span className="block text-brass-soft">tracked like an operation.</span>
             </h1>
-            <p className="mt-5 max-w-xl text-base leading-relaxed text-slate-300">
+            <p className="dp-description mt-5 max-w-xl text-base leading-relaxed text-slate-300">
               Sign in free and every PYQ you answer builds your record: what you have covered, where you lose marks, and one clear next move each day.
             </p>
             <div className="mt-7 flex flex-col gap-3 sm:flex-row">
@@ -106,15 +106,15 @@ export default async function LoggedOutDashboard() {
             <div key={title} className="rounded-3xl border border-slate-200/80 bg-white p-5 shadow-[0_10px_30px_rgba(15,23,42,0.05)]">
               <span className="flex h-10 w-10 items-center justify-center rounded-2xl bg-ink text-brass-soft"><Icon className="h-5 w-5" /></span>
               <h3 className="mt-4 font-black text-slate-900">{title}</h3>
-              <p className="mt-1.5 text-sm leading-relaxed text-slate-600">{copy}</p>
+              <p className="dp-description mt-1.5 text-sm leading-relaxed text-slate-600">{copy}</p>
             </div>
           ))}
         </div>
 
         <div className="mt-8 flex flex-col gap-5 rounded-3xl border border-slate-200 bg-white p-6 sm:flex-row sm:items-center sm:justify-between sm:p-8">
           <div>
-            <p className="font-bold text-slate-900">Not ready yet? Decode is open to everyone.</p>
-            <p className="mt-1 text-sm text-slate-600">Browse {pyqs} by exam, subject and topic. Answers you give without an account are not saved.</p>
+            <p className="dp-description font-bold text-slate-900">Not ready yet? Decode is open to everyone.</p>
+            <p className="dp-description mt-1 text-sm text-slate-600">Browse {pyqs} by exam, subject and topic. Answers you give without an account are not saved.</p>
           </div>
           <div className="flex shrink-0 flex-col gap-2.5 sm:flex-row">
             <Link href="/dashboard/question-bank" className="inline-flex items-center justify-center gap-2 rounded-xl border border-slate-200 px-5 py-3 text-sm font-bold text-slate-800 hover:bg-slate-50">

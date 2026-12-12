@@ -81,7 +81,7 @@ export default async function LibraryBookPage({ params }: { params: Promise<{ sl
           <h2 id="ebook-learning-outline" className="text-xl font-bold text-slate-950">
             What does {book.title} cover?
           </h2>
-          <p className="mt-2 text-sm leading-6 text-slate-600">
+          <p className="dp-description mt-2 text-sm leading-6 text-slate-600">
             This free {book.subject} revision guide is organised by topic. Open a chapter below to read
             the corresponding illustrated pages{hasQuiz ? ", then use the interactive MCQs to check your understanding" : ""}.
             The chapter list describes the published book; it is not a claim about the official exam syllabus.
@@ -98,7 +98,7 @@ export default async function LibraryBookPage({ params }: { params: Promise<{ sl
                 </li>
               ))}
           </ol>
-          <p className="mt-5 text-sm leading-6 text-slate-600">
+          <p className="dp-description mt-5 text-sm leading-6 text-slate-600">
             {hasQuiz ? (
               <>
                 After reading, <a href={`#${LIBRARY_QUIZ_ANCHOR}`} className="font-semibold text-blue-700 underline underline-offset-2">
@@ -140,7 +140,7 @@ export default async function LibraryBookPage({ params }: { params: Promise<{ sl
 
         <nav aria-label="Keep practising" className="mx-auto mt-10 max-w-3xl rounded-3xl border border-slate-200 bg-white p-5 shadow-sm sm:p-6">
           <h2 className="text-base font-bold text-slate-950">Keep practising {book.subject}</h2>
-          <p className="mt-1 text-sm text-slate-600">Real UPSC previous-year questions with explanations, topic by topic.</p>
+          <p className="dp-description mt-1 text-sm text-slate-600">Real UPSC previous-year questions with explanations, topic by topic.</p>
           <div className="mt-4 flex flex-wrap gap-2">
             <Link href={book.practice.href} className="inline-flex min-h-11 items-center gap-2 rounded-xl bg-blue-600 px-4 text-sm font-bold text-white hover:bg-blue-500">
               {book.practice.label} <ArrowRight className="h-4 w-4" aria-hidden="true" />
