@@ -1,9 +1,11 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
-import { authEntryDestination, authUrl, resolveAuthDestination, safeAuthNext, completeAuthCallback, welcomeCoinMocksHref, welcomeCoinsWalletHref, WELCOME_COINS_AUTH, WELCOME_COINS_WALLET } from '../lib/auth-redirect.ts';
 import { readAuthState, readProfile } from '../lib/profile-store.ts';
 import { fullPaperDestination } from '../lib/full-paper-intent.ts';
 import { createSetupSaver } from '../lib/onboarding-save.ts';
+import createLoader from '../../../scripts/test-support/load-ts.cjs';
+
+const { authEntryDestination, authUrl, resolveAuthDestination, safeAuthNext, completeAuthCallback, welcomeCoinMocksHref, welcomeCoinsWalletHref, WELCOME_COINS_AUTH, WELCOME_COINS_WALLET } = createLoader()('frontend/src/lib/auth-redirect.ts');
 
 const intent = '/dashboard/practice/full-paper?exam=CDS&year=2024&cycle=II';
 const nextOf = (url) => new URL(url, 'https://local.test').searchParams.get('next');

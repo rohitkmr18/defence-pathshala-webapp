@@ -84,7 +84,7 @@ export default function MockCatalogue({ embedded = false, paper = DEFAULT_MOCK_P
     try {
       const result = await startWithWallet(
         () => api("/api/mock/sessions", { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify({ testId: t.id }) }),
-        { engine: "mock", test_id: t.id, title: t.title },
+        { engine: "mock", test_id: t.id, title: t.title, paper: active },
       );
       if (result.kind === "recharge") { router.push(result.href); return; }
       if (result.kind !== "started") return;

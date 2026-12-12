@@ -1,6 +1,8 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
-import { safeAuthNext, completeAuthCallback } from '../lib/auth-redirect.ts';
+import createLoader from '../../../scripts/test-support/load-ts.cjs';
+
+const { safeAuthNext, completeAuthCallback } = createLoader()('frontend/src/lib/auth-redirect.ts');
 
 test('OAuth and password redirects reject external and browser-normalized external destinations', () => {
   for (const value of [null, '', 'https://evil.test', '//evil.test', '/\\evil.test', '/\nevil.test', '/a/..//evil.test']) {

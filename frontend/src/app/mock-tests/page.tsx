@@ -14,7 +14,8 @@ import HubHeroActions from "@/components/mock/HubHeroActions";
 import { isWalletProjectAllowed, walletEnabled, walletWelcomeClaimEnabled } from "@/lib/wallet/config";
 import { walletAdmin, walletRPC } from "@/lib/wallet/server";
 import { createClient } from "@/lib/supabase/server";
-import { WELCOME_COINS_AUTH, welcomeCoinsWalletHref } from "@/lib/auth-redirect";
+import MockWelcomeLink from "@/components/mock/MockWelcomeLink";
+import { encodePaidMockIntent, parsePaidMockIntent, type FullMockIntent } from "@/lib/mock/paid-mock-intent";
 import { sectionalRuntime } from "@/lib/mock/sectional-runtime";
 import { ndaMathsAvailable } from "@/lib/mock/project-guard";
 import { loadNdaQaDrafts } from "@/lib/mock/nda-qa";
@@ -28,19 +29,21 @@ export const metadata = {
 };
 
 /** One hub for every published mock, with the learner's status per mock once signed in. */
-export default async function MockTestsHub({ searchParams }: { searchParams: Promise<{ mode?: string | string[]; exam?: string | string[]; paper?: string | string[]; start?: string | string[] }> }) {
-  const { mode, exam, paper, start } = await searchParams;
+export default async function MockTestsHub({ searchParams }: { searchParams: Promise<{ mode?: string | string[]; exam?: string | string[]; paper?: string | string[]; start?: string | string[]; intent?: string | string[] }> }) {
+  const { mode, exam, paper, start, intent: rawIntent } = await searchParams;
+  const routeIntent = parsePaidMockIntent(rawIntent);
+  const initialIntent = routeIntent?.kind === "sectional" ? routeIntent : undefined;
   const sectionals = sectionalRuntime();
   const showSectionals = Boolean(sectionals);
   const sectionalMode = showSectionals && mode === "sectional";
   const modeNav = showSectionals ? <MockModeNav sectional={sectionalMode} /> : null;
-  const welcomeOffer = <MockWelcomeOffer sectional={sectionalMode} />;
+
   if (sectionalMode) {
     const focus = dashboardSectionalFocus(exam, paper);
     return <main className="min-h-screen bg-field"><div className="mx-auto max-w-6xl space-y-5 px-4 py-6 sm:px-6 lg:px-8 lg:py-8">
       {modeNav}
-      {welcomeOffer}
-      <SectionalPreview key={isCdsDiagnosticPreset(start) ? "cds-diagnostic" : `selector-${focus.exam}-${focus.paperIndex}`} initialFocus={focus} cdsDiagnostic={isCdsDiagnosticPreset(start)} learnerPreview={sectionals?.learnerPreview === true} />
+      <MockWelcomeOffer sectional />
+      <SectionalPreview key={initialIntent ? encodePaidMockIntent(initialIntent) : isCdsDiagnosticPreset(start) ? "cds-diagnostic" : `selector-${focus.exam}-${focus.paperIndex}`} initialFocus={focus} initialIntent={initialIntent} cdsDiagnostic={isCdsDiagnosticPreset(start)} learnerPreview={sectionals?.learnerPreview === true} welcomeAvailable={walletWelcomeClaimEnabled()} />
       <MockModeFooter sectional />
     </div></main>;
   }
@@ -77,12 +80,13 @@ export default async function MockTestsHub({ searchParams }: { searchParams: Pro
   const view = fullMockOffer(mocks,exam,paper,personal?.progress??new Map(),personal?.access??new Map(),personal?.purchasedAt??new Map());
   // Only the next offer and the learner’s own mocks cross the server/client boundary.
   const data = personal ? view : {...view,next:null,library:[]};
+  const offeredIntent = data.next?.coinPrice && data.paper ? parsePaidMockIntent(JSON.stringify({kind:"full",paper:data.paper,testId:data.next.id})) : null;
 
   return (
     <main className="min-h-screen bg-field">
       <div className="mx-auto max-w-6xl space-y-6 px-4 py-6 sm:px-6 lg:px-8 lg:py-8">
         {modeNav}
-        {welcomeOffer}
+        <MockWelcomeOffer sectional={false} initialIntent={offeredIntent?.kind === "full" ? offeredIntent : undefined} />
         <header className="relative isolate overflow-hidden rounded-3xl bg-ink p-4 text-white shadow-xl shadow-slate-900/10 sm:p-7">
           <div aria-hidden className="dp-blueprint dp-fade-mask absolute inset-0 -z-10" />
           <div aria-hidden className="absolute -right-24 -top-24 -z-10 h-72 w-72 rounded-full bg-blue-600/25 blur-[100px]" />
@@ -168,28 +172,26 @@ function MockModeFooter({ sectional }: { sectional: boolean }) {
   );
 }
 
-async function MockWelcomeOffer({ sectional }: { sectional: boolean }) {
+async function MockWelcomeOffer({ sectional, initialIntent }: { sectional: boolean; initialIntent?: FullMockIntent }) {
   const offer = await loadWelcomeOffer().catch(() => null);
   if (!offer) return null;
   const from = sectional ? "sectional-mocks" : "full-mocks";
-  const href = offer === "learner" ? welcomeCoinsWalletHref(from) : `${WELCOME_COINS_AUTH}?from=${from}`;
   return (
     <aside aria-label="Welcome bonus" className="flex flex-wrap items-center justify-between gap-x-4 gap-y-1 rounded-2xl border border-brass/35 bg-[#fbf6e4] px-4 py-2 text-ink">
       <p className="inline-flex items-center gap-2 text-sm font-semibold"><Coins aria-hidden className="size-5 shrink-0" /> Try sectional practice with your welcome bonus</p>
-      <Link href={href} className="inline-flex min-h-11 items-center gap-1.5 rounded-lg text-sm font-bold underline decoration-brass underline-offset-4 hover:decoration-ink focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ink">
-        Claim 30 welcome coins <ArrowRight aria-hidden className="size-4 shrink-0" />
-      </Link>
+      <MockWelcomeLink from={from} learner={offer.audience === "learner"} coins={offer.coins} initialIntent={initialIntent} />
     </aside>
   );
 }
 
-async function loadWelcomeOffer(): Promise<"guest" | "learner" | null> {
+async function loadWelcomeOffer(): Promise<{ audience:"guest" | "learner"; coins:30 | 50 } | null> {
   if (!isWalletProjectAllowed() || !walletWelcomeClaimEnabled()) return null;
   const auth = await createClient();
   const { data: { user }, error } = await auth.auth.getUser();
   if (error && error.name !== "AuthSessionMissingError") return null;
   if (!user || user.is_anonymous) {
-    return await walletRPC<unknown>("dp_wallet_get_signup_bonus", {}) === 30 ? "guest" : null;
+    const coins = await walletRPC<unknown>("dp_wallet_get_signup_bonus", {});
+    return coins === 30 || coins === 50 ? { audience:"guest", coins } : null;
   }
   if (!user.email || !user.email_confirmed_at) return null;
   const [snapshot, profile] = await Promise.all([
@@ -197,5 +199,6 @@ async function loadWelcomeOffer(): Promise<"guest" | "learner" | null> {
     walletAdmin().from("profiles").select("onboarding_completed").eq("id", user.id).maybeSingle(),
   ]);
   return !profile.error && profile.data?.onboarding_completed === true &&
-    snapshot?.signup_claimed === false && snapshot.signup_bonus_coins === 30 ? "learner" : null;
+    snapshot?.signup_claimed === false && (snapshot.signup_bonus_coins === 30 || snapshot.signup_bonus_coins === 50)
+    ? { audience:"learner", coins:snapshot.signup_bonus_coins } : null;
 }

@@ -26,7 +26,7 @@ export const metadata: Metadata = {
   },
 
   description:
-    "Practise official CDS, NDA and CAPF (AC) previous year questions topic-wise, attempt free AFCAT full mocks, and read daily current affairs for defence exams, with detailed performance analysis.",
+    "Practise official CDS, NDA and CAPF (AC) previous year questions topic-wise, attempt AFCAT full mocks, and read daily current affairs for defence exams, with detailed performance analysis.",
 
   keywords: [
     "CDS PYQ",
@@ -48,7 +48,7 @@ export const metadata: Metadata = {
     url: "https://www.defencepathshala.in",
     title: "Defence Pathshala | CDS, NDA, CAPF & AFCAT preparation",
     description:
-      "Official CDS, NDA and CAPF previous year questions, free AFCAT full mocks and daily current affairs, with detailed performance analysis.",
+      "Official CDS, NDA and CAPF previous year questions, AFCAT full mocks and daily current affairs, with detailed performance analysis.",
     siteName: "Defence Pathshala",
     images: [
       {

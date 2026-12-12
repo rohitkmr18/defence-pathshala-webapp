@@ -1,5 +1,5 @@
 // Guards the sectional start/debrief refinements: honest price and balance, easy recovery to the
-// recharge section, a next action after the debrief, and the inventory-ranked choices left intact.
+// selected test in the wallet, a next action after the debrief, and the inventory-ranked choices left intact.
 const { test } = require('node:test');
 const assert = require('node:assert/strict');
 const fs = require('node:fs');
@@ -10,13 +10,14 @@ test('start card states price, balance and the free retake before spending', () 
   assert.match(preview, /uses \{price\} coins\. Your balance: \{inventoryData\.balance\} coins\./);
   assert.match(preview, /Retaking the same set later is free/);
   assert.match(preview, /You need \$\{price - inventoryData\.balance\} more coins to start/);
-  assert.equal((preview.match(/\/dashboard\/wallet#recharge-h/g) || []).length, 2, 'both recovery links land on the recharge section');
+  assert.match(preview, /walletIntentHref\(selectedIntent, "recharge"\)/);
+  assert.equal((preview.match(/href=\{walletHref\}/g) || []).length, 2, 'both recovery links preserve the selected mock');
   assert.doesNotMatch(preview, /href="\/dashboard\/wallet"/);
 });
 test('prices and sizes stay as agreed', () => {
   assert.match(preview, /questions: 25, coins: 10/);
   assert.match(preview, /questions: 50, coins: 15/);
-  assert.match(preview, /const price = choice === 25 \? 10 : 15;/);
+  assert.match(preview, /const price = sectionalCoinCost\(choice === 25 \? 25 : 50\);/);
 });
 test('inventory ranking is preserved and no counts are shown', () => {
   assert.ok(preview.includes("const rankedPools = [...paper.pools].sort((a,b)=>subjectRank(b)-subjectRank(a))"));
