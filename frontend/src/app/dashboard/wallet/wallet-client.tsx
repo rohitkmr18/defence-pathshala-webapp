@@ -10,6 +10,7 @@ import { useSearchParams } from "next/navigation";
 import { welcomeCoinMocksHref } from "@/lib/auth-redirect";
 import { mockIntentHref, parsePaidMockIntent } from "@/lib/mock/paid-mock-intent";
 import WalletIntentCard from "./WalletIntentCard";
+import { isUuid } from "@/lib/wallet/validate";
 import { hasMockAccess, notifyWalletChanged, readWalletSnapshot as read, type WalletProduct } from "@/lib/wallet/client";
 
 type State = Awaited<ReturnType<typeof read>>;
@@ -62,7 +63,14 @@ export default function WalletClient({ attemptHistory }: { attemptHistory?: Reac
   const [busy, setBusy] = useState("");
   const params = useSearchParams();
   const intent = parsePaidMockIntent(params.get("intent"));
-  const focus = params.get("unlock");
+  const legacyUnlock = params.get("unlock") ?? "";
+  const [legacyEngine, legacyId] = legacyUnlock.split(":");
+  const hasLegacyFocus = !intent && (legacyEngine === "mock" || legacyEngine === "afcat")
+    && isUuid(legacyId) && legacyUnlock === legacyEngine + ":" + legacyId;
+  const selectedEngine = intent?.kind === "full" ? (intent.paper === "afcat-full" ? "afcat" : "mock") : hasLegacyFocus ? legacyEngine as Product["engine"] : undefined;
+  const selectedId = intent?.kind === "full" ? intent.testId : hasLegacyFocus ? legacyId.toLowerCase() : undefined;
+  const loadWallet = useCallback(() => read(undefined, selectedEngine && selectedId
+    ? { product: { engine: selectedEngine, id: selectedId } } : undefined), [selectedEngine, selectedId]);
   const fromMocks = welcomeCoinMocksHref(params.get("from"));
   const fromDiagnostic = isCdsDiagnosticPreset(params.get("from"));
   const backHref = intent ? mockIntentHref(intent) : fromDiagnostic ? CDS_DIAGNOSTIC_HREF : fromMocks ?? "/mock-tests";
@@ -73,21 +81,21 @@ export default function WalletClient({ attemptHistory }: { attemptHistory?: Reac
   const busyRef = useRef(false);
 
   const refresh = useCallback(async () => {
-    try { setState(await read()); setClosed(false); setNotice((n) => (n === "Wallet unavailable. Try again shortly." ? "" : n)); }
+    try { setState(await loadWallet()); setClosed(false); setNotice((n) => (n === "Wallet unavailable. Try again shortly." ? "" : n)); }
     catch (e) {
       if (e instanceof Error && e.message === "closed") setClosed(true);
       else setNotice("Wallet unavailable. Try again shortly.");
     }
-  }, []);
+  }, [loadWallet]);
   useEffect(() => {
     let live = true;
-    read().then((v) => { if (live) setState(v); }).catch((e) => {
+    loadWallet().then((v) => { if (live) setState(v); }).catch((e) => {
       if (!live) return;
       if (e instanceof Error && e.message === "closed") setClosed(true);
       else setNotice("Wallet unavailable. Try again shortly.");
     });
     return () => { live = false; };
-  }, []);
+  }, [loadWallet]);
 
   async function guarded(label: string, work: () => Promise<void>) {
     if (busyRef.current) return;
@@ -157,9 +165,8 @@ export default function WalletClient({ attemptHistory }: { attemptHistory?: Reac
     );
   }
   const total = state ? state.balance.purchased + state.balance.promotional : 0;
-  const focused = (p: Product) => intent?.kind === "full" && p.test_id.toLowerCase() === intent.testId && p.engine === (intent.paper === "afcat-full" ? "afcat" : "mock");
-  const locked = state?.products.filter((p) => !focused(p) && !hasMockAccess(p.access)) ?? [];
-  const owned = state?.products.filter((p) => !focused(p) && hasMockAccess(p.access)) ?? [];
+  const legacyProduct = hasLegacyFocus ? state?.products.find(p => p.engine === selectedEngine && p.test_id === selectedId) : undefined;
+  const legacyShortfall = legacyProduct ? Math.max(0, legacyProduct.coin_price - total) : 0;
 
   return (
     <main className="mx-auto max-w-3xl space-y-4 px-4 py-5 sm:space-y-5 sm:px-6 sm:py-8">
@@ -171,6 +178,23 @@ export default function WalletClient({ attemptHistory }: { attemptHistory?: Reac
       </header>
       <p role="status" aria-live="polite" className={notice ? "rounded-xl border border-brass/40 bg-[#fbf6e4] px-4 py-3 text-sm font-medium text-ink" : "sr-only"}>{notice}</p>
       {intent && <WalletIntentCard intent={intent} snapshot={state} step={params.get("step")} />}
+      {hasLegacyFocus && state && (
+        <section aria-labelledby="wallet-legacy-selection" className={CARD}>
+          <h2 id="wallet-legacy-selection" className="text-xl font-bold tracking-tight text-ink">{legacyProduct?.title ?? "Your selected mock"}</h2>
+          {!legacyProduct ? <p className="mt-1 text-sm text-slate-600">This selection is no longer available. Go back to mocks to choose a paper.</p>
+            : hasMockAccess(legacyProduct.access) ? (
+              <Link href={openHref(legacyProduct)} className="mt-2 inline-flex min-h-11 items-center font-semibold text-blue-700 underline">Return to your mock</Link>
+            ) : (
+              <>
+                <p className="mt-1 text-sm text-slate-600">{legacyProduct.coin_price} coins to unlock{legacyShortfall > 0 ? ` · ${legacyShortfall} coins short` : ""}</p>
+                {legacyShortfall > 0 ? <a href="#recharge-h" className="inline-flex min-h-11 items-center font-semibold text-blue-700 underline">See recharge packs</a>
+                  : <button onClick={() => unlock(legacyProduct)} disabled={!!busy} className={`mt-3 w-full sm:w-auto ${PRIMARY}`}>
+                    {busy === "unlock:" + legacyProduct.test_id ? "Unlocking…" : `Unlock for ${legacyProduct.coin_price} coins`}
+                  </button>}
+              </>
+            )}
+        </section>
+      )}
       {!state ? <div className="h-40 animate-pulse rounded-3xl bg-slate-200/70" aria-label="Loading wallet" /> : (
         <section aria-label="Wallet balance" className="relative overflow-hidden rounded-3xl bg-gradient-to-br from-ink via-ink-2 to-ink-3 p-6 text-white shadow-lg ring-1 ring-brass/30 sm:p-8">
           <div aria-hidden className="pointer-events-none absolute inset-x-0 top-0 h-px bg-gradient-to-r from-transparent via-brass-soft to-transparent" />
@@ -245,43 +269,6 @@ export default function WalletClient({ attemptHistory }: { attemptHistory?: Reac
       {attemptHistory}
 
       {state && <>
-        {locked.length > 0 && (
-          <section aria-labelledby="unlock-h" className={CARD}>
-            <h2 id="unlock-h" className="text-xl font-bold tracking-tight text-ink">Premium full mocks</h2>
-            <p className="dp-description mt-1 text-sm text-slate-600">One unlock is yours for good: unlimited retakes, answer key, explanations and analysis.</p>
-            <ul className="mt-4 space-y-3">
-              {locked.map((p) => {
-                const short = Math.max(0, p.coin_price - total);
-                const key = `${p.engine}:${p.test_id}`;
-                return (
-                  <li key={key} className={`rounded-xl border p-4 transition ${focus === key ? "border-brass bg-[#fbf6e4] ring-1 ring-brass/40" : "border-slate-200 bg-[#fcfbf8]"}`}>
-                    <p className="font-bold text-ink">{p.title}</p>
-                    <p className="mt-1 text-sm text-slate-600"><span className="font-semibold tabular-nums text-[#8a6d12]">{p.coin_price} coins</span>{short > 0 ? ` · you need ${short} more` : ""}</p>
-                    <button onClick={() => unlock(p)} disabled={!!busy || short > 0}
-                      className={`mt-3 w-full sm:w-auto ${PRIMARY}`}>
-                      {busy === "unlock:" + p.test_id ? "Unlocking…" : `Unlock for ${p.coin_price} coins`}
-                    </button>
-                  </li>
-                );
-              })}
-            </ul>
-          </section>
-        )}
-
-        {owned.length > 0 && (
-          <section aria-labelledby="own-h" className={CARD}>
-            <h2 id="own-h" className="text-xl font-bold tracking-tight text-ink">Your mocks</h2>
-            <ul className="mt-3 space-y-2">
-              {owned.map((p) => (
-                <li key={`${p.engine}:${p.test_id}`} className="flex items-center justify-between gap-3 text-sm">
-                  <span className="font-semibold text-ink">{p.title}</span>
-                  <Link href={openHref(p)} className={`inline-flex min-h-11 items-center rounded-lg border border-slate-300 px-4 font-semibold text-ink transition hover:border-brass hover:bg-[#fbf6e4] ${FOCUS}`}>Open</Link>
-                </li>
-              ))}
-            </ul>
-          </section>
-        )}
-
         <section aria-labelledby="hist-h" className={CARD}>
           <h2 id="hist-h" className="text-lg font-bold tracking-tight text-ink">Transaction history</h2>
           <ul className="mt-2 divide-y divide-slate-100 text-sm">

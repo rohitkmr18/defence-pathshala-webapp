@@ -180,7 +180,7 @@ test('wallet state: hidden when off, authenticated, titled, never exposes paymen
   s.user = null;
   assert.equal((await walletRoute().GET(new Request(ORIGIN + '/api/wallet/state'), ctx('state'))).status, 401);
   s.user = { id: U };
-  const res = await walletRoute().GET(new Request(ORIGIN + '/api/wallet/state'), ctx('state'));
+  const res = await walletRoute().GET(new Request(ORIGIN + '/api/wallet/state?product=mock:' + T1), ctx('state'));
   assert.equal(res.status, 200);
   assert.equal(res.body.products[0].title, 'CDS GK Full Mock 01');
   assert.equal(res.body.checkout, true);
@@ -476,18 +476,28 @@ test('wallet screen hides the claim CTA only when grants are paused or already c
 });
 
 
-test('wallet summary and focused checkout never include unselected paid catalogue entries', async () => {
+test('wallet default, summary, prior access and focused checkout never disclose the whole catalogue', async () => {
   const extra = '00000000-0000-4000-8000-000000000159';
+  const owned = '00000000-0000-4000-8000-000000000160';
+  const grandfathered = '00000000-0000-4000-8000-000000000161';
+  const admin = '00000000-0000-4000-8000-000000000162';
   s.rpc = async () => snapshot({ products:[
     {engine:'mock',test_id:T1,coin_price:40,access:'locked'},
     {engine:'mock',test_id:extra,coin_price:40,access:'locked'},
+    {engine:'mock',test_id:owned,coin_price:40,access:'owned'},
+    {engine:'afcat',test_id:grandfathered,coin_price:40,access:'grandfathered'},
+    {engine:'mock',test_id:admin,coin_price:40,access:'admin'},
   ], ledger:[{id:1,kind:'purchase'}] });
   const R=walletRoute(), get=(q)=>R.GET(new Request(ORIGIN+'/api/wallet/state'+q),ctx('state'));
+  const generic=await get('');
+  assert.equal(generic.status,200); same(generic.body.products,[]); same(generic.body.ledger,[{id:1,kind:'purchase'}]);
+  const prior=await get('?scope=owned');
+  assert.equal(prior.status,200); same(prior.body.products.map(p=>p.test_id),[owned,grandfathered]);
   const simple=await get('?scope=summary');
   assert.equal(simple.status,200); same(simple.body.products,[]);same(simple.body.ledger,[]);
   assert.doesNotMatch(JSON.stringify(simple.body),new RegExp(extra));
   const one=await get('?product='+encodeURIComponent('mock:'+T1));
   assert.equal(one.status,200);assert.equal(one.body.products.length,1);assert.equal(one.body.products[0].test_id,T1);
-  assert.doesNotMatch(JSON.stringify(one.body),new RegExp(extra));
+  for (const other of [extra, owned, grandfathered, admin]) assert.doesNotMatch(JSON.stringify(one.body), new RegExp(other));
   assert.equal((await get('?product=invalid')).status,400);
 });
