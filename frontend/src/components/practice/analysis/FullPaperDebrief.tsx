@@ -5,6 +5,7 @@ import type { PracticeQuestion, OptionKey } from "@/lib/practice-types";
 import { computeAnalysisMetrics } from "@/lib/analysis/computeAnalysisMetrics";
 import { saveCompletedMock } from "@/lib/mockHistory";
 import MockDebriefHero from "./MockDebriefHero";
+import { ContextualSectionalOffer } from "@/components/mock/ContextualMockOffers";
 import NextBestMoveCard from "./NextBestMoveCard";
 import RecoverableMarksCard from "./RecoverableMarksCard";
 import { ScoreStoryCard, SubjectLedgerCard } from "@/components/mock/MockDebrief";
@@ -37,6 +38,11 @@ export default function FullPaperDebrief({
   const examName = questions[0]?.exam || examTitle;
   const metrics = computeAnalysisMetrics(questions, answers, totalTimeSpentSeconds, examName, true);
   const savedRef = useRef(false);
+  const weak = metrics.nextBestMove;
+  // Filtered PYQs can mix exams. Tie the offer to an actual question in the identified weak area.
+  const weakQuestion = weak && weak.recoverableMarks > 0
+    ? questions.find(q => q.subject === weak.subject && q.topic === weak.topic && answers[q.id] && answers[q.id] !== getCorrectKey(q))
+    : undefined;
 
   useEffect(() => {
     if (savedRef.current) return;
@@ -109,7 +115,8 @@ export default function FullPaperDebrief({
       <SubjectLedgerCard id="paper-subjects" rows={ledger} onReview={reviewSubject} />
 
       {/* 2. DP Coach Next Best Move */}
-      <NextBestMoveCard move={metrics.nextBestMove} />
+      <NextBestMoveCard move={weak} />
+      {weak && weakQuestion && <ContextualSectionalOffer exam={weakQuestion.exam} subject={weak.subject} topic={weak.topic} />}
 
       {/* 3. Recoverable Marks */}
       <RecoverableMarksCard

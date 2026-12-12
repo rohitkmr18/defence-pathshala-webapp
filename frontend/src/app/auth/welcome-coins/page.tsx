@@ -10,10 +10,10 @@ import { walletRPC } from "@/lib/wallet/server";
 
 export const dynamic = "force-dynamic";
 
-export default async function WelcomeCoinsPage({ searchParams }: { searchParams: Promise<{ from?: string }> }) {
-  const { from } = await searchParams;
-  const mocksHref = welcomeCoinMocksHref(from) ?? "/mock-tests";
-  if (!isWalletProjectAllowed()) redirect(authUrl("/auth/login", welcomeCoinsWalletHref(from)));
+export default async function WelcomeCoinsPage({ searchParams }: { searchParams: Promise<{ from?: string; intent?: string }> }) {
+  const { from, intent } = await searchParams;
+  const mocksHref = welcomeCoinMocksHref(from, intent) ?? "/mock-tests";
+  if (!isWalletProjectAllowed()) redirect(authUrl("/auth/login", welcomeCoinsWalletHref(from, intent)));
   const value = await walletRPC<unknown>("dp_wallet_get_signup_bonus", {}).catch(() => null);
   const amount = value === 30 || value === 50 ? value : null;
 

@@ -74,12 +74,12 @@ export default async function PublicExploreLinks({
           <div className="rounded-2xl border border-slate-200 bg-white p-5">
             <h3 className="font-bold text-slate-900">Mocks and daily practice</h3>
             <ul className="mt-3 space-y-2 text-sm">
-              <li><Link href="/mock-tests" className="font-semibold text-blue-700 hover:underline">Free defence mock tests</Link></li>
+              <li><Link href="/mock-tests" className="font-semibold text-blue-700 hover:underline">Defence mock tests</Link></li>
               <li><Link href="/mock-tests/cds" className="font-semibold text-blue-700 hover:underline">CDS Mock Tests</Link></li>
               <li><Link href="/mock/capf-p1" className="font-semibold text-blue-700 hover:underline">CAPF Paper I Mock Test</Link></li>
               <li>
                 <Link href="/afcat" className="font-semibold text-blue-700 hover:underline">
-                  Free AFCAT full mock test with analysis
+                  AFCAT full mock test with analysis
                 </Link>
               </li>
               <li>

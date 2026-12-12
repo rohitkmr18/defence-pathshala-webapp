@@ -9,12 +9,12 @@ export const HOME_FAQS: FAQItem[] = [
   {
     question: "What is Defence Pathshala?",
     answer:
-      "Defence Pathshala is a free online preparation platform for UPSC CDS, CAPF AC, NDA and AFCAT. It combines topic-wise previous year question (PYQ) practice, timed full-length past papers, original DP mock tests and post-test analysis that shows where you lost marks and what to revise next.",
+      "Defence Pathshala is an online preparation platform for UPSC CDS, CAPF AC, NDA and AFCAT. It combines topic-wise previous year question (PYQ) practice, timed full-length past papers, original DP mock tests and post-test analysis that shows where you lost marks and what to revise next.",
   },
   {
     question: "Is Defence Pathshala free to use?",
     answer:
-      "Yes. Topic-wise PYQ practice is free and opens without an account. Full-length past papers and DP mock tests are also free; you sign in only so that your answers, scores and analysis are saved and you can resume an attempt on any device.",
+      "Yes. Topic-wise PYQ practice is free and opens without an account. Full-length past papers are also free. Original DP full mocks and sectional tests unlock with coins. Sign in to save your attempts and open them on another device.",
   },
   {
     question: "Which exams and previous year papers can I practise?",
@@ -54,6 +54,6 @@ export const HOME_FAQS: FAQItem[] = [
   {
     question: "Can I clear CDS or CAPF AC with self-study, without coaching?",
     answer:
-      "Many candidates do. What self-study needs is the right syllabus focus, regular timed practice and honest feedback on mistakes. Defence Pathshala provides all three for free: PYQs organised by topic, exam-pattern mocks with negative marking, and analysis that turns each attempt into a revision plan.",
+      "Many candidates do. What self-study needs is the right syllabus focus, regular timed practice and honest feedback on mistakes. Defence Pathshala offers free PYQs organised by topic, plus coin-unlocked mock tests with negative marking and analysis that turns each attempt into a revision plan.",
   },
 ];

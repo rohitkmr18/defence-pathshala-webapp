@@ -4,6 +4,7 @@ import Link from "next/link";
 import { useState } from "react";
 import { ArrowDown, ArrowUpRight, Check, ChevronDown, CircleMinus, Crosshair, ListChecks, RotateCcw, TrendingDown, X } from "lucide-react";
 import MathText from "@/components/common/MathText";
+import { ContextualFullOffer } from "./ContextualMockOffers";
 import SectionalDiagram from "./SectionalDiagram";
 import SectionalQuestionText from "./SectionalQuestionText";
 
@@ -25,7 +26,7 @@ const pct = (n: number, total: number) => total > 0 ? Math.round(100*n/total) : 
 
 export default function SectionalDebrief({result, marking, attemptId, questions, pending, onRetake}: {
   result:SectionalResult;
-  marking: {correctPoints?:number;wrongPoints?:number;pointsDivisor?:number};
+  marking: {correctPoints?:number;wrongPoints?:number;pointsDivisor?:number;exam?:string;subject?:string};
   attemptId:string;
   questions: {position:number;options:Record<Letter,string>;visualAlt?:string|null;passage?:string|null}[];
   pending:boolean;
@@ -121,6 +122,8 @@ export default function SectionalDebrief({result, marking, attemptId, questions,
         </li>)}
       </ul>
     </details>
+
+    {marking.exam && marking.subject && typeof onRetake === "function" && <ContextualFullOffer exam={marking.exam} subject={marking.subject} />}
 
     <section id="sectional-review" aria-labelledby="sectional-review-title" className="scroll-mt-24 rounded-3xl border border-slate-200 bg-white p-4 text-ink sm:p-6">
       <h3 id="sectional-review-title" className="text-xl font-black">Question review</h3>

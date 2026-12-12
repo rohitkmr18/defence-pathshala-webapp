@@ -1,3 +1,4 @@
+import { walletIntentHref, type FullMockIntent } from "../mock/paid-mock-intent";
 /** Thrown by session-start calls when a paid full mock is not yet owned (HTTP 402). */
 export class WalletRequiredError extends Error {
   constructor(message: string, readonly wallet: string) { super(message); }
@@ -80,7 +81,7 @@ export type MockStartResult<T> =
  */
 export async function startWithWallet<T>(
   start: () => Promise<T>,
-  selection: Pick<WalletProduct, "engine" | "test_id" | "title">,
+  selection: Pick<WalletProduct, "engine" | "test_id" | "title"> & { paper?: FullMockIntent["paper"] },
   confirmSpend: (message: string) => boolean = (message) => window.confirm(message),
 ): Promise<MockStartResult<T>> {
   let locked: WalletRequiredError;
@@ -96,7 +97,7 @@ export async function startWithWallet<T>(
 
   const snapshot = await readWalletSnapshot(AbortSignal.timeout(15000),{product:{engine,id:testId}});
   const product = snapshot.products.find((item) => item.engine === engine && item.test_id === testId);
-  const recharge = { kind: "recharge", href: `${focusHref}#recharge-h` } as const;
+  const recharge = { kind: "recharge", href: selection.paper ? walletIntentHref({kind:"full",paper:selection.paper,testId}, "recharge") : `${focusHref}#recharge-h` } as const;
   if (!product) throw new Error("This mock is no longer available to unlock. Refresh and try again.");
   if (hasMockAccess(product.access)) return { kind: "started", value: await start() };
   if (product.access !== "locked" || !Number.isSafeInteger(product.coin_price) || product.coin_price <= 0) {

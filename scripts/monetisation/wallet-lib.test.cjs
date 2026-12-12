@@ -456,13 +456,18 @@ test('wallet screen hides the claim CTA only when grants are paused or already c
         useRef: (initial) => ({ current: initial }), useCallback: (fn) => fn },
       'next/navigation': { useSearchParams: () => new URLSearchParams() },
       'next/link': ({ children, ...props }) => react.createElement('a', props, children),
-      'lucide-react': { ChevronDown: () => null, Mail: () => null },
+      'lucide-react': { ArrowLeft: () => null, ChevronDown: () => null, Coins: () => null, Mail: () => null },
     });
     const View = load('frontend/src/app/dashboard/wallet/wallet-client.tsx').default;
     return renderToStaticMarkup(react.createElement(View));
   };
   const normal = render(snapshot({ signup_bonus_coins: 30, welcome_claim_available: true, checkout: false }));
   assert.match(normal, /<button[^>]*id="claim-welcome-coins"[^>]*>Claim your 30 welcome coins<\/button>/);
+  assert.match(normal, /href="\/mock-tests"[^>]*> Back to mocks<\/a>/);
+  assert.match(normal, /What your coins unlock/);
+  assert.match(normal, /Sectional test · 25 questions[\s\S]*?10 coins/);
+  assert.match(normal, /Sectional test · 50 questions[\s\S]*?15 coins/);
+  assert.match(normal, /Transaction history/);
   const paymentOnly = render(snapshot({ signup_bonus_coins: 30, welcome_claim_available: false, checkout: true }));
   assert.doesNotMatch(paymentOnly, /<button[^>]*id="claim-welcome-coins"/);
   assert.match(paymentOnly, /Welcome coins aren’t available in this payment-only preview\./);

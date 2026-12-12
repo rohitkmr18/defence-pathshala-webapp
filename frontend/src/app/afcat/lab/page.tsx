@@ -316,7 +316,7 @@ export default function AfcatLab() {
           headers: { "Content-Type": "application/json" },
           body: JSON.stringify({ testId }),
         }),
-        { engine: "afcat", test_id: testId, title: tests.find((t) => t.id === testId)?.title ?? "AFCAT full mock" },
+        { engine: "afcat", test_id: testId, title: tests.find((t) => t.id === testId)?.title ?? "AFCAT full mock", paper: "afcat-full" },
       );
       if (result.kind === "recharge") { window.location.assign(result.href); return; }
       if (result.kind !== "started") return;
