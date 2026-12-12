@@ -7,12 +7,12 @@ import { ArrowRight, Loader2 } from "lucide-react";
 import { createClient } from "@/lib/supabase/client";
 import { requestEmailCode, verifyEmailCode } from "@/lib/email-otp";
 
-import { authUrl, WELCOME_COINS_WALLET } from "@/lib/auth-redirect";
+import { authUrl, welcomeCoinsWalletHref } from "@/lib/auth-redirect";
 
 export default function EmailOtpForm({ mode = "login", variant = "default" }: { mode?: "login" | "signup"; variant?: "default" | "welcome-coins" }) {
   const searchParams = useSearchParams();
   const welcome = variant === "welcome-coins";
-  const next = welcome ? WELCOME_COINS_WALLET : searchParams.get("next");
+  const next = welcome ? welcomeCoinsWalletHref(searchParams.get("from")) : searchParams.get("next");
   const [email, setEmail] = useState("");
   const [sentEmail, setSentEmail] = useState<string | null>(null);
   const [code, setCode] = useState("");

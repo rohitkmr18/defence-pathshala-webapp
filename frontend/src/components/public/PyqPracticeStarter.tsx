@@ -30,7 +30,7 @@ export default function PyqPracticeStarter({ exam, subject, paper, origin, retur
             <Crosshair aria-hidden className="h-4 w-4" /> Start a drill
           </p>
           <h2 id="pyq-starter-title" className="mt-2 text-2xl font-black tracking-tight sm:text-3xl">Practise {exam} {subject}</h2>
-          <p className="mt-2 max-w-sm text-sm leading-6 text-slate-300">Choose a set of previous year questions. See the answer after each question and your score at the end.</p>
+          <p className="dp-description mt-2 max-w-sm text-sm leading-6 text-slate-300">Choose a set of previous year questions. See the answer after each question and your score at the end.</p>
           {sizes.length > 0 ? (
             <ul aria-label="Choose a question set" className="mt-5 grid grid-cols-3 gap-2">
               {sizes.map(size => (
@@ -44,7 +44,7 @@ export default function PyqPracticeStarter({ exam, subject, paper, origin, retur
               ))}
             </ul>
           ) : <Link href="#subject-questions" className="mt-4 inline-flex min-h-11 items-center gap-2 font-bold text-brass-soft underline">Browse available questions <ArrowRight aria-hidden className="h-4 w-4" /></Link>}
-          {sizes.length > 0 && <p className="mt-3 text-xs leading-5 text-slate-300">No sign-in required. Save your progress after seeing your results, if you want.</p>}
+          {sizes.length > 0 && <p className="dp-description mt-3 text-xs leading-5 text-slate-300">No sign-in required. Save your progress after seeing your results, if you want.</p>}
         </div>
         {sample && (
           <div className="min-w-0 rounded-2xl border border-white/10 bg-white/5 p-4 sm:p-5">

@@ -21,7 +21,7 @@ export default function PremiumMocksTeaser(){
       <ul className="mt-5 grid min-w-0 gap-2 sm:grid-cols-3">
         {examples.map(({title,text,Icon})=><li key={title} className="min-w-0 rounded-xl border border-white/10 bg-white/[0.05] p-3.5">
           <div className="flex items-center gap-2"><Icon aria-hidden className="size-4 shrink-0 text-brass-soft" /><h3 className="text-sm font-extrabold">{title}</h3></div>
-          <p className="mt-1.5 text-xs leading-relaxed text-slate-300">{text}</p>
+          <p className="dp-description mt-1.5 text-xs leading-relaxed text-slate-300">{text}</p>
         </li>)}
       </ul>
     </div>

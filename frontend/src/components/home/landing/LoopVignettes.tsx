@@ -19,7 +19,7 @@ export function IntelVignette() {
           </li>
         ))}
       </ol>
-      <p className="rounded-lg bg-slate-50 px-3 py-2 text-xs leading-relaxed text-slate-600"><strong className="text-slate-800">Why it matters:</strong> writ jurisdiction is a recurring Polity theme, so learn the five writs as a set.</p>
+      <p className="dp-description rounded-lg bg-slate-50 px-3 py-2 text-xs leading-relaxed text-slate-600"><strong className="text-slate-800">Why it matters:</strong> writ jurisdiction is a recurring Polity theme, so learn the five writs as a set.</p>
     </div>
   );
 }

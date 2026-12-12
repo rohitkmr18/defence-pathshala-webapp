@@ -9,6 +9,7 @@ import { FOUNDER } from "@/lib/brand";
 import { LANDING_EXAMS, examLabel, examLinks, useLandingExam } from "./landing/landingExam";
 import DebriefCard from "./landing/DebriefCard";
 import ProtectedPortrait from "./landing/ProtectedPortrait";
+import styles from "./HeroSection.module.css";
 
 const focusRing = "focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-blue-400";
 
@@ -60,7 +61,7 @@ export default function HeroSection() {
             <span className="block text-white">Every PYQ decoded.</span>
             <span className="block bg-gradient-to-r from-blue-300 via-blue-400 to-brass-soft bg-clip-text text-transparent">Every mock debriefed.</span>
           </h1>
-          <p style={{ animationDelay: "0.12s" }} className="dp-rise mx-auto mt-5 max-w-xl text-[15px] leading-relaxed text-slate-300 sm:text-lg lg:mx-0">
+          <p style={{ animationDelay: "0.12s" }} className="dp-description dp-rise mx-auto mt-5 max-w-xl text-[15px] leading-relaxed text-slate-300 sm:text-lg lg:mx-0">
             Prepare like an officer, analyse like a commander. Free PYQ practice, UPSC-pattern mocks and a debrief after every attempt that shows where your marks leaked and exactly what to revise next.
           </p>
 
@@ -90,8 +91,8 @@ export default function HeroSection() {
             <Link href={links.mocks} onClick={() => {
                 trackLearningEvent("home_tile_click", { tile: "dp_mock_tests", exam });
                 trackLearningEvent("landing_cta_click", { section: "hero", cta: "dp_mock_tests", exam });
-              }} className={`inline-flex min-h-12 flex-1 items-center justify-center rounded-xl border border-white/20 bg-white/5 px-5 py-3 font-bold text-white transition hover:border-white/40 hover:bg-white/10 ${focusRing}`}>
-              {links.nda ? links.mockLabel : "Premium Mock Tests"}
+              }} className={`${styles.mockCta} relative isolate inline-flex min-h-12 flex-1 items-center justify-center overflow-hidden rounded-xl border-2 px-5 py-3 font-bold text-white transition-colors ${focusRing}`}>
+              <span className="relative z-10">{links.nda ? links.mockLabel : "Premium Mock Tests"}</span>
             </Link>
           </div>
           <ul style={{ animationDelay: "0.3s" }} className="dp-rise mx-auto mt-4 flex max-w-md flex-wrap justify-center gap-x-4 gap-y-1 text-xs font-medium text-slate-400 lg:mx-0 lg:justify-start">

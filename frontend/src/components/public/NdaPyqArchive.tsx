@@ -77,7 +77,7 @@ export default function NdaPyqArchive({ coverage, papers, years }: Props) {
           UPSC previous year questions
         </div>
         <h1 className="text-3xl font-extrabold tracking-tight text-slate-900 sm:text-4xl">NDA PYQs – Mathematics and GAT Previous Year Questions</h1>
-        <p className="mt-3 max-w-3xl text-base leading-relaxed text-slate-600 sm:text-lg">
+        <p className="dp-description mt-3 max-w-3xl text-base leading-relaxed text-slate-600 sm:text-lg">
           Practise {coverage.totalQuestions} UPSC NDA previous year questions from {yearText}, tagged by subject and topic, with answers and explanations.
           Choose Mathematics or the General Ability Test, then browse by subject or start practice.
         </p>
@@ -151,10 +151,10 @@ export default function NdaPyqArchive({ coverage, papers, years }: Props) {
         {faqs.map((f) => (
           <details key={f.q} className="rounded-xl border border-slate-200 bg-white p-4">
             <summary className="cursor-pointer font-semibold">{f.q}</summary>
-            <p className="mt-2 text-sm text-slate-600">{f.a}</p>
+            <p className="dp-description mt-2 text-sm text-slate-600">{f.a}</p>
           </details>
         ))}
-        <p className="max-w-3xl text-sm leading-relaxed text-slate-600">
+        <p className="dp-description max-w-3xl text-sm leading-relaxed text-slate-600">
           Built by Rohit Kumar, an IIT Kanpur alumnus, UPSC CAPF AC AIR 163 rank holder and four-time CDS written examination qualifier.
           Defence Pathshala is an independent learning platform, not affiliated with or endorsed by UPSC.
           {" "}<Link href="/about" className="font-semibold text-blue-700">About Defence Pathshala</Link>
@@ -164,7 +164,7 @@ export default function NdaPyqArchive({ coverage, papers, years }: Props) {
       <div className="flex flex-col items-center justify-between gap-6 rounded-2xl border border-blue-100 bg-gradient-to-r from-blue-50 to-indigo-50 p-6 sm:flex-row sm:p-8">
         <div>
           <h3 className="text-lg font-bold text-slate-900 sm:text-xl">Turn NDA PYQs into timed practice</h3>
-          <p className="mt-1 text-sm text-slate-600">Practise by subject, or attempt a full NDA paper under exam conditions. Sign in when prompted to continue.</p>
+          <p className="dp-description mt-1 text-sm text-slate-600">Practise by subject, or attempt a full NDA paper under exam conditions. Sign in when prompted to continue.</p>
         </div>
         <Link href={practiceHref("nda-maths")} className="shrink-0 rounded-xl bg-blue-600 px-5 py-2.5 text-sm font-bold text-white shadow-md shadow-blue-600/20 hover:bg-blue-500">
           Start NDA practice

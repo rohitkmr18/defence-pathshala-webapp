@@ -1,7 +1,7 @@
 import Link from "next/link";
 import { dashboardSectionalFocus } from "@/lib/mock/dashboard-practice";
 import { isCdsDiagnosticPreset } from "@/lib/mock/cds-diagnostic";
-import { ArrowRight, BookOpen } from "lucide-react";
+import { ArrowRight, BookOpen, ClipboardList, Coins, Layers3 } from "lucide-react";
 import { pageMetadata } from "@/lib/seo-metadata";
 import { loadAfcatPublicMocks, loadCapfPublicMocks, loadCdsPublicMocks, loadPublicMockCatalogue } from "@/lib/public-mock-inventory";
 import MocksHub from "@/components/mock/MocksHub";
@@ -11,8 +11,10 @@ import SectionalPreview from "@/components/mock/SectionalPreview";
 import MockAnalysisDemo from "@/components/mock/MockAnalysisDemo";
 import HubHeroActions from "@/components/mock/HubHeroActions";
 
-import { walletEnabled } from "@/lib/wallet/config";
-import { walletRPC } from "@/lib/wallet/server";
+import { isWalletProjectAllowed, walletEnabled, walletWelcomeClaimEnabled } from "@/lib/wallet/config";
+import { walletAdmin, walletRPC } from "@/lib/wallet/server";
+import { createClient } from "@/lib/supabase/server";
+import { WELCOME_COINS_AUTH, welcomeCoinsWalletHref } from "@/lib/auth-redirect";
 import { sectionalRuntime } from "@/lib/mock/sectional-runtime";
 import { ndaMathsAvailable } from "@/lib/mock/project-guard";
 import { loadNdaQaDrafts } from "@/lib/mock/nda-qa";
@@ -31,18 +33,15 @@ export default async function MockTestsHub({ searchParams }: { searchParams: Pro
   const sectionals = sectionalRuntime();
   const showSectionals = Boolean(sectionals);
   const sectionalMode = showSectionals && mode === "sectional";
-  const modeNav = showSectionals ? (
-    <nav aria-label="Mock test modes" className="grid grid-cols-2 gap-1 rounded-2xl border border-slate-200 bg-white p-1 shadow-sm">
-      {[{ label: "Full Mocks", href: "/mock-tests", active: !sectionalMode }, { label: "Sectional Tests", href: "/mock-tests?mode=sectional", active: sectionalMode }].map(({ label, href, active }) => (
-        <Link key={href} href={href} aria-current={active ? "page" : undefined} className={`flex min-h-12 items-center justify-center rounded-xl px-2 text-center text-sm font-bold focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-blue-700 motion-safe:transition-colors ${active ? "bg-ink text-white shadow-sm" : "text-slate-700 hover:bg-slate-100"}`}>{label}</Link>
-      ))}
-    </nav>
-  ) : null;
+  const modeNav = showSectionals ? <MockModeNav sectional={sectionalMode} /> : null;
+  const welcomeOffer = <MockWelcomeOffer sectional={sectionalMode} />;
   if (sectionalMode) {
     const focus = dashboardSectionalFocus(exam, paper);
     return <main className="min-h-screen bg-field"><div className="mx-auto max-w-6xl space-y-5 px-4 py-6 sm:px-6 lg:px-8 lg:py-8">
       {modeNav}
+      {welcomeOffer}
       <SectionalPreview key={isCdsDiagnosticPreset(start) ? "cds-diagnostic" : `selector-${focus.exam}-${focus.paperIndex}`} initialFocus={focus} cdsDiagnostic={isCdsDiagnosticPreset(start)} learnerPreview={sectionals?.learnerPreview === true} />
+      <MockModeFooter sectional />
     </div></main>;
   }
 
@@ -83,12 +82,13 @@ export default async function MockTestsHub({ searchParams }: { searchParams: Pro
     <main className="min-h-screen bg-field">
       <div className="mx-auto max-w-6xl space-y-6 px-4 py-6 sm:px-6 lg:px-8 lg:py-8">
         {modeNav}
+        {welcomeOffer}
         <header className="relative isolate overflow-hidden rounded-3xl bg-ink p-4 text-white shadow-xl shadow-slate-900/10 sm:p-7">
           <div aria-hidden className="dp-blueprint dp-fade-mask absolute inset-0 -z-10" />
           <div aria-hidden className="absolute -right-24 -top-24 -z-10 h-72 w-72 rounded-full bg-blue-600/25 blur-[100px]" />
           <p className="font-mono text-[11px] font-semibold uppercase tracking-[0.22em] text-brass-soft">{showWallet ? "// Mock tests" : "// Free mock tests"}</p>
           <h1 className="mt-2 text-[1.6rem] font-black leading-[1.15] tracking-tight sm:text-4xl">Know where you’re losing marks before exam day</h1>
-          <p className="mt-2.5 max-w-2xl text-sm leading-relaxed text-slate-300 sm:text-base">
+          <p className="dp-description mt-2.5 max-w-2xl text-sm leading-relaxed text-slate-300 sm:text-base">
             Practise with exam-style questions that make you think twice: close options, familiar concepts in unfamiliar forms, and choices worth skipping. Finish with a clear plan for what to revise before your next attempt, not just another score.
           </p>
           <ul aria-label="What every mock includes" className="mt-3 flex flex-wrap gap-1.5 text-[11px] font-semibold text-slate-100">
@@ -115,13 +115,14 @@ export default async function MockTestsHub({ searchParams }: { searchParams: Pro
             <span className="flex h-10 w-10 shrink-0 items-center justify-center rounded-2xl bg-ink text-brass-soft"><BookOpen className="h-5 w-5" /></span>
             <div>
               <h2 className="font-black text-slate-900">Practise with previous year papers</h2>
-              <p className="mt-1 text-sm text-slate-600">Sit any past CDS or CAPF paper under exam conditions, or browse the <Link href="/pyqs/cds" className="font-semibold text-blue-700 hover:underline">CDS PYQs</Link> and <Link href="/pyqs/capf" className="font-semibold text-blue-700 hover:underline">CAPF PYQs</Link>.</p>
+              <p className="dp-description mt-1 text-sm text-slate-600">Sit any past CDS or CAPF paper under exam conditions, or browse the <Link href="/pyqs/cds" className="font-semibold text-blue-700 hover:underline">CDS PYQs</Link> and <Link href="/pyqs/capf" className="font-semibold text-blue-700 hover:underline">CAPF PYQs</Link>.</p>
             </div>
           </div>
           <Link href="/dashboard/practice?mode=full_paper" className="inline-flex min-h-11 shrink-0 items-center justify-center gap-2 rounded-xl bg-ink px-5 text-sm font-bold text-white hover:bg-slate-800">
             Past papers <ArrowRight className="h-4 w-4" />
           </Link>
         </section>
+        {showSectionals && <MockModeFooter sectional={false} />}
       </div>
     </main>
   );
@@ -129,4 +130,72 @@ export default async function MockTestsHub({ searchParams }: { searchParams: Pro
 
 function loadUnlockPrices(engine: "mock" | "afcat") {
   return walletRPC<{ test_id: string; coin_price: number }[]>("dp_wallet_mock_prices", { p_engine: engine }).catch(() => []);
+}
+const mockModes = [
+  { label: "Full Mocks", href: "/mock-tests", icon: ClipboardList },
+  { label: "Sectional Tests", href: "/mock-tests?mode=sectional", icon: Layers3 },
+] as const;
+
+function MockModeNav({ sectional }: { sectional: boolean }) {
+  return (
+    <nav aria-label="Mock test modes" className="grid grid-cols-2 gap-1.5 rounded-2xl border border-brass/30 bg-ink p-1.5 shadow-sm">
+      {mockModes.map(({ label, href, icon: Icon }, index) => {
+        const active = sectional === (index === 1);
+        return <Link key={href} href={href} aria-current={active ? "page" : undefined}
+          className={`flex min-h-12 items-center justify-center gap-1.5 rounded-xl px-2 text-center text-xs font-bold focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-white motion-safe:transition-colors sm:gap-2 sm:text-sm ${active ? "bg-brass-soft text-ink shadow-sm" : "text-brass-soft hover:bg-white/10 hover:text-white"}`}>
+          <Icon aria-hidden className="size-4 shrink-0" />{label}
+        </Link>;
+      })}
+    </nav>
+  );
+}
+
+function MockModeFooter({ sectional }: { sectional: boolean }) {
+  const { href, icon: Icon } = mockModes[sectional ? 0 : 1];
+  return (
+    <section className="flex flex-col gap-4 rounded-3xl border border-brass/30 bg-ink p-4 text-white sm:flex-row sm:items-center sm:justify-between sm:p-6">
+      <div className="flex items-start gap-3">
+        <span className="grid size-10 shrink-0 place-items-center rounded-xl bg-white/10 text-brass-soft"><Icon aria-hidden className="size-5" /></span>
+        <div>
+          <h2 className="font-black">{sectional ? "Ready for the full paper?" : "Focus on a topic first"}</h2>
+          <p className="dp-description mt-1 text-sm text-slate-300">{sectional ? "Put your pacing and exam strategy to the test." : "Practise a specific topic before your next full mock."}</p>
+        </div>
+      </div>
+      <Link href={href} className="inline-flex min-h-11 shrink-0 items-center justify-center gap-2 rounded-xl bg-brass-soft px-4 text-sm font-bold text-ink hover:bg-brass focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-white">
+        {sectional ? "Attempt Full Mocks" : "Attempt Sectional Mocks"} <ArrowRight aria-hidden className="size-4 shrink-0" />
+      </Link>
+    </section>
+  );
+}
+
+async function MockWelcomeOffer({ sectional }: { sectional: boolean }) {
+  const offer = await loadWelcomeOffer().catch(() => null);
+  if (!offer) return null;
+  const from = sectional ? "sectional-mocks" : "full-mocks";
+  const href = offer === "learner" ? welcomeCoinsWalletHref(from) : `${WELCOME_COINS_AUTH}?from=${from}`;
+  return (
+    <aside aria-label="Welcome bonus" className="flex flex-wrap items-center justify-between gap-x-4 gap-y-1 rounded-2xl border border-brass/35 bg-[#fbf6e4] px-4 py-2 text-ink">
+      <p className="inline-flex items-center gap-2 text-sm font-semibold"><Coins aria-hidden className="size-5 shrink-0" /> Try sectional practice with your welcome bonus</p>
+      <Link href={href} className="inline-flex min-h-11 items-center gap-1.5 rounded-lg text-sm font-bold underline decoration-brass underline-offset-4 hover:decoration-ink focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ink">
+        Claim 30 welcome coins <ArrowRight aria-hidden className="size-4 shrink-0" />
+      </Link>
+    </aside>
+  );
+}
+
+async function loadWelcomeOffer(): Promise<"guest" | "learner" | null> {
+  if (!isWalletProjectAllowed() || !walletWelcomeClaimEnabled()) return null;
+  const auth = await createClient();
+  const { data: { user }, error } = await auth.auth.getUser();
+  if (error && error.name !== "AuthSessionMissingError") return null;
+  if (!user || user.is_anonymous) {
+    return await walletRPC<unknown>("dp_wallet_get_signup_bonus", {}) === 30 ? "guest" : null;
+  }
+  if (!user.email || !user.email_confirmed_at) return null;
+  const [snapshot, profile] = await Promise.all([
+    walletRPC<{ signup_claimed?: boolean; signup_bonus_coins?: number } | null>("dp_wallet_snapshot", { p_user: user.id }),
+    walletAdmin().from("profiles").select("onboarding_completed").eq("id", user.id).maybeSingle(),
+  ]);
+  return !profile.error && profile.data?.onboarding_completed === true &&
+    snapshot?.signup_claimed === false && snapshot.signup_bonus_coins === 30 ? "learner" : null;
 }

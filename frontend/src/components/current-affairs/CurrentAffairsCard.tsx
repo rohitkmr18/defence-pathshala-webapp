@@ -43,7 +43,7 @@ export default function CurrentAffairsCard({ post }: CurrentAffairsCardProps) {
         </h3>
 
         {/* Summary */}
-        <p className="mt-2.5 line-clamp-3 text-sm leading-relaxed text-slate-600">
+        <p className="dp-description mt-2.5 line-clamp-3 text-sm leading-relaxed text-slate-600">
           {post.summary}
         </p>
       </div>

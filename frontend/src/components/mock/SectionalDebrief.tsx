@@ -4,6 +4,7 @@ import Link from "next/link";
 import { useState } from "react";
 import { ArrowDown, ArrowUpRight, Check, ChevronDown, CircleMinus, Crosshair, ListChecks, RotateCcw, TrendingDown, X } from "lucide-react";
 import MathText from "@/components/common/MathText";
+import SectionalDiagram from "./SectionalDiagram";
 import SectionalQuestionText from "./SectionalQuestionText";
 
 type Letter = "A" | "B" | "C" | "D";
@@ -22,10 +23,11 @@ const statusOf = (row: ReviewRow) => row.selected === null ? "unanswered" : row.
 const marks = (n: number) => Number(n.toFixed(2));
 const pct = (n: number, total: number) => total > 0 ? Math.round(100*n/total) : 0;
 
-export default function SectionalDebrief({result, marking, questions, pending, onRetake}: {
+export default function SectionalDebrief({result, marking, attemptId, questions, pending, onRetake}: {
   result:SectionalResult;
   marking: {correctPoints?:number;wrongPoints?:number;pointsDivisor?:number};
-  questions: {position:number;options:Record<Letter,string>}[];
+  attemptId:string;
+  questions: {position:number;options:Record<Letter,string>;visualAlt?:string|null;passage?:string|null}[];
   pending:boolean;
   onRetake?:()=>void;
 }) {
@@ -35,7 +37,7 @@ export default function SectionalDebrief({result, marking, questions, pending, o
   const divisor = marking.pointsDivisor ?? 0;
   const maxMarks = divisor > 0 && typeof marking.correctPoints === "number" ? marks(result.total*marking.correctPoints/divisor) : null;
   const penalty = divisor > 0 && typeof marking.wrongPoints === "number" ? marks(result.incorrect*marking.wrongPoints/divisor) : null;
-  const optionsByPosition = new Map(questions.map(q=>[q.position,q.options]));
+  const questionsByPosition = new Map(questions.map(q=>[q.position,q]));
   const grouped = new Map<string,{ name:string; total:number; correct:number; wrong:number; skipped:number }>();
   for (const row of result.review) {
     const name = row.subtopic?.trim() || "General practice";
@@ -131,7 +133,7 @@ export default function SectionalDebrief({result, marking, questions, pending, o
       <p className="sr-only" role="status">{visible.length} questions shown</p>
       <div className="mt-4 space-y-2">
         {!visible.length && <p className="rounded-xl bg-slate-50 p-3 text-sm text-slate-700">No questions match this filter.</p>}
-        {visible.map(row=>{const detail = statuses[statusOf(row)];const Icon=detail.icon;const chosen=row.selected ? optionsByPosition.get(row.position)?.[row.selected] : null;return <details key={row.position} className="group min-w-0 rounded-xl border border-slate-200">
+        {visible.map(row=>{const detail = statuses[statusOf(row)];const Icon=detail.icon;const question=questionsByPosition.get(row.position);const chosen=row.selected ? question?.options[row.selected] : null;return <details key={row.position} className="group min-w-0 rounded-xl border border-slate-200">
           <summary className="flex min-h-12 cursor-pointer list-none items-center gap-2 px-3 py-2 [&::-webkit-details-marker]:hidden">
             <span className="min-w-0 flex-1"><span className="block text-sm font-black">Question {row.position}</span>{row.subtopic && <span className="block text-xs leading-relaxed text-slate-600 [overflow-wrap:anywhere]">{row.subtopic}</span>}</span>
             <span className={`inline-flex shrink-0 items-center gap-1 rounded-full px-2 py-1 text-[11px] font-bold ${detail.tag}`}><Icon className="size-3" aria-hidden />{detail.label}</span>
@@ -139,6 +141,11 @@ export default function SectionalDebrief({result, marking, questions, pending, o
           </summary>
           <div className="border-t border-slate-100 px-3 py-3">
             <SectionalQuestionText text={row.stem} className="text-sm" />
+            {question?.passage && <details className="mt-3 rounded-lg border border-slate-200 bg-slate-50 p-3">
+              <summary className="cursor-pointer text-sm font-semibold">Read the passage</summary>
+              <p className="mt-2 whitespace-pre-line text-sm leading-relaxed text-slate-700 [overflow-wrap:anywhere]">{question.passage}</p>
+            </details>}
+            {question?.visualAlt && <SectionalDiagram attemptId={attemptId} position={row.position} alt={question.visualAlt} />}
             <div className="mt-3 grid gap-2 text-sm sm:grid-cols-2">
               <p className="min-w-0 overflow-x-auto rounded-lg bg-slate-50 px-3 py-2 [overflow-wrap:anywhere]"><span className="block text-xs font-bold text-slate-700">Your choice</span>{row.selected ? <><strong>{row.selected}.</strong>{chosen ? <> <MathText text={chosen} /></> : null}</> : "Not answered"}</p>
               <p className="min-w-0 rounded-lg bg-emerald-50 px-3 py-2 text-emerald-950 [overflow-wrap:anywhere]"><span className="block text-xs font-bold">Correct answer</span><strong>{row.correct}.</strong> <MathText text={row.correctText} /></p>

@@ -3,6 +3,7 @@
 import Link from "next/link";
 import { recordSectionalStage } from "@/lib/mock/paid-growth-events";
 import MathText from "@/components/common/MathText";
+import SectionalDiagram from "./SectionalDiagram";
 import SectionalQuestionText from "./SectionalQuestionText";
 import SectionalDebrief, { type SectionalResult } from "./SectionalDebrief";
 import { useEffect, useState } from "react";
@@ -117,21 +118,17 @@ export default function SectionalPlayer({ attemptId, reviewId }: { attemptId: st
         {!attempt.submittedAt && <p className="font-mono text-2xl tabular-nums" aria-label={clock+" remaining"}>{clock}</p>}
       </header>}
       {result && reviewId && <Link href={`/mock-tests/sectional/${attemptId}`} className="inline-flex min-h-11 items-center rounded-xl border border-slate-300 bg-white px-4 text-sm font-bold text-ink">Open current attempt</Link>}
-      {result && attempt && <SectionalDebrief key={attempt.runId} result={result} marking={attempt} questions={attempt.questions} pending={pending} onRetake={reviewId ? undefined : ()=>void finish(true)} />}
+      {result && attempt && <SectionalDebrief key={attempt.runId} result={result} marking={attempt} attemptId={attempt.attemptId} questions={attempt.questions} pending={pending} onRetake={reviewId ? undefined : ()=>void finish(true)} />}
       {attempt && !attempt.submittedAt && q && <section className="rounded-3xl border border-slate-200 bg-white p-5 sm:p-7">
         <p className="text-sm font-bold text-slate-600">Question {position} of {attempt.count} · {Object.keys(answers).length} answered</p>
+        <SectionalQuestionText text={q.stem} className="my-4 text-base sm:text-lg" />
+        {q.passage && <details open key={q.id} className="mb-4 rounded-xl border border-slate-200 bg-slate-50 p-4 dark:border-slate-700 dark:bg-slate-900">
+          <summary className="cursor-pointer font-semibold">Read the passage</summary>
+          <p className="mt-3 whitespace-pre-line text-sm leading-relaxed [overflow-wrap:anywhere]">{q.passage}</p>
+        </details>}
+        {q.visualAlt && <SectionalDiagram key={q.id} attemptId={attempt.attemptId} position={q.position} alt={q.visualAlt} />}
         <fieldset className="mt-4 min-w-0 space-y-2" disabled={pending||remaining===0||remaining===null}>
           <legend className="sr-only">Answer choices for question {position}</legend>
-          <SectionalQuestionText text={q.stem} className="mb-4 text-base sm:text-lg" />
-          {q.passage && <details open key={q.id} className="mb-4 rounded-xl border border-slate-200 bg-slate-50 p-4 dark:border-slate-700 dark:bg-slate-900">
-            <summary className="cursor-pointer font-semibold">Read the passage</summary>
-            <p className="mt-3 whitespace-pre-line text-sm leading-relaxed">{q.passage}</p>
-          </details>}
-          {q.visualAlt && (
-            // eslint-disable-next-line @next/next/no-img-element -- authenticated, no-cache image; optimizer cannot forward learner cookies.
-            <img className="mb-4 block h-auto max-h-80 max-w-full rounded-lg bg-white p-2" alt={q.visualAlt}
-              src={`/api/sectionals?attempt=${encodeURIComponent(attemptId)}&diagram=${q.position}`} />
-          )}
           {letters.map(letter=><label key={letter} className={`flex min-h-12 cursor-pointer items-center gap-3 rounded-xl border px-3 py-2 text-sm ${answers[position]===letter?"border-blue-700 bg-blue-50":"border-slate-200"}`}>
             <input type="radio" name={"answer-"+position} className="size-4 shrink-0 accent-blue-700" checked={answers[position]===letter} onChange={()=>void save(letter)} />
             <span className="min-w-0 whitespace-pre-line [overflow-wrap:anywhere] [&_.katex-display]:overflow-x-auto"><strong>{letter}.</strong> <MathText text={q.options[letter]} /></span>

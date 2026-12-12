@@ -178,7 +178,7 @@ export default async function ExamPublicPage({ params }: PageProps) {
       {coverage.slug === "cds" && (
         <section aria-labelledby="cds-guide-heading" className="mb-5 space-y-4">
           <h1 id="cds-guide-heading" className="text-xl font-extrabold tracking-tight text-slate-900 sm:text-2xl">CDS I 2027 Exam Guide</h1>
-          <p className="max-w-3xl text-sm leading-6 text-slate-700 sm:text-base">Check which CDS academy accepts your degree, the exact age limits for IMA, INA, AFA and OTA, and which written papers you need to take.</p>
+          <p className="dp-description max-w-3xl text-sm leading-6 text-slate-700 sm:text-base">Check which CDS academy accepts your degree, the exact age limits for IMA, INA, AFA and OTA, and which written papers you need to take.</p>
           <section aria-labelledby="cds-current-cycle" className="rounded-2xl border border-blue-200 bg-blue-50 p-4 sm:p-5">
             <h2 id="cds-current-cycle" className="text-lg font-bold text-slate-900">CDS I 2027: Dates and application</h2>
             <dl className="mt-3 grid gap-3 text-sm sm:grid-cols-3">
@@ -233,7 +233,7 @@ export default async function ExamPublicPage({ params }: PageProps) {
         <h1 className="text-3xl font-extrabold tracking-tight text-white sm:text-4xl">
           {coverage.fullTitle}
         </h1>
-        <p className="mt-4 text-base text-slate-300 leading-relaxed sm:text-lg max-w-3xl">
+        <p className="dp-description mt-4 text-base text-slate-300 leading-relaxed sm:text-lg max-w-3xl">
           {coverage.description}
         </p>
 
@@ -314,27 +314,27 @@ export default async function ExamPublicPage({ params }: PageProps) {
           </nav>
           <section id="overview" aria-labelledby="cds-overview-title" className="scroll-mt-24">
             <h2 id="cds-overview-title" className="text-2xl font-bold text-slate-900">What is the CDS examination?</h2>
-            <p className="mt-3 max-w-4xl leading-7 text-slate-700">
+            <p className="dp-description mt-3 max-w-4xl leading-7 text-slate-700">
               The Union Public Service Commission (UPSC) conducts the Combined Defence Services (CDS) examination for entry to the Indian Military Academy (IMA), Indian Naval Academy (INA), Air Force Academy (AFA) and Officers' Training Academy (OTA). The selection process combines an objective written examination with an SSB interview and medical assessment.
             </p>
           </section>
           <section id="eligibility" aria-labelledby="cds-eligibility-title" className="scroll-mt-24">
             <h2 id="cds-eligibility-title" className="text-2xl font-bold text-slate-900">CDS I 2027 eligibility by academy</h2>
-            <p className="mt-2 text-sm leading-6 text-slate-600">Both endpoints of each birth-date range are inclusive. For AFA, the lower birth-date limit is relaxed only for holders of a valid, current Commercial Pilot Licence issued by DGCA (India).</p>
+            <p className="dp-description mt-2 text-sm leading-6 text-slate-600">Both endpoints of each birth-date range are inclusive. For AFA, the lower birth-date limit is relaxed only for holders of a valid, current Commercial Pilot Licence issued by DGCA (India).</p>
             <CdsEligibilityTable />
-            <p className="mt-3 text-sm leading-6 text-slate-600"><strong>Final-year applicants:</strong> Check the notice for the certificate required at SSB and submit proof of passing by 13 November 2027 for AFA, 1 January 2028 for IMA and INA, or 1 April 2028 for OTA.</p>
-            <p className="mt-3 text-sm leading-6 text-slate-600">Check the official notice for nationality, full marital-status and medical conditions, and document rules. Review your application before submitting: UPSC does not allow edits to a submitted application.</p>
+            <p className="dp-description mt-3 text-sm leading-6 text-slate-600"><strong>Final-year applicants:</strong> Check the notice for the certificate required at SSB and submit proof of passing by 13 November 2027 for AFA, 1 January 2028 for IMA and INA, or 1 April 2028 for OTA.</p>
+            <p className="dp-description mt-3 text-sm leading-6 text-slate-600">Check the official notice for nationality, full marital-status and medical conditions, and document rules. Review your application before submitting: UPSC does not allow edits to a submitted application.</p>
             <a href={CDS_NOTICE} target="_blank" rel="noopener noreferrer" className="mt-3 inline-block text-sm font-semibold text-blue-700 underline">Read UPSC Notice 04/2027 (PDF)</a>
             <div className="mt-5 rounded-xl border border-blue-200 bg-blue-50 p-4 sm:p-5">
               <h3 className="font-bold text-slate-900">Practise after checking your eligibility</h3>
-              <p className="mt-1 text-sm leading-6 text-slate-700">Start with targeted CDS GK practice or explore full-length General Knowledge and English mocks. Review the explanations and topics you missed after submitting.</p>
+              <p className="dp-description mt-1 text-sm leading-6 text-slate-700">Start with targeted CDS GK practice or explore full-length General Knowledge and English mocks. Review the explanations and topics you missed after submitting.</p>
               <Link href={sectionalRuntime() ? CDS_DIAGNOSTIC_HREF : "/mock-tests/cds"} className="mt-3 inline-flex min-h-11 items-center gap-2 rounded-xl bg-blue-600 px-4 text-sm font-bold text-white hover:bg-blue-700">
                 {sectionalRuntime() ? "Try the 25-question CDS GK diagnostic" : "Explore CDS mock tests"} <ArrowRight className="h-4 w-4" aria-hidden="true" />
               </Link>
             </div>
             <details className="mt-5 rounded-xl border border-slate-200 bg-slate-50 p-4">
               <summary className="cursor-pointer font-semibold text-slate-900">Archived eligibility: CDS II 2026</summary>
-              <p className="mt-2 text-sm leading-6 text-slate-600">For reference only. Do not use these birth-date windows for CDS I 2027.</p>
+              <p className="dp-description mt-2 text-sm leading-6 text-slate-600">For reference only. Do not use these birth-date windows for CDS I 2027.</p>
               <CdsEligibilityTable archived />
               <a href={CDS_ARCHIVED_NOTICE} target="_blank" rel="noopener noreferrer" className="mt-3 inline-block text-sm font-semibold text-blue-700 underline">Archived CDS II 2026 notification (PDF)</a>
             </details>
@@ -342,36 +342,36 @@ export default async function ExamPublicPage({ params }: PageProps) {
           <section id="pattern" aria-labelledby="cds-pattern-title" className="scroll-mt-24">
             <h2 id="cds-pattern-title" className="text-2xl font-bold text-slate-900">CDS written exam pattern</h2>
             <div className="mt-4 grid gap-4 md:grid-cols-2">
-              {[{heading:"IMA / INA / AFA",papers:["English — 100 marks, 2 hours","General Knowledge — 100 marks, 2 hours","Elementary Mathematics — 100 marks, 2 hours"],total:"300 written marks + 300 SSB marks"},{heading:"OTA",papers:["English — 100 marks, 2 hours","General Knowledge — 100 marks, 2 hours"],total:"200 written marks + 200 SSB marks"}].map(p=><div key={p.heading} className="rounded-xl border border-slate-200 bg-white p-5"><h3 className="text-lg font-bold text-slate-900">{p.heading}</h3><ul className="mt-3 list-disc space-y-2 pl-5 text-sm text-slate-700">{p.papers.map(q=><li key={q}>{q}</li>)}</ul><p className="mt-4 text-sm font-bold text-blue-700">{p.total}</p></div>)}
+              {[{heading:"IMA / INA / AFA",papers:["English — 100 marks, 2 hours","General Knowledge — 100 marks, 2 hours","Elementary Mathematics — 100 marks, 2 hours"],total:"300 written marks + 300 SSB marks"},{heading:"OTA",papers:["English — 100 marks, 2 hours","General Knowledge — 100 marks, 2 hours"],total:"200 written marks + 200 SSB marks"}].map(p=><div key={p.heading} className="rounded-xl border border-slate-200 bg-white p-5"><h3 className="text-lg font-bold text-slate-900">{p.heading}</h3><ul className="mt-3 list-disc space-y-2 pl-5 text-sm text-slate-700">{p.papers.map(q=><li key={q}>{q}</li>)}</ul><p className="dp-description mt-4 text-sm font-bold text-blue-700">{p.total}</p></div>)}
             </div>
-            <p className="mt-4 text-sm leading-6 text-slate-700"><strong>Marking:</strong> Objective-type questions. Incorrect answers incur a penalty of one-third of the question's marks; unanswered questions have no penalty. GK and Mathematics papers are bilingual (English/Hindi); calculators are not permitted. UPSC may prescribe paper-wise qualifying marks.</p>
+            <p className="dp-description mt-4 text-sm leading-6 text-slate-700"><strong>Marking:</strong> Objective-type questions. Incorrect answers incur a penalty of one-third of the question's marks; unanswered questions have no penalty. GK and Mathematics papers are bilingual (English/Hindi); calculators are not permitted. UPSC may prescribe paper-wise qualifying marks.</p>
           </section>
           <section id="syllabus" aria-labelledby="cds-syllabus-title" className="scroll-mt-24">
             <h2 id="cds-syllabus-title" className="text-2xl font-bold text-slate-900">CDS syllabus at a glance</h2>
             <div className="mt-4 grid gap-4 md:grid-cols-3">
               {[{name:"English",content:"Comprehension of English and effective use of words; UPSC tests understanding and workmanlike usage."},{name:"General Knowledge",content:"Current events, everyday science, Indian history and geography. Practice across polity, economy and other GK areas as supporting preparation, not as a claim of separately fixed UPSC syllabus weightage."},{name:"Elementary Mathematics",content:"Matriculation-level arithmetic, number systems, algebra, trigonometry, geometry, mensuration and statistics."}].map(s=><div key={s.name} className="rounded-xl border border-slate-200 p-5"><h3 className="font-bold text-slate-900">{s.name}</h3><p className="mt-2 text-sm leading-6 text-slate-600">{s.content}</p></div>)}
             </div>
-            <p className="mt-3 text-sm text-slate-600">The detailed UPSC Mathematics subtopics are in Appendix I of the official notification. OTA candidates do not take the Mathematics written paper.</p>
+            <p className="dp-description mt-3 text-sm text-slate-600">The detailed UPSC Mathematics subtopics are in Appendix I of the official notification. OTA candidates do not take the Mathematics written paper.</p>
           </section>
           <section id="selection" aria-labelledby="cds-selection-title" className="scroll-mt-24">
             <h2 id="cds-selection-title" className="text-2xl font-bold text-slate-900">Selection process</h2>
             <ol className="mt-4 grid gap-3 sm:grid-cols-2 lg:grid-cols-4">{["Apply to UPSC and satisfy academy eligibility","Clear the objective written examination","Attend SSB intelligence and personality assessment","Meet medical standards and final merit / vacancy requirements"].map((s,i)=><li key={s} className="rounded-xl border border-slate-200 p-4 text-sm leading-6 text-slate-700"><span className="mb-2 block text-lg font-extrabold text-blue-700">{String(i+1).padStart(2,"0")}</span>{s}</li>)}</ol>
-            <p className="mt-3 text-sm text-slate-600">SSB and medical guidelines must be consulted in the current UPSC notice and service-specific instructions; written qualification alone does not secure admission.</p>
+            <p className="dp-description mt-3 text-sm text-slate-600">SSB and medical guidelines must be consulted in the current UPSC notice and service-specific instructions; written qualification alone does not secure admission.</p>
           </section>
           <section id="preparation" aria-labelledby="cds-preparation-title" className="scroll-mt-24">
             <h2 id="cds-preparation-title" className="text-2xl font-bold text-slate-900">How to prepare with Defence Pathshala</h2>
-            <p className="mt-3 max-w-4xl text-sm leading-7 text-slate-700">First identify your intended academy and written papers. Read the official syllabus, solve authentic previous-year questions by paper and topic, analyse errors and practise under timed conditions. OTA aspirants should prioritize English and GK, while IMA/INA/AFA aspirants must also prepare Mathematics.</p>
+            <p className="dp-description mt-3 max-w-4xl text-sm leading-7 text-slate-700">First identify your intended academy and written papers. Read the official syllabus, solve authentic previous-year questions by paper and topic, analyse errors and practise under timed conditions. OTA aspirants should prioritize English and GK, while IMA/INA/AFA aspirants must also prepare Mathematics.</p>
             <div className="mt-4 flex flex-wrap gap-3"><Link href="/pyqs/cds" className="rounded-xl bg-blue-600 px-5 py-3 text-sm font-bold text-white hover:bg-blue-700">Browse the CDS PYQ archive</Link><Link href="/dashboard/practice?exam=CDS" className="rounded-xl border border-blue-200 px-5 py-3 text-sm font-bold text-blue-700 hover:bg-blue-50">Start CDS practice</Link></div>
           </section>
           <section id="cds-faq" aria-labelledby="cds-faq-title" className="scroll-mt-24">
             <h2 id="cds-faq-title" className="text-2xl font-bold text-slate-900">Frequently asked questions</h2>
-            <p className="mt-2 text-sm text-slate-600">Eligibility and dates below refer to CDS I 2027. <a href={CDS_NOTICE} className="font-semibold text-blue-700 underline">Read the official UPSC notification</a>.</p>
-            <div className="mt-4 space-y-3">{CDS_FAQS.map((f, index)=><details open={index === 0} key={f.question} className="group rounded-xl border border-slate-200 bg-white p-4"><summary className="cursor-pointer font-semibold text-slate-900 focus-visible:outline focus-visible:outline-2 focus-visible:outline-blue-600">{f.question}</summary><p className="mt-3 text-sm leading-6 text-slate-700">{f.answer}</p></details>)}</div>
+            <p className="dp-description mt-2 text-sm text-slate-600">Eligibility and dates below refer to CDS I 2027. <a href={CDS_NOTICE} className="font-semibold text-blue-700 underline">Read the official UPSC notification</a>.</p>
+            <div className="mt-4 space-y-3">{CDS_FAQS.map((f, index)=><details open={index === 0} key={f.question} className="group rounded-xl border border-slate-200 bg-white p-4"><summary className="cursor-pointer font-semibold text-slate-900 focus-visible:outline focus-visible:outline-2 focus-visible:outline-blue-600">{f.question}</summary><p className="dp-description mt-3 text-sm leading-6 text-slate-700">{f.answer}</p></details>)}</div>
           </section>
           <section id="official-sources" aria-labelledby="cds-sources-title" className="scroll-mt-24 rounded-xl border border-slate-200 bg-slate-50 p-5">
             <h2 id="cds-sources-title" className="text-xl font-bold text-slate-900">Official UPSC sources</h2>
             <ul className="mt-3 list-disc space-y-2 pl-5 text-sm text-blue-700"><li><a className="underline" href={CDS_EXAM_PAGE} target="_blank" rel="noopener noreferrer">UPSC CDS I 2027 examination page</a></li><li><a className="underline" href={CDS_NOTICE} target="_blank" rel="noopener noreferrer">CDS I 2027 notification (PDF): eligibility, pattern, syllabus and medical standards</a></li><li><a className="underline" href={CDS_CALENDAR} target="_blank" rel="noopener noreferrer">UPSC examination calendar — forthcoming CDS dates</a></li><li><a className="underline" href="https://www.upsc.gov.in/examinations/previous-question-papers" target="_blank" rel="noopener noreferrer">Official UPSC previous question papers</a></li></ul>
-            <p className="mt-3 text-xs leading-5 text-slate-600">Guide reviewed against UPSC sources on 7 December 2026. For an application, the current cycle's UPSC notification overrides this educational summary.</p>
+            <p className="dp-description mt-3 text-xs leading-5 text-slate-600">Guide reviewed against UPSC sources on 7 December 2026. For an application, the current cycle's UPSC notification overrides this educational summary.</p>
           </section>
         </div>
       )}
@@ -380,7 +380,7 @@ export default async function ExamPublicPage({ params }: PageProps) {
         <h2 id="exam-overview-vs-pyq" className="text-xl font-bold text-slate-900">
           Exam overview or previous year questions?
         </h2>
-        <p className="mt-2 max-w-3xl text-sm leading-6 text-slate-700">
+        <p className="dp-description mt-2 max-w-3xl text-sm leading-6 text-slate-700">
           This page summarises the {coverage.label} preparation resources and currently available question coverage.
           To browse individual papers, years, subjects and questions, visit the dedicated {" "}
           <Link href={`/pyqs/${coverage.slug}`} className="font-semibold text-blue-800 underline underline-offset-2">
@@ -398,7 +398,7 @@ export default async function ExamPublicPage({ params }: PageProps) {
             <h2 className="text-xl font-bold text-slate-900 sm:text-2xl">
               {coverage.label} Previous Year Questions by Year
             </h2>
-            <p className="text-sm text-slate-500 mt-1">
+            <p className="dp-description text-sm text-slate-500 mt-1">
               Select a year to review subject-level breakdown and question distribution.
             </p>
           </div>
@@ -440,7 +440,7 @@ export default async function ExamPublicPage({ params }: PageProps) {
           <h2 className="text-xl font-bold text-slate-900 sm:text-2xl">
             Subject-Wise Question Distribution
           </h2>
-          <p className="text-sm text-slate-500 mt-1">
+          <p className="dp-description text-sm text-slate-500 mt-1">
             Subjects represented in the currently available {coverage.label} question archive.
           </p>
         </div>
@@ -481,7 +481,7 @@ export default async function ExamPublicPage({ params }: PageProps) {
           <h2 className="text-2xl font-bold tracking-tight">
             Ready to test your knowledge on {coverage.label}?
           </h2>
-          <p className="mt-2 text-sm text-blue-200 max-w-xl">
+          <p className="dp-description mt-2 text-sm text-blue-200 max-w-xl">
             Browse the available previous-year questions, choose a topic drill and review your performance. Answer and explanation verification may vary by question.
           </p>
         </div>

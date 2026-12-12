@@ -227,7 +227,7 @@ export default function ContinuePreparationHero({
             <p className="text-xs font-bold uppercase tracking-wider text-slate-400">
               Questions Done
             </p>
-            <p className="mt-1 text-2xl font-black text-slate-900 sm:text-3xl">
+            <p className="dp-description mt-1 text-2xl font-black text-slate-900 sm:text-3xl">
               {totalAttempts}
             </p>
           </div>

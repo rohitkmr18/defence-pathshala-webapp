@@ -1,30 +1,68 @@
 export type MatchList = { title: string; items: { label: string; text: string }[] };
-export type MatchStem = { intro: string; left: MatchList; right: MatchList };
+export type MatchStem = { intro: string; left: MatchList; right: MatchList; prompt?: string };
 
-const LIST_LINE = /^(List-(?:I|II))\s*(?:\(([^)]*)\))?\s*:\s*(.+)$/;
+const HEADER = /^((?:List|सूची)[ \t]*[-–—]?[ \t]*(II|I))(?=[ \t:(：]|$)[ \t]*(?:\(([^)\n]+)\))?[ \t]*(?:[:：][ \t]*(.*))?$/i;
+const LABEL = /^(?:\(([A-FP-Sa-fp-s1-6१-६])\)|([A-FP-Sa-fp-s1-6१-६])\.)[ \t]+(\S[\s\S]*)$/;
+const ITEM_BREAK = /;[ \t]*(?=(?:\([A-FP-Sa-fp-s1-6१-६]\)|[A-FP-Sa-fp-s1-6१-६]\.)[ \t])/;
+const PROMPT = /^(?:Select the correct answer using the code given below|Select the correct matching)[.:]?$|^सही मिलान चुनिए[।.]?$/i;
+const LABEL_SEQUENCES = ["ABCDEF", "abcdef", "PQRS", "pqrs", "123456", "१२३४५६"];
 
-function items(body: string, labels: RegExp): MatchList["items"] | null {
-  // Split only where a new "A." / "1." label starts, so ';' inside an item text is kept.
-  const parts = body.split(/;\s*(?=[A-D1-6]\.\s)/).map((p) => p.trim()).filter(Boolean);
-  const out = parts.map((p) => {
-    const m = /^([A-D1-6])\.\s+([\s\S]+)$/.exec(p);
-    return m && labels.test(m[1]) ? { label: m[1], text: m[2].trim() } : null;
-  });
-  return out.length >= 2 && out.every((x) => x !== null) ? (out as MatchList["items"]) : null;
+function listItems(lines: readonly string[]): MatchList["items"] | null {
+  const out: MatchList["items"] = [];
+  for (const line of lines.filter(Boolean)) {
+    for (const part of line.split(ITEM_BREAK)) {
+      const m = LABEL.exec(part.trim());
+      if (!m) return null;
+      out.push({ label: m[1] ?? m[2], text: m[3].trim() });
+    }
+  }
+  return out.length >= 2
+    && LABEL_SEQUENCES.some((sequence) => out.map(({ label }) => label).join("") === sequence.slice(0, out.length))
+    ? out : null;
 }
 
-/** Parses a "Match List-I with List-II" stem into two lists so they can sit side by side.
- *  Returns null for any stem that does not have exactly that shape, which then renders as plain text. */
-export function parseMatchStem(text: string): MatchStem | null {
-  const lines = text.split("\n");
-  const at = lines.findIndex((l) => LIST_LINE.test(l.trim()));
-  if (at < 1 || lines.length < at + 2) return null;
-  const one = LIST_LINE.exec(lines[at].trim());
-  const two = LIST_LINE.exec(lines[at + 1].trim());
-  if (!one || !two || one[1] !== "List-I" || two[1] !== "List-II" || lines.slice(at + 2).some((l) => l.trim())) return null;
-  const left = items(one[3], /^[A-D]$/);
-  const right = items(two[3], /^[1-6]$/);
+function parseLines(lines: string[]): MatchStem | null {
+  // Some Hindi introductions mention the list names. Match complete heading lines only.
+  const headings = lines.flatMap((line, index) => {
+    const match = HEADER.exec(line.trim());
+    return match ? [{ index, match }] : [];
+  });
+  if (headings.length !== 2) return null;
+  const [a, b] = headings;
+  if (a.match[2].toUpperCase() !== "I" || b.match[2].toUpperCase() !== "II") return null;
+  const intro = lines.slice(0, a.index).join("\n").trim();
+  if (!intro) return null;
+
+  const remaining = lines.slice(b.index + 1).map((line) => line.trim());
+  while (remaining.at(-1) === "") remaining.pop();
+  const prompt = remaining.at(-1) && PROMPT.test(remaining.at(-1)!) ? remaining.pop() : undefined;
+  const left = listItems([a.match[4]?.trim() ?? "", ...lines.slice(a.index + 1, b.index).map((line) => line.trim())]);
+  const right = listItems([b.match[4]?.trim() ?? "", ...remaining]);
   if (!left || !right) return null;
-  const head = (m: RegExpExecArray) => (m[2] ? `${m[1]} (${m[2]})` : m[1]);
-  return { intro: lines.slice(0, at).join("\n").trim(), left: { title: head(one), items: left }, right: { title: head(two), items: right } };
+  const title = (m: RegExpExecArray) => m[3] ? `${m[1]} (${m[3]})` : m[1];
+  return { intro, left: { title: title(a.match), items: left }, right: { title: title(b.match), items: right }, ...(prompt ? { prompt } : {}) };
+}
+
+function parseInline(text: string): MatchStem | null {
+  // Only split at explicit headings bounded by a sentence, never at a mention inside the prose.
+  const headers = [...text.matchAll(/(?<=[.!?।])[ \t]+((?:List|सूची)[ \t]*[-–—]?[ \t]*(?:II|I)[ \t]*[:：])[ \t]*/gi)];
+  if (headers.length !== 2) return null;
+  const [a, b] = headers;
+  const aStart = a.index + a[0].indexOf(a[1]);
+  const bStart = b.index + b[0].indexOf(b[1]);
+  const tail = /(?:[.!?।])[ \t]+((?:Select the correct matching[.]?|सही मिलान चुनिए[।.]?))[ \t]*$/i.exec(text);
+  if (!tail || tail.index < bStart) return null;
+  return parseLines([
+    text.slice(0, aStart).trim(),
+    text.slice(aStart, bStart).trim(),
+    text.slice(bStart, tail.index + 1).trim(),
+    tail[1],
+  ]);
+}
+
+/** Parse a verified two-list layout. Any unrecognized structure returns null so the renderer keeps
+ * the entire original stem; never guess which other text to drop. */
+export function parseMatchStem(text: string): MatchStem | null {
+  const lines = text.split(/\r?\n/);
+  return lines.length > 1 ? parseLines(lines) : parseInline(text);
 }

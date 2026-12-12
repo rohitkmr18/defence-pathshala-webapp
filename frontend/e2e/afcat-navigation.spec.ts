@@ -23,7 +23,7 @@ test("Dashboard AFCAT tab opens its Command Centre; Drill and Decode only offer 
   await expect(mobileNav.getByRole("link", { name: "Mocks" })).not.toHaveAttribute("aria-current", "page");
   await expect(page.getByRole("link", { name: /Resume saved attempt/ })).toHaveAttribute("href", "/afcat/lab?session=saved-afcat");
   await expect(page.getByRole("heading", { name: "Your saved AFCAT results" })).toBeVisible();
-  await expect(page.getByRole("link", { name: "View mock catalogue" })).toHaveAttribute("href", "/afcat#available-mocks");
+  await expect(page.getByRole("link", { name: "Full Mocks", exact: true })).toHaveAttribute("href", "/mock-tests?exam=AFCAT#available-mocks");
   await expect(page.locator('dl[aria-label="AFCAT progress summary"]')).toContainText("75%");
   await expect(page.getByRole("navigation", { name: "Paper", exact: true })).toHaveCount(0);
 

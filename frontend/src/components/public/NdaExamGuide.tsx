@@ -80,7 +80,7 @@ export default function NdaExamGuide({ mathsAvailable, gatAvailable }: { mathsAv
       <div className="mb-8 max-w-4xl">
         <p className="text-xs font-bold uppercase tracking-widest text-blue-700">UPSC examination guide</p>
         <h1 className="mt-2 text-3xl font-extrabold tracking-tight text-slate-900 sm:text-4xl">NDA Exam Guide 2027: Pattern, Marks and Eligibility</h1>
-        <p className="mt-3 text-base leading-7 text-slate-600">
+        <p className="dp-description mt-3 text-base leading-7 text-slate-600">
           The NDA written exam has two papers: Mathematics (300 marks) and the General Ability Test (600 marks). Both run for 2½ hours. Candidates who qualify move on to the 900-mark SSB interview.
         </p>
         <section aria-labelledby="nda-current-cycle" className="mt-5 rounded-2xl border border-blue-200 bg-blue-50 p-4 sm:p-5">
@@ -112,12 +112,12 @@ export default function NdaExamGuide({ mathsAvailable, gatAvailable }: { mathsAv
       <div className="space-y-10">
         <section id="overview" aria-labelledby="nda-overview" className="scroll-mt-24">
           <h2 id="nda-overview" className="text-2xl font-bold text-slate-900">What is the NDA exam?</h2>
-          <p className="mt-3 max-w-4xl leading-7 text-slate-700">
+          <p className="dp-description mt-3 max-w-4xl leading-7 text-slate-700">
             The Union Public Service Commission (UPSC) holds the National Defence Academy and Naval Academy (NDA & NA) examination twice a year.
             Successful candidates train at the National Defence Academy, Khadakwasla (Army, Navy and Air Force wings) or join the Indian Naval Academy Course (10+2 Cadet Entry Scheme) at Ezhimala.
             NDA I is held in April and NDA II in September.
           </p>
-          <p className="mt-4 rounded-xl border border-amber-200 bg-amber-50 p-4 text-sm leading-6 text-amber-950">
+          <p className="dp-description mt-4 rounded-xl border border-amber-200 bg-amber-50 p-4 text-sm leading-6 text-amber-950">
             <strong>Cycle-specific information:</strong> Eligibility here is for NDA & NA (I) 2027. Check the current UPSC notice for the full rules and use the notice for your cycle when applying.
           </p>
         </section>
@@ -133,7 +133,7 @@ export default function NdaExamGuide({ mathsAvailable, gatAvailable }: { mathsAv
               ))}</tbody>
             </table>
           </div>
-          <p className="mt-2 text-xs leading-5 text-slate-600">NDA I 2027 dates come from the issued notice. NDA II 2027 dates are from the UPSC calendar and can change.</p>
+          <p className="dp-description mt-2 text-xs leading-5 text-slate-600">NDA I 2027 dates come from the issued notice. NDA II 2027 dates are from the UPSC calendar and can change.</p>
         </section>
 
         <section id="eligibility" aria-labelledby="nda-eligibility" className="scroll-mt-24">
@@ -152,7 +152,7 @@ export default function NdaExamGuide({ mathsAvailable, gatAvailable }: { mathsAv
               ].map(([k, v]) => <tr key={k} className="border-t border-slate-200 align-top"><th scope="row" className={th}>{k}</th><td className={td}>{v}</td></tr>)}</tbody>
             </table>
           </div>
-          <p className="mt-3 text-sm leading-6 text-slate-700">Physical and medical standards, nationality conditions and the full rules are in the official notice.</p>
+          <p className="dp-description mt-3 text-sm leading-6 text-slate-700">Physical and medical standards, nationality conditions and the full rules are in the official notice.</p>
         </section>
 
         <section id="pattern" aria-labelledby="nda-pattern" className="scroll-mt-24">
@@ -169,15 +169,15 @@ export default function NdaExamGuide({ mathsAvailable, gatAvailable }: { mathsAv
               ].map(([k, ...v]) => <tr key={k} className="border-t border-slate-200 align-top"><th scope="row" className={th}>{k}</th>{v.map((x, i) => <td key={i} className={td}>{x}</td>)}</tr>)}</tbody>
             </table>
           </div>
-          <p className="mt-3 text-sm leading-6 text-slate-700">Both written papers are objective. One-third of a question&apos;s marks is deducted for a wrong answer, and unanswered questions carry no penalty. UPSC sets minimum qualifying marks for the written exam.</p>
+          <p className="dp-description mt-3 text-sm leading-6 text-slate-700">Both written papers are objective. One-third of a question&apos;s marks is deducted for a wrong answer, and unanswered questions carry no penalty. UPSC sets minimum qualifying marks for the written exam.</p>
         </section>
 
         <section id="syllabus" aria-labelledby="nda-syllabus" className="scroll-mt-24">
           <h2 id="nda-syllabus" className="text-2xl font-bold text-slate-900">NDA syllabus</h2>
           <h3 className="mt-4 text-lg font-bold text-slate-900">Mathematics</h3>
-          <div className="mt-3 grid gap-3 md:grid-cols-2">{maths.map(([name, desc]) => <div key={name} className="rounded-xl border border-slate-200 p-4"><h4 className="font-bold text-slate-900">{name}</h4><p className="mt-2 text-sm leading-6 text-slate-600">{desc}</p></div>)}</div>
+          <div className="mt-3 grid gap-3 md:grid-cols-2">{maths.map(([name, desc]) => <div key={name} className="rounded-xl border border-slate-200 p-4"><h4 className="font-bold text-slate-900">{name}</h4><p className="dp-description mt-2 text-sm leading-6 text-slate-600">{desc}</p></div>)}</div>
           <h3 className="mt-6 text-lg font-bold text-slate-900">General Ability Test</h3>
-          <p className="mt-2 text-sm leading-7 text-slate-700">
+          <p className="dp-description mt-2 text-sm leading-7 text-slate-700">
             <strong>Part A, English (200 marks):</strong> grammar and usage, vocabulary, comprehension and cohesion in extended text.
             {" "}<strong>Part B, General Knowledge (400 marks):</strong> Physics, Chemistry, General Science, History and the Freedom Movement, Geography and Current Events.
             The notice&apos;s appendix has the exact syllabus wording.
@@ -196,7 +196,7 @@ export default function NdaExamGuide({ mathsAvailable, gatAvailable }: { mathsAv
 
         <section id="preparation" aria-labelledby="nda-preparation" className="scroll-mt-24">
           <h2 id="nda-preparation" className="text-2xl font-bold text-slate-900">How to prepare with previous year questions</h2>
-          <p className="mt-3 max-w-4xl text-sm leading-7 text-slate-700">
+          <p className="dp-description mt-3 max-w-4xl text-sm leading-7 text-slate-700">
             Start with the Class 11 and 12 Mathematics topics that appear most often in previous papers, then practise full papers under the 2½-hour limit to manage negative marking.
             For the GAT, practise English grammar and vocabulary daily and cover the science and current-events portions of General Knowledge, which carry most of the GK marks.
           </p>
@@ -209,8 +209,8 @@ export default function NdaExamGuide({ mathsAvailable, gatAvailable }: { mathsAv
 
         <section id="faq" aria-labelledby="nda-faq" className="scroll-mt-24">
           <h2 id="nda-faq" className="text-2xl font-bold text-slate-900">Frequently asked questions</h2>
-          <p className="mt-2 text-sm text-slate-600">Eligibility and dates below refer to NDA I 2027. <a href={notice} className="font-semibold text-blue-700 underline">Read the official UPSC notification</a>.</p>
-          <div className="mt-4 space-y-3">{faqs.map((f, index) => <details open={index === 0} key={f.q} className="rounded-xl border border-slate-200 bg-white p-4"><summary className="cursor-pointer font-semibold text-slate-900">{f.q}</summary><p className="mt-3 text-sm leading-6 text-slate-700">{f.a}</p></details>)}</div>
+          <p className="dp-description mt-2 text-sm text-slate-600">Eligibility and dates below refer to NDA I 2027. <a href={notice} className="font-semibold text-blue-700 underline">Read the official UPSC notification</a>.</p>
+          <div className="mt-4 space-y-3">{faqs.map((f, index) => <details open={index === 0} key={f.q} className="rounded-xl border border-slate-200 bg-white p-4"><summary className="cursor-pointer font-semibold text-slate-900">{f.q}</summary><p className="dp-description mt-3 text-sm leading-6 text-slate-700">{f.a}</p></details>)}</div>
         </section>
 
         <section id="sources" aria-labelledby="nda-sources" className="scroll-mt-24 rounded-xl border border-slate-200 bg-slate-50 p-5">
@@ -222,7 +222,7 @@ export default function NdaExamGuide({ mathsAvailable, gatAvailable }: { mathsAv
             <li><a href={calendar} target="_blank" rel="noopener noreferrer" className="underline">UPSC examination calendar</a></li>
             <li><a href={papers} target="_blank" rel="noopener noreferrer" className="underline">UPSC previous question papers</a></li>
           </ul>
-          <p className="mt-3 text-xs leading-5 text-slate-600">Current-cycle facts checked against the issued NDA I 2027 UPSC notice on 8 December 2026. Check the latest notice before applying.</p>
+          <p className="dp-description mt-3 text-xs leading-5 text-slate-600">Current-cycle facts checked against the issued NDA I 2027 UPSC notice on 8 December 2026. Check the latest notice before applying.</p>
         </section>
       </div>
       <script type="application/ld+json" dangerouslySetInnerHTML={{ __html: JSON.stringify(schema).replace(/</g, "\\u003c") }} />

@@ -11,7 +11,7 @@ export default function PracticeMockCta({ exams = [], paper }: { exams?: readonl
         <Timer aria-hidden="true" className="mt-0.5 size-5 shrink-0 text-blue-700" />
         <div>
           <p className="text-sm font-bold text-slate-900">Ready for a timed mock?</p>
-          <p className="text-xs leading-relaxed text-slate-600">See where you lost marks after you submit.</p>
+          <p className="dp-description text-xs leading-relaxed text-slate-600">See where you lost marks after you submit.</p>
         </div>
       </div>
       <Link href={href} className="inline-flex min-h-11 max-w-full items-center gap-2 rounded-xl border border-slate-200 px-3 text-sm font-bold text-blue-800 transition hover:border-blue-400 hover:bg-blue-50 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-blue-700">

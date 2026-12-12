@@ -105,7 +105,7 @@ export default function LearnerDashboardOverview({ firstName, targetExams, showS
       <section className="rounded-3xl border border-amber-200 bg-amber-50 p-6 sm:p-8">
         <p className="text-xs font-bold uppercase tracking-wider text-amber-700">Preparation intelligence temporarily unavailable</p>
         <h1 className="mt-2 text-2xl font-black text-slate-900">Hi, {firstName}</h1>
-        <p className="mt-2 max-w-xl text-sm text-slate-600">Your saved attempts are safe. Continue practice while the dashboard reconnects.</p>
+        <p className="dp-description mt-2 max-w-xl text-sm text-slate-600">Your saved attempts are safe. Continue practice while the dashboard reconnects.</p>
         <Link href={targetExams[0] ? `/dashboard/practice?exam=${encodeURIComponent(targetExams[0])}` : "/dashboard/practice"}
           className="mt-5 inline-flex items-center gap-2 rounded-xl bg-slate-900 px-5 py-3 text-sm font-bold text-white">
           Continue Practice <ArrowRight className="h-4 w-4" />
@@ -139,7 +139,7 @@ export default function LearnerDashboardOverview({ firstName, targetExams, showS
         <h1 className="mt-4 break-words text-3xl font-black tracking-tight sm:text-4xl">
           <span suppressHydrationWarning>{greeting()}</span>, {firstName.trim() || "Aspirant"}.
         </h1>
-        <p className="mt-2 max-w-2xl text-sm leading-relaxed text-slate-300 sm:text-base">
+        <p className="dp-description mt-2 max-w-2xl text-sm leading-relaxed text-slate-300 sm:text-base">
           {hasAnswers
             ? `${overview.uniqueQuestionsSolved} unique PYQs answered so far. Here is where you stand and what to do next.`
             : "Your record starts with the first answer. Ten PYQs are enough for DP to start reading your strengths."}
@@ -356,7 +356,7 @@ export default function LearnerDashboardOverview({ firstName, targetExams, showS
             <h2 className="mt-1 text-lg font-black text-slate-900">
               {coach.mocksCompleted ? `${coach.mocksCompleted} of ${MOCK_EVIDENCE} full PYQ papers done` : "No full PYQ paper yet"}
             </h2>
-            <p className="mt-1 max-w-xl text-sm text-slate-600">
+            <p className="dp-description mt-1 max-w-xl text-sm text-slate-600">
               {coach.mocksCompleted
                 ? `Last: ${coach.lastMockTitle} · ${coach.averageScore} average net marks. Score trend and recurring weak topics unlock after ${MOCK_EVIDENCE} papers.`
                 : `Attempt a timed full paper to get a net score with negatives. Trends unlock after ${MOCK_EVIDENCE} papers.`}
@@ -382,7 +382,7 @@ function Stat({ icon, label, value, basis, meter }: { icon: React.ReactNode; lab
       <p className="flex items-center gap-1.5 text-[11px] font-bold uppercase tracking-wider text-slate-400">
         <span className="text-brass-soft">{icon}</span>{label}
       </p>
-      <p className="mt-2 text-2xl font-black tracking-tight sm:text-3xl">{value}</p>
+      <p className="dp-description mt-2 text-2xl font-black tracking-tight sm:text-3xl">{value}</p>
       <p className="mt-0.5 truncate text-[11px] text-slate-400" title={basis}>{basis}</p>
       {typeof meter === "number" && (
         <div className="mt-2 h-1 overflow-hidden rounded-full bg-white/10" aria-hidden>
@@ -406,5 +406,5 @@ function Route({ href, icon, title, note }: { href: string; icon: React.ReactNod
 }
 
 function Evidence({ text }: { text: string }) {
-  return <p className="mt-4 rounded-2xl border border-dashed border-slate-300 bg-slate-50 p-4 text-sm text-slate-600">{text}</p>;
+  return <p className="dp-description mt-4 rounded-2xl border border-dashed border-slate-300 bg-slate-50 p-4 text-sm text-slate-600">{text}</p>;
 }
