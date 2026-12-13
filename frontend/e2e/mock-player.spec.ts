@@ -176,10 +176,12 @@ test("signed-out learner sees centered, dismissible sign-in prompt without scrol
   await expect(dialog).not.toBeVisible();
 });
 
-test("sign-in failure after guest starts mock opens dialog and allows closing and retry", async ({ page }) => {
+test("expired sign-in during start opens fallback and allows closing and retry", async ({ page }) => {
   await page.setViewportSize({ width: 390, height: 650 });
   await mockApi(page);
-  await page.route("**/api/mock/sessions", (r) => r.fulfill({ status: 401, json: { error: "Sign in required" } }));
+  await page.route("**/api/mock/sessions", (r) => r.request().method() === "GET"
+    ? r.fulfill({ json: { attempts: [] } })
+    : r.fulfill({ status: 401, json: { error: "Sign in required" } }));
   await page.goto("/mock/cds-gk");
   await page.getByRole("button", { name: "Start free mock 01" }).click();
   await page.getByRole("checkbox").check();
@@ -232,4 +234,20 @@ test("premium mock shows its price, opens the saved analysis and retakes the sel
   await page.getByRole("checkbox").check();
   await page.getByRole("button", { name: "Begin test" }).click();
   await expect(page).toHaveURL(new RegExp(`/mock/cds-gk/${fresh}$`));
+});
+
+test("direct DP mock sends guests to email sign-in before instructions or a start request", async ({ page }) => {
+  await mockApi(page);
+  let starts = 0;
+  await page.route("**/api/mock/sessions", (r) => {
+    if (r.request().method() === "POST") starts++;
+    return r.fulfill({ status: 401, json: { error: "Sign in required" } });
+  });
+  await page.goto("/mock/cds-gk");
+  await page.getByRole("button", { name: "Sign in to continue", exact: true }).first().click();
+  await expect(page).toHaveURL(/\/auth\/login\?/);
+  expect(new URL(page.url()).searchParams.get("next")).toBe("/mock/cds-gk?testId=11111111-1111-4111-8111-111111111111");
+  await expect(page.getByRole("textbox", { name: "Email address" })).toBeVisible();
+  await expect(page.getByRole("button", { name: "Begin test" })).toHaveCount(0);
+  expect(starts).toBe(0);
 });

@@ -14,17 +14,25 @@ export const DP_MOCKS_HREF = "/mock-tests";
 /** Learner's DP mock attempts. `attempts` is null while loading; signed-out learners get an empty list. */
 export function useMockAttempts(enabled = DP_MOCKS_ENABLED) {
   const [attempts, setAttempts] = useState<MockAttempt[] | null>(enabled ? null : []);
+  const [guest, setGuest] = useState<boolean | null>(null);
   const [error, setError] = useState(false);
   useEffect(() => {
     if (!enabled) return;
     let alive = true;
     fetch("/api/mock/sessions", { cache: "no-store" })
-      .then(async (r) => (r.status === 401 ? { attempts: [] } : r.ok ? r.json() : Promise.reject(new Error("unavailable"))))
-      .then((d) => { if (alive) setAttempts(Array.isArray(d.attempts) ? d.attempts : []); })
+      .then(async (r) => {
+        if (r.status === 401) return { attempts: [], guest: true };
+        if (!r.ok) throw new Error("unavailable");
+        const data = await r.json();
+        return { ...data, guest: false };
+      })
+      .then((d) => {
+        if (alive) { setGuest(d.guest); setAttempts(Array.isArray(d.attempts) ? d.attempts : []); }
+      })
       .catch(() => { if (alive) { setError(true); setAttempts([]); } });
     return () => { alive = false; };
   }, [enabled]);
-  return { attempts, error };
+  return { attempts, error, guest };
 }
 
 export const completedAttempts = (list: MockAttempt[]) =>
