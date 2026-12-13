@@ -106,7 +106,9 @@ def build(QS, PASS, WH, *, year, cycle, code, paper, paper_id, section_of, qid_o
     return dict(code=code, passages=passages, questions=questions, intelligence=intel, figure_qids=figs)
 
 
-SETS = {"I": dict(m=["im01", "im02", "im03", "im04", "im05"], g=["ie01", "ie02", "ie03", "ig01", "ig02", "ig03", "ig04", "ig05"],
+SETS = {"II": dict(m=["iim01", "iim02", "iim03", "iim04", "iim05"], g=["iie01", "iig01", "iig02", "iig03", "iig04", "iig05"],
+                   mset="set A (DFRG-S-MTH)", gset="set A (DFRG-U-TAG)"),
+        "I": dict(m=["im01", "im02", "im03", "im04", "im05"], g=["ie01", "ie02", "ie03", "ig01", "ig02", "ig03", "ig04", "ig05"],
                   mset="(publisher solved-paper reprint)", gset="(publisher solved-paper reprint)")}
 import os
 ARGS = sys.argv[1:]
