@@ -118,3 +118,22 @@ test('welcome bonus preserves mock mode safely through sign-in, onboarding and W
     assert.equal(welcomeCoinsWalletHref(injected), WELCOME_COINS_WALLET);
   }
 });
+
+test('learner sign-in matches mock, Wallet, and free-practice contexts without changing the return target', () => {
+  const { authPresentation } = createLoader()('frontend/src/lib/auth-presentation.ts');
+  const nda = '/mock/nda-maths?testId=123e4567-e89b-42d3-a456-426614174000';
+  const sectional = '/mock-tests?' + new URLSearchParams({ mode: 'sectional', intent: JSON.stringify({kind:'sectional', exam:'CDS', paper:0, subject:'Geography', topic:'', count:25}) });
+  const paths = [nda, sectional, '/dashboard/wallet?step=recharge', intent, '/dashboard/practice/session?exam=CAPF-AC', '/afcat/dashboard'];
+  assert.match(authPresentation(nda).title, /NDA Mathematics/);
+  assert.equal(authPresentation(nda).bonus, 'full');
+  assert.match(authPresentation(sectional).selection, /Geography.*25 questions/);
+  assert.equal(authPresentation(paths[2]).bonus, 'wallet');
+  assert.equal(authPresentation(intent).bonus, undefined);
+  assert.match(authPresentation(paths[4]).title, /Save this practice session/);
+  assert.match(authPresentation(paths[5]).title, /AFCAT scores/);
+  assert.equal(authPresentation('//elsewhere.test/mock/nda-maths').bonus, undefined);
+  for (const destination of paths) {
+    assert.equal(nextOf(authUrl('/auth/login', destination)), destination);
+    assert.equal(resolveAuthDestination('complete', destination), destination);
+  }
+});

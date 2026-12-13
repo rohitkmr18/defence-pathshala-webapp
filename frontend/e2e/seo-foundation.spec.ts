@@ -449,3 +449,15 @@ test("NDA mock discovery is linked from PYQs and has its own canonical URL", asy
   expect(sitemap).not.toContain("<loc>https://www.defencepathshala.in/mock/nda-maths</loc>");
   expect(sitemap).not.toContain("<loc>https://www.defencepathshala.in/mock/nda-gat</loc>");
 });
+
+test("guest sign-in keeps the selected NDA mock on a narrow phone", async ({ page }) => {
+  await page.setViewportSize({ width: 320, height: 700 });
+  const next = "/mock/nda-maths?testId=123e4567-e89b-42d3-a456-426614174000";
+  await page.goto("/auth/login?" + new URLSearchParams({ next }));
+  await expect(page.getByRole("heading", { name: "Continue to your NDA Mathematics mock" })).toBeVisible();
+  await expect(page.getByRole("textbox", { name: "Email address" })).toBeVisible();
+  await expect(page.getByRole("button", { name: "Email me a sign-in code" })).toBeVisible();
+  await expect(page.getByRole("link", { name: "Back to full mocks" })).toHaveAttribute("href", "/mock-tests?exam=NDA&paper=nda-maths#available-mocks");
+  expect(new URL(page.url()).searchParams.get("next")).toBe(next);
+  expect(await page.evaluate(() => document.documentElement.scrollWidth <= innerWidth)).toBeTruthy();
+});
