@@ -4,6 +4,7 @@ import { useState, useTransition } from "react";
 import Link from "next/link";
 import { useRouter } from "next/navigation";
 import { ArrowRight, BarChart3, ChevronDown, Clock, Coins, History, RotateCcw, Target } from "lucide-react";
+import { trackLearningEvent } from "@/lib/learning-events";
 import { authUrl } from "@/lib/auth-redirect";
 import MockAnalysisDemo from "@/components/mock/MockAnalysisDemo";
 import { fullExamLabel, fullMockOrder, type FullHubData } from "@/lib/mock/full-hub-model";
@@ -68,7 +69,7 @@ export default function MocksHub({data,unavailable,guest}:{data:FullHubData;unav
         </div>
         <h3 id="next-full-mock" className="mt-2 text-xl font-black tracking-tight sm:text-2xl">{next.resume?"Continue your mock":`Attempt your ${fullMockOrder(next.order)} mock`}</h3>
         <p className="mt-1 text-sm text-slate-300">Sit it under exam conditions, then see where your marks went.</p>
-        <Link href={guest ? authUrl("/auth/login", next.href) : next.href} className={action+" mt-4 bg-brass-soft text-ink hover:bg-brass"}>{guest?"Sign in to continue":next.resume?"Resume mock":next.coinPrice?"Unlock and start your mock":"Start your mock"}<ArrowRight aria-hidden className="size-4"/></Link>
+        <Link href={guest ? authUrl("/auth/login", next.href) : next.href} prefetch={guest ? false : undefined} onClick={guest && data.exam === "AFCAT" ? () => trackLearningEvent("afcat_signin_click", { placement: "full_mocks" }) : undefined} className={action+" mt-4 bg-brass-soft text-ink hover:bg-brass"}>{guest?"Sign in to continue":next.resume?"Resume mock":next.coinPrice?"Unlock and start your mock":"Start your mock"}<ArrowRight aria-hidden className="size-4"/></Link>
       </article>
       </> : data.paper ? <p className="rounded-2xl border border-slate-200 bg-white p-4 text-sm text-slate-700">No new mock available for this selection right now.</p> : null}
       {!unavailable && pattern && <>

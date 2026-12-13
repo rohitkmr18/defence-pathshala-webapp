@@ -37,17 +37,6 @@ export default async function LearnerSignIn({ searchParams, mode }: { searchPara
             <p className="mt-2.5 text-sm leading-relaxed text-slate-200">{context.body}</p>
           </header>
           <div className="space-y-4 p-5 sm:p-8">
-            {coins !== null && (
-              <aside aria-label="Welcome bonus" className="flex items-start gap-3 rounded-xl border border-amber-200 bg-amber-50 p-3 text-amber-950">
-                <Coins aria-hidden className="mt-0.5 size-5 shrink-0" />
-                <div>
-                  <p className="text-sm font-black">Claim {coins} welcome coins if eligible</p>
-                  <p className="mt-1 text-xs leading-relaxed">
-                    Claim once in Wallet after signing in. {context.bonus === "full" ? "Use them for sectional practice or put them toward a full mock." : "Use them toward mock practice."}
-                  </p>
-                </div>
-              </aside>
-            )}
             <div className="flex items-start gap-3">
               <span className="grid size-9 shrink-0 place-items-center rounded-xl bg-slate-100 text-ink"><Mail aria-hidden className="size-4" /></span>
               <div>
@@ -58,9 +47,29 @@ export default async function LearnerSignIn({ searchParams, mode }: { searchPara
             <Suspense fallback={<p role="status" className="text-sm text-slate-600">Loading sign-in…</p>}>
               <EmailOtpForm mode={mode} variant="learner-card" />
             </Suspense>
+            {context.bonus && <Suspense fallback={null}><WelcomeBonus kind={context.bonus} /></Suspense>}
           </div>
         </section>
       </div>
     </main>
+  );
+}
+
+async function WelcomeBonus({ kind }: { kind: "full" | "sectional" | "wallet" }) {
+  const value = isWalletProjectAllowed() && walletWelcomeClaimEnabled()
+    ? await walletRPC<unknown>("dp_wallet_get_signup_bonus", {}).catch(() => null)
+    : null;
+  const coins = value === 30 || value === 50 ? value : null;
+  if (coins === null) return null;
+  return (
+    <aside aria-label="Welcome bonus" className="flex items-start gap-3 rounded-xl border border-amber-200 bg-amber-50 p-3 text-amber-950">
+      <Coins aria-hidden className="mt-0.5 size-5 shrink-0" />
+      <div>
+        <p className="text-sm font-black">Claim {coins} welcome coins if eligible</p>
+        <p className="mt-1 text-xs leading-relaxed">
+          Claim once in Wallet after signing in. {kind === "full" ? "Use them for sectional practice or put them toward a full mock." : "Use them toward mock practice."}
+        </p>
+      </div>
+    </aside>
   );
 }
