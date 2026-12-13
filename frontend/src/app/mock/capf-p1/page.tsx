@@ -4,15 +4,14 @@ import PublicNavbar from "@/components/public/PublicNavbar";
 import PublicMockSummary from "@/components/mock/PublicMockSummary";
 import MockAnalysisDemo from "@/components/mock/MockAnalysisDemo";
 import { loadPublicMockCatalogue } from "@/lib/public-mock-inventory";
-import { walletEnabled } from "@/lib/wallet/config";
 import { SITE_URL } from "@/lib/seo-metadata";
 import { serializeJsonLd } from "@/lib/seo-schema";
 
 export const dynamic = "force-dynamic";
 
 // The root layout template appends "| Defence Pathshala", so the brand is not repeated here.
-const TITLE = "CAPF AC Paper I Full-Length Mock Test" + (walletEnabled() ? "" : " (Free)");
-const DESCRIPTION = "125 questions, 2 hours, 250 marks. Sit a full CAPF (AC) Paper I mock on the UPSC pattern with negative marking, explanations with sources and instant analysis.";
+const TITLE = "CAPF AC Paper I Mock Test 2027";
+const DESCRIPTION = "Attempt 125 CAPF AC Paper I questions in two hours. Review score, negative marks, subject-wise accuracy and explanations before your next practice session.";
 
 export const metadata: Metadata = {
   title: TITLE,

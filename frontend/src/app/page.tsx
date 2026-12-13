@@ -41,7 +41,7 @@ export default async function HomePage() {
       { href: "/mock-tests", label: "DP Mock Tests" },
       { href: "/mock-tests/cds", label: "CDS Mock Tests" },
       { href: "/mock/capf-p1", label: "CAPF Paper I Mock" },
-      { href: "/mock-tests?exam=NDA#available-mocks", label: "NDA Mock Tests" },
+      { href: "/mock-tests/nda", label: "NDA Mock Tests" },
       { href: "/afcat", label: "AFCAT Mock Tests" },
     ] },
     { title: "Free resources", links: [

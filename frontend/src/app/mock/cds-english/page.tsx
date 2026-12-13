@@ -4,14 +4,13 @@ import PublicNavbar from "@/components/public/PublicNavbar";
 import PublicMockSummary from "@/components/mock/PublicMockSummary";
 import MockAnalysisDemo from "@/components/mock/MockAnalysisDemo";
 import { loadPublicMockCatalogue } from "@/lib/public-mock-inventory";
-import { walletEnabled } from "@/lib/wallet/config";
 import { SITE_URL } from "@/lib/seo-metadata";
 import { serializeJsonLd } from "@/lib/seo-schema";
 
 export const dynamic = "force-dynamic";
 
-const TITLE = "CDS English Full-Length Mock Test " + (walletEnabled() ? "(2027 Pattern)" : "(Free, 2027 Pattern)");
-const DESCRIPTION = "120 questions, 2 hours, 100 marks. Take a full-length CDS English mock with original passages, UPSC-style negative marking and topic-wise analysis.";
+const TITLE = "CDS English Mock Test 2027: Timed Full Paper";
+const DESCRIPTION = "Practise CDS English with 120 questions in two hours. Review grammar, vocabulary, reading and sentence organisation with explanations after the mock.";
 
 export const metadata: Metadata = {
   title: TITLE,

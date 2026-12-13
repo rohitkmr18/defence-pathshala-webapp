@@ -76,7 +76,7 @@ test('hub hero: outcome, concrete promise, honest paid terms, anchors, no forbid
   const hero = page.slice(page.indexOf('<header'), page.indexOf('</header>'));
   assert.doesNotMatch(hero, /\b(rank|percentile|guarantee|improve your score|boost|increase your score|topper)\b/i);
   assert.doesNotMatch(hero, /sample question/i);
-  assert.match(page, /title: walletEnabled\(\) \? "Defence Exam Mock Tests – CDS, CAPF and AFCAT" : "Free Defence Exam Mock Tests – CDS, CAPF and AFCAT"/, 'SEO title unchanged');
+  assert.match(page, /title: "Defence Exam Mock Tests: NDA, CDS, AFCAT & CAPF"/, 'search title includes all supported exams without a free claim');
   assert.match(page, /\{showDemo && !view\.paper && <MockAnalysisDemo paper="cds-gk" \/>\}/, "default demonstration before a paper is picked");
   const hub=fs.readFileSync('frontend/src/components/mock/MocksHub.tsx','utf8');
   assert.match(hub, /<MockAnalysisDemo paper=\{demoPaper\} \/>/, "selected paper gets an appropriate example near the offer");

@@ -24,7 +24,7 @@ import { loadAfcatQaDraft } from "@/lib/afcat/qa-draft";
 export const dynamic = "force-dynamic";
 
 export const metadata = {
-  ...pageMetadata({ title: walletEnabled() ? "Defence Exam Mock Tests – CDS, CAPF and AFCAT" : "Free Defence Exam Mock Tests – CDS, CAPF and AFCAT", description: "Full-length CDS GK, CDS English, CAPF Paper I and AFCAT mock tests on the UPSC and IAF pattern, with timed practice, negative marking and topic-wise analysis.", path: "/mock-tests" }),
+  ...pageMetadata({ title: "Defence Exam Mock Tests: NDA, CDS, AFCAT & CAPF", description: "Practise timed full mocks and sectional tests for NDA, CDS, AFCAT and CAPF. Review where you lost marks and know what to revise next.", path: "/mock-tests" }),
   robots: { index: process.env.VERCEL_ENV !== "preview", follow: true },
 };
 
@@ -114,6 +114,12 @@ export default async function MockTestsHub({ searchParams }: { searchParams: Pro
           )}
         </div>
 
+        {!view.exam && <nav aria-label="Mock test guides by exam" className="flex flex-wrap gap-x-5 gap-y-2 px-1 text-sm font-semibold text-ink">
+          <Link href="/mock-tests/nda" className="underline underline-offset-4">NDA mock tests</Link>
+          <Link href="/mock-tests/cds" className="underline underline-offset-4">CDS mock tests</Link>
+          <Link href="/afcat" className="underline underline-offset-4">AFCAT mock tests</Link>
+          <Link href="/mock/capf-p1" className="underline underline-offset-4">CAPF AC Paper I mock test</Link>
+        </nav>}
         {showSectionals && <MockModeFooter sectional={false} />}
       </div>
     </main>
