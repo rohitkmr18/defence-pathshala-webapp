@@ -1,6 +1,7 @@
 import Link from "next/link";
 import { walletEnabled } from "@/lib/wallet/config";
 import { loadAfcatPublicMocks } from "@/lib/public-mock-inventory";
+import { sectionalRuntime } from "@/lib/mock/sectional-runtime";
 
 export const dynamic = "force-dynamic";
 import type { Metadata } from "next";
@@ -12,23 +13,28 @@ import DPLogo from "@/components/common/DPLogo";
 import PublicExploreLinks from "@/components/public/PublicExploreLinks";
 import { ArrowRight, BarChart3, BookOpenCheck, CheckCircle2, Clock3, ShieldCheck, Target } from "lucide-react";
 
+const seoTitle = "AFCAT Mock Test 2027: Timed Online Practice";
+const seoDescription = "Practise for AFCAT 2027 with a timed 100-question mock or shorter sectional tests. See your score, accuracy by section and what to revise next.";
+const fullMockHref = "/mock-tests?exam=AFCAT";
+const sectionalHref = "/mock-tests?mode=sectional&exam=AFCAT";
+
 export const metadata: Metadata = {
-  title: "AFCAT Mock Test 2027 Online",
-  description: "Explore AFCAT mock tests online with timed full-length practice, exam-pattern scoring and detailed performance analysis on Defence Pathshala.",
+  title: seoTitle,
+  description: seoDescription,
   alternates: { canonical: "/afcat" },
   robots: { index: process.env.VERCEL_ENV !== "preview", follow: true },
   openGraph: {
     type: "website",
     url: "https://www.defencepathshala.in/afcat",
     siteName: "Defence Pathshala",
-    title: "AFCAT Mock Test 2027 Online | Defence Pathshala",
-    description: "Attempt published AFCAT mocks, review saved scores and learn from detailed performance analysis.",
+    title: `${seoTitle} | Defence Pathshala`,
+    description: seoDescription,
     images: [{ url: "/og/afcat-full-mock-01.png", width: 1200, height: 630, alt: "Defence Pathshala AFCAT mock test preparation" }],
   },
   twitter: {
     card: "summary_large_image",
-    title: "AFCAT Mock Test 2027 Online",
-    description: "Explore AFCAT full mocks and review your performance on Defence Pathshala.",
+    title: seoTitle,
+    description: seoDescription,
     images: ["/og/afcat-full-mock-01.png"],
   },
 };
@@ -47,7 +53,9 @@ const sections = [
 ];
 
 export default async function AfcatPage() {
-  const publishedMocks = await loadAfcatPublicMocks();
+  const paid = walletEnabled();
+  const hasSectionals = Boolean(sectionalRuntime());
+  const publishedMocks = paid ? undefined : await loadAfcatPublicMocks();
   return (
     <main className="min-h-screen overflow-x-clip bg-slate-50 text-slate-900">
       <AfcatLandingTracker />
@@ -73,19 +81,19 @@ export default async function AfcatPage() {
             <CheckCircle2 className="h-4 w-4" aria-hidden="true" /> AFCAT preparation
           </p>
           <h1 id="afcat-hero" className="mt-5 max-w-4xl text-4xl font-black leading-[1.12] tracking-tight sm:text-5xl lg:text-6xl">
-            AFCAT Mock Test 2027. <span className="text-blue-300">Practice online. Improve with analysis.</span>
+            AFCAT Mock Test 2027. <span className="text-blue-300">Find where you’re losing marks.</span>
           </h1>
           <p className="mt-5 max-w-2xl text-base leading-7 text-slate-200 sm:text-lg">
-            {publishedMocks?.length ? `Choose from ${publishedMocks.length} full-length AFCAT ${publishedMocks.length === 1 ? "mock" : "mocks"}.` : "Explore timed AFCAT practice."} See your score, section accuracy and which topics to revise after you submit.
+            Take a timed AFCAT full mock: 100 questions, 120 minutes and 300 marks. After you submit, see where negative marking cost you, how accurate you were in each section and what to revise next.
           </p>
           <div className="mt-8 flex flex-col gap-3 sm:flex-row sm:items-center">
-            <AfcatCtaLink href="#available-mocks" placement="hero_catalogue"
+            <AfcatCtaLink href={paid ? fullMockHref : "#available-mocks"} placement={paid ? "hero_full_mock" : "hero_catalogue"}
               className="inline-flex min-h-14 items-center justify-center gap-2 rounded-2xl bg-blue-500 px-6 py-3 text-base font-extrabold text-white shadow-lg shadow-blue-950/30 transition hover:bg-blue-400 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-white">
-              Explore AFCAT mocks <ArrowRight className="h-5 w-5" aria-hidden="true" />
+              Attempt an AFCAT full mock <ArrowRight className="h-5 w-5" aria-hidden="true" />
             </AfcatCtaLink>
-            <Link href="/afcat/dashboard" className="inline-flex min-h-12 items-center justify-center rounded-2xl border border-white/20 px-5 py-3 text-sm font-bold text-white hover:bg-white/10 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-white">
-              View my performance
-            </Link>
+            {hasSectionals && <AfcatCtaLink href={sectionalHref} placement="hero_sectional" className="inline-flex min-h-12 items-center justify-center rounded-2xl border border-white/20 px-5 py-3 text-sm font-bold text-white hover:bg-white/10 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-white">
+              Try AFCAT sectional practice
+            </AfcatCtaLink>}
           </div>
           <p className="mt-6 flex max-w-xl items-start gap-2 text-xs leading-5 text-slate-300">
             <ShieldCheck className="mt-0.5 h-4 w-4 shrink-0" aria-hidden="true" />
@@ -95,7 +103,22 @@ export default async function AfcatPage() {
       </section>
 
       <div className="mx-auto max-w-6xl space-y-16 px-4 py-12 sm:px-6 sm:py-16">
-        <AfcatMockCatalogue initialTests={publishedMocks} />
+        {!paid && <AfcatMockCatalogue initialTests={publishedMocks ?? null} />}
+        {paid && <section aria-labelledby="afcat-practice-heading" className="rounded-3xl border border-slate-200 bg-white p-5 sm:p-8">
+          <h2 id="afcat-practice-heading" className="text-2xl font-black tracking-tight">Choose how to practise</h2>
+          <div className="mt-5 grid gap-5 md:grid-cols-2">
+            <div className="rounded-2xl border border-slate-200 bg-slate-50 p-5">
+              <h3 className="font-black">Full-length AFCAT mock</h3>
+              <p className="mt-2 text-sm leading-6 text-slate-700">Simulate the whole paper. Sign in to see your next available mock and its coin price before you unlock it.</p>
+              <AfcatCtaLink href={fullMockHref} placement="practice_full_mock" className="mt-3 inline-flex min-h-11 items-center font-bold text-blue-700 underline">See my next full mock</AfcatCtaLink>
+            </div>
+            {hasSectionals && <div className="rounded-2xl border border-slate-200 bg-slate-50 p-5">
+              <h3 className="font-black">AFCAT sectional tests</h3>
+              <p className="mt-2 text-sm leading-6 text-slate-700">Practise one area at a time: English, General Awareness, Numerical Ability, or Reasoning. Choose 25 or 50 questions where available.</p>
+              <AfcatCtaLink href={sectionalHref} placement="practice_sectional" className="mt-3 inline-flex min-h-11 items-center font-bold text-blue-700 underline">Choose an AFCAT section</AfcatCtaLink>
+            </div>}
+          </div>
+        </section>}
 
         <section aria-labelledby="afcat-method-heading">
           <div className="max-w-2xl">
@@ -122,7 +145,7 @@ export default async function AfcatPage() {
             <div className="max-w-2xl">
               <p className="text-xs font-extrabold uppercase tracking-[0.16em] text-blue-700">Know the exam</p>
               <h2 id="afcat-pattern-heading" className="mt-2 text-2xl font-black tracking-tight sm:text-3xl">Four areas. One preparation journey.</h2>
-              <p className="mt-3 text-sm leading-6 text-slate-600">Practice across the core AFCAT areas. The live mock cards above show the actual question count, duration and available marks for each published paper.</p>
+              <p className="mt-3 text-sm leading-6 text-slate-600">AFCAT tests four areas. Practise them under one clock in a full mock, or target a weaker area with sectional practice when available.</p>
             </div>
             <div className="inline-flex items-center gap-2 rounded-xl bg-slate-100 px-3 py-2 text-sm font-bold text-slate-700">
               <Clock3 className="h-4 w-4" aria-hidden="true" /> Timed practice
@@ -140,20 +163,20 @@ export default async function AfcatPage() {
         <section aria-labelledby="afcat-faq-heading" className="rounded-3xl border border-slate-200 bg-white p-6 sm:p-8">
           <h2 id="afcat-faq-heading" className="text-2xl font-black">AFCAT mock test FAQs</h2>
           <dl className="mt-5 space-y-5">
-            <div><dt className="font-bold">Where can I attempt an AFCAT mock test online?</dt><dd className="mt-1 text-sm leading-6 text-slate-700">Choose a published AFCAT full mock and sign in to start or resume. {walletEnabled() && "The next screen shows the coin price if the mock is not already unlocked."}</dd></div>
-            <div><dt className="font-bold">What is the AFCAT written exam pattern?</dt><dd className="mt-1 text-sm leading-6 text-slate-700">The standard AFCAT written paper has 100 questions, 300 marks and two hours, with +3 for correct answers, −1 for incorrect answers and zero for unanswered questions. Refer to the applicable <a href="https://afcat.cdac.in/" className="font-semibold text-blue-700 underline">official AFCAT notification</a> for current rules.</dd></div>
+            <div><dt className="font-bold">Where can I attempt an AFCAT mock test online?</dt><dd className="mt-1 text-sm leading-6 text-slate-700">Sign in to see your next available AFCAT mock or resume a previous attempt. {paid && "Full mocks that you have not unlocked yet show their coin price before you start."}</dd></div>
+            <div><dt className="font-bold">What is the AFCAT written exam pattern?</dt><dd className="mt-1 text-sm leading-6 text-slate-700">The standard AFCAT written paper has 100 questions, 300 marks and two hours, with +3 for correct answers, −1 for incorrect answers and zero for unanswered questions. Refer to the applicable <a href="https://afcat.edcil.co.in/" className="font-semibold text-blue-700 underline">official AFCAT notification</a> for current rules.</dd></div>
             <div><dt className="font-bold">Can I analyse my performance after an AFCAT mock?</dt><dd className="mt-1 text-sm leading-6 text-slate-700">Yes. Review your score, section accuracy, answers, question timing and topic-level results after submitting.</dd></div>
             <div><dt className="font-bold">Are these official AFCAT papers?</dt><dd className="mt-1 text-sm leading-6 text-slate-700">No. They are independent AFCAT-pattern practice mocks, not official papers or predicted exam results.</dd></div>
           </dl>
-          <p className="mt-5 text-sm text-slate-600">Explore <Link href="/mock-tests" className="font-semibold text-blue-700 underline">all defence mock tests</Link> or <Link href="/about" className="font-semibold text-blue-700 underline">learn about Defence Pathshala</Link>.</p>
+          <p className="mt-5 text-sm text-slate-600">Explore <Link href="/mock-tests" className="font-semibold text-blue-700 underline">all defence mock tests</Link> or read the <Link href="/exams/afcat" className="font-semibold text-blue-700 underline">AFCAT eligibility, dates and syllabus guide</Link>.</p>
         </section>
 
         <section aria-labelledby="afcat-final-cta" className="rounded-3xl bg-[#0b2444] px-6 py-9 text-white sm:px-10">
           <h2 id="afcat-final-cta" className="text-2xl font-black tracking-tight sm:text-3xl">Ready to see where you stand?</h2>
-          <p className="mt-3 max-w-xl text-sm leading-6 text-slate-200">Explore the published AFCAT mocks, begin a test when you have time, and review your performance after submission.</p>
-          <AfcatCtaLink href="#available-mocks" placement="footer_catalogue"
+          <p className="mt-3 max-w-xl text-sm leading-6 text-slate-200">Take a full mock under exam conditions. Then use the post-test analysis to decide what to revise before your next attempt.</p>
+          <AfcatCtaLink href={paid ? fullMockHref : "#available-mocks"} placement={paid ? "footer_full_mock" : "footer_catalogue"}
             className="mt-6 inline-flex min-h-12 items-center justify-center gap-2 rounded-xl bg-blue-500 px-6 py-3 text-sm font-bold text-white hover:bg-blue-400 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-white">
-            See available mocks <ArrowRight className="h-4 w-4" aria-hidden="true" />
+            Start AFCAT practice <ArrowRight className="h-4 w-4" aria-hidden="true" />
           </AfcatCtaLink>
         </section>
 
