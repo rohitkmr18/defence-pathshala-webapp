@@ -1,7 +1,9 @@
 "use client";
 import { useCallback, useEffect, useRef, useState } from "react";
 import Link from "next/link";
+import { useRouter } from "next/navigation";
 import AfcatShareButton from "@/components/afcat/AfcatShareButton";
+import { authUrl } from "@/lib/auth-redirect";
 import SignInRequiredDialog from "@/components/auth/SignInRequiredDialog";
 import { setAfcatFunnelTestCode, trackAfcatFunnel } from "@/lib/afcat/funnel";
 import AfcatVisualQuestion from "@/components/afcat/AfcatVisualQuestion";
@@ -64,8 +66,10 @@ async function api(url: string, init?: RequestInit) {
 const button =
   "min-h-11 rounded-xl border border-slate-200 bg-white px-4 py-2 text-sm font-semibold hover:border-blue-400 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-blue-600 disabled:opacity-40 disabled:cursor-not-allowed";
 export default function AfcatLab() {
+  const router = useRouter();
   const [tests, setTests] = useState<Test[]>([]),
     [paper, setPaper] = useState<Paper | null>(null);
+  const [guest, setGuest] = useState(false);
   const [selectedTestId, setSelectedTestId] = useState<string | null>(null);
   const [signInReturnUrl, setSignInReturnUrl] = useState("/afcat/lab");
   // eslint-disable-next-line react-hooks/set-state-in-effect -- the URL is browser-only; read once after hydration
@@ -156,7 +160,7 @@ export default function AfcatLab() {
     const picked=params.get("testId");
     // eslint-disable-next-line react-hooks/set-state-in-effect -- browser-only URL, read once after hydration
     setSelectedTestId(id ? null : picked);
-    (id ? load(id) : api(picked?`/api/afcat/tests?testId=${encodeURIComponent(picked)}`:"/api/afcat/tests").then((x) => setTests(x.tests)))
+    (id ? load(id) : api(picked?`/api/afcat/tests?testId=${encodeURIComponent(picked)}&viewer=1`:"/api/afcat/tests?viewer=1").then((x) => { setTests(x.tests); setGuest(x.guest === true); }))
       .catch((e) => setError(e.message))
       .finally(() => setLoading(false));
     const update = () => setOnline(navigator.onLine);
@@ -437,6 +441,11 @@ export default function AfcatLab() {
   const blocked =
     busy || submitting || saveState.startsWith("Save not confirmed");
   const chosenTest = selectedTestId ? tests.find((t) => t.id === selectedTestId) : null;
+  useEffect(() => {
+    if (guest && chosenTest && !loading) {
+      router.replace(authUrl("/auth/login", `/afcat/lab?testId=${encodeURIComponent(chosenTest.id)}`));
+    }
+  }, [guest, chosenTest, loading, router]);
   const visibleTests = selectedTestId ? (chosenTest ? [chosenTest] : []) : tests;
   const time = `${String(Math.floor(left / 3600)).padStart(2, "0")}:${String(Math.floor((left % 3600) / 60)).padStart(2, "0")}:${String(left % 60).padStart(2, "0")}`;
   return (
@@ -495,7 +504,25 @@ export default function AfcatLab() {
             Loading your examination…
           </p>
         )}
-        {!paper ? (
+        {!paper && loading ? (
+          <p role="status" className="mx-auto max-w-3xl p-4 text-sm text-slate-600">Loading your mock…</p>
+        ) : !paper && guest ? (
+          <section aria-labelledby="afcat-guest-title" className="mx-auto max-w-3xl rounded-3xl border border-slate-200 bg-white p-5 sm:p-8">
+            <p className="text-xs font-bold uppercase tracking-wide text-slate-600">AFCAT full mock</p>
+            <h2 id="afcat-guest-title" className="mt-2 text-2xl font-black text-ink">Ready to attempt your AFCAT mock?</h2>
+            <p className="mt-2 text-sm leading-relaxed text-slate-700">Sign in before you see the instructions. Your timer won’t start until you choose to begin.</p>
+            {visibleTests[0] ? (
+              <Link
+                href={authUrl("/auth/login", `/afcat/lab?testId=${encodeURIComponent(visibleTests[0].id)}`)}
+                onClick={() => {
+                  setAfcatFunnelTestCode(visibleTests[0].code);
+                  trackAfcatFunnel("afcat_signin_click", { placement: "lab" });
+                }}
+                className="mt-4 inline-flex min-h-12 items-center rounded-xl bg-ink px-4 font-bold text-white focus-visible:outline-2 focus-visible:outline-blue-600"
+              >Sign in to continue</Link>
+            ) : <Link href="/mock-tests?exam=AFCAT#available-mocks" className="mt-4 inline-flex min-h-12 items-center font-bold text-blue-700 underline">Back to AFCAT mocks</Link>}
+          </section>
+        ) : !paper ? (
           <section aria-label="Before you begin" className="mx-auto max-w-3xl space-y-6 py-2 sm:py-8">
             <div>
               <p className="text-xs font-bold uppercase tracking-[0.16em] text-blue-700">

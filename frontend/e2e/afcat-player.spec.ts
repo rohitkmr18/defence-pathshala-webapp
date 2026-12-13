@@ -248,3 +248,20 @@ test("selected landing mock yields exactly one Start CTA and ignores unknown IDs
   await page.goto("/afcat/lab");
   await expect(page.getByRole("button", { name: /^Start/ })).toHaveCount(3);
 });
+
+test("direct AFCAT selection sends guests to sign-in without a start request", async ({ page }) => {
+  let starts = 0;
+  await page.route("**/api/afcat/tests*", (route) => route.fulfill({ json: {
+    guest: true,
+    tests: [{ id: "mock-two", code: "AFCAT-FM02-V1", title: "AFCAT Full Mock 02", expected_questions: 100, duration_seconds: 7200 }],
+  } }));
+  await page.route("**/api/afcat/sessions", (route) => {
+    if (route.request().method() === "POST") starts++;
+    return route.abort();
+  });
+  await page.goto("/afcat/lab?testId=mock-two");
+  await expect(page).toHaveURL(/\/auth\/login\?/);
+  expect(new URL(page.url()).searchParams.get("next")).toBe("/afcat/lab?testId=mock-two");
+  await expect(page.getByRole("textbox", { name: "Email address" })).toBeVisible();
+  expect(starts).toBe(0);
+});

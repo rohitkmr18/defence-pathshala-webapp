@@ -9,6 +9,7 @@ import {
   BarChart3, CheckCircle2, ClipboardCheck, Clock, FileCheck2, Gauge, Layers, LineChart, PlayCircle, RotateCcw, ShieldCheck, Timer, Trophy,
 } from "lucide-react";
 import { trackMockFunnel } from "@/lib/mock/funnel";
+import { authUrl } from "@/lib/auth-redirect";
 import SignInRequiredDialog from "@/components/auth/SignInRequiredDialog";
 import { useMockAttempts, type MockAttempt } from "@/lib/mock/attempts";
 import { DEFAULT_MOCK_PAPER, MOCK_PAPER_COPY, MOCK_PAPER_IDS, mockCatalogueHref, mockSessionHref, type MockPaperId } from "@/lib/mock/papers";
@@ -48,7 +49,7 @@ export default function MockCatalogue({ embedded = false, paper = DEFAULT_MOCK_P
   const [agreed, setAgreed] = useState(false);
   const dialog = useRef<HTMLDialogElement>(null);
   const startLock = useRef(false);
-  const { attempts } = useMockAttempts(true);
+  const { attempts, guest } = useMockAttempts(true);
 
   useEffect(() => {
     let cancelled = false;
@@ -105,10 +106,14 @@ export default function MockCatalogue({ embedded = false, paper = DEFAULT_MOCK_P
   const primaryLive = primaryAttempts.find((a) => a.status === "IN_PROGRESS" && !a.expired);
   const primaryFinished = primaryAttempts.filter((a) => a.result)
     .sort((a, b) => Date.parse(b.result!.completedAt) - Date.parse(a.result!.completedAt))[0];
+  function chooseTest(t: Test) {
+    if (guest) { router.push(authUrl("/auth/login", mockCatalogueHref(active, t.id))); return; }
+    setAgreed(false); setBriefing(t);
+  }
   function handleHeroStart() {
     if (!primaryTest || starting) return;
     if (primaryLive) void start(primaryTest);
-    else { setAgreed(false); setBriefing(primaryTest); }
+    else chooseTest(primaryTest);
   }
   const requiresSignIn = /sign in required/i.test(error);
   const signInNext = embedded
@@ -154,10 +159,10 @@ export default function MockCatalogue({ embedded = false, paper = DEFAULT_MOCK_P
               ))}
             </div>
             {primaryFinished && !primaryLive && <Link href={mockSessionHref(primaryFinished.paperId, primaryFinished.sessionId)} className="mt-4 inline-flex min-h-12 items-center gap-2 rounded-xl bg-blue-500 px-5 font-bold text-white hover:bg-blue-400"><BarChart3 className="h-5 w-5" aria-hidden />See Analysis</Link>}
-            <button type="button" disabled={loading || !primaryTest || starting !== null} onClick={handleHeroStart}
+            <button type="button" disabled={loading || attempts === null || !primaryTest || starting !== null} onClick={handleHeroStart}
               className={`mt-4 flex min-h-12 w-full items-center justify-center gap-2 rounded-xl px-5 text-sm font-extrabold text-white transition focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-white disabled:cursor-not-allowed disabled:opacity-60 sm:w-auto sm:min-w-64 ${primaryFinished && !primaryLive ? "border border-white/40 hover:bg-white/10" : "bg-blue-500 shadow-lg hover:bg-blue-400"}`}>
               {primaryLive ? <Clock className="h-5 w-5" /> : <PlayCircle className="h-5 w-5" />}
-              {loading ? "Loading mocks…" : !primaryTest ? "No mock available" : starting === primaryTest.id ? "Opening mock…" : primaryLive ? "Resume your mock" : primaryFinished ? "Retake mock" : !testId && coinPrices?.[primaryTest.id] === 0 ? "Start free mock 01" : "Start mock"}
+              {loading ? "Loading mocks…" : !primaryTest ? "No mock available" : starting === primaryTest.id ? "Opening mock…" : guest ? "Sign in to continue" : primaryLive ? "Resume your mock" : primaryFinished ? "Retake mock" : !testId && coinPrices?.[primaryTest.id] === 0 ? "Start free mock 01" : "Start mock"}
             </button>
             <p className="mt-3 text-xs font-medium text-blue-100">UPSC negative marking · Server-side timer · Instant analysis</p>
             {done.length > 0 && (
@@ -247,10 +252,10 @@ export default function MockCatalogue({ embedded = false, paper = DEFAULT_MOCK_P
                       <Clock className="h-5 w-5" />{starting === t.id ? "Opening mock…" : `Resume mock · ${minutesLeft} min left`}
                     </button>
                   ) : (
-                    <button disabled={starting !== null} onClick={() => { setAgreed(false); setBriefing(t); }}
+                    <button disabled={attempts === null || starting !== null} onClick={() => chooseTest(t)}
                       className={`flex min-h-14 w-full items-center justify-center gap-2 rounded-xl px-5 text-base font-bold transition-colors focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-blue-600 disabled:opacity-50 ${last ? "border border-blue-200 bg-white text-blue-700 hover:bg-blue-50" : "bg-blue-600 text-white shadow-sm hover:bg-blue-700"}`}>
                       {finished.length ? <RotateCcw className="h-5 w-5" /> : <PlayCircle className="h-5 w-5" />}
-                      {starting === t.id ? "Opening mock…" : finished.length ? "Retake" : "Start mock"}
+                      {starting === t.id ? "Opening mock…" : guest ? "Sign in to continue" : finished.length ? "Retake" : "Start mock"}
                     </button>
                   )}
                 </div>

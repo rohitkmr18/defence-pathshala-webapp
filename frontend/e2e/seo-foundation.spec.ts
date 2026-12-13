@@ -492,3 +492,41 @@ test("guest mock selection loads email before a delayed welcome bonus", async ({
     await request.get(fixture + "?delay=0");
   }
 });
+
+test("standalone CDS mock bypasses the briefing for a signed-out learner", async ({ page }) => {
+  const testId = "11111111-1111-4111-8111-111111111111";
+  let starts = 0;
+  await page.route("**/api/mock/tests*", (route) => route.fulfill({ json: {
+    tests: [{id:testId, code:"CDS-GK-M01-V1", title:"Synthetic CDS GK mock", expected_questions:120,
+      duration_seconds:7200, max_marks:100, correct_points:15, wrong_points:5, points_divisor:18, blueprint:{}}],
+    coinPrices: { [testId]: 40 },
+  } }));
+  await page.route("**/api/mock/sessions", (route) => {
+    if (route.request().method() === "POST") starts++;
+    return route.fulfill({ status: 401, json: { error: "Sign in required" } });
+  });
+  await page.goto("/mock/cds-gk");
+  await page.getByRole("button", { name: "Sign in to continue", exact: true }).first().click();
+  await expect(page).toHaveURL(/\/auth\/login\?/);
+  expect(new URL(page.url()).searchParams.get("next")).toBe("/mock/cds-gk?testId=" + testId);
+  await expect(page.getByRole("textbox", { name: "Email address" })).toBeVisible();
+  await expect(page.getByRole("button", { name: "Begin test" })).toHaveCount(0);
+  expect(starts).toBe(0);
+});
+
+test("standalone AFCAT mock preserves the selected paper without starting an attempt", async ({ page }) => {
+  const testId = "11111111-1111-4111-8111-111111111111";
+  let starts = 0;
+  await page.route("**/api/afcat/tests*", (route) => route.fulfill({ json: { guest:true,
+    tests: [{id:testId, code:"AFCAT-FM02-V1", title:"Synthetic AFCAT mock", expected_questions:100, duration_seconds:7200}],
+  } }));
+  await page.route("**/api/afcat/sessions", (route) => {
+    if (route.request().method() === "POST") starts++;
+    return route.abort();
+  });
+  await page.goto("/afcat/lab?testId=" + testId);
+  await expect(page).toHaveURL(/\/auth\/login\?/);
+  expect(new URL(page.url()).searchParams.get("next")).toBe("/afcat/lab?testId=" + testId);
+  await expect(page.getByRole("textbox", { name: "Email address" })).toBeVisible();
+  expect(starts).toBe(0);
+});
