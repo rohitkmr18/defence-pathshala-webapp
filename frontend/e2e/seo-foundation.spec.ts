@@ -179,7 +179,7 @@ for (const width of [320, 390, 1440]) {
       expect(await page.evaluate(() => document.documentElement.scrollWidth <= innerWidth), path).toBe(true);
       await expect(page.locator('link[rel="canonical"]')).toHaveAttribute("href", `https://www.defencepathshala.in${path}`);
     }
-    await page.getByRole("link", { name: "Explore AFCAT mocks", exact: true }).click();
+    await page.getByRole("link", { name: "Attempt an AFCAT full mock", exact: true }).click();
     await expect(page).toHaveURL(/#available-mocks$/);
   });
 }
@@ -432,4 +432,20 @@ test("the CDS archive serves one canonical result for previous-year question sea
   await expect(page.locator('link[rel="canonical"]')).toHaveAttribute("href", "https://www.defencepathshala.in/pyqs/cds");
   await expect(page.getByRole("heading", { level: 1 })).toContainText("CDS PYQs");
   await expect(page.getByText(/Start with the CDS PYQ archive/)).toBeVisible();
+});
+
+test("NDA mock discovery is linked from PYQs and has its own canonical URL", async ({ page, request }) => {
+  await page.setViewportSize({ width: 320, height: 900 });
+  await page.route(/google-analytics|googletagmanager|posthog/, route => route.abort());
+  await page.goto("/pyqs/nda");
+  await page.getByRole("link", { name: "Explore NDA Mathematics and GAT mock tests" }).click();
+  await expect(page).toHaveURL(/\/mock-tests\/nda$/);
+  await expect(page.getByRole("heading", { name: "NDA Mock Tests 2027", level: 1 })).toBeVisible();
+  await expect(page.locator('link[rel="canonical"]')).toHaveAttribute("href", "https://www.defencepathshala.in/mock-tests/nda");
+  expect(await page.evaluate(() => document.documentElement.scrollWidth <= innerWidth)).toBe(true);
+  await expect(page.getByRole("link", { name: "NDA exam pattern and eligibility" })).toHaveAttribute("href", "/exams/nda");
+  const sitemap = await (await request.get("/sitemap.xml")).text();
+  expect(sitemap).toContain("<loc>https://www.defencepathshala.in/mock-tests/nda</loc>");
+  expect(sitemap).not.toContain("<loc>https://www.defencepathshala.in/mock/nda-maths</loc>");
+  expect(sitemap).not.toContain("<loc>https://www.defencepathshala.in/mock/nda-gat</loc>");
 });
