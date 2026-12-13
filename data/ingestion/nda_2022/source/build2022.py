@@ -1,4 +1,4 @@
-"""Build prod-load JSON for NDA 2022 (cycles I and II), Mathematics and GAT. Usage: build2022.py [I|II] [maths|gat]"""
+from qfmt import Q, P, F, W
 import json, uuid, importlib, sys, hashlib, re
 import qfmt
 
@@ -9,7 +9,7 @@ def cat(d): return "Easy" if d <= 20 else "Moderate" if d <= 50 else "Hard"
 
 
 def run(mods):
-    qfmt.QS.clear(); qfmt.PASSAGES.clear(); qfmt.FLAGS.clear(); qfmt.WITHHELD.clear()
+    qfmt.QS.clear(); qfmt.PASSAGES.clear(); qfmt.FLAGS.clear(); qfmt.WITHHELD.clear(); qfmt.ADAPTED.clear()
     for m in mods:
         if m in sys.modules: importlib.reload(sys.modules[m])
         else: importlib.import_module(m)
@@ -79,20 +79,21 @@ def build(QS, PASS, WH, *, year, cycle, code, paper, paper_id, section_of, qid_o
         pas_ids[k] = pid
         passages.append(dict(id=pid, paper_id=paper_id, title=p["title"], body=p["body"], source=source_of(None)))
     for q in sorted(QS, key=lambda r: r["q_num"]):
-        n = q["q_num"]; qid = qid_of(n); d = float(q["diff"]); wh = n in WH
+        n = q["q_num"]; qid = qid_of(n); d = float(q["diff"]); wh = n in WH; ad = n in qfmt.ADAPTED
         stem = q["question"]
         if q["passage"]:
             body = PASS[q["passage"]]["body"]
             stem = body + ("\n\n" if "\n" in stem or "|" in body or "$$" in body else " ") + stem
         fmt = "linked_set" if q["passage"] else "single_mcq"
         fig = "![" in stem
-        tags = [f"format:{fmt}", "key:dp_solved"] + (["review:source_defect_candidate"] if wh else [])
+        tags = [f"format:{fmt}", "key:dp_solved"] + (["review:source_defect_candidate"] if wh else []) + (["edit:dp_adapted"] if ad else [])
+        expl = q["explanation"] + ("\n\nAdapted by DP: the original printed question had " + qfmt.ADAPTED[n] + "; the wording was corrected so it has exactly one correct answer." if ad else "")
         questions.append(dict(question_id=qid, exam="NDA", year=year, cycle=cycle, paper=paper, q_num=n, subject=q["subject"], topic=q["topic"],
             subtopic=q["subtopic"], theme=q["theme"] or None, question=stem, opt_a=q["opts"][0], opt_b=q["opts"][1], opt_c=q["opts"][2], opt_d=q["opts"][3],
             q_type="Analytical" if paper == "Mathematics" else ("Language" if n <= 50 else "Knowledge"), q_pattern=q["pattern"],
-            llm_opt=q["key"], official_opt=None, final_opt=q["key"], explanation=q["explanation"], source=source_of(n), is_negative=False,
+            llm_opt=q["key"], official_opt=None, final_opt=q["key"], explanation=expl, source=source_of(n), is_negative=False,
             tags=tags, verified_status="Draft", difficulty_score=d, difficulty_category=cat(d), is_active=not wh and not fig,
-            dataset_version=dataset_of(n), source_version="scan-transcription-v1", content_status="WITHHELD" if wh else "SOURCE_MATCHED",
+            dataset_version=dataset_of(n), source_version="dp-adapted-v1" if ad else "scan-transcription-v1", content_status="WITHHELD" if wh else "SOURCE_MATCHED",
             paper_id=paper_id, section_id=section_of(n), passage_id=pas_ids.get(q["passage"]), media=None, question_format=fmt,
             content_hash=chash(stem, q["opts"])))
         t = temporal_of(q)
@@ -106,7 +107,9 @@ def build(QS, PASS, WH, *, year, cycle, code, paper, paper_id, section_of, qid_o
     return dict(code=code, passages=passages, questions=questions, intelligence=intel, figure_qids=figs)
 
 
-SETS = {"I": dict(m=["im01", "im02", "im03", "im04", "im05"], g=["ie01", "ie02", "ie03", "ig01", "ig02", "ig03", "ig04", "ig05"],
+SETS = {"II": dict(m=["iim01", "iim02", "iim03", "iim04", "iim05"], g=["iie01", "iig01", "iig02", "iig03", "iig04", "iig05"],
+                   mset="set A (DFRG-S-MTH)", gset="set A (DFRG-U-TAG)"),
+        "I": dict(m=["im01", "im02", "im03", "im04", "im05"], g=["ie01", "ie02", "ie03", "ig01", "ig02", "ig03", "ig04", "ig05"],
                   mset="(publisher solved-paper reprint)", gset="(publisher solved-paper reprint)")}
 import os
 ARGS = sys.argv[1:]

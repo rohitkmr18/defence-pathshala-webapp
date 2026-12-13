@@ -18,14 +18,14 @@ def idm(n, phrase, opts, key, expl, diff=25, theme=""):
 
 err(1, ["A company of five thousand soldiers", "having marched tirelessly for over five days", "have just moved into their cantonment"], "C", "Subject-Verb Agreement",
     "'A company' is a singular subject, so the verb and pronoun must be singular: 'has just moved into its cantonment'.\nAnswer: (c)", 25, "Collective noun with a plural verb")
-err(2, ["Every person who believes in principles", "must stand up to fight", "for their convictions"], "C", "Pronouns",
+err(2, ["Every person who believes in principles", "must stand up to fight", "for their convictions"], "C", "Word Form and Confusables",
     "'Every person' is singular, so the pronoun should be singular too: 'for his or her convictions'.\nAnswer: (c)", 30, "Singular 'every person' with plural 'their'")
 err(3, ["The Olympic Games reflects", "the highest spirit of", "human endeavour and achievement"], "A", "Subject-Verb Agreement",
     "'Games' is plural here, so the verb is 'reflect'.\nAnswer: (a)", 20, "Plural subject 'Games' with 'reflects'")
-err(4, ["The principal of the school", "stressed the need for discipline", "amongst the students"], "D", "Prepositions",
+err(4, ["The principal of the school", "stressed the need for discipline", "amongst the students"], "D", "Word Form and Confusables",
     "'Principal' (head of a school) is the right word, and 'amongst' is an accepted variant of 'among'. The sentence is correct.\nAnswer: (d)", 30, "Principal and amongst in a correct sentence")
 F(4, "DP key (d) No Error differs from the printed reprint key (c); 'amongst' is standard usage and two other sources read the sentence as correct.")
-err(5, ["Failure is the stepping stone to success;", "however, successive failures are not", "successive stepping stones to success"], "D", "Parallelism",
+err(5, ["Failure is the stepping stone to success;", "however, successive failures are not", "successive stepping stones to success"], "D", "Word Form and Confusables",
     "The sentence is balanced and grammatical: failure is a stepping stone, but repeated failures are not repeated stepping stones.\nAnswer: (d)", 30, "Correct contrast sentence")
 F(5, "DP key (d) No Error differs from the printed reprint key (c); the sentence reads as correct.")
 err(6, ["India's strengths are", "its diversity of culture and", "the spirit of tolerance in it's people"], "C", "Word Form and Confusables",
@@ -34,7 +34,7 @@ err(7, ["Once considered ninth planet of the solar system", "Pluto is today list
     "An ordinal adjective before a singular noun needs 'the': 'Once considered the ninth planet'.\nAnswer: (a)", 25, "Missing 'the' before an ordinal")
 err(8, ["The greatest glory in life", "is to be able to realize ones dreams and ambitions", "without trampling on those of others"], "B", "Word Form and Confusables",
     "The possessive of 'one' is 'one's', so 'realize one's dreams'.\nAnswer: (b)", 20, "ones and one's")
-err(9, ["To be able to manage one's", "anger is a reflection of an individual's", "psychological maturity"], "D", "Pronouns",
+err(9, ["To be able to manage one's", "anger is a reflection of an individual's", "psychological maturity"], "D", "Word Form and Confusables",
     "The sentence is grammatical: 'one's' and 'an individual's' are both correct possessives and the verb agrees with the infinitive subject.\nAnswer: (d)", 30, "Correct sentence with possessives")
 F(9, "DP key (d) No Error differs from the printed reprint key (b); no error found in the sentence.")
 err(10, ["A honest mistake", "is no more than that;", "just an honest mistake."], "A", "Articles",
