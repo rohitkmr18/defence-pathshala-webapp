@@ -1,4 +1,4 @@
-from qfmt import Q, P, F, W
+from qfmt import Q, P, F, W, A
 
 # NDA II 2022 Mathematics, Set A (DFRG-S-MTH), English pages, Q1-36
 S2 = "2-Statement Combination"
@@ -176,11 +176,11 @@ Q(20, r"""What is the ratio of their 10th terms?""", ["11/29", "22/49", "33/59",
 Step 2: For $k=10$, $n=19$: $\dfrac{5\cdot19+4}{9\cdot19+6}=\dfrac{99}{177}=\dfrac{33}{59}$.
 Answer: (c)""", passage="ii22_ap", pattern=LS, theme="Ratio of nth terms from a ratio of sums")
 Q(21, r"""If $d$ is the common difference of $A$, and $D$ is the common difference of $B$, then which one of the following is always correct?""",
-  [r"$D>d$", r"$D<d$", r"$7D>12d$", "None of the above"], "A", APN, 45,
+  [r"$D>d$", r"$D<d$", r"$7D<12d$", "None of the above"], "A", APN, 45,
   r"""Step 1: Matching the $m^2$ terms of $(2a+md)(9m+15)=(5m+9)(2b+mD)$ gives $9d=5D$, so $d=\tfrac59D$.
-Step 2: Both APs are increasing, so $D>0$ and hence $D>d$ (option a); also $7D>12d$ because $12d=\tfrac{20}3D<7D$ (option c).
-Answer: (a), but (c) is also true.""", passage="ii22_ap", pattern=LS, theme="Common differences from a ratio of sums")
-W(21, "Two options are always correct: D > d (a) and 7D > 12d (c), since d = (5/9)D with D > 0. Proposed fix: change option (c) to '7D < 12d'.")
+Step 2: Both APs are increasing, so $D>0$ and hence $D>d$ (option a). Option (c) is false because $12d=\tfrac{20}3D<7D$, i.e. $7D>12d$.
+Answer: (a)""", passage="ii22_ap", pattern=LS, theme="Common differences from a ratio of sums")
+A(21, "option (c) as 7D > 12d, which is also always true, so two options were correct")
 
 P("ii22_bn", "Binomial expansion of (p + qx)^9", r"""Consider the binomial expansion of $(p+qx)^9$:""")
 Q(22, r"""What is the value of $q$ if the coefficients of $x^3$ and $x^6$ are equal?""", [r"$p$", r"$9p$", r"$\dfrac1p$", r"$p^2$"], "A", BIN, 35,

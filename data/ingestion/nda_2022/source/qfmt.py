@@ -31,3 +31,11 @@ WITHHELD = {}
 
 def W(n, why):
     WITHHELD[n] = why
+
+
+ADAPTED = {}
+
+
+def A(n, fault):
+    """Mark item n as minimally reworded by DP (founder-delegated fix); fault = what the printed item had wrong."""
+    ADAPTED[n] = fault

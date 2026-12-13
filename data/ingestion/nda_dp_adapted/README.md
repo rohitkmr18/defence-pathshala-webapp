@@ -16,3 +16,8 @@ correct answer, approved by the founder, and made live. Each carries the tag `ed
 
 `fixes.py` holds the exact text; `apply.py` patched the prod_load JSON. The transcription sources (`*.py` per paper)
 still hold the printed wording, so re-running a year's build script would revert these: re-apply `apply.py` afterwards.
+
+## NDA II 2022 (2026-12-13)
+
+Four more items were adapted at source in `nda_2022/source` (not through `apply.py`), with the same tags and wording convention:
+NDA_II_2022_MATHS_021 (option c, 7D < 12d, a), NDA_II_2022_MATHS_058 (C to the right of the y-axis, a), NDA_II_2022_ENG_039 ("an honest", c), NDA_II_2022_GK_110 ("open-chain" added, b).

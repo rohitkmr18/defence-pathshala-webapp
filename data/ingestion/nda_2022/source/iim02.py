@@ -1,4 +1,4 @@
-from qfmt import Q, P, F, W
+from qfmt import Q, P, F, W, A
 
 # NDA II 2022 Mathematics, Set A (DFRG-S-MTH), English pages, Q37-71
 S2 = "2-Statement Combination"
@@ -126,12 +126,12 @@ Q(57, r"""If $P(3,4)$ is the mid-point of a line segment between the axes, then 
   r"""Step 1: The intercepts are $2\cdot3=6$ on the $x$-axis and $2\cdot4=8$ on the $y$-axis.
 Step 2: The line is $\dfrac x6+\dfrac y8=1$, i.e. $4x+3y-24=0$.
 Answer: (b)""", theme="Line from the midpoint of its axis intercepts")
-Q(58, r"""The base $AB$ of an equilateral triangle $ABC$ with side 8 cm lies along the $y$-axis such that the mid-point of $AB$ is at the origin and $B$ lies above the origin. What is the equation of line passing through $(8,0)$ and parallel to the side $AC$?""",
+Q(58, r"""The base $AB$ of an equilateral triangle $ABC$ with side 8 cm lies along the $y$-axis such that the mid-point of $AB$ is at the origin, $B$ lies above the origin and $C$ lies to the right of the $y$-axis. What is the equation of line passing through $(8,0)$ and parallel to the side $AC$?""",
   [r"$x-\sqrt3y-8=0$", r"$x+\sqrt3y-8=0$", r"$\sqrt3x+y-8\sqrt3=0$", r"$\sqrt3x-y-8\sqrt3=0$"], "A", SLE, 45,
   r"""Step 1: $A=(0,-4)$ and $B=(0,4)$; the third vertex is $C=(4\sqrt3,0)$ when $C$ lies to the right of the $y$-axis.
 Step 2: Then $AC$ has slope $\dfrac4{4\sqrt3}=\dfrac1{\sqrt3}$ and the parallel line through $(8,0)$ is $x-\sqrt3y-8=0$.
-Answer: (a), taking $C$ on the positive $x$ side.""", theme="Line parallel to a side of an equilateral triangle")
-W(58, "The side of the y-axis on which C lies is not stated. C on the right gives (a); C on the left gives (b) x + sqrt3 y - 8 = 0. Proposed fix: add 'and C lies to the right of the y-axis'.")
+Answer: (a)""", theme="Line parallel to a side of an equilateral triangle")
+A(58, "no statement of which side of the y-axis the vertex C lies on (the two sides give different lines)")
 Q(59, r"""The centre of the circle passing through origin and making positive intercepts 4 and 6 on the coordinate axes, lies on the line""",
   [r"$2x-y+1=0$", r"$3x-2y-1=0$", r"$3x-4y+6=0$", r"$2x+3y-26=0$"], "C", "Analytical Geometry > Circles > Equation and Parameters", 35,
   r"""Step 1: The circle passes through $(0,0)$, $(4,0)$ and $(0,6)$, so its centre is $(2,3)$.

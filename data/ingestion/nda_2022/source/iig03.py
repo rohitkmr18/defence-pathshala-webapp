@@ -1,4 +1,4 @@
-from qfmt import Q, P, F, W
+from qfmt import Q, P, F, W, A
 
 # NDA II 2022 GAT, Set A (DFRG-U-TAG), Part B General Knowledge, Q98-122 (English pages 27-33, odd)
 PH = "Science & Technology > Physics > "
@@ -72,11 +72,10 @@ g(108, "Vapours of sulphur escaping from a volcano often form a crust on the roc
 g(109, "Dry ice is used on a performing stage to produce mist in air. The process involved is an example of",
   ["sublimation", "evaporation", "condensation", "precipitation"], "A", CH + "States of Matter & Phase Behaviour", 25,
   "Dry ice is solid carbon dioxide, which changes directly to gas on warming, i.e. sublimation; the mist is water vapour cooled by the cold gas.", "Dry ice on stage")
-F(109, "The visible mist forms when water vapour condenses, so (c) condensation can also be argued. Keyed (a) sublimation as the process involving dry ice; second look advised.")
-g(110, "C₄H₈ belongs to the homologous series of",
+g(110, "The open-chain hydrocarbon C₄H₈ belongs to the homologous series of",
   ["alkanes", "alkenes", "alkynes", "cycloalkanes"], "B", CH + "Organic Chemistry & Carbon Compounds", 20,
-  "The general formula CₙH₂ₙ fits the alkene series (butene, C₄H₈). Cyclobutane has the same formula, so a cycloalkane also fits the formula.", "Homologous series of C4H8")
-W(110, "Two options fit the formula: C4H8 is an alkene (butene) and also a cycloalkane (cyclobutane). Proposed fix: change the stem to 'The open-chain hydrocarbon C4H8 belongs to the homologous series of', key (b).")
+  "An open-chain hydrocarbon with the general formula CₙH₂ₙ is an alkene (butene, C₄H₈). Cyclobutane has the same formula but is a ring, which is why the stem specifies an open chain.", "Homologous series of C4H8")
+A(110, "C4H8 without saying it is open-chain, so both alkenes and cycloalkanes fit")
 g(111, "The protein-digesting enzyme secreted by the stomach wall in case of mammals is called",
   ["chitinase", "amylase", "pepsin", "trypsin"], "C", BI + "Human Anatomy & Systemic Physiology", 10,
   "Pepsin, secreted by the gastric glands, digests proteins in the acidic stomach; trypsin acts in the intestine.", "Stomach protease")

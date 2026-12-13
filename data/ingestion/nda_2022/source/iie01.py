@@ -1,4 +1,4 @@
-from qfmt import Q, P, F, W
+from qfmt import Q, P, F, W, A
 
 # NDA II 2022 General Ability Test, Set A (DFRG-U-TAG), Part A English, Q1-50 (booklet pages 2-9)
 ANT = "Directions: Each item consists of a sentence with an underlined word followed by four options. Select the option that is opposite in meaning to the underlined word.\n\n"
@@ -129,9 +129,9 @@ err(37, ["If I will be the millionaire", "I would eradicate", "poverty from the 
     "The result clause 'I would eradicate' calls for the unreal past in the if-clause: 'If I were a millionaire'.", 25, "Second conditional")
 err(38, ["A bird in hand", "is better than", "two in the bush."], "D", "Articles",
     "The proverb is correct as it stands.", 10, "Correct proverb")
-err(39, ["The opportunity to attain foundational literacy", "and pursue a honest livelihood", "must be viewed as basic right of every citizen."], "C", "Articles",
-    "Part (b) needs 'an honest' (silent h) and part (c) needs an article too: 'as a basic right'. So two underlined parts contain an error.", 30, "Missing and wrong articles")
-W(39, "Two underlined parts are wrong: (b) 'a honest' should be 'an honest' and (c) 'as basic right' needs an article ('as a basic right'). Proposed fix: change (b) to 'and pursue an honest livelihood', leaving (c) as the only error, key (c).")
+err(39, ["The opportunity to attain foundational literacy", "and pursue an honest livelihood", "must be viewed as basic right of every citizen."], "C", "Articles",
+    "Part (b) is correct ('an honest' takes 'an' because the h is silent). Part (c) lacks an article: it should be 'as a basic right'.", 30, "Missing and wrong articles")
+A(39, "two underlined parts with an error, (b) 'a honest' and (c) 'as basic right', so two options were correct")
 err(40, ["Though there is progress", "for different directions,", "why is there no brotherhood?"], "B", "Word Form and Confusables",
     "Progress is made 'in' different directions, not 'for' them.", 25, "Preposition after progress")
 

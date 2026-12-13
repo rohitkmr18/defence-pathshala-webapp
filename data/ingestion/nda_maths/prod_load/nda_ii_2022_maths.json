@@ -941,34 +941,34 @@
    "question": "Let $P$ be the sum of first $n$ positive terms of an increasing arithmetic progression $A$. Let $Q$ be the sum of first $n$ positive terms of another increasing arithmetic progression $B$. Let $P:Q=(5n+4):(9n+6)$. If $d$ is the common difference of $A$, and $D$ is the common difference of $B$, then which one of the following is always correct?",
    "opt_a": "$D>d$",
    "opt_b": "$D<d$",
-   "opt_c": "$7D>12d$",
+   "opt_c": "$7D<12d$",
    "opt_d": "None of the above",
    "q_type": "Analytical",
    "q_pattern": "Linked Item Set",
    "llm_opt": "A",
    "official_opt": null,
    "final_opt": "A",
-   "explanation": "Step 1: Matching the $m^2$ terms of $(2a+md)(9m+15)=(5m+9)(2b+mD)$ gives $9d=5D$, so $d=\\tfrac59D$.\nStep 2: Both APs are increasing, so $D>0$ and hence $D>d$ (option a); also $7D>12d$ because $12d=\\tfrac{20}3D<7D$ (option c).\nAnswer: (a), but (c) is also true.",
+   "explanation": "Step 1: Matching the $m^2$ terms of $(2a+md)(9m+15)=(5m+9)(2b+mD)$ gives $9d=5D$, so $d=\\tfrac59D$.\nStep 2: Both APs are increasing, so $D>0$ and hence $D>d$ (option a). Option (c) is false because $12d=\\tfrac{20}3D<7D$, i.e. $7D>12d$.\nAnswer: (a)\n\nAdapted by DP: the original printed question had option (c) as 7D > 12d, which is also always true, so two options were correct; the wording was corrected so it has exactly one correct answer.",
    "source": "NDA II 2022 Mathematics set A (DFRG-S-MTH) (English side)",
    "is_negative": false,
    "tags": [
     "format:linked_set",
     "key:dp_solved",
-    "review:source_defect_candidate"
+    "edit:dp_adapted"
    ],
    "verified_status": "Draft",
    "difficulty_score": 45.0,
    "difficulty_category": "Moderate",
-   "is_active": false,
+   "is_active": true,
    "dataset_version": "DP_PYQ_NDA_2022_II_MATHS_v1",
-   "source_version": "scan-transcription-v1",
-   "content_status": "WITHHELD",
+   "source_version": "dp-adapted-v1",
+   "content_status": "SOURCE_MATCHED",
    "paper_id": "nda-maths",
    "section_id": "nda-maths:maths",
    "passage_id": "98c1ba41-5b4c-505f-b757-be290711c65c",
    "media": null,
    "question_format": "linked_set",
-   "content_hash": "5da7a683568faeecbcde37947e91f69aa32d24f74e6a16ba6ed1da43adbd35b1"
+   "content_hash": "c143103542c575bbf4fbabab994b9ee43d0f8d4adff5ac32c7ceab3c2b894802"
   },
   {
    "question_id": "NDA_II_2022_MATHS_022",
@@ -2493,7 +2493,7 @@
    "topic": "Straight Lines",
    "subtopic": "Slope and Equations of a Line",
    "theme": "Line parallel to a side of an equilateral triangle",
-   "question": "The base $AB$ of an equilateral triangle $ABC$ with side 8 cm lies along the $y$-axis such that the mid-point of $AB$ is at the origin and $B$ lies above the origin. What is the equation of line passing through $(8,0)$ and parallel to the side $AC$?",
+   "question": "The base $AB$ of an equilateral triangle $ABC$ with side 8 cm lies along the $y$-axis such that the mid-point of $AB$ is at the origin, $B$ lies above the origin and $C$ lies to the right of the $y$-axis. What is the equation of line passing through $(8,0)$ and parallel to the side $AC$?",
    "opt_a": "$x-\\sqrt3y-8=0$",
    "opt_b": "$x+\\sqrt3y-8=0$",
    "opt_c": "$\\sqrt3x+y-8\\sqrt3=0$",
@@ -2503,27 +2503,27 @@
    "llm_opt": "A",
    "official_opt": null,
    "final_opt": "A",
-   "explanation": "Step 1: $A=(0,-4)$ and $B=(0,4)$; the third vertex is $C=(4\\sqrt3,0)$ when $C$ lies to the right of the $y$-axis.\nStep 2: Then $AC$ has slope $\\dfrac4{4\\sqrt3}=\\dfrac1{\\sqrt3}$ and the parallel line through $(8,0)$ is $x-\\sqrt3y-8=0$.\nAnswer: (a), taking $C$ on the positive $x$ side.",
+   "explanation": "Step 1: $A=(0,-4)$ and $B=(0,4)$; the third vertex is $C=(4\\sqrt3,0)$ when $C$ lies to the right of the $y$-axis.\nStep 2: Then $AC$ has slope $\\dfrac4{4\\sqrt3}=\\dfrac1{\\sqrt3}$ and the parallel line through $(8,0)$ is $x-\\sqrt3y-8=0$.\nAnswer: (a)\n\nAdapted by DP: the original printed question had no statement of which side of the y-axis the vertex C lies on (the two sides give different lines); the wording was corrected so it has exactly one correct answer.",
    "source": "NDA II 2022 Mathematics set A (DFRG-S-MTH) (English side)",
    "is_negative": false,
    "tags": [
     "format:single_mcq",
     "key:dp_solved",
-    "review:source_defect_candidate"
+    "edit:dp_adapted"
    ],
    "verified_status": "Draft",
    "difficulty_score": 45.0,
    "difficulty_category": "Moderate",
-   "is_active": false,
+   "is_active": true,
    "dataset_version": "DP_PYQ_NDA_2022_II_MATHS_v1",
-   "source_version": "scan-transcription-v1",
-   "content_status": "WITHHELD",
+   "source_version": "dp-adapted-v1",
+   "content_status": "SOURCE_MATCHED",
    "paper_id": "nda-maths",
    "section_id": "nda-maths:maths",
    "passage_id": null,
    "media": null,
    "question_format": "single_mcq",
-   "content_hash": "d8786080ffffe1e69f40793c7e7d6ea2323d56cea594b53d8a412c1255d9333f"
+   "content_hash": "2fda1d3aff3aba698a4f22163276f83716fb92759a5686f69792a506fc39ffba"
   },
   {
    "question_id": "NDA_II_2022_MATHS_059",
@@ -5689,11 +5689,11 @@
    "difficulty_score": 45.0,
    "difficulty_category": "Moderate",
    "intelligence_readiness": "READY",
-   "requires_content_review": true,
-   "release_eligible": false,
-   "production_eligible": false,
+   "requires_content_review": false,
+   "release_eligible": true,
+   "production_eligible": true,
    "intelligence_eligible": true,
-   "human_review_required": true,
+   "human_review_required": false,
    "release_version": "DP_PYQ_NDA_2022_II_MATHS_v1",
    "intelligence_confidence": "MODEL_DERIVED",
    "intelligence_verified": false
@@ -6688,11 +6688,11 @@
    "difficulty_score": 45.0,
    "difficulty_category": "Moderate",
    "intelligence_readiness": "READY",
-   "requires_content_review": true,
-   "release_eligible": false,
-   "production_eligible": false,
+   "requires_content_review": false,
+   "release_eligible": true,
+   "production_eligible": true,
    "intelligence_eligible": true,
-   "human_review_required": true,
+   "human_review_required": false,
    "release_version": "DP_PYQ_NDA_2022_II_MATHS_v1",
    "intelligence_confidence": "MODEL_DERIVED",
    "intelligence_verified": false
@@ -8379,8 +8379,5 @@
   "NDA_II_2022_MATHS_104": "Read as two distinct numbers chosen without replacement. With replacement the probability is 1/4, which is not among the options.",
   "NDA_II_2022_MATHS_106": "Read as the three numbers being in AP in the order shown. Counting only increasing APs would give 1/36 (option c) and any order would give 1/6."
  },
- "withheld": {
-  "NDA_II_2022_MATHS_021": "Two options are always correct: D > d (a) and 7D > 12d (c), since d = (5/9)D with D > 0. Proposed fix: change option (c) to '7D < 12d'.",
-  "NDA_II_2022_MATHS_058": "The side of the y-axis on which C lies is not stated. C on the right gives (a); C on the left gives (b) x + sqrt3 y - 8 = 0. Proposed fix: add 'and C lies to the right of the y-axis'."
- }
+ "withheld": {}
 }

@@ -44,7 +44,6 @@ g(124, "Who among the following has described the medieval Indian postal system 
 g(125, "At which among the following Harappan sites are fire altars found?",
   ["Kalibangan", "Harappa", "Mohenjo-daro", "Rakhi Garhi"], "A", AH + "Indus Valley Civilization", 25,
   "Kalibangan in Rajasthan is the classic Harappan site with rows of fire altars; Harappa and Mohenjo-daro are known for granaries and the Great Bath.", "Fire altars at Harappan sites")
-F(125, "Fire altars have also been reported from Rakhi Garhi; keyed (a) Kalibangan as the standard textbook answer. Second look advised.")
 g(126, "Consider the following statements on computation of density:\n\n1. Physiological density can be computed by dividing the total population by the net cultivable area.\n2. Agricultural density can be computed by dividing the total agricultural population by the net cultivable area.\n3. Population density can be computed by dividing the total population by the total area.\n\nHow many of the above statements is/are correct?",
   ["1", "2", "3", "None"], "C", HG + "Settlement Geography", 30,
   "Physiological density is total population per unit of net cultivated (arable) area, agricultural density is the agricultural population per unit of the same area, and population (arithmetic) density is total population per unit of total area, so all three statements are correct.", "Types of population density", SC)

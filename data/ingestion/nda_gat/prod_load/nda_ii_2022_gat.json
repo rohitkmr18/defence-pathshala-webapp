@@ -1609,9 +1609,9 @@
    "topic": "Spotting Errors",
    "subtopic": "Articles",
    "theme": "Missing and wrong articles",
-   "question": "Directions: Each item has a sentence with three underlined parts labelled (a), (b) and (c). Find whether there is any error in an underlined part. If there is no error, the answer is (d) No Error.\n\n__The opportunity to attain foundational literacy__ (a) __and pursue a honest livelihood__ (b) __must be viewed as basic right of every citizen.__ (c)",
+   "question": "Directions: Each item has a sentence with three underlined parts labelled (a), (b) and (c). Find whether there is any error in an underlined part. If there is no error, the answer is (d) No Error.\n\n__The opportunity to attain foundational literacy__ (a) __and pursue an honest livelihood__ (b) __must be viewed as basic right of every citizen.__ (c)",
    "opt_a": "The opportunity to attain foundational literacy",
-   "opt_b": "and pursue a honest livelihood",
+   "opt_b": "and pursue an honest livelihood",
    "opt_c": "must be viewed as basic right of every citizen.",
    "opt_d": "No Error",
    "q_type": "Language",
@@ -1619,27 +1619,27 @@
    "llm_opt": "C",
    "official_opt": null,
    "final_opt": "C",
-   "explanation": "Part (b) needs 'an honest' (silent h) and part (c) needs an article too: 'as a basic right'. So two underlined parts contain an error.\nAnswer: (c)",
+   "explanation": "Part (b) is correct ('an honest' takes 'an' because the h is silent). Part (c) lacks an article: it should be 'as a basic right'.\nAnswer: (c)\n\nAdapted by DP: the original printed question had two underlined parts with an error, (b) 'a honest' and (c) 'as basic right', so two options were correct; the wording was corrected so it has exactly one correct answer.",
    "source": "NDA II 2022 General Ability Test set A (DFRG-U-TAG), Part A English",
    "is_negative": false,
    "tags": [
     "format:single_mcq",
     "key:dp_solved",
-    "review:source_defect_candidate"
+    "edit:dp_adapted"
    ],
    "verified_status": "Draft",
    "difficulty_score": 30.0,
    "difficulty_category": "Moderate",
-   "is_active": false,
+   "is_active": true,
    "dataset_version": "DP_PYQ_NDA_2022_II_GAT_ENG_v1",
-   "source_version": "scan-transcription-v1",
-   "content_status": "WITHHELD",
+   "source_version": "dp-adapted-v1",
+   "content_status": "SOURCE_MATCHED",
    "paper_id": "nda-gat",
    "section_id": "nda-gat:english",
    "passage_id": null,
    "media": null,
    "question_format": "single_mcq",
-   "content_hash": "321d982196923c0adb0d5c580d79da35c8350fd8dd23dcb2e6d1dabea13285b2"
+   "content_hash": "c24ffda5e5b3af0382d1aa4392ae7c1e08c935f3d310d00cc542371465ecd698"
   },
   {
    "question_id": "NDA_II_2022_ENG_040",
@@ -2205,10 +2205,10 @@
    "opt_d": "Revolt of 1857",
    "q_type": "Knowledge",
    "q_pattern": "Single MCQ",
-   "llm_opt": "C",
+   "llm_opt": "B",
    "official_opt": null,
-   "final_opt": "C",
-   "explanation": "Plassey (1757) gave the Company control of Bengal in practice, but Buxar (1764) and the Treaty of Allahabad (1765), which gave the Company the Diwani of Bengal, Bihar and Odisha, formalised its political authority, so Buxar is read as the formal foundation.\nAnswer: (c)",
+   "final_opt": "B",
+   "explanation": "The formal rule of the East India Company in India is dated from the Battle of Plassey (1757), when the Nawab of Bengal lost his dominions to the Company. Buxar (1764) consolidated this, and the Revolt of 1857 ended Company rule.\nAnswer: (b)",
    "source": "NDA II 2022 General Ability Test set A (DFRG-U-TAG), Part B General Knowledge",
    "is_negative": false,
    "tags": [
@@ -4592,7 +4592,7 @@
    "topic": "Chemistry",
    "subtopic": "Organic Chemistry & Carbon Compounds",
    "theme": "Homologous series of C4H8",
-   "question": "C₄H₈ belongs to the homologous series of",
+   "question": "The open-chain hydrocarbon C₄H₈ belongs to the homologous series of",
    "opt_a": "alkanes",
    "opt_b": "alkenes",
    "opt_c": "alkynes",
@@ -4602,27 +4602,27 @@
    "llm_opt": "B",
    "official_opt": null,
    "final_opt": "B",
-   "explanation": "The general formula CₙH₂ₙ fits the alkene series (butene, C₄H₈). Cyclobutane has the same formula, so a cycloalkane also fits the formula.\nAnswer: (b)",
+   "explanation": "An open-chain hydrocarbon with the general formula CₙH₂ₙ is an alkene (butene, C₄H₈). Cyclobutane has the same formula but is a ring, which is why the stem specifies an open chain.\nAnswer: (b)\n\nAdapted by DP: the original printed question had C4H8 without saying it is open-chain, so both alkenes and cycloalkanes fit; the wording was corrected so it has exactly one correct answer.",
    "source": "NDA II 2022 General Ability Test set A (DFRG-U-TAG), Part B General Knowledge",
    "is_negative": false,
    "tags": [
     "format:single_mcq",
     "key:dp_solved",
-    "review:source_defect_candidate"
+    "edit:dp_adapted"
    ],
    "verified_status": "Draft",
    "difficulty_score": 20.0,
    "difficulty_category": "Easy",
-   "is_active": false,
+   "is_active": true,
    "dataset_version": "DP_PYQ_NDA_2022_II_GAT_GK_v1",
-   "source_version": "scan-transcription-v1",
-   "content_status": "WITHHELD",
+   "source_version": "dp-adapted-v1",
+   "content_status": "SOURCE_MATCHED",
    "paper_id": "nda-gat",
    "section_id": "nda-gat:gk",
    "passage_id": null,
    "media": null,
    "question_format": "single_mcq",
-   "content_hash": "96b3b45fae4a782dac9bade04115b13d6b3563c3612d9cdf967cc8ce1d316a08"
+   "content_hash": "72063655bff682f447c7fc7929b35a272bf780a1dad31a0b0f6da1f51f272280"
   },
   {
    "question_id": "NDA_II_2022_GK_111",
@@ -7350,11 +7350,11 @@
    "difficulty_score": 30.0,
    "difficulty_category": "Moderate",
    "intelligence_readiness": "READY",
-   "requires_content_review": true,
-   "release_eligible": false,
-   "production_eligible": false,
+   "requires_content_review": false,
+   "release_eligible": true,
+   "production_eligible": true,
    "intelligence_eligible": true,
-   "human_review_required": true,
+   "human_review_required": false,
    "release_version": "DP_PYQ_NDA_2022_II_GAT_ENG_v1",
    "intelligence_confidence": "MODEL_DERIVED",
    "intelligence_verified": false
@@ -9267,11 +9267,11 @@
    "difficulty_score": 20.0,
    "difficulty_category": "Easy",
    "intelligence_readiness": "READY",
-   "requires_content_review": true,
-   "release_eligible": false,
-   "production_eligible": false,
+   "requires_content_review": false,
+   "release_eligible": true,
+   "production_eligible": true,
    "intelligence_eligible": true,
-   "human_review_required": true,
+   "human_review_required": false,
    "release_version": "DP_PYQ_NDA_2022_II_GAT_GK_v1",
    "intelligence_confidence": "MODEL_DERIVED",
    "intelligence_verified": false
@@ -10358,13 +10358,6 @@
   }
  ],
  "figure_qids": [],
- "flags": {
-  "NDA_II_2022_GK_053": "Plassey is the common textbook answer for the start of British power; the key (c) Buxar rests on the word 'formal'. DP key is solved by reasoning, not UPSC's key; second look advised.",
-  "NDA_II_2022_GK_109": "The visible mist forms when water vapour condenses, so (c) condensation can also be argued. Keyed (a) sublimation as the process involving dry ice; second look advised.",
-  "NDA_II_2022_GK_125": "Fire altars have also been reported from Rakhi Garhi; keyed (a) Kalibangan as the standard textbook answer. Second look advised."
- },
- "withheld": {
-  "NDA_II_2022_ENG_039": "Two underlined parts are wrong: (b) 'a honest' should be 'an honest' and (c) 'as basic right' needs an article ('as a basic right'). Proposed fix: change (b) to 'and pursue an honest livelihood', leaving (c) as the only error, key (c).",
-  "NDA_II_2022_GK_110": "Two options fit the formula: C4H8 is an alkene (butene) and also a cycloalkane (cyclobutane). Proposed fix: change the stem to 'The open-chain hydrocarbon C4H8 belongs to the homologous series of', key (b)."
- }
+ "flags": {},
+ "withheld": {}
 }

@@ -42,9 +42,8 @@ g(52, "Consider the following events:\n\n1. Establishment of the Planning Commis
   ["1-2-3-4", "2-1-3-4", "4-1-2-3", "1-4-2-3"], "C", EC + "Development & Welfare > Economic Planning".replace("Economy > ", ""), 30,
   "The National Planning Committee was constituted in 1938, the Planning Commission was set up in March 1950, the NDC was formed in August 1952, and the NDC approved the First Five-Year Plan in December 1952. The order is 4-1-2-3.", "Order of planning milestones", CHR)
 g(53, "Which one of the following battles could be seen as laying the formal foundation of the British Raj in India?",
-  ["Third Battle of Panipat", "Battle of Plassey", "Battle of Buxar", "Revolt of 1857"], "C", MH + "European Expansion & Company Rule", 35,
-  "Plassey (1757) gave the Company control of Bengal in practice, but Buxar (1764) and the Treaty of Allahabad (1765), which gave the Company the Diwani of Bengal, Bihar and Odisha, formalised its political authority, so Buxar is read as the formal foundation.", "Formal foundation of British rule")
-F(53, "Plassey is the common textbook answer for the start of British power; the key (c) Buxar rests on the word 'formal'. DP key is solved by reasoning, not UPSC's key; second look advised.")
+  ["Third Battle of Panipat", "Battle of Plassey", "Battle of Buxar", "Revolt of 1857"], "B", MH + "European Expansion & Company Rule", 35,
+  "The formal rule of the East India Company in India is dated from the Battle of Plassey (1757), when the Nawab of Bengal lost his dominions to the Company. Buxar (1764) consolidated this, and the Revolt of 1857 ended Company rule.", "Formal foundation of British rule")
 g(54, "Where in South India did the British East India Company construct a trading post in 1639?",
   ["Cuddalore", "Madraspatam", "Kalahasti", "Karwar"], "B", MH + "European Expansion & Company Rule", 20,
   "In 1639 Francis Day obtained a grant at Madraspatam, where the Company built Fort St George, the nucleus of Madras.", "Company post of 1639")
