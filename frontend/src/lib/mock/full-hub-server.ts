@@ -13,8 +13,8 @@ export async function loadFullHubPersonal(mocks:HubMock[], showWallet:boolean) {
   const progress=new Map<string,FullProgress>();
   const access=new Map<string,string>();
   const purchasedAt=new Map<string,string>();
-  if(!user||user.is_anonymous)return {progress,access,purchasedAt};
-  if(error)throw error;
+  if(error && error.name!=="AuthSessionMissingError")throw error;
+  if(!user||user.is_anonymous)return {progress,access,purchasedAt,guest:true};
   const live=mocks.filter(m=>!m.draftHref);
   const lookup=new Map(live.map(m=>[m.id,m]));
   const all=(engine:"mock"|"afcat")=>live.filter(m=>(m.exam==="AFCAT"?"afcat":"mock")===engine).map(m=>m.id);
@@ -53,5 +53,5 @@ export async function loadFullHubPersonal(mocks:HubMock[], showWallet:boolean) {
     for(const p of purchases??[])if(lookup.has(p.test_id)){purchasedAt.set(p.test_id,p.created_at);access.set(p.test_id,"owned");}
   }):Promise.resolve();
   await Promise.all([engineWork("mock"),engineWork("afcat"),paid]);
-  return {progress,access,purchasedAt};
+  return {progress,access,purchasedAt,guest:false};
 }

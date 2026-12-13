@@ -108,7 +108,7 @@ export default async function MockTestsHub({ searchParams }: { searchParams: Pro
 
         <div id="available-mocks" tabIndex={-1} className="scroll-mt-20 focus:outline-none">
           {mocks.length ? (
-            <MocksHub data={data} unavailable={!personal} />
+            <MocksHub data={data} unavailable={!personal} guest={personal?.guest === true} />
           ) : (
             <p className="rounded-2xl border border-dashed border-slate-300 bg-white p-5 text-sm text-slate-600">Full mocks are being published. Check back soon.</p>
           )}

@@ -449,3 +449,46 @@ test("NDA mock discovery is linked from PYQs and has its own canonical URL", asy
   expect(sitemap).not.toContain("<loc>https://www.defencepathshala.in/mock/nda-maths</loc>");
   expect(sitemap).not.toContain("<loc>https://www.defencepathshala.in/mock/nda-gat</loc>");
 });
+
+test("guest sign-in keeps the selected NDA mock on a narrow phone", async ({ page }) => {
+  await page.setViewportSize({ width: 320, height: 700 });
+  const next = "/mock/nda-maths?testId=123e4567-e89b-42d3-a456-426614174000";
+  await page.goto("/auth/login?" + new URLSearchParams({ next }));
+  await expect(page.getByRole("heading", { name: "Continue to your NDA Mathematics mock" })).toBeVisible();
+  await expect(page.getByRole("textbox", { name: "Email address" })).toBeVisible();
+  await expect(page.getByRole("button", { name: "Email me a sign-in code" })).toBeVisible();
+  await expect(page.getByRole("link", { name: "Back to full mocks" })).toHaveAttribute("href", "/mock-tests?exam=NDA&paper=nda-maths#available-mocks");
+  expect(new URL(page.url()).searchParams.get("next")).toBe(next);
+  expect(await page.evaluate(() => document.documentElement.scrollWidth <= innerWidth)).toBeTruthy();
+});
+
+test("guest mock selection loads email before a delayed welcome bonus", async ({ page, request }) => {
+  const app = "http://127.0.0.1:4559";
+  const fixture = "http://127.0.0.1:4557/__qa/welcome";
+  const writes: string[] = [];
+  await page.route("**/api/**", async (route) => {
+    if (route.request().method() === "POST") {
+      writes.push(new URL(route.request().url()).pathname);
+      return route.abort();
+    }
+    return route.continue();
+  });
+  try {
+    await request.get(fixture + "?delay=0");
+    await page.goto(app + "/mock-tests?exam=CDS&paper=cds-gk");
+    const start = page.getByRole("link", { name: "Sign in to continue", exact: true });
+    const next = "/mock/cds-gk?testId=123e4567-e89b-42d3-a456-426614174000";
+    await expect(start).toHaveAttribute("href", "/auth/login?" + new URLSearchParams({ next }));
+    await request.get(fixture + "?delay=1");
+    await start.click();
+    await expect(page).toHaveURL(/\/auth\/login\?/);
+    expect(new URL(page.url()).searchParams.get("next")).toBe(next);
+    const email = page.getByRole("textbox", { name: "Email address" });
+    await email.fill("fixture@example.test");
+    expect((await (await request.get(fixture)).json()).pendingWelcome).toBeGreaterThan(0);
+    await expect(page.getByText("Claim 30 welcome coins if eligible")).toBeVisible({ timeout: 10000 });
+    expect(writes.filter(path => /wallet|\/mock\/|\/afcat\//.test(path))).toEqual([]);
+  } finally {
+    await request.get(fixture + "?delay=0");
+  }
+});
