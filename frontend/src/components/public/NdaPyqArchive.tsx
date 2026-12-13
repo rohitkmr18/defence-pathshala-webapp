@@ -70,6 +70,7 @@ export default function NdaPyqArchive({ coverage, papers, years }: Props) {
     <div className="mx-auto max-w-7xl px-4 py-8 sm:px-6 lg:px-8">
       <script type="application/ld+json" dangerouslySetInnerHTML={{ __html: JSON.stringify(schema).replace(/</g, "\\u003c") }} />
       <Breadcrumbs items={[{ label: "NDA PYQs" }]} />
+      <p className="my-4 text-sm text-slate-700">Ready for a timed paper? <Link href="/mock-tests/nda" className="font-semibold text-blue-700 underline">Explore NDA Mathematics and GAT mock tests</Link>.</p>
 
       <div className="mb-8">
         <div className="mb-3 inline-flex items-center gap-2 rounded-full bg-blue-50 px-3 py-1 text-xs font-semibold text-blue-700 ring-1 ring-inset ring-blue-700/10">
