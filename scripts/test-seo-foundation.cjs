@@ -96,6 +96,7 @@ test('Knowledge Hub outage fails sitemap closed',async()=>{
 
 test('official NDA exam guide stays available without NDA practice inventory', async () => {
   let availability = [];
+  const env = { VERCEL_ENV: 'production' };
   const load = createLoader({
     'next/navigation': { notFound() { throw Error('unexpected 404'); } },
     '@/components/public/NdaExamGuide': 'NdaExamGuide',
@@ -105,12 +106,17 @@ test('official NDA exam guide stays available without NDA practice inventory', a
       getExamCoverage: () => { throw Error('NDA metadata must not require inventory'); },
       getNdaPaperAvailability: async () => availability,
     },
-  });
+  }, { process: { env } });
   const route = load('frontend/src/app/exams/[exam]/page.tsx');
   const params = Promise.resolve({ exam: 'nda' });
   const meta = await route.generateMetadata({ params });
   assert.equal(meta.alternates.canonical, 'https://www.defencepathshala.in/exams/nda');
   assert.match(meta.title, /NDA Exam Pattern 2027/);
+  assert.equal(meta.robots.index, true);
+  env.VERCEL_ENV = 'preview';
+  const previewMeta = await route.generateMetadata({ params });
+  assert.equal(previewMeta.robots.index, false);
+  assert.equal(previewMeta.robots.follow, true);
   const page = await route.default({ params });
   assert.equal(page.type, 'NdaExamGuide');
   assert.equal(page.props.mathsAvailable, false);
