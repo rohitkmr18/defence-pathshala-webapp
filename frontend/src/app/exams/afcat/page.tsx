@@ -6,7 +6,7 @@ export const metadata: Metadata = {
   title: "AFCAT Exam Guide: Eligibility, Age Limit, Pattern & Syllabus",
   description: "AFCAT exam guide: AFCAT 01/2027 dates, age limit, eligibility, exam pattern, negative marking, syllabus and AFSB selection, with official Indian Air Force links.",
   alternates: { canonical: "https://www.defencepathshala.in/exams/afcat" },
-  robots: { index: true, follow: true },
+  robots: { index: process.env.VERCEL_ENV !== "preview", follow: true },
   openGraph: {
     type: "website",
     url: "https://www.defencepathshala.in/exams/afcat",

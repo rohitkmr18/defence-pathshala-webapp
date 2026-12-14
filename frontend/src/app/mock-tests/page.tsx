@@ -101,7 +101,7 @@ export default async function MockTestsHub({ searchParams }: { searchParams: Pro
           <p className="font-mono text-[11px] font-semibold uppercase tracking-[0.22em] text-brass-soft">{showWallet ? "// Mock tests" : "// Free mock tests"}</p>
           <h1 className="mt-2 text-[1.6rem] font-black leading-[1.15] tracking-tight sm:text-4xl">Defence Exam Mock Tests</h1>
           <p className="dp-description mt-2.5 max-w-2xl text-sm leading-relaxed text-slate-300 sm:text-base">
-            Take timed full mocks and sectional tests for NDA, CDS, AFCAT and CAPF. Find where you’re losing marks before exam day, then use your score, timing and topic breakdown to plan the next practice session.
+            Take timed full mocks and sectional tests for NDA, CDS, AFCAT and CAPF. Know where you’re losing marks before exam day, then use your score, timing and topic breakdown to plan the next practice session.
           </p>
           <ul aria-label="What every mock includes" className="mt-3 flex flex-wrap gap-1.5 text-[11px] font-semibold text-slate-100">
             {["Real timer", "Negative marking", "Topic and time breakdown", "Explanations and priorities"].map((t) => (
