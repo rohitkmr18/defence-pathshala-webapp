@@ -10,7 +10,7 @@ import { serializeJsonLd } from "@/lib/seo-schema";
 export const dynamic = "force-dynamic";
 
 // The root layout template appends "| Defence Pathshala", so the brand is not repeated here.
-const TITLE = "CAPF AC Paper I Mock Test 2027";
+const TITLE = "UPSC CAPF AC Mock Test 2027: Paper I Online";
 const DESCRIPTION = "Attempt 125 CAPF AC Paper I questions in two hours. Review score, negative marks, subject-wise accuracy and explanations before your next practice session.";
 
 export const metadata: Metadata = {

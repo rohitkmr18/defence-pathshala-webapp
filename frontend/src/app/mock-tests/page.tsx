@@ -23,13 +23,21 @@ import { loadAfcatQaDraft } from "@/lib/afcat/qa-draft";
 
 export const dynamic = "force-dynamic";
 
-export const metadata = {
-  ...pageMetadata({ title: "Defence Exam Mock Tests: NDA, CDS, AFCAT & CAPF", description: "Practise timed full mocks and sectional tests for NDA, CDS, AFCAT and CAPF. Review where you lost marks and know what to revise next.", path: "/mock-tests" }),
-  robots: { index: process.env.VERCEL_ENV !== "preview", follow: true },
-};
+type MockHubParams = Partial<Record<"mode" | "exam" | "paper" | "start" | "intent", string | string[]>>;
+
+export async function generateMetadata({ searchParams }: { searchParams: Promise<MockHubParams> }) {
+  const params = await searchParams;
+  // Exam and attempt links are application states; the hub and exam landing pages are the search destinations.
+  // Attribution-only parameters do not change indexability.
+  const filtered = (["mode", "exam", "paper", "start", "intent"] as const).some((key) => Boolean(params[key]));
+  return {
+    ...pageMetadata({ title: "Defence Exam Mock Tests: NDA, CDS, AFCAT & CAPF", description: "Practise timed full mocks and sectional tests for NDA, CDS, AFCAT and CAPF. Review where you lost marks and know what to revise next.", path: "/mock-tests" }),
+    robots: { index: process.env.VERCEL_ENV !== "preview" && !filtered, follow: true },
+  };
+}
 
 /** One hub for every published mock, with the learner's status per mock once signed in. */
-export default async function MockTestsHub({ searchParams }: { searchParams: Promise<{ mode?: string | string[]; exam?: string | string[]; paper?: string | string[]; start?: string | string[]; intent?: string | string[] }> }) {
+export default async function MockTestsHub({ searchParams }: { searchParams: Promise<MockHubParams> }) {
   const { mode, exam, paper, start, intent: rawIntent } = await searchParams;
   const routeIntent = parsePaidMockIntent(rawIntent);
   const initialIntent = routeIntent?.kind === "sectional" ? routeIntent : undefined;
@@ -91,9 +99,9 @@ export default async function MockTestsHub({ searchParams }: { searchParams: Pro
           <div aria-hidden className="dp-blueprint dp-fade-mask absolute inset-0 -z-10" />
           <div aria-hidden className="absolute -right-24 -top-24 -z-10 h-72 w-72 rounded-full bg-blue-600/25 blur-[100px]" />
           <p className="font-mono text-[11px] font-semibold uppercase tracking-[0.22em] text-brass-soft">{showWallet ? "// Mock tests" : "// Free mock tests"}</p>
-          <h1 className="mt-2 text-[1.6rem] font-black leading-[1.15] tracking-tight sm:text-4xl">Know where you’re losing marks before exam day</h1>
+          <h1 className="mt-2 text-[1.6rem] font-black leading-[1.15] tracking-tight sm:text-4xl">Defence Exam Mock Tests</h1>
           <p className="dp-description mt-2.5 max-w-2xl text-sm leading-relaxed text-slate-300 sm:text-base">
-            Practise with exam-style questions that make you think twice: close options, familiar concepts in unfamiliar forms, and choices worth skipping. Finish with a clear plan for what to revise before your next attempt, not just another score.
+            Take timed full mocks and sectional tests for NDA, CDS, AFCAT and CAPF. Find where you’re losing marks before exam day, then use your score, timing and topic breakdown to plan the next practice session.
           </p>
           <ul aria-label="What every mock includes" className="mt-3 flex flex-wrap gap-1.5 text-[11px] font-semibold text-slate-100">
             {["Real timer", "Negative marking", "Topic and time breakdown", "Explanations and priorities"].map((t) => (

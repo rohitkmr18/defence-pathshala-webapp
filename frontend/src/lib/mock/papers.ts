@@ -58,7 +58,7 @@ export const MOCK_PAPER_COPY: Record<MockPaperId, {
   "capf-p1": {
     label: "CAPF Paper I",
     badge: "CAPF (AC) Paper I · Full-length mock",
-    headline: "Test your CAPF Paper I readiness.",
+    headline: "CAPF AC Paper I Mock Test",
     empty: "No CAPF Paper I mock is published yet.",
     areas: "Accuracy across Science, History, Geography, Economy, Polity, Environment, Current Affairs and Mental Ability",
     signIn: "Create an account or sign in to start and resume your CAPF Paper I mock, save answers, and review your performance.",
