@@ -4,7 +4,7 @@ import Link from "next/link";
 import { CDS_DIAGNOSTIC_HREF, isCdsDiagnosticPreset } from "@/lib/mock/cds-diagnostic";
 import { ArrowLeft, ChevronDown, Coins, Mail } from "lucide-react";
 import { CONTACT_EMAIL } from "@/lib/contact";
-import { recordRechargeCheckout, recordWelcomeCoins } from "@/lib/mock/paid-growth-events";
+import { recordRechargeCheckout, recordRechargeStage, recordWelcomeCoins } from "@/lib/mock/paid-growth-events";
 import { useCallback, useEffect, useRef, useState, type ReactNode } from "react";
 import { useSearchParams } from "next/navigation";
 import { welcomeCoinMocksHref } from "@/lib/auth-redirect";
@@ -50,8 +50,20 @@ function loadCheckout(): Promise<RazorpayCtor> {
   return new Promise((resolve, reject) => {
     const s = document.createElement("script");
     s.src = "https://checkout.razorpay.com/v1/checkout.js";
-    s.onload = () => (w.Razorpay ? resolve(w.Razorpay) : reject(Error("checkout")));
-    s.onerror = () => reject(Error("checkout"));
+    const timer = window.setTimeout(fail, 10000);
+    function fail() {
+      window.clearTimeout(timer);
+      s.onload = null;
+      s.onerror = null;
+      s.remove();
+      reject(Error("checkout"));
+    }
+    s.onload = () => {
+      if (!w.Razorpay) { fail(); return; }
+      window.clearTimeout(timer);
+      resolve(w.Razorpay);
+    };
+    s.onerror = fail;
     document.head.appendChild(s);
   });
 }
@@ -122,10 +134,23 @@ export default function WalletClient({ attemptHistory }: { attemptHistory?: Reac
       : status === 409 ? "Not enough coins yet. Choose a recharge pack to unlock it." : "That mock could not be unlocked.");
   });
   const recharge = (plan: Plan) => guarded("plan:" + plan.code, async () => {
-    const created = await post("order", { plan: plan.code });
-    if (created.status !== 201) { setNotice("Recharge is not available right now."); return; }
-    const Razorpay = await loadCheckout();
-    await new Promise<void>((resolve) => {
+    const measure = (stage: Parameters<typeof recordRechargeStage>[0]) =>
+      recordRechargeStage(stage, plan.amount_paise, Boolean(intent));
+    measure("pack_selected");
+    let Razorpay: RazorpayCtor;
+    try { Razorpay = await loadCheckout(); }
+    catch {
+      measure("script_unavailable");
+      setNotice("Razorpay couldn’t load. No payment was started. Check your connection and try again.");
+      return;
+    }
+    const created = await post("order", { plan: plan.code }).catch(() => null);
+    if (!created || created.status !== 201) {
+      measure("order_unavailable");
+      setNotice("Recharge is not available right now.");
+      return;
+    }
+    try { await new Promise<void>((resolve) => {
       let verificationStarted = false;
       const rzp = new Razorpay({
         key: created.data.keyId, order_id: created.data.order, amount: created.data.amount, currency: "INR",
@@ -136,23 +161,33 @@ export default function WalletClient({ attemptHistory }: { attemptHistory?: Reac
           verificationStarted = true;
           try {
             const v = await post("verify", { order: r.razorpay_order_id, payment: r.razorpay_payment_id, signature: r.razorpay_signature });
-            setNotice(v.status === 200 && ["credited", "already_credited"].includes(v.data.result)
-              ? "Coins added to your wallet."
+            const credited = v.status === 200 && ["credited", "already_credited"].includes(v.data.result);
+            measure(credited ? "verified" : "verification_pending");
+            setNotice(credited ? "Coins added to your wallet."
               : "We couldn’t confirm your recharge yet. Check your wallet history before trying again.");
           } catch {
+            measure("verification_pending");
             setNotice("We couldn’t confirm your recharge yet. Check your wallet history before trying again.");
           } finally { resolve(); }
         },
         modal: { ondismiss: () => {
           if (verificationStarted) return;
+          measure("dismissed");
           setNotice(intent ? "Checkout closed. Your mock selection is saved." : "Checkout closed. Check your wallet history before trying again.");
           resolve();
         } },
       });
-      rzp.on("payment.failed", () => setNotice("Checkout didn’t complete. Check your wallet history before trying again."));
+      rzp.on("payment.failed", () => {
+        if (verificationStarted) return;
+        measure("payment_failed");
+        setNotice("Checkout didn’t complete. Check your wallet history before trying again.");
+      });
       rzp.open();
       recordRechargeCheckout(created.data.amount, created.data.order);
-    });
+    }); } catch {
+      measure("launch_error");
+      setNotice("Razorpay couldn’t open. Check your wallet history before trying again.");
+    }
   });
 
   if (closed) {
