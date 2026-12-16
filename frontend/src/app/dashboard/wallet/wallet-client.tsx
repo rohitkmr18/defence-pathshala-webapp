@@ -8,7 +8,7 @@ import { recordRechargeCheckout, recordWelcomeCoins } from "@/lib/mock/paid-grow
 import { useCallback, useEffect, useRef, useState, type ReactNode } from "react";
 import { useSearchParams } from "next/navigation";
 import { welcomeCoinMocksHref } from "@/lib/auth-redirect";
-import { mockIntentHref, parsePaidMockIntent } from "@/lib/mock/paid-mock-intent";
+import { FULL_MOCK_COINS, mockIntentHref, parsePaidMockIntent } from "@/lib/mock/paid-mock-intent";
 import WalletIntentCard from "./WalletIntentCard";
 import { isUuid } from "@/lib/wallet/validate";
 import { hasMockAccess, notifyWalletChanged, readWalletSnapshot as read, type WalletProduct } from "@/lib/wallet/client";
@@ -33,7 +33,7 @@ const PRIMARY = `min-h-11 rounded-xl bg-ink px-4 text-sm font-bold text-white tr
 
 const COIN_FAQS = [
   ["How do I get coins?", "Claim the one-time welcome bonus if you’re eligible, or choose a recharge pack. Razorpay opens only after you select a pack."],
-  ["What does a full mock unlock?", "A full mock costs 40 coins. Once unlocked, retake that same paper without another charge and open the analysis from your completed attempt. If you attempted a paper before it became paid, that paper stays open to you."],
+  ["What does a full mock unlock?", `A full mock costs ${FULL_MOCK_COINS} coins. Once unlocked, retake that same paper without another charge and open the analysis from your completed attempt. If you attempted a paper before it became paid, that paper stays open to you.`],
   ["Do coins expire or transfer?", "No. Coins do not expire. They work only on Defence Pathshala and cannot be withdrawn, transferred or exchanged for cash. Bonus coins are spent first."],
   ["My payment went through but the coins are missing. What now?", "Check your transaction history before trying again. If coins are still missing or an unlock fails, email support with your payment reference so we can resolve it or issue a refund. Change-of-mind refunds are not offered after credit, without affecting your legal rights."],
 ] as const;
@@ -257,7 +257,7 @@ export default function WalletClient({ attemptHistory }: { attemptHistory?: Reac
       <section aria-labelledby="mock-rates-h" className={CARD}>
         <h2 id="mock-rates-h" className="text-xl font-bold tracking-tight text-ink">What your coins unlock</h2>
         <dl className="mt-3 grid gap-2 text-sm">
-          {[["Full mock", "40"], ["Sectional test · 25 questions", "10"], ["Sectional test · 50 questions", "15"]].map(([label, coins]) =>
+          {[["Full mock", String(FULL_MOCK_COINS)], ["Sectional test · 25 questions", "10"], ["Sectional test · 50 questions", "15"]].map(([label, coins]) =>
             <div key={label} className="flex flex-wrap items-center justify-between gap-x-2 rounded-xl bg-slate-50 px-3 py-2.5">
               <dt className="font-semibold text-ink">{label}</dt>
               <dd className="flex shrink-0 items-center gap-1 font-bold tabular-nums text-[#755a0d]"><Coins className="size-4" aria-hidden="true" /> {coins} coins</dd>

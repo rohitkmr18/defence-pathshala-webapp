@@ -32,7 +32,7 @@ export async function GET(request: Request) {
     }));
     const personal = await loadFullHubPersonal(eligible, true);
     const next = fullMockOffer(eligible, context.exam, paper, personal.progress, personal.access, personal.purchasedAt).next;
-    if (!next || next.resume || next.coinPrice !== 40 || personal.access.get(next.id) !== "locked") return out(null);
+    if (!next || next.resume || typeof next.coinPrice !== "number" || !Number.isSafeInteger(next.coinPrice) || next.coinPrice <= 0 || personal.access.get(next.id) !== "locked") return out(null);
     return out({ testId: next.id, price: next.coinPrice });
   } catch {
     return out(null);

@@ -15,7 +15,7 @@ import { isWalletProjectAllowed, walletEnabled, walletWelcomeClaimEnabled } from
 import { walletAdmin, walletRPC } from "@/lib/wallet/server";
 import { createClient } from "@/lib/supabase/server";
 import MockWelcomeLink from "@/components/mock/MockWelcomeLink";
-import { encodePaidMockIntent, parsePaidMockIntent, type FullMockIntent } from "@/lib/mock/paid-mock-intent";
+import { FULL_MOCK_COINS, encodePaidMockIntent, parsePaidMockIntent, type FullMockIntent } from "@/lib/mock/paid-mock-intent";
 import { sectionalRuntime } from "@/lib/mock/sectional-runtime";
 import { ndaMathsAvailable } from "@/lib/mock/project-guard";
 import { loadNdaQaDrafts } from "@/lib/mock/nda-qa";
@@ -172,7 +172,7 @@ async function MockWelcomeOffer({ sectional, initialIntent }: { sectional: boole
   const from = sectional ? "sectional-mocks" : "full-mocks";
   return (
     <aside aria-label="Welcome bonus" className="flex flex-wrap items-center justify-between gap-x-4 gap-y-1 rounded-2xl border border-brass/35 bg-[#fbf6e4] px-4 py-2 text-ink">
-      <p className="inline-flex items-center gap-2 text-sm font-semibold"><Coins aria-hidden className="size-5 shrink-0" /> Try sectional practice with your welcome bonus</p>
+      <p className="inline-flex items-center gap-2 text-sm font-semibold"><Coins aria-hidden className="size-5 shrink-0" /> {!sectional && offer.coins >= FULL_MOCK_COINS ? "Your welcome bonus covers your first full mock" : "Try sectional practice with your welcome bonus"}</p>
       <MockWelcomeLink from={from} learner={offer.audience === "learner"} coins={offer.coins} initialIntent={initialIntent} />
     </aside>
   );

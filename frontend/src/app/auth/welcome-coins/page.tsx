@@ -5,6 +5,7 @@ import { ArrowLeft, Coins, LockKeyhole, Mail } from "lucide-react";
 import EmailOtpForm from "@/components/auth/EmailOtpForm";
 import DPLogo from "@/components/common/DPLogo";
 import { authUrl, welcomeCoinMocksHref, welcomeCoinsWalletHref } from "@/lib/auth-redirect";
+import { FULL_MOCK_COINS } from "@/lib/mock/paid-mock-intent";
 import { isWalletProjectAllowed } from "@/lib/wallet/config";
 import { walletRPC } from "@/lib/wallet/server";
 
@@ -61,7 +62,7 @@ export default async function WelcomeCoinsPage({ searchParams }: { searchParams:
         </section>
         <section aria-labelledby="how-coins-work" className="mt-5 rounded-2xl border border-slate-200/80 bg-white/60 px-5 py-4 sm:px-6">
           <h2 id="how-coins-work" className="text-sm font-bold text-ink">How coins work</h2>
-          <p className="dp-description mt-1.5 text-sm leading-relaxed text-slate-700">Coins are credits in your Defence Pathshala Wallet. Use them to unlock paid mocks and sectional tests. A full mock costs 40 coins; sectional tests cost 10 coins for 25 questions or 15 coins for 50.</p>
+          <p className="dp-description mt-1.5 text-sm leading-relaxed text-slate-700">Coins are credits in your Defence Pathshala Wallet. Use them to unlock paid mocks and sectional tests. A full mock costs {FULL_MOCK_COINS} coins; sectional tests cost 10 coins for 25 questions or 15 coins for 50.</p>
           <p className="dp-description mt-2 text-sm leading-relaxed text-slate-600">Unused coins don’t expire. If you need more, you can find recharge options in Wallet after signing in.</p>
         </section>
         <p className="dp-description mt-4 text-center text-xs leading-relaxed text-slate-600">One bonus per eligible account. Already claimed yours? Sign in to see your wallet.</p>

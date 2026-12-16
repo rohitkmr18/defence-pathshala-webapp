@@ -106,7 +106,7 @@ export default function MonetisationAdmin() {
               <fieldset disabled={busy}>
                 <legend className="sr-only">Welcome bonus amount</legend>
                 <div className="grid gap-2 sm:grid-cols-2">
-                  {[{amount:30,note:"Covers sectionals; not enough by itself for a 40-coin full mock."},{amount:50,note:"Enough for one 40-coin full mock, with 10 coins left."}].map(({amount,note})=>
+                  {[{amount:30,note:"Enough for one 30-coin full mock."},{amount:50,note:"Enough for one 30-coin full mock, with 20 coins left."}].map(({amount,note})=>
                     <label key={amount} className="flex cursor-pointer items-start gap-3 rounded-xl border border-slate-200 bg-slate-50 p-3 has-checked:border-brass has-checked:bg-amber-50">
                       <input className="mt-0.5 size-4 shrink-0 accent-amber-700" type="radio" name="bonusCoins" value={amount} defaultChecked={summary.signupBonus===amount} />
                       <span><span className="block text-sm font-extrabold">{amount} coins</span><span className="mt-1 block text-xs leading-relaxed text-slate-600">{note}</span></span>
@@ -120,7 +120,7 @@ export default function MonetisationAdmin() {
         </section>
         <section aria-labelledby="cat-h" className={card}>
           <h2 id="cat-h" className="text-base font-bold tracking-tight text-ink">Paid catalogue</h2>
-          <p className="mt-1 text-sm text-slate-600">Every full mock is 40 coins. A learner with any attempt before the “paid from” time keeps access free. Choose when the mock turns paid, then add it.</p>
+          <p className="mt-1 text-sm text-slate-600">Every full mock is 30 coins. A learner with any attempt before the “paid from” time keeps access free. Choose when the mock turns paid, then add it.</p>
           <label className="mt-3 block text-sm font-semibold">Paid from
             <input type="datetime-local" value={paidFrom} onChange={(e) => setPaidFrom(e.target.value)} className={field + " mt-1 block max-w-xs"} />
           </label>
