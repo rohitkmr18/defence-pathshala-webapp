@@ -72,14 +72,18 @@ test('hub hero: outcome, concrete promise, honest paid terms, anchors, no forbid
   for (const t of ['Real timer', 'Negative marking', 'Topic and time breakdown', 'Explanations and priorities']) assert.ok(page.includes(t), t);
   assert.match(page, /id="available-mocks"/);
   assert.match(page, /showWallet \? "\/\/ Mock tests" : "\/\/ Free mock tests"/, 'no "free" when the wallet is on');
-  assert.match(page, /Some mocks unlock with coins/);
+  assert.match(page, /SmallestRecharge/); // enabled top-up pack is loaded server-side
   const hero = page.slice(page.indexOf('<header'), page.indexOf('</header>'));
   assert.doesNotMatch(hero, /\b(rank|percentile|guarantee|improve your score|boost|increase your score|topper)\b/i);
   assert.doesNotMatch(hero, /sample question/i);
   assert.match(page, /title: "Defence Exam Mock Tests: NDA, CDS, AFCAT & CAPF"/, 'search title includes all supported exams without a free claim');
-  assert.match(page, /\{showDemo && !view\.paper && <MockAnalysisDemo paper="cds-gk" \/>\}/, "default demonstration before a paper is picked");
+  assert.match(page, /showDemo=\{showDemo\}/, "there is one hub-owned analysis card");
   const hub=fs.readFileSync('frontend/src/components/mock/MocksHub.tsx','utf8');
-  assert.match(hub, /<MockAnalysisDemo paper=\{demoPaper\} \/>/, "selected paper gets an appropriate example near the offer");
+  assert.match(hub, /const demoPaper=data\.paper \|\| "cds-gk"/, "use a default before a paper is picked");
+  assert.match(hub, /<MockAnalysisDemo paper=\{demoPaper\} \/>/, "the selected paper gets an appropriate example");
+  assert.match(hub, /Coins unlock mocks\. Rupees buy a wallet top-up, not an individual mock/);
+  const sections = ['Choose your exam', 'Coins &amp; top-up', '<MockAnalysisDemo paper', 'Previous attempts'].map(label => hub.indexOf(label));
+  assert.ok(sections.every((i, n) => i >= 0 && (!n || i > sections[n-1])), "selection, pricing, analysis, then history");
 });
 test('hero actions: anchors work without script, reduced motion respected, keyboard focus moves', () => {
   const src = fs.readFileSync('frontend/src/components/mock/HubHeroActions.tsx', 'utf8');

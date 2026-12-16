@@ -8,7 +8,6 @@ import MocksHub from "@/components/mock/MocksHub";
 import { fullMockOffer, type HubMock } from "@/lib/mock/full-hub-model";
 import { loadFullHubPersonal } from "@/lib/mock/full-hub-server";
 import SectionalPreview from "@/components/mock/SectionalPreview";
-import MockAnalysisDemo from "@/components/mock/MockAnalysisDemo";
 import HubHeroActions from "@/components/mock/HubHeroActions";
 
 import { isWalletProjectAllowed, walletEnabled, walletWelcomeClaimEnabled } from "@/lib/wallet/config";
@@ -42,14 +41,13 @@ export default async function MockTestsHub({ searchParams }: { searchParams: Pro
     const focus = dashboardSectionalFocus(exam, paper);
     return <main className="min-h-screen bg-field"><div className="mx-auto max-w-6xl space-y-5 px-4 py-6 sm:px-6 lg:px-8 lg:py-8">
       {modeNav}
-      <MockWelcomeOffer sectional />
-      <SectionalPreview key={initialIntent ? encodePaidMockIntent(initialIntent) : isCdsDiagnosticPreset(start) ? "cds-diagnostic" : `selector-${focus.exam}-${focus.paperIndex}`} initialFocus={focus} initialIntent={initialIntent} cdsDiagnostic={isCdsDiagnosticPreset(start)} learnerPreview={sectionals?.learnerPreview === true} welcomeAvailable={walletWelcomeClaimEnabled()} />
+      <SectionalPreview key={initialIntent ? encodePaidMockIntent(initialIntent) : isCdsDiagnosticPreset(start) ? "cds-diagnostic" : `selector-${focus.exam}-${focus.paperIndex}`} initialFocus={focus} initialIntent={initialIntent} cdsDiagnostic={isCdsDiagnosticPreset(start)} learnerPreview={sectionals?.learnerPreview === true} welcomeAvailable={walletWelcomeClaimEnabled()} welcomeOffer={<MockWelcomeOffer sectional />} />
       <MockModeFooter sectional />
     </div></main>;
   }
 
   const showWallet = walletEnabled();
-  const [cds, capf, afcat, afcatDraft, ndaDrafts, ndaPlayable, ndaGat, mockPrices, afcatPrices] = await Promise.all([
+  const [cds, capf, afcat, afcatDraft, ndaDrafts, ndaPlayable, ndaGat, mockPrices, afcatPrices, smallestRecharge] = await Promise.all([
     loadCdsPublicMocks(),
     loadCapfPublicMocks(),
     loadAfcatPublicMocks(),
@@ -59,6 +57,7 @@ export default async function MockTestsHub({ searchParams }: { searchParams: Pro
     loadPublicMockCatalogue("nda-gat"),
     showWallet ? loadUnlockPrices("mock") : [],
     showWallet ? loadUnlockPrices("afcat") : [],
+    showWallet ? loadSmallestRecharge() : null,
   ]);
   const mockPricesById = new Map(mockPrices.map(({ test_id, coin_price }) => [test_id, coin_price]));
   const afcatPricesById = new Map(afcatPrices.map(({ test_id, coin_price }) => [test_id, coin_price]));
@@ -75,18 +74,18 @@ export default async function MockTestsHub({ searchParams }: { searchParams: Pro
     coinPrice: (mock.exam === "AFCAT" ? afcatPricesById : mockPricesById).get(mock.id),
   }));
 
-  const showDemo = showWallet && mocks.some((mock) => mock.coinPrice != null);
+  const coinPrices = Array.from(new Set(mocks.flatMap(({ coinPrice }) => coinPrice == null ? [] : [coinPrice]))).sort((a, b) => a - b);
   const personal = await loadFullHubPersonal(mocks,showWallet).catch(()=>null);
   const view = fullMockOffer(mocks,exam,paper,personal?.progress??new Map(),personal?.access??new Map(),personal?.purchasedAt??new Map());
   // Only the next offer and the learner’s own mocks cross the server/client boundary.
   const data = personal ? view : {...view,next:null,library:[]};
+  const showDemo = Boolean(personal && view.pattern) || (showWallet && coinPrices.length > 0 && !view.paper);
   const offeredIntent = data.next?.coinPrice && data.paper ? parsePaidMockIntent(JSON.stringify({kind:"full",paper:data.paper,testId:data.next.id})) : null;
 
   return (
     <main className="min-h-screen bg-field">
       <div className="mx-auto max-w-6xl space-y-6 px-4 py-6 sm:px-6 lg:px-8 lg:py-8">
         {modeNav}
-        <MockWelcomeOffer sectional={false} initialIntent={offeredIntent?.kind === "full" ? offeredIntent : undefined} />
         <header className="relative isolate overflow-hidden rounded-3xl bg-ink p-4 text-white shadow-xl shadow-slate-900/10 sm:p-7">
           <div aria-hidden className="dp-blueprint dp-fade-mask absolute inset-0 -z-10" />
           <div aria-hidden className="absolute -right-24 -top-24 -z-10 h-72 w-72 rounded-full bg-blue-600/25 blur-[100px]" />
@@ -100,15 +99,20 @@ export default async function MockTestsHub({ searchParams }: { searchParams: Pro
               <li key={t} className="rounded-full border border-white/20 bg-white/5 px-2.5 py-1">{t}</li>
             ))}
           </ul>
-          {showDemo && <p className="mt-2.5 text-[11px] text-slate-300">Some mocks unlock with coins. Choose a paper to see the price of your next mock.</p>}
           <HubHeroActions hasDemo={showDemo} />
         </header>
 
-        {showDemo && !view.paper && <MockAnalysisDemo paper="cds-gk" />}
-
         <div id="available-mocks" tabIndex={-1} className="scroll-mt-20 focus:outline-none">
           {mocks.length ? (
-            <MocksHub data={data} unavailable={!personal} guest={personal?.guest === true} />
+            <MocksHub
+              data={data}
+              unavailable={!personal}
+              guest={personal?.guest === true}
+              showDemo={showDemo}
+              coinPrices={coinPrices}
+              smallestRecharge={smallestRecharge}
+              welcomeOffer={coinPrices.length > 0 ? <MockWelcomeOffer sectional={false} coinPrice={data.next?.coinPrice ?? coinPrices[coinPrices.length - 1]} initialIntent={offeredIntent?.kind === "full" ? offeredIntent : undefined} /> : undefined}
+            />
           ) : (
             <p className="rounded-2xl border border-dashed border-slate-300 bg-white p-5 text-sm text-slate-600">Full mocks are being published. Check back soon.</p>
           )}
@@ -124,6 +128,19 @@ export default async function MockTestsHub({ searchParams }: { searchParams: Pro
       </div>
     </main>
   );
+}
+
+async function loadSmallestRecharge(): Promise<{ amountPaise: number; coins: number } | null> {
+  // No learner ID: only the public-facing, enabled pack catalogue is needed.
+  const snapshot = await walletRPC<{ plans?: { amount_paise: number; purchased: number; promotional: number }[] } | null>(
+    "dp_wallet_snapshot", { p_user: null },
+  ).catch(() => null);
+  const plan = snapshot?.plans?.filter(({ amount_paise, purchased, promotional }) =>
+    Number.isSafeInteger(amount_paise) && amount_paise > 0 &&
+    Number.isSafeInteger(purchased) && purchased > 0 &&
+    Number.isSafeInteger(promotional) && promotional >= 0
+  ).sort((a, b) => a.amount_paise - b.amount_paise)[0];
+  return plan ? { amountPaise: plan.amount_paise, coins: plan.purchased + plan.promotional } : null;
 }
 
 function loadUnlockPrices(engine: "mock" | "afcat") {
@@ -160,19 +177,19 @@ function MockModeFooter({ sectional }: { sectional: boolean }) {
         </div>
       </div>
       <Link href={href} className="inline-flex min-h-11 shrink-0 items-center justify-center gap-2 rounded-xl bg-brass-soft px-4 text-sm font-bold text-ink hover:bg-brass focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-white">
-        {sectional ? "Attempt Full Mocks" : "Attempt Sectional Mocks"} <ArrowRight aria-hidden className="size-4 shrink-0" />
+        {sectional ? "Attempt Full Mock" : "Attempt Sectional Mocks"} <ArrowRight aria-hidden className="size-4 shrink-0" />
       </Link>
     </section>
   );
 }
 
-async function MockWelcomeOffer({ sectional, initialIntent }: { sectional: boolean; initialIntent?: FullMockIntent }) {
+async function MockWelcomeOffer({ sectional, initialIntent, coinPrice }: { sectional: boolean; initialIntent?: FullMockIntent; coinPrice?: number }) {
   const offer = await loadWelcomeOffer().catch(() => null);
   if (!offer) return null;
   const from = sectional ? "sectional-mocks" : "full-mocks";
   return (
     <aside aria-label="Welcome bonus" className="flex flex-wrap items-center justify-between gap-x-4 gap-y-1 rounded-2xl border border-brass/35 bg-[#fbf6e4] px-4 py-2 text-ink">
-      <p className="inline-flex items-center gap-2 text-sm font-semibold"><Coins aria-hidden className="size-5 shrink-0" /> {!sectional && offer.coins >= FULL_MOCK_COINS ? "Your welcome bonus covers your first full mock" : "Try sectional practice with your welcome bonus"}</p>
+      <p className="inline-flex items-center gap-2 text-sm font-semibold"><Coins aria-hidden className="size-5 shrink-0" /> {!sectional && offer.coins >= (coinPrice ?? FULL_MOCK_COINS) ? "Your welcome bonus covers your first full mock" : "Try sectional practice with your welcome bonus"}</p>
       <MockWelcomeLink from={from} learner={offer.audience === "learner"} coins={offer.coins} initialIntent={initialIntent} />
     </aside>
   );

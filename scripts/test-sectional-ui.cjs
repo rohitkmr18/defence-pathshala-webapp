@@ -15,8 +15,14 @@ test('start card states price, balance and the free retake before spending', () 
   assert.doesNotMatch(preview, /href="\/dashboard\/wallet"/);
 });
 test('prices and sizes stay as agreed', () => {
-  assert.match(preview, /questions: 25, coins: 10/);
-  assert.match(preview, /questions: 50, coins: 15/);
+  const load = require('./test-support/load-ts.cjs')();
+  const { sectionalCoinCost } = load('frontend/src/lib/mock/paid-mock-intent.ts');
+  assert.equal(sectionalCoinCost(25), 10);
+  assert.equal(sectionalCoinCost(50), 15);
+  assert.match(preview, /questions: 25, coins: sectionalCoinCost\(25\)/);
+  assert.match(preview, /questions: 50, coins: sectionalCoinCost\(50\)/);
+  const sections = ['Targeted practice', 'Choose what to practise', 'Coins and question counts', '<SectionalAttemptHistory attempts'].map(label => preview.indexOf(label));
+  assert.ok(sections.every((i, n) => i >= 0 && (!n || i > sections[n-1])), "intro, selection, pricing, then history");
   assert.match(preview, /const price = sectionalCoinCost\(choice === 25 \? 25 : 50\);/);
 });
 test('inventory ranking is preserved and no counts are shown', () => {
