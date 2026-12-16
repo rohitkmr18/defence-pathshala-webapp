@@ -18,6 +18,21 @@ test('CDS offers only published papers; NDA keeps GAT and Maths without offering
  assert.equal(view.next,null);assert.deepEqual(Array.from(view.groups.find(x=>x.exam==='NDA').papers,x=>x.id),['nda-gat','nda-maths']);
  assert.doesNotMatch(JSON.stringify(view),/secret-staff-draft|NDA-M-02/);
 });
+test('CDS Mathematics is exposed only once published, and offers one eligible full mock',()=>{
+ const first=U('MATH-01','CDS','cds-maths',{questions:100,coinPrice:30});
+ const second=U('MATH-02','CDS','cds-maths',{questions:100,coinPrice:30});
+ const draft={...first,draftHref:'/private-maths'};
+ const empty=fullMockOffer([...mocks,draft],'CDS','cds-maths',new Map(),new Map());
+ assert.equal(empty.next,null);
+ assert.doesNotMatch(JSON.stringify(empty),/private-maths|MATH-01/);
+ const live=fullMockOffer([...mocks,first,second],'CDS','cds-maths',new Map(),new Map());
+ assert.deepEqual(Array.from(live.groups.find(x=>x.exam==='CDS').papers,x=>x.id),['cds-gk','cds-english','cds-maths']);
+ assert.equal(live.next.href,'/mock/cds-maths?testId=MATH-01');
+ assert.equal(live.next.durationSeconds,7200);
+ assert.equal(live.next.questions,100);
+ assert.equal(live.next.coinPrice,30);
+ assert.doesNotMatch(JSON.stringify(live),/MATH-02/);
+});
 test('personal library spans all exams, ordered by purchase time, not selected paper or latest test result',()=>{
  const v=fullMockOffer(mocks,'CDS','cds-gk',new Map([['AFCAT-01',{...result,lastAt:'2026-12-11T18:00:00Z'}]]),new Map([['AFCAT-01','owned'],['EN-01','owned'],['NDA-M-01','owned']]),new Map([['AFCAT-01','2026-12-01T10:00:00Z'],['EN-01','2026-12-02T10:00:00Z'],['NDA-M-01','2026-12-03T10:00:00Z']]));
  assert.deepEqual(Array.from(v.library,x=>x.id),['NDA-M-01','EN-01','AFCAT-01']);assert.equal(v.library[2].review,'/owned-result');assert.equal(v.next.id,'GK-01');
