@@ -54,7 +54,7 @@ export function ContextualFullOffer({ exam, subject }: { exam: string; subject: 
     fetch(`/api/mock/contextual-full?${query}`, { cache: "no-store", signal: controller.signal }).then(async response => {
       if (!response.ok) return;
       const data = await response.json();
-      if (!controller.signal.aborted && data.offer?.price === 40 && isUuid(data.offer?.testId)) {
+      if (!controller.signal.aborted && Number.isSafeInteger(data.offer?.price) && data.offer.price > 0 && isUuid(data.offer?.testId)) {
         setOffer({ key, testId: data.offer.testId, price: data.offer.price });
       }
     }).catch(() => { /* No verified published offer. */ });

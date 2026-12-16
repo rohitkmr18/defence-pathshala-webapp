@@ -205,7 +205,7 @@ test("premium mock shows its price, opens the saved analysis and retakes the sel
       { ...mock, id: first, code: "CDS-GK-1", title: "Free test fixture" },
       { ...mock, id: premium, code: "CDS-GK-2", title: "Premium test fixture" },
     ],
-    coinPrices: { [first]: 0, [premium]: 40 },
+    coinPrices: { [first]: 0, [premium]: 30 },
   } }));
   await page.route("**/api/mock/sessions", (route) => {
     const req = route.request();
@@ -221,7 +221,7 @@ test("premium mock shows its price, opens the saved analysis and retakes the sel
   await page.route("**/api/mock/sessions/*", (route) => route.fulfill({ status: 404, json: { error: "Fixture session" } }));
   await page.goto(`/mock/cds-gk?testId=${premium}`);
   const card = page.getByRole("article").filter({ hasText: "Premium test fixture" });
-  await expect(card.getByText("40 coins to unlock")).toBeVisible();
+  await expect(card.getByText("30 coins to unlock")).toBeVisible();
   await expect(page.getByRole("heading", { name: "Free test fixture" })).toHaveCount(0);
   await expect(card.getByText("Free", { exact: true })).toHaveCount(0);
   const analysis = card.getByRole("link", { name: "See Analysis" });

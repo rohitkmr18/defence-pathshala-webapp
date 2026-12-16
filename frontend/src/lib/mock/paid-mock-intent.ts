@@ -27,6 +27,8 @@ export type FullMockIntent = { kind: "full"; paper: MockPaperId | "afcat-full"; 
 export type SectionalMockIntent = { kind: "sectional"; exam: SectionalExamCode; paper: 0 | 1; subject: string; topic: string; count: 25 | 50 };
 export type PaidMockIntent = FullMockIntent | SectionalMockIntent;
 const MAX_RAW = 350;
+/** Coins for one full mock. Must match dp_wallet.products.coin_price (its check constraint). */
+export const FULL_MOCK_COINS = 30;
 export const sectionalCoinCost = (count: 25 | 50) => count === 25 ? 10 : 15;
 export const normalizeSectionalTopic = (value: string) => value === "Biology" ? "Biology/Life Sciences" : value === "Defence Technology" ? "Defence & Military Technology" : value;
 
