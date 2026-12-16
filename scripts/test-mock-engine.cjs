@@ -148,3 +148,32 @@ test('match-list stems split into two lists; other stems stay plain text', () =>
   assert.equal(M.parseMatchStem('Which of the following is correct?\n1. A\n2. B'), null);
   assert.equal(M.parseMatchStem('List-I: A. x; B. y\nList-II: 1. p; 2. q'), null);
 });
+
+test('CDS Maths imports bilingual TeX choices with stable answer letters and keeps explanations out of a live question', () => {
+  const math = String.raw`\(\frac{3}{4}\)`;
+  const expl = { text: math, bilingual: {en: math, hi: "उत्तर " + math} };
+  const opts = ['a','b','c','d'].map((v, i) => ({ text: v, bilingual: { en: v, hi: i === 1 ? math : 'विकल्प ' + v } }));
+  const data = S.sanitizeMockQuestion('q', 1, 'Mathematics', {
+    text: 'English', bilingual: { en: 'English', hi: 'हिन्दी' },
+    shared_context: { en: math, hi: math }, shared_context_id: 'S1', explanation: expl
+  }, opts);
+  const localized = S.localizeMockQuestion(data, 'hi');
+  assert.equal(localized.options[1].key, 'B');
+  assert.equal(localized.options[1].text, math);
+  assert.equal(localized.stem.passage.text, math);
+  assert.ok(!('explanation' in data));
+  assert.equal(S.mockExplanationHindi(expl), 'उत्तर ' + math);
+  assert.equal(S.mockExplanationHindi({ text: math, bilingual: {en: 'different', hi: 'not used'} }), undefined);
+});
+
+test('CDS Mathematics fails closed for disabled wallet, unknown project or production project from preview', () => {
+  const staging = 'https://' + G.MOCK_STAGING_PROJECT + '.supabase.co';
+  const prod = 'https://' + G.MOCK_PRODUCTION_PROJECT + '.supabase.co/';
+  const baseline = { NEXT_PUBLIC_SUPABASE_URL: prod, MOCK_PRODUCTION_ENABLED: 'true', VERCEL_ENV: 'production', DP_WALLET_ENABLED: 'true' };
+  assert.equal(G.mockPaperAvailable('cds-maths', baseline), false);
+  assert.equal(G.mockPaperAvailable('cds-maths', {...baseline, DP_WALLET_PRODUCTION_ENABLED:'true'}), true);
+  assert.equal(G.mockPaperAvailable('cds-maths', {...baseline, DP_WALLET_PRODUCTION_ENABLED:'true', VERCEL_ENV:'preview'}), false);
+  assert.equal(G.mockPaperAvailable('cds-maths', {...baseline, NEXT_PUBLIC_SUPABASE_URL:staging, VERCEL_ENV:'preview'}), true);
+  assert.equal(G.mockPaperAvailable('cds-maths', {...baseline, NEXT_PUBLIC_SUPABASE_URL:'https://unknown.supabase.co'}), false);
+  assert.equal(G.mockPaperAvailable('cds-gk', {}), true);
+});

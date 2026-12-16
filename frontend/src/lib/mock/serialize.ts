@@ -106,6 +106,13 @@ export function mockExplanationText(value: unknown): string | null {
     ? (value as { text: string }).text : null;
 }
 
+/** Translated explanation, never sent to the in-progress player. */
+export function mockExplanationHindi(value: unknown): string | undefined {
+  if (!value || typeof value !== "object" || Array.isArray(value)) return undefined;
+  const localized = readBilingual((value as Record<string, unknown>).bilingual);
+  return localized?.en === mockExplanationText(value) ? localized?.hi : undefined;
+}
+
 /** Reference sources for the answer card, released with the explanation after submission only.
  *  Accepts explanation.sources as an array of 1-6 non-empty strings (each at most 300 characters). */
 export function mockExplanationSources(value: unknown): string[] {

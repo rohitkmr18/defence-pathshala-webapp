@@ -5,7 +5,7 @@ import { cdsMockPublicNumber, cdsMockTitle, compareMockPresentation } from "@/li
 export const FULL_EXAMS = ["CDS", "CAPF", "AFCAT", "NDA"] as const;
 export type FullExam = (typeof FULL_EXAMS)[number];
 export const fullExamLabel: Record<FullExam,string> = { CDS: "CDS", CAPF: "CAPF (AC)", AFCAT: "AFCAT", NDA: "NDA" };
-const paperLabels = {"cds-gk":"General Knowledge","cds-english":"English","capf-p1":"Paper I","nda-maths":"Mathematics","afcat-full":"AFCAT full paper","nda-gat":"General Ability Test (GAT)"};
+const paperLabels = {"cds-gk":"General Knowledge","cds-english":"English","cds-maths":"Mathematics","capf-p1":"Paper I","nda-maths":"Mathematics","afcat-full":"AFCAT full paper","nda-gat":"General Ability Test (GAT)"};
 export type FullPaper = keyof typeof paperLabels;
 export type HubMock = {id:string;title:string;code?:string;questions:number;durationSeconds:number;maxMarks:number;coinPrice?:number;exam:FullExam;draftHref?:string;paper?:MockPaperId};
 export type FullProgress = {resume:string|null;review:string|null;score:number|null;max:number|null;lastAt:string|null;attempted:boolean};

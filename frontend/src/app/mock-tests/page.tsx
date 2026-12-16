@@ -62,7 +62,7 @@ export default async function MockTestsHub({ searchParams }: { searchParams: Pro
   const mockPricesById = new Map(mockPrices.map(({ test_id, coin_price }) => [test_id, coin_price]));
   const afcatPricesById = new Map(afcatPrices.map(({ test_id, coin_price }) => [test_id, coin_price]));
   const mocks: HubMock[] = [
-    ...(cds ?? []).map((m) => ({ id: m.id, code: m.code, title: m.title, questions: m.expected_questions, durationSeconds: m.duration_seconds, maxMarks: Number(m.max_marks), exam: "CDS" as const, paper: m.paper_id })),
+    ...(cds ?? []).filter(m => m.paper_id !== "cds-maths" || mockPricesById.has(m.id)).map((m) => ({ id: m.id, code: m.code, title: m.title, questions: m.expected_questions, durationSeconds: m.duration_seconds, maxMarks: Number(m.max_marks), exam: "CDS" as const, paper: m.paper_id })),
     ...(capf ?? []).map((m) => ({ id: m.id, code: m.code, title: m.title, questions: m.expected_questions, durationSeconds: m.duration_seconds, maxMarks: Number(m.max_marks), exam: "CAPF" as const, paper: m.paper_id })),
     ...(afcat ?? []).map((m) => ({ id: m.id, code: m.code, title: m.title, questions: m.expected_questions, durationSeconds: m.duration_seconds, maxMarks: Number(m.max_marks), exam: "AFCAT" as const })),
     ...(afcatDraft ? [{ id: afcatDraft.id, title: afcatDraft.title, questions: afcatDraft.expected_questions, durationSeconds: afcatDraft.duration_seconds, maxMarks: Number(afcatDraft.max_marks), exam: "AFCAT" as const, draftHref: "/mock-tests/afcat-review" }] : []),

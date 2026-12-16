@@ -1,6 +1,6 @@
 /** Papers served by the generic DP mock engine. Adding a paper here is the only switch the
  *  routes and catalogue need; marking, duration and blueprint always come from mock_tests. */
-export const MOCK_PAPER_IDS = ["cds-gk", "cds-english", "capf-p1", "nda-maths", "nda-gat"] as const;
+export const MOCK_PAPER_IDS = ["cds-gk", "cds-english", "cds-maths", "capf-p1", "nda-maths", "nda-gat"] as const;
 export type MockPaperId = (typeof MOCK_PAPER_IDS)[number];
 export const DEFAULT_MOCK_PAPER: MockPaperId = "cds-gk";
 
@@ -31,6 +31,17 @@ export const MOCK_PAPER_COPY: Record<MockPaperId, {
     signIn: "Create an account or sign in to start and resume your CDS English mock, save answers, and review your performance.",
     intro: "Original Defence Pathshala questions, not repeated PYQs. Attempt under UPSC CDS exam conditions and see exactly where you lose marks.",
     pattern: "UPSC CDS pattern · mixed subject order, as in the real paper",
+    related: { href: "/pyqs/cds", label: "Explore CDS PYQs" },
+  },
+  "cds-maths": {
+    label: "CDS Mathematics",
+    badge: "CDS Mathematics · Full-length mock",
+    headline: "Test your CDS Elementary Mathematics readiness.",
+    empty: "No CDS Mathematics mock is published yet.",
+    areas: "Review performance across Mathematics topics",
+    signIn: "Sign in to start or resume your CDS Mathematics mock and review your performance.",
+    intro: "Attempt an original timed paper in English or Hindi. Switch question language without losing your answers.",
+    pattern: "UPSC CDS Elementary Mathematics pattern",
     related: { href: "/pyqs/cds", label: "Explore CDS PYQs" },
   },
   "nda-maths": {
@@ -70,7 +81,7 @@ export const MOCK_PAPER_COPY: Record<MockPaperId, {
 
 /** Paper label used by the shared PYQ analysis engine (mockReviewToPractice). */
 export const MOCK_PRACTICE_PAPER: Record<MockPaperId, string> = {
-  "cds-gk": "General Knowledge", "cds-english": "English", "capf-p1": "General Ability and Intelligence", "nda-maths": "Mathematics", "nda-gat": "General Ability Test",
+  "cds-gk": "General Knowledge", "cds-english": "English", "cds-maths": "Elementary Mathematics", "capf-p1": "General Ability and Intelligence", "nda-maths": "Mathematics", "nda-gat": "General Ability Test",
 };
 
 /** Catalogue and player URLs. Session pages load by session id, so the paper segment is cosmetic
