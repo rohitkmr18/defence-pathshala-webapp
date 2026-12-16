@@ -1,6 +1,6 @@
 "use client";
 
-import { useState, useTransition } from "react";
+import { useState, useTransition, type ReactNode } from "react";
 import Link from "next/link";
 import { useRouter } from "next/navigation";
 import { ArrowRight, BarChart3, ChevronDown, Clock, Coins, History, RotateCcw, Target } from "lucide-react";
@@ -47,7 +47,17 @@ function Selector({label,value,onChange,children}:{label:string;value:string;onC
     <ChevronDown aria-hidden className="pointer-events-none absolute right-3 top-1/2 size-4 -translate-y-1/2 text-slate-600" />
   </span></label>;
 }
-export default function MocksHub({data,unavailable,guest}:{data:FullHubData;unavailable:boolean;guest:boolean}){
+type Props = {
+  data: FullHubData;
+  unavailable: boolean;
+  guest: boolean;
+  showDemo?: boolean;
+  coinPrices?: number[];
+  smallestRecharge?: { amountPaise: number; coins: number } | null;
+  welcomeOffer?: ReactNode;
+};
+
+export default function MocksHub({ data, unavailable, guest, showDemo, coinPrices = [], smallestRecharge, welcomeOffer }: Props) {
   const {next,pattern,library}=data;
   const demoPaper=data.paper || "cds-gk";
   return <section aria-labelledby="full-selector-title" className="space-y-4">
@@ -81,8 +91,22 @@ export default function MocksHub({data,unavailable,guest}:{data:FullHubData;unav
         </dl>
         {pattern.examOnly && <a className="mt-3 inline-block text-xs font-semibold text-blue-700 underline" href="https://upsc.gov.in/uploads/2026/06/Notif-NDA-II-2026-Engl-200526.pdf#page=19">Official UPSC exam pattern</a>}
       </section>
-      <MockAnalysisDemo paper={demoPaper} />
       </>}
+    {coinPrices.length > 0 && <section aria-labelledby="full-coins-title" className="space-y-3 rounded-2xl border border-slate-200 bg-white p-4 sm:p-5">
+      <h3 id="full-coins-title" className="flex items-center gap-2 font-black text-ink"><Coins aria-hidden className="size-4" /> Coins &amp; top-up</h3>
+      <p className="text-sm font-semibold text-ink">
+        {next?.coinPrice != null ? `Your next full mock: ${next.coinPrice} coins.`
+          : next ? "No new coins needed for the mock shown above."
+          : coinPrices.length === 1 ? `${coinPrices[0]} coins to unlock a paid full mock.`
+          : "Choose a paper to see the coin cost of its next paid mock."}
+      </p>
+      <p className="text-sm text-slate-600">Coins unlock mocks. Rupees buy a wallet top-up, not an individual mock.</p>
+      {smallestRecharge && <p className="text-sm text-slate-600">
+        Smallest top-up: <strong className="text-ink">₹{(smallestRecharge.amountPaise / 100).toLocaleString("en-IN")} for {smallestRecharge.coins} coins.</strong>
+      </p>}
+      {welcomeOffer}
+    </section>}
+    {showDemo && <MockAnalysisDemo paper={demoPaper} />}
     {library.length>0&&<section aria-labelledby="full-library" className="rounded-2xl border border-slate-200 bg-white p-4 sm:p-5">
       <h3 id="full-library" className="flex items-center gap-2 font-black text-ink"><History aria-hidden className="size-4"/> Previous attempts</h3>
       <p className="mt-1 text-xs text-slate-600">Your unlocked mocks and earlier attempts across exams. Most recent purchases first.</p>
