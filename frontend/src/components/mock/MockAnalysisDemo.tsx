@@ -13,6 +13,7 @@ type DemoPaper = MockPaperId | "afcat-full" | "nda-gat";
 const SUBJECTS: Record<DemoPaper, [string, number][]> = {
   "afcat-full": [["English", 78], ["General Awareness", 61], ["Numerical Ability", 68], ["Reasoning", 55]],
   "nda-gat": [["English", 78], ["Science", 61], ["History", 68], ["Geography", 55]],
+  "cds-maths": [["Arithmetic", 78], ["Algebra", 61], ["Geometry", 68]],
   "nda-maths": [["Algebra", 78], ["Calculus", 61], ["Trigonometry", 68]],
   "cds-gk": [["History", 78], ["Polity", 71], ["Geography", 64], ["Science & Tech", 52]],
   "cds-english": [["Vocabulary", 76], ["Grammar", 69], ["Reading comprehension", 63], ["Sentence organisation", 48]],

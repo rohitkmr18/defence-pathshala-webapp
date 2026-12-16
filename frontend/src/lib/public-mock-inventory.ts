@@ -18,14 +18,14 @@ export type PublicMock = {
 export type PublicAfcatMock = PublicMock & { kind: string };
 export type PublicCdsMock = PublicMock & { paper_id: MockPaperId };
 
-/** Published DP mocks for the CDS papers only (GK and English); other exams, such as CAPF, have their own pages. */
-const CDS_PAPER_IDS: MockPaperId[] = ["cds-gk", "cds-english"];
+/** Published DP mocks for the CDS papers only; other exams, such as CAPF, have their own pages. */
+const CDS_PAPER_IDS: MockPaperId[] = ["cds-gk", "cds-english", "cds-maths"];
 
 export async function loadCdsPublicMocks(): Promise<PublicCdsMock[] | null> {
   try {
     const { data, error } = await mockAdmin().from("mock_tests")
       .select("id,code,title,expected_questions,duration_seconds,max_marks,paper_id")
-      .eq("status", "PUBLISHED").in("paper_id", CDS_PAPER_IDS).order("code");
+      .eq("status", "PUBLISHED").in("paper_id", CDS_PAPER_IDS.filter(paper => mockPaperAvailable(paper))).order("code");
     if (error) throw error;
     return presentMockCatalogue(data ?? []);
   } catch {

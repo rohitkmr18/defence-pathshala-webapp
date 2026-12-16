@@ -8,6 +8,7 @@ export function ndaGatAvailable(env = process.env) {
 }
 
 export function mockPaperAvailable(paper: MockPaperId, env = process.env) {
+  if (paper === "cds-maths") return cdsMathsAvailable(env);
   if (paper === "nda-gat") return ndaGatAvailable(env);
   if (paper === "nda-maths") return ndaMathsAvailable(env);
   return true;
@@ -44,6 +45,14 @@ export function isMockProjectAllowed(
   if (host === `${MOCK_STAGING_PROJECT}.supabase.co`) return true;
   return vercelEnvironment !== "preview" && productionEnabled === "true"
     && host === `${MOCK_PRODUCTION_PROJECT}.supabase.co`;
+}
+
+/** A paid full mock: do not route to the free engine when the wallet is disabled. */
+export function cdsMathsAvailable(env = process.env) {
+  if (env.DP_WALLET_ENABLED !== "true") return false;
+  if (!isMockProjectAllowed(env.NEXT_PUBLIC_SUPABASE_URL, env.MOCK_PRODUCTION_ENABLED, env.VERCEL_ENV, env.NODE_ENV)) return false;
+  const host = new URL(env.NEXT_PUBLIC_SUPABASE_URL!).hostname;
+  return host !== `${MOCK_PRODUCTION_PROJECT}.supabase.co` || env.DP_WALLET_PRODUCTION_ENABLED === "true";
 }
 
 /** This release is a rehearsal only. Production is never enabled by this switch. */
