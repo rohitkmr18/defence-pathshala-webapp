@@ -21,6 +21,7 @@ export function cdsMockTitle(row: { code?: string; title: string }, published: R
 
 /** A shared legacy URL receives a one-item catalogue; use its resolved label instead of position 1. */
 export function mockCatalogueOrdinal(row: { code: string; title: string }, position: number) {
+  if (row.code === "CDS-GK-M03-V1") return 3;
   const mapping = CDS_RELEASE.find(({ legacy }) => legacy === row.code);
   return mapping && row.title === `${mapping.label} Full Mock 02` ? 2 : position;
 }
