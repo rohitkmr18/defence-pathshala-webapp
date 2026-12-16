@@ -9,7 +9,7 @@ import { recordSectionalStage } from "@/lib/mock/paid-growth-events";
 import SectionalAttemptHistory, { type SectionalHistoryEntry } from "./SectionalAttemptHistory";
 import MathText from "@/components/common/MathText";
 import SectionalQuestionText from "./SectionalQuestionText";
-import { useEffect, useRef, useState } from "react";
+import { useEffect, useRef, useState, type ReactNode } from "react";
 import { ArrowRight, Check, ChevronDown, Clock3, Coins, Layers3, ListChecks, ShieldCheck, Target } from "lucide-react";
 
 const exams = Object.values(sectionalExamLabels);
@@ -18,7 +18,7 @@ type GuestStock = { guest: true; order: PoolOrder[] };
 type PoolStock = { exam: string; subject: string; topic: string; kind: "mixed" | "topic"; total: number; available: number; sets?: string[] };
 type ReviewSet = { setId: string; questions: {id: string; position: number; stem: string; options: Record<"A"|"B"|"C"|"D", string>; passage?: string; visualAlt?: string }[] };
 type Stock = { adminFree?: boolean; order?: PoolOrder[]; layoutOnly?: boolean; canReview?: boolean; history?: SectionalHistoryEntry[]; balance: number; pools: PoolStock[]; canStart?: boolean };
-export default function SectionalPreview({ learnerPreview = false, cdsDiagnostic = false, initialIntent, initialFocus, welcomeAvailable = false }: { learnerPreview?: boolean; cdsDiagnostic?: boolean; initialIntent?: SectionalMockIntent; initialFocus?: { exam: Exam; paperIndex: 0 | 1 }; welcomeAvailable?: boolean }) {
+export default function SectionalPreview({ learnerPreview = false, cdsDiagnostic = false, initialIntent, initialFocus, welcomeAvailable = false, welcomeOffer }: { learnerPreview?: boolean; cdsDiagnostic?: boolean; initialIntent?: SectionalMockIntent; initialFocus?: { exam: Exam; paperIndex: 0 | 1 }; welcomeAvailable?: boolean; welcomeOffer?: ReactNode }) {
   const router = useRouter();
   const [exam, setExam] = useState<Exam>(initialIntent ? sectionalExamLabels[initialIntent.exam] : cdsDiagnostic ? "CDS" : initialFocus?.exam ?? "NDA");
   const [paperIndex, setPaperIndex] = useState<number>(initialIntent?.paper ?? (cdsDiagnostic ? 0 : initialFocus?.paperIndex ?? 0));
@@ -97,8 +97,8 @@ export default function SectionalPreview({ learnerPreview = false, cdsDiagnostic
     inventoryData.pools.find(row => row.exam === examCode && row.subject === subjectLabel &&
       row.topic === (topicLabel || category) && row.kind === (pool.mixed && !topicLabel ? "mixed" : "topic")) : undefined;
   const sizes = [
-    { questions: 25, coins: 10, title: "Quick practice", description: "A focused set to sharpen one area." },
-    { questions: 50, coins: 15, title: "Extended practice", description: "More questions to build consistency." },
+    { questions: 25, coins: sectionalCoinCost(25), title: "Quick practice", description: "A focused set to sharpen one area." },
+    { questions: 50, coins: sectionalCoinCost(50), title: "Extended practice", description: "More questions to build consistency." },
   ];
   const canStart = !!inventoryData?.canStart;
   const price = sectionalCoinCost(choice === 25 ? 25 : 50);
@@ -204,7 +204,6 @@ export default function SectionalPreview({ learnerPreview = false, cdsDiagnostic
         <span className="inline-flex items-center gap-2"><Target aria-hidden className="size-4 text-brass-soft" /> Post-test analysis</span>
       </div>
     </header>
-    {attempts.length > 0 && <SectionalAttemptHistory attempts={attempts} />}
     <section aria-labelledby="sectional-select-title" className="overflow-hidden rounded-3xl border border-slate-200 bg-white shadow-sm [box-shadow:0_12px_36px_-26px_#101b2b]">
       <div className="flex items-start gap-4 border-b border-slate-100 bg-gradient-to-br from-slate-50 to-white px-5 py-6 sm:px-8">
         <span className="rounded-2xl bg-ink p-3 text-brass-soft"><Layers3 aria-hidden className="size-5" /></span>
@@ -246,9 +245,16 @@ export default function SectionalPreview({ learnerPreview = false, cdsDiagnostic
         </p>}
 
       </div>
-      <div className="border-t border-slate-200 p-5 sm:p-8">
-        {!layoutOnly && ((stock && stock.available > 0) || (guest && pool)) && <fieldset disabled={requestBusy} className="min-w-0">
-          <legend className="flex items-center gap-2 px-0 text-xl font-black tracking-tight text-ink"><StepNumber value="3" /> Start with</legend>
+    </section>
+    <section aria-labelledby="sectional-coins-title" className="rounded-3xl border border-slate-200 bg-white p-5 shadow-sm sm:p-8">
+        <h2 id="sectional-coins-title" className="flex items-center gap-2 text-xl font-black tracking-tight text-ink"><Coins aria-hidden className="size-5" /> Coins and question counts</h2>
+        {!layoutOnly && !((stock && stock.available > 0) || (guest && pool)) && <ul className="mt-3 grid gap-3 text-sm sm:grid-cols-2">
+          {sizes.map(({ questions, coins }) => <li key={questions} className="rounded-xl border border-slate-200 bg-slate-50 p-3 font-semibold text-ink">
+            {questions} questions · {adminFree ? "Free for admins" : `${coins} coins`}
+          </li>)}
+        </ul>}
+        {!layoutOnly && ((stock && stock.available > 0) || (guest && pool)) && <fieldset disabled={requestBusy} className="mt-3 min-w-0">
+          <legend className="flex items-center gap-2 px-0 text-base font-black tracking-tight text-ink"><StepNumber value="3" /> Start with</legend>
           <p className="dp-description mb-4 mt-1 text-sm text-slate-600">Choose the number of questions for this test.</p>
           <div className="grid gap-3 sm:grid-cols-2">
             {sizes.map(({ questions, coins, title, description }) => {
@@ -295,9 +301,10 @@ export default function SectionalPreview({ learnerPreview = false, cdsDiagnostic
         {learnerPreview && previewConfirmed && <p role="status" className="mt-3 rounded-xl border border-amber-200 bg-amber-50 px-4 py-3 text-sm font-semibold text-amber-950">In the live app, your {choice}-question timed test would open here. No test was started and no coins were spent.</p>}
         {notice && <p role="alert" className="mt-3 text-sm text-slate-800">{notice}</p>}
         {recharge && <Link href={walletHref} className="mt-2 inline-flex min-h-11 items-center text-sm font-bold text-blue-700 underline">Add coins to your wallet</Link>}
-        {status && <p className={`${layoutOnly && batchIds.length ? "mt-4" : ""} text-sm text-slate-600`} role="status">{status}</p>}
-      </div>
+        {status && <p className="mt-3 text-sm text-slate-600" role="status">{status}</p>}
+        {welcomeOffer && <div className="mt-4">{welcomeOffer}</div>}
     </section>
+    {attempts.length > 0 && <SectionalAttemptHistory attempts={attempts} />}
     {reviewSet && currentQuestion && <section aria-labelledby="founder-batch-title" className="rounded-3xl border border-slate-200 bg-white p-5 sm:p-7">
       <div className="flex flex-wrap items-start justify-between gap-3">
         <div><h2 id="founder-batch-title" className="text-lg font-black">Private batch review</h2>
