@@ -85,6 +85,10 @@ test('hub hero: outcome, concrete promise, honest paid terms, anchors, no forbid
   const sections = ['Choose your exam', 'Coins &amp; top-up', '<MockAnalysisDemo paper', 'Previous attempts'].map(label => hub.indexOf(label));
   assert.ok(sections.every((i, n) => i >= 0 && (!n || i > sections[n-1])), "selection, pricing, analysis, then history");
 });
+test('NDA guide links to the public mock landing page when PYQ practice is unavailable', () => {
+  const src = fs.readFileSync('frontend/src/components/public/NdaExamGuide.tsx', 'utf8');
+  assert.match(src, /\{hasPractice && <>[\s\S]*?<\/>\}\s*<Link href="\/mock-tests\/nda"/);
+});
 test('hero actions: anchors work without script, reduced motion respected, keyboard focus moves', () => {
   const src = fs.readFileSync('frontend/src/components/mock/HubHeroActions.tsx', 'utf8');
   assert.match(src, /href="#available-mocks"/);

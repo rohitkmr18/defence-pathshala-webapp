@@ -7,7 +7,7 @@ type SummaryPaper = Extract<MockPaperId, "cds-gk" | "cds-english" | "capf-p1">;
 
 const FAQS: Record<SummaryPaper, [string, string][]> = {
   "capf-p1": [
-    ["Is this CAPF Paper I mock test free?", "Yes. The CAPF (AC) Paper I full mock is free. Sign in to start, resume or review your attempt."],
+    ["How do I attempt the CAPF Paper I mock test?", "Sign in to start, resume or review an attempt. Check the mock card for any coin cost before starting."],
     ["What is the CAPF AC Paper I pattern?", "Paper I (General Ability and Intelligence) has 125 multiple-choice questions, 250 marks and a duration of 2 hours. This mock follows that format."],
     ["Is there negative marking?", "Yes. Each correct answer earns 2 marks and each wrong answer costs one-third of that, so 0.66 marks. Unanswered questions score zero."],
     ["Are these the actual UPSC questions?", "No. The mock is built around UPSC CAPF Paper I patterns and previous-year themes, with original Defence Pathshala questions. It is not an official UPSC paper."],
@@ -33,16 +33,16 @@ export default function PublicMockSummary({ paper }: { paper: SummaryPaper }) {
   const isCapf = paper === "capf-p1";
   const label = MOCK_PAPER_COPY[paper].label;
   const pricingEnabled = walletEnabled();
-  const faqs = pricingEnabled
+  const faqs = pricingEnabled && !isCapf
     ? [[`How do I unlock a ${label} mock?`, "The mock card shows whether the test is free or requires a one-time coin unlock. Sign in to start, resume or review an attempt."], ...FAQS[paper].slice(1)]
     : FAQS[paper];
   return (
     <div className="bg-slate-50"><section aria-labelledby="mock-summary-title" className="mx-auto max-w-5xl space-y-6 px-4 pb-12 text-slate-900 sm:px-6">
       <div className="rounded-2xl border border-slate-200 bg-white p-6">
-        <h2 id="mock-summary-title" className="text-2xl font-black">{pricingEnabled ? "" : "Free "}{label} full-length mock test</h2>
+        <h2 id="mock-summary-title" className="text-2xl font-black">{pricingEnabled || isCapf ? "" : "Free "}{label} full-length mock test</h2>
         <p className="dp-description mt-4 text-sm leading-6 text-slate-700">
           {isCapf ? "Built around UPSC CAPF Paper I patterns and previous-year themes, with original questions. This is independent practice, not an official UPSC paper." : "Questions are original and written in the latest UPSC pattern. This is independent practice, not an official UPSC paper."}
-          After you submit, review your score, topic-wise accuracy and explanations.
+          {" "}After you submit, review your score, topic-wise accuracy and explanations.
         </p>
         <div className="mt-4 flex flex-wrap gap-4 text-sm font-semibold">
           {isCapf ? (
@@ -64,6 +64,10 @@ export default function PublicMockSummary({ paper }: { paper: SummaryPaper }) {
           )}
         </div>
       </div>
+      {isCapf && <div className="rounded-2xl border border-slate-200 bg-white p-6">
+        <h2 className="text-xl font-black">How to review a CAPF Paper I mock</h2>
+        <p className="mt-3 text-sm leading-6 text-slate-700">Compare subject accuracy with marks lost to negative marking. Revisit wrong answers in subjects you normally score well in before spending all your revision time on your weakest subject. For the official previous-year papers, use the CAPF PYQ archive. This timed mock covers objective Paper I, not the descriptive Paper II.</p>
+      </div>}
       <div className="rounded-2xl border border-slate-200 bg-white p-6">
         <h2 className="text-xl font-black">{label} mock test: frequently asked questions</h2>
         <dl className="mt-4 space-y-4">

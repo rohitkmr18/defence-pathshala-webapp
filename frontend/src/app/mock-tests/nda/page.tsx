@@ -6,7 +6,7 @@ import { pageMetadata } from "@/lib/seo-metadata";
 export const dynamic = "force-dynamic";
 export const metadata = {
   ...pageMetadata({
-    title: "NDA Mock Tests 2027: Mathematics & GAT",
+    title: "NDA Mock Test 2027: Maths & GAT Online",
     description: "Take timed NDA Mathematics and General Ability Test (GAT) mocks. See subject-wise accuracy and explanations, or start with a focused sectional test.",
     path: "/mock-tests/nda",
   }),
@@ -24,7 +24,7 @@ export default function NdaMockSearchPage() {
       <header className="bg-ink px-4 py-12 text-white sm:px-6 sm:py-16">
         <div className="mx-auto max-w-5xl">
           <Link href="/mock-tests" className="text-sm font-semibold text-brass-soft underline underline-offset-4">All defence mock tests</Link>
-          <h1 className="mt-4 text-4xl font-black tracking-tight sm:text-5xl">NDA Mock Tests 2027</h1>
+          <h1 className="mt-4 text-4xl font-black tracking-tight sm:text-5xl">NDA Mock Test 2027: Mathematics & GAT</h1>
           <p className="mt-4 max-w-2xl leading-7 text-slate-200">Try Mathematics or GAT under exam conditions. After you submit, review which topics cost you marks and what to practise before your next paper.</p>
           <div className="mt-6 flex flex-wrap gap-3">
             <Link href="#nda-papers" className="inline-flex min-h-11 items-center rounded-xl bg-brass-soft px-4 font-bold text-ink">Choose your NDA paper</Link>
@@ -48,8 +48,12 @@ export default function NdaMockSearchPage() {
           </div>
         </section>
         <section className="rounded-2xl border border-slate-200 bg-white p-5">
-          <h2 className="text-xl font-bold">What happens after the mock?</h2>
-          <p className="mt-3 max-w-3xl text-sm leading-6 text-slate-700">Check your score, negative marks and topic accuracy. Review wrong or skipped answers with explanations. Use a sectional test to work on a weak area, then return to a full paper to practise pacing.</p>
+          <h2 className="text-xl font-bold">What to revise after your NDA mock</h2>
+          <ul className="mt-3 max-w-3xl list-disc space-y-2 pl-5 text-sm leading-6 text-slate-700">
+            <li><strong>Mathematics:</strong> Separate questions you couldn’t solve from questions you could solve but took too long on. Revise the first group; do a short timed set for the second.</li>
+            <li><strong>GAT:</strong> Review English and General Knowledge separately. A strong English score can mask weak GK accuracy, or vice versa.</li>
+            <li><strong>Next attempt:</strong> Use the explanations and negative-mark breakdown to pick one topic for a sectional test before you sit another full paper.</li>
+          </ul>
         </section>
         <section className="rounded-2xl border border-slate-200 bg-white p-5">
           <h2 className="text-xl font-bold">NDA mock test FAQs</h2>

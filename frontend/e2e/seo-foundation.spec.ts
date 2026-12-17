@@ -440,7 +440,7 @@ test("NDA mock discovery is linked from PYQs and has its own canonical URL", asy
   await page.goto("/pyqs/nda");
   await page.getByRole("link", { name: "Explore NDA Mathematics and GAT mock tests" }).click();
   await expect(page).toHaveURL(/\/mock-tests\/nda$/);
-  await expect(page.getByRole("heading", { name: "NDA Mock Tests 2027", level: 1 })).toBeVisible();
+  await expect(page.getByRole("heading", { name: "NDA Mock Test 2027: Mathematics & GAT", level: 1, exact: true })).toBeVisible();
   await expect(page.locator('link[rel="canonical"]')).toHaveAttribute("href", "https://www.defencepathshala.in/mock-tests/nda");
   expect(await page.evaluate(() => document.documentElement.scrollWidth <= innerWidth)).toBe(true);
   await expect(page.getByRole("link", { name: "NDA exam pattern and eligibility" })).toHaveAttribute("href", "/exams/nda");

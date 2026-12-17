@@ -97,7 +97,7 @@ function guideMetadata(slug: string, title: string, description: string): Metada
       canonical: canonicalUrl,
     },
     robots: {
-      index: true,
+      index: process.env.VERCEL_ENV !== "preview",
       follow: true,
     },
     twitter: { card: "summary_large_image", title, description, images: ["/og-image.png"] },
