@@ -5,6 +5,7 @@ import { summariseMonths } from "@/lib/current-affairs-calendar";
 import { MONTHLY_CAPSULES } from "@/lib/monthly-capsules";
 import { LIBRARY_BOOKS } from "@/lib/library/books";
 import { getPublishedKnowledgeInventory } from "@/lib/knowledge-hub";
+import { ndaGatAvailable, ndaMathsAvailable } from "@/lib/mock/project-guard";
 
 export const dynamic = "force-dynamic";
 
@@ -14,9 +15,14 @@ export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
   const staticEntries: MetadataRoute.Sitemap = [
     { url: `${base}/`, changeFrequency: "weekly", priority: 1 },
     { url: `${base}/afcat`, changeFrequency: "weekly", priority: 0.9 },
+    { url: `${base}/afcat/sample-questions`, changeFrequency: "monthly", priority: 0.8 },
     { url: `${base}/exams/afcat`, changeFrequency: "monthly", priority: 0.9 },
     { url: `${base}/mock-tests`, changeFrequency: "weekly", priority: 0.8 },
     { url: `${base}/mock-tests/nda`, changeFrequency: "weekly", priority: 0.8 },
+    { url: `${base}/mock-tests/nda/sample-questions`, changeFrequency: "monthly", priority: 0.8 },
+    // NDA paper landings 404 while their paper is guarded off, so list them only when live.
+    ...(ndaMathsAvailable() ? [{ url: `${base}/mock/nda-maths`, changeFrequency: "weekly" as const, priority: 0.8 }] : []),
+    ...(ndaGatAvailable() ? [{ url: `${base}/mock/nda-gat`, changeFrequency: "weekly" as const, priority: 0.8 }] : []),
     { url: `${base}/mock-tests/cds`, changeFrequency: "weekly", priority: 0.9 },
     { url: `${base}/mock-tests/cds/sample-questions`, changeFrequency: "monthly", priority: 0.8 },
     { url: `${base}/mock/cds-gk`, changeFrequency: "weekly", priority: 0.8 },
