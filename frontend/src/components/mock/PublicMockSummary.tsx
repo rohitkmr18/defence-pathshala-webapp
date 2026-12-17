@@ -3,7 +3,7 @@ import { MOCK_PAPER_COPY, mockCatalogueHref, type MockPaperId } from "@/lib/mock
 
 import { walletEnabled } from "@/lib/wallet/config";
 
-type SummaryPaper = Extract<MockPaperId, "cds-gk" | "cds-english" | "capf-p1">;
+type SummaryPaper = Extract<MockPaperId, "cds-gk" | "cds-english" | "capf-p1" | "nda-maths" | "nda-gat">;
 
 const FAQS: Record<SummaryPaper, [string, string][]> = {
   "capf-p1": [
@@ -27,10 +27,25 @@ const FAQS: Record<SummaryPaper, [string, string][]> = {
     ["Are these the actual UPSC questions?", "No. The passages and questions are original Defence Pathshala content in the recent UPSC pattern. They are not official UPSC papers."],
     ["What do I get after the test?", "Your score, accuracy by section and an explanation for every question."],
   ],
+  "nda-maths": [
+    ["Is this NDA Mathematics mock test free?", "Yes. The NDA Mathematics full mock is free. Sign in to start, resume or review your attempt."],
+    ["What is the NDA Mathematics paper pattern?", "The UPSC NDA Mathematics paper has 120 questions, 300 marks and a duration of 2 hours 30 minutes. This mock follows that format."],
+    ["Is there negative marking?", "Yes. Each correct answer earns 2.5 marks and each wrong answer costs one-third of that, about 0.83 marks. Unanswered questions score zero."],
+    ["Are the questions available in Hindi?", "Yes. Every question has English and Hindi text, and you can switch language during the test without losing your answers."],
+    ["What do I get after the test?", "Your score, negative marks, accuracy by Mathematics topic and a worked explanation for every question."],
+  ],
+  "nda-gat": [
+    ["Is this NDA GAT mock test free?", "Yes. The NDA GAT full mock is free. Sign in to start, resume or review your attempt."],
+    ["What is the NDA GAT paper pattern?", "The UPSC NDA General Ability Test has 150 questions, 600 marks and a duration of 2 hours 30 minutes: 50 English questions in Part A and 100 General Knowledge questions in Part B."],
+    ["Is there negative marking?", "Yes. Every question carries 4 marks and each wrong answer costs one-third of that, about 1.33 marks. Unanswered questions score zero."],
+    ["Are the GK questions available in Hindi?", "Yes. The General Knowledge questions have English and Hindi text. The English section is in English only, as in the real paper."],
+    ["What do I get after the test?", "Your score, negative marks, accuracy by English topic and GK subject, and an explanation for every question."],
+  ],
 };
 
 export default function PublicMockSummary({ paper }: { paper: SummaryPaper }) {
   const isCapf = paper === "capf-p1";
+  const isNda = paper === "nda-maths" || paper === "nda-gat";
   const label = MOCK_PAPER_COPY[paper].label;
   const pricingEnabled = walletEnabled();
   const faqs = pricingEnabled
@@ -41,11 +56,21 @@ export default function PublicMockSummary({ paper }: { paper: SummaryPaper }) {
       <div className="rounded-2xl border border-slate-200 bg-white p-6">
         <h2 id="mock-summary-title" className="text-2xl font-black">{pricingEnabled ? "" : "Free "}{label} full-length mock test</h2>
         <p className="dp-description mt-4 text-sm leading-6 text-slate-700">
-          {isCapf ? "Built around UPSC CAPF Paper I patterns and previous-year themes, with original questions. This is independent practice, not an official UPSC paper." : "Questions are original and written in the latest UPSC pattern. This is independent practice, not an official UPSC paper."}
+          {isNda ? "Questions are original and written in the latest UPSC NDA pattern. This is independent practice, not an official UPSC paper. " : isCapf ? "Built around UPSC CAPF Paper I patterns and previous-year themes, with original questions. This is independent practice, not an official UPSC paper." : "Questions are original and written in the latest UPSC pattern. This is independent practice, not an official UPSC paper."}
           After you submit, review your score, topic-wise accuracy and explanations.
         </p>
         <div className="mt-4 flex flex-wrap gap-4 text-sm font-semibold">
-          {isCapf ? (
+          {isNda ? (
+            <>
+              <Link href="/mock-tests/nda" className="text-blue-700 underline">All NDA mock tests</Link>
+              <Link href="/mock-tests/nda/sample-questions" className="text-blue-700 underline">NDA sample questions with answers</Link>
+              <Link href="/pyqs/nda" className="text-blue-700 underline">NDA previous year questions</Link>
+              <Link href="/exams/nda" className="text-blue-700 underline">NDA exam guide</Link>
+              <Link href={mockCatalogueHref(paper === "nda-maths" ? "nda-gat" : "nda-maths")} className="text-blue-700 underline">
+                {paper === "nda-maths" ? "NDA GAT mock" : "NDA Mathematics mock"}
+              </Link>
+            </>
+          ) : isCapf ? (
             <>
               <Link href="/mock-tests" className="text-blue-700 underline">All defence mock tests</Link>
               <Link href="/pyqs/capf" className="text-blue-700 underline">CAPF previous year questions</Link>
