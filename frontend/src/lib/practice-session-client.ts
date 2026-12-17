@@ -35,7 +35,7 @@ export interface ActivePracticeSession {
 }
 
 const LOCAL_ACTIVE_SESSION_KEY = "dp_active_practice_session_v1";
-const LOCAL_SESSION_PREFIX = "dp_practice_session_v1:";
+export const LOCAL_SESSION_PREFIX = "dp_practice_session_v1:";
 export const PRACTICE_SESSION_UPDATED_EVENT = "dp_practice_session_updated";
 const progressWrites = new Map<string, Promise<void>>();
 const creations = new Map<string, Promise<string | null>>();
@@ -583,6 +583,14 @@ export function getLocalSession(sessionId?: string): ActivePracticeSession | nul
     return JSON.parse(raw) as ActivePracticeSession;
   } catch {
     return null;
+  }
+}
+
+/** An immediate next Drill must not race this tab's previous set save. */
+export async function settleActiveDrillCreation(): Promise<void> {
+  const session = getLocalSession();
+  if (session?.id && session.mode !== "full_paper") {
+    await creations.get(session.id)?.catch(() => null);
   }
 }
 
