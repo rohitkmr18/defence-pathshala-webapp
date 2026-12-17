@@ -11,6 +11,6 @@ export default defineConfig({
     { command: "node ../scripts/test-support/editorial-upstream.cjs", url: "http://127.0.0.1:4547/__qa", reuseExistingServer: false },
     { command: "npm run dev -- --hostname 127.0.0.1 --port 4548", url: "http://127.0.0.1:4548/current-affairs/2030-01-01", timeout: 120000,
       env: { NEXT_PUBLIC_SUPABASE_URL: "http://127.0.0.1:4547", NEXT_PUBLIC_SUPABASE_ANON_KEY: "synthetic-anon",
-        SUPABASE_SERVICE_ROLE_KEY: "synthetic-service", NEXT_TELEMETRY_DISABLED: "1" } },
+        SUPABASE_SERVICE_ROLE_KEY: "synthetic-service", ADMIN_EMAIL: "founder@example.invalid", NEXT_TELEMETRY_DISABLED: "1" } },
   ],
 });
