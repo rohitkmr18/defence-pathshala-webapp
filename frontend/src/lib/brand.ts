@@ -19,6 +19,6 @@ export const FOUNDER = {
       "I prepared for these exams the way most aspirants do: piles of past papers, guesswork about what really mattered, and mock scores that told me how I did but never why.",
       "IIT Kanpur taught me to trust data over instinct. Service in uniform taught me that preparation is a drill, run with discipline and reviewed honestly after every attempt. Defence Pathshala brings the two together: every PYQ decoded, every mock debriefed, every next step made clear.",
     ],
-    closing: "It is free, because the next officer should not need coaching fees to prepare like one.",
+    closing: "PYQ practice stays free, and your first full mock is on us, because the next officer should not need coaching fees to prepare like one.",
   },
 } as const;
