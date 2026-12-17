@@ -12,6 +12,7 @@ import HubHeroActions from "@/components/mock/HubHeroActions";
 
 import { isWalletProjectAllowed, walletEnabled, walletWelcomeClaimEnabled } from "@/lib/wallet/config";
 import { walletAdmin, walletRPC } from "@/lib/wallet/server";
+import { cheapestPack, type PackRate } from "@/lib/wallet/rupee-hint";
 import { createClient } from "@/lib/supabase/server";
 import MockWelcomeLink from "@/components/mock/MockWelcomeLink";
 import { FULL_MOCK_COINS, encodePaidMockIntent, parsePaidMockIntent, type FullMockIntent } from "@/lib/mock/paid-mock-intent";
@@ -47,7 +48,7 @@ export default async function MockTestsHub({ searchParams }: { searchParams: Pro
   }
 
   const showWallet = walletEnabled();
-  const [cds, capf, afcat, afcatDraft, ndaDrafts, ndaPlayable, ndaGat, mockPrices, afcatPrices, smallestRecharge] = await Promise.all([
+  const [cds, capf, afcat, afcatDraft, ndaDrafts, ndaPlayable, ndaGat, mockPrices, afcatPrices, rechargePacks] = await Promise.all([
     loadCdsPublicMocks(),
     loadCapfPublicMocks(),
     loadAfcatPublicMocks(),
@@ -57,7 +58,7 @@ export default async function MockTestsHub({ searchParams }: { searchParams: Pro
     loadPublicMockCatalogue("nda-gat"),
     showWallet ? loadUnlockPrices("mock") : [],
     showWallet ? loadUnlockPrices("afcat") : [],
-    showWallet ? loadSmallestRecharge() : null,
+    showWallet ? loadRechargePacks() : [],
   ]);
   const mockPricesById = new Map(mockPrices.map(({ test_id, coin_price }) => [test_id, coin_price]));
   const afcatPricesById = new Map(afcatPrices.map(({ test_id, coin_price }) => [test_id, coin_price]));
@@ -110,7 +111,7 @@ export default async function MockTestsHub({ searchParams }: { searchParams: Pro
               guest={personal?.guest === true}
               showDemo={showDemo}
               coinPrices={coinPrices}
-              smallestRecharge={smallestRecharge}
+              rechargePacks={rechargePacks}
               welcomeOffer={coinPrices.length > 0 ? <MockWelcomeOffer sectional={false} coinPrice={data.next?.coinPrice ?? coinPrices[coinPrices.length - 1]} initialIntent={offeredIntent?.kind === "full" ? offeredIntent : undefined} /> : undefined}
             />
           ) : (
@@ -130,17 +131,14 @@ export default async function MockTestsHub({ searchParams }: { searchParams: Pro
   );
 }
 
-async function loadSmallestRecharge(): Promise<{ amountPaise: number; coins: number } | null> {
-  // No learner ID: only the public-facing, enabled pack catalogue is needed.
+async function loadRechargePacks(): Promise<PackRate[]> {
+  // No learner ID: only the public-facing, enabled pack catalogue is needed, so guests see
+  // rupee prices before they sign in.
   const snapshot = await walletRPC<{ plans?: { amount_paise: number; purchased: number; promotional: number }[] } | null>(
     "dp_wallet_snapshot", { p_user: null },
   ).catch(() => null);
-  const plan = snapshot?.plans?.filter(({ amount_paise, purchased, promotional }) =>
-    Number.isSafeInteger(amount_paise) && amount_paise > 0 &&
-    Number.isSafeInteger(purchased) && purchased > 0 &&
-    Number.isSafeInteger(promotional) && promotional >= 0
-  ).sort((a, b) => a.amount_paise - b.amount_paise)[0];
-  return plan ? { amountPaise: plan.amount_paise, coins: plan.purchased + plan.promotional } : null;
+  return (snapshot?.plans ?? []).flatMap((plan) => { const pack = cheapestPack([plan]); return pack ? [pack] : []; })
+    .sort((a, b) => a.amountPaise - b.amountPaise);
 }
 
 function loadUnlockPrices(engine: "mock" | "afcat") {

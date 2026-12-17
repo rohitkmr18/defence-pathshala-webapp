@@ -8,6 +8,7 @@ import { trackLearningEvent } from "@/lib/learning-events";
 import { authUrl } from "@/lib/auth-redirect";
 import MockAnalysisDemo from "@/components/mock/MockAnalysisDemo";
 import { fullExamLabel, fullMockOrder, type FullHubData } from "@/lib/mock/full-hub-model";
+import { aboutRupees, rupeeLabel, type PackRate } from "@/lib/wallet/rupee-hint";
 
 const action="inline-flex min-h-11 items-center justify-center gap-1.5 rounded-xl px-3 text-sm font-extrabold focus-visible:outline-2 focus-visible:outline-blue-700";
 const hours=(seconds:number)=>seconds%3600===0?`${seconds/3600} hour${seconds===3600?"":"s"}`:`${Math.round(seconds/60)} min`;
@@ -53,12 +54,15 @@ type Props = {
   guest: boolean;
   showDemo?: boolean;
   coinPrices?: number[];
-  smallestRecharge?: { amountPaise: number; coins: number } | null;
+  /** Enabled packs, cheapest first. Shown to guests too, so prices are clear before sign-in. */
+  rechargePacks?: PackRate[];
   welcomeOffer?: ReactNode;
 };
 
-export default function MocksHub({ data, unavailable, guest, showDemo, coinPrices = [], smallestRecharge, welcomeOffer }: Props) {
+export default function MocksHub({ data, unavailable, guest, showDemo, coinPrices = [], rechargePacks = [], welcomeOffer }: Props) {
   const {next,pattern,library}=data;
+  const rate=rechargePacks[0]??null;
+  const withRupees=(coins:number)=>{const r=aboutRupees(coins,rate);return r?`${coins} coins (${r})`:`${coins} coins`;};
   const demoPaper=data.paper || "cds-gk";
   return <section aria-labelledby="full-selector-title" className="space-y-4">
     <div className="rounded-3xl border border-slate-200 bg-white p-4 shadow-sm sm:p-6">
@@ -75,7 +79,7 @@ export default function MocksHub({ data, unavailable, guest, showDemo, coinPrice
         <div aria-hidden className="dp-blueprint dp-fade-mask absolute inset-0 -z-10"/>
         <div className="flex flex-wrap items-center justify-between gap-2">
           <p className="font-mono text-[10px] font-bold uppercase tracking-[.2em] text-brass-soft">Your next full mock</p>
-          {next.resume ? <span className="inline-flex items-center gap-1.5 rounded-full bg-white/10 px-3 py-1 text-xs font-bold"><Clock aria-hidden className="size-3.5"/> In progress</span> : next.coinPrice ? <span className="inline-flex items-center gap-1.5 rounded-full bg-brass-soft px-3 py-1 text-xs font-black text-ink"><Coins aria-hidden className="size-3.5"/>{next.coinPrice} coins</span>:null}
+          {next.resume ? <span className="inline-flex items-center gap-1.5 rounded-full bg-white/10 px-3 py-1 text-xs font-bold"><Clock aria-hidden className="size-3.5"/> In progress</span> : next.coinPrice ? <span className="inline-flex items-center gap-1.5 rounded-full bg-brass-soft px-3 py-1 text-xs font-black text-ink"><Coins aria-hidden className="size-3.5"/>{withRupees(next.coinPrice)}</span>:null}
         </div>
         <h3 id="next-full-mock" className="mt-2 text-xl font-black tracking-tight sm:text-2xl">{next.resume?"Continue your mock":`Attempt your ${fullMockOrder(next.order)} mock`}</h3>
         <p className="mt-1 text-sm text-slate-300">Sit it under exam conditions, then see where your marks went.</p>
@@ -95,15 +99,19 @@ export default function MocksHub({ data, unavailable, guest, showDemo, coinPrice
     {coinPrices.length > 0 && <section aria-labelledby="full-coins-title" className="space-y-3 rounded-2xl border border-slate-200 bg-white p-4 sm:p-5">
       <h3 id="full-coins-title" className="flex items-center gap-2 font-black text-ink"><Coins aria-hidden className="size-4" /> Coins &amp; top-up</h3>
       <p className="text-sm font-semibold text-ink">
-        {next?.coinPrice != null ? `Your next full mock: ${next.coinPrice} coins.`
+        {next?.coinPrice != null ? `Your next full mock: ${withRupees(next.coinPrice)}.`
           : next ? "No new coins needed for the mock shown above."
-          : coinPrices.length === 1 ? `${coinPrices[0]} coins to unlock a paid full mock.`
+          : coinPrices.length === 1 ? `${withRupees(coinPrices[0])} to unlock a paid full mock.`
           : "Choose a paper to see the coin cost of its next paid mock."}
       </p>
       <p className="text-sm text-slate-600">Coins unlock mocks. Rupees buy a wallet top-up, not an individual mock.</p>
-      {smallestRecharge && <p className="text-sm text-slate-600">
-        Smallest top-up: <strong className="text-ink">₹{(smallestRecharge.amountPaise / 100).toLocaleString("en-IN")} for {smallestRecharge.coins} coins.</strong>
-      </p>}
+      {rechargePacks.length > 0 && <div>
+        <p className="text-xs font-bold uppercase tracking-wide text-slate-600">Coin packs</p>
+        <ul aria-label="Coin packs" className="mt-1.5 flex flex-wrap gap-2">
+          {rechargePacks.map(p=><li key={p.amountPaise} className="rounded-xl border border-slate-200 bg-slate-50 px-3 py-1.5 text-sm text-slate-700"><strong className="text-ink">{rupeeLabel(p.amountPaise)}</strong> for {p.coins} coins</li>)}
+        </ul>
+        {rate && <p className="mt-1.5 text-xs text-slate-600">Rupee figures above use the {rupeeLabel(rate.amountPaise)} pack. Pay by UPI, card or net banking.</p>}
+      </div>}
       {welcomeOffer}
     </section>}
     {showDemo && <MockAnalysisDemo paper={demoPaper} />}

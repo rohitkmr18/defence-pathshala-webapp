@@ -40,7 +40,7 @@ const mocks = () => ({
   '@/lib/wallet/server': {
     walletUser: async () => s.user,
     walletRPC: async (name, args) => { s.calls.push([name, args]); return s.rpc(name, args); },
-    walletAdmin: () => ({ from: () => { const q = { select: () => q, in: async () => ({ data: s.titles }), eq: () => q, order: async () => ({ data: s.titles }) }; return q; } }),
+    walletAdmin: () => ({ from: () => { const q = { select: () => q, in: async () => ({ data: s.titles }), eq: () => q, order: async () => ({ data: s.titles }), maybeSingle: async () => ({ data: s.profile ?? null }) }; return q; } }),
   },
   '@/lib/admin': { checkIsAdmin: async () => s.admin, hasSameOrigin: (r) => r.headers.get('origin') === new URL(r.url).origin },
 });
@@ -230,6 +230,37 @@ test('order creation takes the amount from the stored plan, never from the reque
   const noPay = walletRoute({ ...BASE_ENV, RAZORPAY_KEY_ID: undefined });
   s.rpc = async () => snapshot();
   assert.equal((await noPay.POST(post('order', { plan: 'STARTER' }), ctx('order'))).status, 503);
+});
+
+test('order prefills only the learner\'s own verified e-mail and a clean profile name', async () => {
+  s.rpc = async (name) => (name === 'dp_wallet_snapshot' ? snapshot() : true);
+  s.user = { id: U, email: 'learner@example.com', user_metadata: { full_name: 'Meta Name' } };
+  s.profile = { full_name: '  Asha <b>Rao\u0007  ' };
+  const R = walletRoute();
+  const res = await R.POST(post('order', { plan: 'STARTER', prefill: { email: 'attacker@example.com' } }), ctx('order'));
+  assert.equal(res.status, 201);
+  same(res.body.prefill, { email: 'learner@example.com', name: 'Asha bRao' }, 'request body never sets prefill');
+  s.profile = null;
+  same((await R.POST(post('order', { plan: 'STARTER' }), ctx('order'))).body.prefill, { email: 'learner@example.com', name: 'Meta Name' });
+  s.user = { id: U, email: 'not-an-email', user_metadata: {} };
+  same((await R.POST(post('order', { plan: 'STARTER' }), ctx('order'))).body.prefill, {}, 'nothing usable, nothing sent');
+});
+
+test('rupee hints use the cheapest valid pack and never charge', () => {
+  const { cheapestPack, aboutRupees } = loader()('frontend/src/lib/wallet/rupee-hint.ts');
+  const plans = [
+    { amount_paise: 29900, purchased: 299, promotional: 51 },
+    { amount_paise: 9900, purchased: 99, promotional: 11 },
+    { amount_paise: 0, purchased: 10, promotional: 0 },
+  ];
+  const rate = cheapestPack(plans);
+  same(rate, { amountPaise: 9900, coins: 110 });
+  assert.equal(aboutRupees(30, rate), 'about ₹27');
+  assert.equal(aboutRupees(10, rate), 'about ₹9');
+  assert.equal(aboutRupees(15, rate), 'about ₹14');
+  assert.equal(aboutRupees(0, rate), null);
+  assert.equal(aboutRupees(30, null), null);
+  assert.equal(cheapestPack([]), null);
 });
 
 test('checkout callback credits only a verified payment for the caller\'s own order', async () => {
