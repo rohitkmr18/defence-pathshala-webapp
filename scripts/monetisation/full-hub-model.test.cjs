@@ -74,3 +74,18 @@ test('RC1 becomes First only within its paper and only after published; legacy U
  assert.equal(resume.next.id,'legacy-gk');assert.equal(resume.next.href,'/mock/cds-gk/active-session');
  assert.equal(resume.next.resume,true);assert.equal(resume.next.coinPrice,undefined);
 });
+
+
+test('CDS GK Mock 03 keeps its catalogue badge in the focused learner route and follows the previous two papers', () => {
+  const { mockCatalogueOrdinal } = load('frontend/src/lib/mock/cds-mock-order.ts');
+  const first = U('GK-FIRST','CDS','cds-gk',{code:'CDS-GK-FLAGSHIP-A-RC1',title:'CDS GK Full Mock 01'});
+  const second = U('GK-SECOND','CDS','cds-gk',{code:'CDS-GK-M01-V1',title:'CDS GK Full Mock 01'});
+  const third = U('GK-THIRD','CDS','cds-gk',{code:'CDS-GK-M03-V1',title:'CDS GK Full Mock 03'});
+  assert.equal(mockCatalogueOrdinal(third,1),3);
+  const published=[first,second,third];
+  assert.equal(fullMockOffer(published,'CDS','cds-gk',new Map(),new Map()).next.id,first.id);
+  assert.equal(fullMockOffer(published,'CDS','cds-gk',new Map([[first.id,result]]),new Map()).next.id,second.id);
+  const next=fullMockOffer(published,'CDS','cds-gk',new Map([[first.id,result],[second.id,result]]),new Map()).next;
+  assert.equal(next.href,'/mock/cds-gk?testId=GK-THIRD');
+  assert.equal(next.order,3);
+});
