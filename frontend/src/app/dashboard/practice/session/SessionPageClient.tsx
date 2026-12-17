@@ -16,6 +16,8 @@ import {
   claimCompletedPracticeSession,
   updateSessionProgress,
   getLocalSession,
+  LOCAL_SESSION_PREFIX,
+  settleActiveDrillCreation,
   clearLocalSession,
   loadResumeSession,
   restoreQuestionOrder,
@@ -29,6 +31,7 @@ import {
   serializeFiltersToSearchParams,
   buildPracticeUrl,
 } from "@/lib/question-filters";
+import { getGuestDrillSeenIds } from "@/lib/drill-selection";
 import { safeLearningReturn } from "@/lib/learning-navigation";
 import { trackLearningEvent } from "@/lib/learning-events";
 import { PYQ_HISTORY_ORIGIN, PYQ_HISTORY_PATH, PYQ_SET_SIZES } from "@/lib/pyq-practice-pilot";
@@ -243,9 +246,15 @@ export default function SessionPageClient({
         }
 
         if (exactQuestionId) params.set("question_id", exactQuestionId);
+        const freshDrill = !saved && !specificIds && !exactQuestionId && !isClaim && !analysis && !resume;
+        if (freshDrill) await settleActiveDrillCreation();
+        if (cancelled) return;
         const res = await fetch(
           `/api/practice/questions?${params.toString()}`,
-          { cache: "no-store" }
+          freshDrill
+            ? { method: "POST", cache: "no-store", headers: { "Content-Type": "application/json" },
+                body: JSON.stringify({ seenIds: getGuestDrillSeenIds(() => window.localStorage, LOCAL_SESSION_PREFIX) }) }
+            : { cache: "no-store" }
         );
 
         if (!cancelled && res.ok) {
