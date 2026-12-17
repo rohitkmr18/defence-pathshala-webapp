@@ -31,3 +31,16 @@ export function recordRechargeCheckout(amountPaise: number, order: unknown): voi
   // Checkout opens are not a purchase. The private order ID is used only for local dedupe.
   safelyTrack("wallet_recharge_begin_checkout", { currency: "INR", amount_paise: amountPaise }, order);
 }
+
+export type RechargeStage =
+  | "pack_selected" | "script_unavailable" | "order_unavailable" | "launch_error"
+  | "dismissed" | "payment_failed" | "verification_pending" | "verified";
+
+export function recordRechargeStage(
+  stage: RechargeStage, amountPaise: number, contextual: boolean,
+): void {
+  if (!Number.isSafeInteger(amountPaise) || amountPaise <= 0) return;
+  safelyTrack(`wallet_recharge_${stage}`, {
+    currency: "INR", amount_paise: amountPaise, contextual,
+  });
+}

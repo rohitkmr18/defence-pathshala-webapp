@@ -4,7 +4,7 @@ import Link from "next/link";
 import { CDS_DIAGNOSTIC_HREF, isCdsDiagnosticPreset } from "@/lib/mock/cds-diagnostic";
 import { ArrowLeft, ChevronDown, Coins, Mail } from "lucide-react";
 import { CONTACT_EMAIL } from "@/lib/contact";
-import { recordRechargeCheckout, recordWelcomeCoins } from "@/lib/mock/paid-growth-events";
+import { recordRechargeCheckout, recordRechargeStage, recordWelcomeCoins } from "@/lib/mock/paid-growth-events";
 import { useCallback, useEffect, useRef, useState, type ReactNode } from "react";
 import { useSearchParams } from "next/navigation";
 import { welcomeCoinMocksHref } from "@/lib/auth-redirect";
@@ -12,6 +12,7 @@ import { FULL_MOCK_COINS, mockIntentHref, parsePaidMockIntent } from "@/lib/mock
 import WalletIntentCard from "./WalletIntentCard";
 import { isUuid } from "@/lib/wallet/validate";
 import { hasMockAccess, notifyWalletChanged, readWalletSnapshot as read, type WalletProduct } from "@/lib/wallet/client";
+import { aboutRupees, cheapestPack } from "@/lib/wallet/rupee-hint";
 
 type State = Awaited<ReturnType<typeof read>>;
 type Product = WalletProduct;
@@ -27,6 +28,12 @@ const openHref = (p: Product) => (p.engine === "afcat" ? "/afcat/lab" : "/mock-t
 const rupees = (paise: number) => "₹" + (paise / 100).toLocaleString("en-IN");
 // Presentation only: derived from the plan the server already sent; never used for charging.
 const perCoin = (paise: number, coins: number) => "₹" + (paise / 100 / Math.max(1, coins)).toFixed(2);
+/** Only the learner's own name and e-mail, as the server sent them, are passed to Razorpay. */
+function checkoutPrefill(value: unknown) {
+  const p = value && typeof value === "object" ? value as Record<string, unknown> : {};
+  const pick = (k: "name" | "email") => typeof p[k] === "string" && p[k] ? { [k]: p[k] as string } : {};
+  return { ...pick("name"), ...pick("email") };
+}
 const FOCUS = "focus-visible:outline-[#8a6d12]!";
 const CARD = "rounded-2xl border border-slate-200/80 bg-white p-5 shadow-[0_1px_2px_rgba(10,22,40,.04)] sm:p-6";
 const PRIMARY = `min-h-11 rounded-xl bg-ink px-4 text-sm font-bold text-white transition hover:bg-ink-3 active:scale-[.99] disabled:cursor-not-allowed disabled:opacity-50 ${FOCUS}`;
@@ -50,8 +57,20 @@ function loadCheckout(): Promise<RazorpayCtor> {
   return new Promise((resolve, reject) => {
     const s = document.createElement("script");
     s.src = "https://checkout.razorpay.com/v1/checkout.js";
-    s.onload = () => (w.Razorpay ? resolve(w.Razorpay) : reject(Error("checkout")));
-    s.onerror = () => reject(Error("checkout"));
+    const timer = window.setTimeout(fail, 10000);
+    function fail() {
+      window.clearTimeout(timer);
+      s.onload = null;
+      s.onerror = null;
+      s.remove();
+      reject(Error("checkout"));
+    }
+    s.onload = () => {
+      if (!w.Razorpay) { fail(); return; }
+      window.clearTimeout(timer);
+      resolve(w.Razorpay);
+    };
+    s.onerror = fail;
     document.head.appendChild(s);
   });
 }
@@ -122,37 +141,60 @@ export default function WalletClient({ attemptHistory }: { attemptHistory?: Reac
       : status === 409 ? "Not enough coins yet. Choose a recharge pack to unlock it." : "That mock could not be unlocked.");
   });
   const recharge = (plan: Plan) => guarded("plan:" + plan.code, async () => {
-    const created = await post("order", { plan: plan.code });
-    if (created.status !== 201) { setNotice("Recharge is not available right now."); return; }
-    const Razorpay = await loadCheckout();
-    await new Promise<void>((resolve) => {
+    const measure = (stage: Parameters<typeof recordRechargeStage>[0]) =>
+      recordRechargeStage(stage, plan.amount_paise, Boolean(intent));
+    measure("pack_selected");
+    let Razorpay: RazorpayCtor;
+    try { Razorpay = await loadCheckout(); }
+    catch {
+      measure("script_unavailable");
+      setNotice("Razorpay couldn’t load. No payment was started. Check your connection and try again.");
+      return;
+    }
+    const created = await post("order", { plan: plan.code }).catch(() => null);
+    if (!created || created.status !== 201) {
+      measure("order_unavailable");
+      setNotice("Recharge is not available right now.");
+      return;
+    }
+    try { await new Promise<void>((resolve) => {
       let verificationStarted = false;
       const rzp = new Razorpay({
         key: created.data.keyId, order_id: created.data.order, amount: created.data.amount, currency: "INR",
         name: "Defence Pathshala", description: `${plan.purchased + plan.promotional} coins`,
-        theme: { color: "#101b2b" },
+        theme: { color: "#101b2b" }, prefill: checkoutPrefill(created.data.prefill),
         handler: async (r: CheckoutResponse) => {
           if (verificationStarted) return;
           verificationStarted = true;
           try {
             const v = await post("verify", { order: r.razorpay_order_id, payment: r.razorpay_payment_id, signature: r.razorpay_signature });
-            setNotice(v.status === 200 && ["credited", "already_credited"].includes(v.data.result)
-              ? "Coins added to your wallet."
+            const credited = v.status === 200 && ["credited", "already_credited"].includes(v.data.result);
+            measure(credited ? "verified" : "verification_pending");
+            setNotice(credited ? "Coins added to your wallet."
               : "We couldn’t confirm your recharge yet. Check your wallet history before trying again.");
           } catch {
+            measure("verification_pending");
             setNotice("We couldn’t confirm your recharge yet. Check your wallet history before trying again.");
           } finally { resolve(); }
         },
         modal: { ondismiss: () => {
           if (verificationStarted) return;
+          measure("dismissed");
           setNotice(intent ? "Checkout closed. Your mock selection is saved." : "Checkout closed. Check your wallet history before trying again.");
           resolve();
         } },
       });
-      rzp.on("payment.failed", () => setNotice("Checkout didn’t complete. Check your wallet history before trying again."));
+      rzp.on("payment.failed", () => {
+        if (verificationStarted) return;
+        measure("payment_failed");
+        setNotice("Checkout didn’t complete. Check your wallet history before trying again.");
+      });
       rzp.open();
       recordRechargeCheckout(created.data.amount, created.data.order);
-    });
+    }); } catch {
+      measure("launch_error");
+      setNotice("Razorpay couldn’t open. Check your wallet history before trying again.");
+    }
   });
 
   if (closed) {
@@ -165,6 +207,7 @@ export default function WalletClient({ attemptHistory }: { attemptHistory?: Reac
     );
   }
   const total = state ? state.balance.purchased + state.balance.promotional : 0;
+  const packRate = cheapestPack(state?.plans);
   const legacyProduct = hasLegacyFocus ? state?.products.find(p => p.engine === selectedEngine && p.test_id === selectedId) : undefined;
   const legacyShortfall = legacyProduct ? Math.max(0, legacyProduct.coin_price - total) : 0;
 
@@ -217,6 +260,7 @@ export default function WalletClient({ attemptHistory }: { attemptHistory?: Reac
             <p className="font-mono text-[11px] font-bold uppercase tracking-[0.16em] text-[#755a0d]">Wallet recharge</p>
             <h2 id="choose-coins-h" className="mt-1 text-xl font-bold tracking-tight text-ink">Choose a coin pack</h2>
             <p className="mt-1 text-sm text-slate-600">Pay once. Use your coins whenever you’re ready.</p>
+            <p className="mt-1 text-xs text-slate-600">Pay by UPI, card or net banking on Razorpay. We fill in your name and e-mail; Razorpay may ask for your phone number.</p>
           </div>
         </div>
         {!state ? <p className="mt-3 text-sm text-slate-600">Loading recharge packs…</p> : state.plans.length === 0 ? <p className="mt-3 text-sm text-slate-600">Recharge is not open yet.</p> : (
@@ -257,12 +301,15 @@ export default function WalletClient({ attemptHistory }: { attemptHistory?: Reac
       <section aria-labelledby="mock-rates-h" className={CARD}>
         <h2 id="mock-rates-h" className="text-xl font-bold tracking-tight text-ink">What your coins unlock</h2>
         <dl className="mt-3 grid gap-2 text-sm">
-          {[["Full mock", String(FULL_MOCK_COINS)], ["Sectional test · 25 questions", "10"], ["Sectional test · 50 questions", "15"]].map(([label, coins]) =>
-            <div key={label} className="flex flex-wrap items-center justify-between gap-x-2 rounded-xl bg-slate-50 px-3 py-2.5">
+          {([["Full mock", FULL_MOCK_COINS], ["Sectional test · 25 questions", 10], ["Sectional test · 50 questions", 15]] as const).map(([label, coins]) => {
+            const approx = aboutRupees(coins, packRate);
+            return <div key={label} className="flex flex-wrap items-center justify-between gap-x-2 rounded-xl bg-slate-50 px-3 py-2.5">
               <dt className="font-semibold text-ink">{label}</dt>
-              <dd className="flex shrink-0 items-center gap-1 font-bold tabular-nums text-[#755a0d]"><Coins className="size-4" aria-hidden="true" /> {coins} coins</dd>
-            </div>)}
+              <dd className="flex shrink-0 items-center gap-1 font-bold tabular-nums text-[#755a0d]"><Coins className="size-4" aria-hidden="true" /> {coins} coins{approx && <span className="font-semibold text-slate-600"> · {approx}</span>}</dd>
+            </div>;
+          })}
         </dl>
+        {packRate && <p className="mt-3 text-xs leading-relaxed text-slate-600">Rupee figures use the {perCoin(packRate.amountPaise, packRate.coins)}-per-coin rate of the {rupees(packRate.amountPaise)} pack. Bigger packs cost less per coin.</p>}
         <p className="mt-3 text-xs leading-relaxed text-slate-600">Standard rates for new unlocks. Retaking an unlocked mock or saved sectional set costs no extra coins. Grandfathered full mocks and eligible admin attempts aren’t charged.</p>
       </section>
 
