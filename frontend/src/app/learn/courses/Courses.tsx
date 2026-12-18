@@ -1,4 +1,5 @@
 "use client";
+import Catalogue from "./Catalogue";
 import Link from "next/link";
 import { useState, useRef, useEffect, useCallback } from "react";
 import { authUrl } from "@/lib/auth-redirect";
@@ -241,7 +242,7 @@ export default function Courses() {
         <>
           <h1 className="text-3xl font-bold">My courses</h1>
           {!busy && !err && !list.length && (
-            <p>There are no courses assigned to this account.</p>
+            <p>Choose a course below to get started.</p>
           )}
           {list.map((c) => (
             <article
@@ -267,6 +268,28 @@ export default function Courses() {
               </button>
             </article>
           ))}
+          {!busy && (!err || err === "login") && (
+            <Catalogue
+              guest={err === "login"}
+              ids={list.map((c) => c.id)}
+              player={(url) => (
+                <Player
+                  key={url}
+                  course=""
+                  row={{
+                    id: "sample",
+                    lesson: "Free preview",
+                    kind: "video",
+                    module: "",
+                    complete: false,
+                    duration: 0,
+                  }}
+                  data={{ position: 0, assets: [url], questions: [] }}
+                  mark={() => {}}
+                />
+              )}
+            />
+          )}
         </>
       ) : !current || !content ? (
         <>
@@ -492,6 +515,7 @@ function Player({
     [time, seek] = useState(0),
     [full, expand] = useState(false),
     [failure, warn] = useState(""),
+    [length, setLength] = useState(row.duration),
     [ready, enable] = useState(false);
   const notify = useRef(mark);
   useEffect(() => {
@@ -522,7 +546,7 @@ function Player({
       previous = -1;
     }
     async function flush() {
-      if (!video.duration || pending) return;
+      if (!course || !video.duration || pending) return;
       pending = true;
       try {
         do {
@@ -584,6 +608,7 @@ function Player({
           onLoadedMetadata={(e) => {
             e.currentTarget.currentTime =
               data.position >= row.duration ? 0 : data.position;
+            setLength(Math.ceil(e.currentTarget.duration));
             enable(true);
           }}
           onPlay={() => play(true)}
@@ -612,7 +637,7 @@ function Player({
         className="w-full"
         type="range"
         min={0}
-        max={row.duration}
+        max={length}
         value={Math.floor(time)}
         aria-label="Seek"
         onChange={(e) => (ref.current!.currentTime = Number(e.target.value))}
@@ -657,8 +682,12 @@ function Player({
         </button>
       </div>
       <p>
-        {Math.floor(time)} / {row.duration} seconds ·{" "}
-        {row.complete ? "✓ Completed" : "Watch 90% to complete"}
+        {Math.floor(time)} / {length} seconds ·{" "}
+        {!course
+          ? "Free preview"
+          : row.complete
+            ? "✓ Completed"
+            : "Watch 90% to complete"}
       </p>
       {failure && <p role="alert">{failure}</p>}
     </div>
