@@ -16,7 +16,7 @@ import { rememberExamMode, useActivePaper, useRememberedExamMode, withPaper } fr
 import { initialsOf, useProfileName } from "@/lib/use-profile-name";
 import DPLogo from "@/components/common/DPLogo";
 
-type NavKey = "command" | "decode" | "drill" | "mocks" | "mistakes" | "ca" | "library" | "wallet" | "admin" | "monetisation";
+type NavKey = "command" | "decode" | "courses" | "drill" | "mocks" | "mistakes" | "ca" | "library" | "wallet" | "admin" | "monetisation";
 type NavItem = { key: NavKey; name: string; href: string; icon: typeof LayoutDashboard; keepPaper?: boolean };
 
 const TRAIN: NavItem[] = [
@@ -40,6 +40,7 @@ export function activeNavKey(pathname: string, params: URLSearchParams): NavKey 
   if (under("/dashboard/wallet")) return "wallet";
   if (under("/admin/monetisation")) return "monetisation";
   if (under("/dashboard/question-bank")) return "decode";
+  if (under("/learn/courses")) return "courses";
   if (under("/dashboard/practice")) return "drill";
   if (under("/dashboard/mistakes")) return "mistakes";
   if (under("/dashboard/admin")) return "admin";
@@ -72,6 +73,7 @@ export default function DashboardSidebar({ collapsed = false, mobile = false, cl
   const current = activeNavKey(pathname, new URLSearchParams(searchParams.toString()));
 
   const train: NavItem[] = [...TRAIN];
+  if (process.env.NEXT_PUBLIC_LEARN_PILOT === "1") train.splice(2, 0, { key: "courses", name: "Learn", href: "/learn/courses", icon: Library });
   if (walletOpen) train.push({ key: "wallet", name: "Wallet", href: "/dashboard/wallet", icon: Wallet });
   if (canManageDataset) {
     train.push({ key: "admin", name: "Admin Dataset Sync", href: "/dashboard/admin", icon: RefreshCw });

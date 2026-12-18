@@ -1,5 +1,6 @@
 "use client";
 
+import { ResumeCard } from "@/app/learn/courses/Courses";
 import CurrentAffairsArchiveCard from "@/components/dashboard/CurrentAffairsArchiveCard";
 import { useEffect, useState } from "react";
 import Link from "next/link";
@@ -342,6 +343,7 @@ export default function LearnerDashboardOverview({ firstName, targetExams, showS
       </section>
 
       {/* ── Mocks: claims only once there is enough evidence ─────────────────────────── */}
+      {process.env.NEXT_PUBLIC_LEARN_PILOT === "1" && <ResumeCard />}
       {data.premiumMocks ? <PremiumMockActivity activity={data.premiumMocks} offerResume showSectionals={showSectionals} /> : showLegacyMockCard && <DpMockTestsCard />}
       {coach.mocksCompleted >= MOCK_EVIDENCE ? (
         <section id="performance-coach" className="scroll-mt-20">
