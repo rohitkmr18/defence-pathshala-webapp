@@ -3,44 +3,42 @@ import { useState } from "react";
 import { BookOpenText, ChevronDown, Download } from "lucide-react";
 import type { CatalogueCourse } from "@/lib/learn/catalogue";
 
-/** The designed catalogue PDF, page by page as images (like a revision sheet), with the original PDF to download. */
+/**
+ * One tidy row under the trailer. Tapping it opens the designed catalogue page by page
+ * (like a revision sheet); the original PDF can be downloaded from inside the open viewer.
+ */
 export default function CatalogueViewer({ course: c }: { course: CatalogueCourse }) {
-  const [all, setAll] = useState(c.cataloguePages <= 3);
-  if (!c.cataloguePages) {
-    return (
-      <section aria-labelledby="catalogue-title" className="flex flex-wrap items-center gap-3 rounded-3xl border border-slate-200 bg-white p-4 shadow-sm sm:p-5">
-        <span className="grid size-11 shrink-0 place-items-center rounded-2xl bg-ink text-brass-soft"><BookOpenText aria-hidden className="size-5" /></span>
-        <div className="min-w-0 flex-1">
-          <h2 id="catalogue-title" className="font-black text-ink">{c.title} course catalogue</h2>
-          <p className="text-sm text-slate-600">The full catalogue PDF opens here, ready to read and download. Coming soon.</p>
-        </div>
-      </section>
-    );
-  }
+  const [open, setOpen] = useState(false);
+  const ready = c.cataloguePages > 0;
   const pdf = `/learn/catalogue/${c.sku}.pdf`;
-  const pages = Array.from({ length: all ? c.cataloguePages : 1 }, (_, i) => `/learn/catalogue/${c.sku}/page-${i + 1}.webp`);
   return (
-    <section aria-labelledby="catalogue-title" className="space-y-3 rounded-3xl border border-slate-200 bg-white p-4 shadow-sm sm:p-5">
-      <div className="flex flex-wrap items-center gap-3">
-        <span className="grid size-11 shrink-0 place-items-center rounded-2xl bg-ink text-brass-soft"><BookOpenText aria-hidden className="size-5" /></span>
-        <div className="min-w-0 flex-1">
-          <h2 id="catalogue-title" className="font-black text-ink">{c.title} course catalogue</h2>
-          <p className="text-sm text-slate-600">Everything inside the course, module by module. {c.cataloguePages} pages.</p>
+    <section aria-label={`${c.title} course catalogue`} className="overflow-hidden rounded-2xl border border-slate-200 bg-white shadow-sm">
+      <button
+        type="button"
+        onClick={() => ready && setOpen((v) => !v)}
+        aria-expanded={open}
+        disabled={!ready}
+        className="flex w-full items-center gap-3 px-4 py-3.5 text-left hover:bg-slate-50 disabled:cursor-default disabled:hover:bg-white"
+      >
+        <span className="grid size-9 shrink-0 place-items-center rounded-xl bg-ink text-brass-soft"><BookOpenText aria-hidden className="size-4" /></span>
+        <span className="min-w-0 flex-1">
+          <span className="block font-extrabold text-ink">Course catalogue</span>
+          <span className="block text-xs text-slate-500">{ready ? `${c.cataloguePages} pages · everything inside the course` : "Coming soon"}</span>
+        </span>
+        {ready && <ChevronDown aria-hidden className={`size-5 shrink-0 text-slate-500 transition-transform ${open ? "rotate-180" : ""}`} />}
+      </button>
+      {open && (
+        <div className="space-y-3 border-t border-slate-100 bg-field p-3 sm:p-4">
+          {Array.from({ length: c.cataloguePages }, (_, i) => (
+            <figure key={i} className="overflow-hidden rounded-xl border border-slate-200 bg-white shadow-sm">
+              <img className="w-full" src={`/learn/catalogue/${c.sku}/page-${i + 1}.webp`} alt={`${c.title} course catalogue, page ${i + 1}`} loading={i ? "lazy" : "eager"} />
+              <figcaption className="border-t border-slate-100 px-4 py-2 text-right font-mono text-[10px] font-bold uppercase tracking-wider text-slate-400">Page {i + 1} of {c.cataloguePages}</figcaption>
+            </figure>
+          ))}
+          <a href={pdf} download={`Defence-Pathshala-${c.title}-Catalogue.pdf`} className="flex items-center justify-center gap-1.5 py-1 text-sm font-bold text-blue-700 hover:underline">
+            <Download aria-hidden className="size-4" /> Save as PDF
+          </a>
         </div>
-        <a href={pdf} download={`Defence-Pathshala-${c.title}-Catalogue.pdf`} className="inline-flex min-h-11 items-center gap-2 rounded-xl bg-ink px-4 text-sm font-extrabold text-white hover:bg-ink-3"><Download aria-hidden className="size-4" /> Download PDF</a>
-      </div>
-      <div className="space-y-3">
-        {pages.map((src, i) => (
-          <figure key={src} className="overflow-hidden rounded-2xl border border-slate-200 bg-white">
-            <img className="w-full" src={src} alt={`${c.title} course catalogue, page ${i + 1}`} loading={i ? "lazy" : "eager"} />
-            <figcaption className="border-t border-slate-100 px-4 py-2 text-right font-mono text-[10px] font-bold uppercase tracking-wider text-slate-400">Page {i + 1} of {c.cataloguePages}</figcaption>
-          </figure>
-        ))}
-      </div>
-      {c.cataloguePages > 1 && !all && (
-        <button type="button" onClick={() => setAll(true)} className="inline-flex min-h-11 w-full items-center justify-center gap-2 rounded-xl border border-slate-200 text-sm font-extrabold text-ink hover:border-ink/40">
-          Show all {c.cataloguePages} pages <ChevronDown aria-hidden className="size-4" />
-        </button>
       )}
     </section>
   );
