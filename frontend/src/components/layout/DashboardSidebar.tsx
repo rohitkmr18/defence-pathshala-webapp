@@ -16,6 +16,7 @@ import { rememberExamMode, useActivePaper, useRememberedExamMode, withPaper } fr
 import { initialsOf, useProfileName } from "@/lib/use-profile-name";
 import DPLogo from "@/components/common/DPLogo";
 import { useShowCapfPaper2 } from "@/lib/capf-paper2-audience";
+import { LEARN_ON } from "@/lib/learn/mode";
 
 type NavKey = "command" | "decode" | "pyqs" | "capf2" | "courses" | "drill" | "mocks" | "mistakes" | "ca" | "library" | "wallet" | "admin" | "monetisation";
 type NavItem = { key: NavKey; name: string; href: string; icon: typeof LayoutDashboard; keepPaper?: boolean };
@@ -28,7 +29,7 @@ const TRAIN: NavItem[] = [
   { key: "mistakes", name: "Mistakes Vault", href: "/dashboard/mistakes", icon: Vault },
 ];
 /** Learn pilot: one "PYQs" entry for Drill and Decode, and a Learn group led by Courses. */
-export const LEARN_PILOT = process.env.NEXT_PUBLIC_LEARN_PILOT === "1";
+export const LEARN_PILOT = LEARN_ON;
 const PILOT_TRAIN: NavItem[] = [
   TRAIN[0],
   { key: "pyqs", name: "Explore PYQs", href: "/dashboard/practice", icon: Crosshair, keepPaper: true },

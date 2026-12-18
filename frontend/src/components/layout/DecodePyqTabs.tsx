@@ -7,6 +7,7 @@ import { Crosshair, PenLine, Radar } from "lucide-react";
 import { useShowCapfPaper2 } from "@/lib/capf-paper2-audience";
 import PaperTabs, { TAB_TONES } from "./PaperTabs";
 import { ModeLinks } from "./ExamModeSwitcher";
+import { LEARN_ON } from "@/lib/learn/mode";
 
 /** The two views of the single "Decode PYQs" page. */
 export const DECODE_PYQ_TABS = [
@@ -60,7 +61,7 @@ export default function DecodePyqTabs({ dashboard = false, isAfcat = false, show
   const pathname = usePathname();
   return (
     <div className="mb-5 space-y-2.5 sm:mb-6">
-      {!dashboard && process.env.NEXT_PUBLIC_LEARN_PILOT === "1" && isDecodePyqPath(pathname) && <Suspense fallback={null}><PyqViewSwitch /></Suspense>}
+      {!dashboard && LEARN_ON && isDecodePyqPath(pathname) && <Suspense fallback={null}><PyqViewSwitch /></Suspense>}
       <div className="flex items-center gap-3">
         <span className={LABEL}>Exam</span>
         <nav aria-label="Exam" className={`${ROW} ${TAB_TONES.light.group}`}>

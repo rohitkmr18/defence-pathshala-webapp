@@ -12,6 +12,10 @@ export const dynamic = "force-dynamic";
 
 const base = "https://www.defencepathshala.in";
 
+/** Learn course pages join the sitemap only once Learn is live. Keep in step with COURSES in lib/learn/catalogue.ts. */
+const LEARN_COURSE_SKUS = ["physics", "biology"] as const;
+const learnLive = () => typeof process !== "undefined" && process.env.NEXT_PUBLIC_LEARN_LIVE === "1";
+
 export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
   const staticEntries: MetadataRoute.Sitemap = [
     { url: `${base}/`, changeFrequency: "weekly", priority: 1 },
@@ -33,6 +37,9 @@ export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
     { url: `${base}/about`, changeFrequency: "monthly", priority: 0.6 },
     { url: `${base}/learn`, changeFrequency: "weekly", priority: 0.7 },
     { url: `${base}${CAPF_P2_PATH}`, changeFrequency: "yearly", priority: 0.8 },
+    ...(learnLive()
+      ? LEARN_COURSE_SKUS.map((sku) => ({ url: `${base}/learn/courses/${sku}`, changeFrequency: "monthly" as const, priority: 0.8 }))
+      : []),
     {
       url: `${base}/library`,
       lastModified: new Date(`${LIBRARY_BOOKS.map((b) => b.publishedOn).sort().at(-1)}T00:00:00Z`),

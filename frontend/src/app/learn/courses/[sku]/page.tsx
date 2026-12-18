@@ -6,11 +6,19 @@ import { courseBySku, learnPilotOn } from "@/lib/learn/catalogue";
 export const dynamic = "force-dynamic";
 
 export async function generateMetadata({ params }: { params: Promise<{ sku: string }> }): Promise<Metadata> {
-  const c = courseBySku((await params).sku);
+  const sku = (await params).sku;
+  const c = courseBySku(sku);
+  // Course pages are indexed only once Learn is live; staging previews stay out of search.
+  const live = process.env.NEXT_PUBLIC_LEARN_LIVE === "1" && !!c;
+  const title = c ? `${c.title} course for NDA, CDS, CAPF and AFCAT` : "Course";
   return {
-    title: c ? `${c.title} course for NDA, CDS, CAPF and AFCAT` : "Course",
+    title,
     description: c?.intro,
-    robots: { index: false, follow: false },
+    robots: live ? { index: true, follow: true } : { index: false, follow: false },
+    ...(live && {
+      alternates: { canonical: `/learn/courses/${sku}` },
+      openGraph: { title, description: c?.intro, url: `/learn/courses/${sku}`, images: [{ url: "/learn/learn-hero.jpg", width: 1536, height: 1024 }] },
+    }),
   };
 }
 
