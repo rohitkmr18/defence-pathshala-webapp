@@ -1,4 +1,7 @@
-import { Check, FileText, ListChecks, Play } from "lucide-react";
+import {
+  Atom, Bone, Brain, Check, CircuitBoard, Dna, Eye, FileText, Fish, Gauge, HeartPulse, Leaf, Lightbulb, ListChecks,
+  Magnet, Microscope, Orbit, Play, Rainbow, Sprout, Telescope, Thermometer, Waves, Zap, type LucideIcon,
+} from "lucide-react";
 import type { CatalogueCourse } from "@/lib/learn/catalogue";
 
 const BG: Record<string, string> = {
@@ -11,12 +14,33 @@ const BG: Record<string, string> = {
  * scored quiz, over a restrained subject motif. Drawn in code, so it loads instantly and
  * never needs a stock photo. Inline styles keep the background visible on every browser.
  */
+// Subject icons scattered as a quiet background pattern: [icon, left %, top %, size px, rotation deg].
+type Mark = [LucideIcon, number, number, number, number];
+const MARKS: Record<string, Mark[]> = {
+  physics: [
+    [Atom, 74, 8, 58, -12], [Magnet, 90, 46, 34, 18], [Zap, 56, 30, 26, 10], [Lightbulb, 36, 6, 30, -8],
+    [Waves, 66, 62, 40, 0], [Orbit, 14, 30, 34, 14], [CircuitBoard, 44, 52, 30, -6], [Telescope, 84, 82, 30, -20],
+    [Gauge, 4, 6, 26, 0], [Thermometer, 24, 70, 24, 22], [Rainbow, 92, 14, 26, 0],
+  ],
+  biology: [
+    [Dna, 74, 6, 60, 18], [Microscope, 90, 48, 34, -10], [Leaf, 54, 28, 28, -24], [HeartPulse, 36, 6, 30, 0],
+    [Brain, 66, 62, 38, 8], [Sprout, 14, 30, 32, -6], [Eye, 44, 52, 28, 0], [Fish, 84, 84, 30, 12],
+    [Bone, 4, 6, 26, 30], [Leaf, 24, 70, 22, 40], [Dna, 93, 18, 24, -20],
+  ],
+};
+
 export default function CourseArt({ course, className = "", showLoop = true }: { course: CatalogueCourse; className?: string; showLoop?: boolean }) {
   const physics = course.sku === "physics";
   const first = course.modules[0];
   return (
     <div aria-hidden className={`isolate overflow-hidden ${className || "relative"}`} style={{ background: BG[course.sku] ?? BG.physics }}>
       <div className="dp-blueprint absolute inset-0" />
+      <div className="absolute inset-0">
+        {(MARKS[course.sku] ?? MARKS.physics).map(([Icon, left, top, size, rot], i) => (
+          <Icon key={i} className="absolute text-white" strokeWidth={1.4}
+            style={{ left: `${left}%`, top: `${top}%`, width: size, height: size, opacity: size > 40 ? 0.22 : 0.15, transform: `rotate(${rot}deg)` }} />
+        ))}
+      </div>
       <svg viewBox="0 0 400 225" className="absolute inset-0 h-full w-full" preserveAspectRatio="xMidYMid slice">
         {physics ? (
           <g fill="none" strokeLinecap="round">
