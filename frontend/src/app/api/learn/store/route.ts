@@ -93,6 +93,30 @@ export async function POST(req: Request) {
         .createSignedUrl(paths[kind], 900);
       return data ? send({ url: data.signedUrl }) : fail(503);
     }
+    // The first lesson of each course is free: video, revision sheet and practice quiz.
+    if ((action === "free" || action === "free_check") && (sku === "physics" || sku === "biology")) {
+      if (action === "free_check") {
+        const answers = b.answers;
+        if (!Array.isArray(answers) || answers.length > 50 || answers.some((x) => ![0, 1, 2, 3].includes(x as number)))
+          return fail(400);
+        const { data, error } = await db.rpc("dp_learn_free", { p_sku: sku, p_action: "check", p_answers: answers });
+        return error ? fail(error.code === "PGRST202" ? 404 : 400) : send(data);
+      }
+      const { data, error } = await db.rpc("dp_learn_free", { p_sku: sku, p_action: "open" });
+      if (error) return fail(error.code === "PGRST202" ? 404 : 503);
+      const paths: string[] = [data.video, ...(data.reading ?? [])].filter(Boolean);
+      const links = paths.length ? await db.storage.from("learn-private").createSignedUrls(paths, 900) : { data: [], error: null };
+      if (links.error) return fail(503);
+      const url = new Map((links.data ?? []).map((x) => [x.path, x.signedUrl]));
+      return send({
+        lesson: data.lesson,
+        module: data.module,
+        duration: data.duration,
+        video: data.video ? url.get(data.video) ?? null : null,
+        reading: (data.reading ?? []).map((p: string) => url.get(p)).filter(Boolean),
+        questions: data.questions ?? [],
+      });
+    }
     const auth = await createClient();
     const {
       data: { user },

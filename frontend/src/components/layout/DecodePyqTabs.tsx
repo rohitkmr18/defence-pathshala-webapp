@@ -3,7 +3,8 @@
 import { Suspense } from "react";
 import Link from "next/link";
 import { usePathname, useSearchParams } from "next/navigation";
-import { Crosshair, Radar } from "lucide-react";
+import { Crosshair, PenLine, Radar } from "lucide-react";
+import { useRememberedExamMode } from "@/lib/learner-mode";
 import PaperTabs, { TAB_TONES } from "./PaperTabs";
 import { ModeLinks } from "./ExamModeSwitcher";
 
@@ -19,23 +20,26 @@ export function isDecodePyqPath(pathname: string): boolean {
 }
 
 /** Learn pilot: Drill and Decode read as one PYQs page with two switchable views. */
-function PyqViewSwitch() {
+export function PyqViewSwitch() {
   const pathname = usePathname();
   const params = useSearchParams();
   const query = params.size ? `?${params.toString()}` : "";
+  const mode = useRememberedExamMode();
   const views = [
     { href: "/dashboard/practice", label: "Drill", note: "Practise PYQs", icon: Crosshair },
     { href: "/dashboard/question-bank", label: "Decode", note: "See what UPSC repeats", icon: Radar },
+    // CAPF Paper II is descriptive: its own page, offered beside Drill and Decode for CDS/CAPF learners.
+    ...(mode === "nda" || mode === "afcat" ? [] : [{ href: "/dashboard/capf-paper-2", label: "CAPF Paper II", note: "Essays", icon: PenLine }]),
   ];
   return (
-    <nav aria-label="PYQ view" className="grid grid-cols-2 gap-1 rounded-2xl bg-ink p-1 shadow-sm">
+    <nav aria-label="PYQ view" className={`grid gap-1 rounded-2xl bg-ink p-1 shadow-sm ${views.length === 3 ? "grid-cols-3" : "grid-cols-2"}`}>
       {views.map(v => {
         const on = pathname === v.href || pathname.startsWith(`${v.href}/`);
         return (
           <Link key={v.href} href={`${v.href}${query}`} aria-current={on ? "page" : undefined}
-            className={`flex min-h-12 items-center justify-center gap-2 rounded-xl px-3 text-sm transition ${on ? "bg-white font-extrabold text-ink shadow" : "font-bold text-slate-300 hover:bg-white/10 hover:text-white"}`}>
+            className={`flex min-h-12 min-w-0 items-center justify-center gap-1.5 rounded-xl px-2 text-xs transition sm:text-sm ${on ? "bg-white font-extrabold text-ink shadow" : "font-bold text-slate-300 hover:bg-white/10 hover:text-white"}`}>
             <v.icon aria-hidden className={`size-4 ${on ? "text-ink" : "text-brass-soft"}`} />
-            <span>{v.label}<span className={`hidden text-xs font-semibold sm:inline ${on ? "text-slate-500" : "text-slate-400"}`}> · {v.note}</span></span>
+            <span className="truncate">{v.label}<span className={`hidden text-xs font-semibold lg:inline ${on ? "text-slate-500" : "text-slate-400"}`}> · {v.note}</span></span>
           </Link>
         );
       })}

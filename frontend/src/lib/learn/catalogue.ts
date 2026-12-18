@@ -101,3 +101,16 @@ export const courseForId = (id: string) => COURSES.find((c) => c.courseIds.inclu
 export const rupees = (paise: number) => "₹" + Math.round(paise / 100).toLocaleString("en-IN");
 export const learnPilotOn = () =>
   process.env.NEXT_PUBLIC_LEARN_PILOT === "1" && process.env.VERCEL_ENV !== "production";
+
+/** Subjects shown in the Learn subject rail. Live ones link to their course page. */
+export const SUBJECTS: { id: string; title: string; live: boolean }[] = [
+  { id: "physics", title: "Physics", live: true },
+  { id: "biology", title: "Biology", live: true },
+  { id: "chemistry", title: "Chemistry", live: false },
+  { id: "geography", title: "Geography", live: false },
+  { id: "history", title: "History", live: false },
+  { id: "polity", title: "Polity", live: false },
+  { id: "economy", title: "Economy", live: false },
+  { id: "maths", title: "Maths", live: false },
+  { id: "english", title: "English", live: false },
+];

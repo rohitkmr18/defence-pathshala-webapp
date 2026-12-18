@@ -10,6 +10,8 @@ import { authUrl } from "@/lib/auth-redirect";
 import { rupees, type CatalogueCourse } from "@/lib/learn/catalogue";
 import { buyCourse, owns, storePost, type StoreStatus } from "@/app/learn/courses/store-client";
 import TrailerPlayer from "./TrailerPlayer";
+import SubjectRail from "./SubjectRail";
+import FreeLesson from "./FreeLesson";
 
 const STEPS = [
   { icon: PlayCircle, title: "Watch", note: "A 2–3 minute lesson on one idea, with speed control and resume." },
@@ -68,6 +70,7 @@ export default function CourseLanding({ course: c }: { course: CatalogueCourse }
 
   return (
     <div className="-mx-4 -mt-4 pb-24 sm:mx-0 sm:mt-0 lg:pb-8">
+      <div className="px-4 pb-4 pt-4 sm:px-0 sm:pt-0"><SubjectRail active={c.sku} /></div>
       {/* Hero: the trailer is the first thing a learner sees. */}
       <section className="relative isolate overflow-hidden bg-ink text-white sm:rounded-3xl">
         <div aria-hidden className="dp-blueprint dp-fade-mask absolute inset-0 -z-10" />
@@ -98,7 +101,7 @@ export default function CourseLanding({ course: c }: { course: CatalogueCourse }
             </dl>
             <div className="mt-5 grid max-w-sm gap-2">
               <div className="hidden sm:grid">{cta}</div>
-              {!owned && <button type="button" onClick={() => setFreeLesson(true)} className="inline-flex min-h-11 items-center justify-center gap-2 rounded-xl border border-white/20 px-4 text-sm font-extrabold text-white hover:bg-white/10"><Eye aria-hidden className="size-4" /> Watch the first lesson free</button>}
+              {!owned && <button type="button" onClick={() => { setFreeLesson(true); setTimeout(() => document.getElementById("free-lesson")?.scrollIntoView({ behavior: "smooth" }), 50); }} className="inline-flex min-h-11 items-center justify-center gap-2 rounded-xl border border-white/20 px-4 text-sm font-extrabold text-white hover:bg-white/10"><Eye aria-hidden className="size-4" /> Try lesson 1 free: video, sheet and quiz</button>}
             </div>
             {msg && <p role="status" className="mt-3 text-sm text-amber-200">{msg}</p>}
           </div>
@@ -108,9 +111,8 @@ export default function CourseLanding({ course: c }: { course: CatalogueCourse }
       <div className="mt-6 grid gap-6 px-4 sm:px-0 lg:grid-cols-[1fr_340px] lg:items-start">
         <div className="min-w-0 space-y-6">
           {freeLesson && (
-            <section aria-label="Free first lesson" className="rounded-3xl border border-slate-200 bg-white p-4 shadow-sm sm:p-5">
-              <p className="mb-3 font-mono text-[10px] font-bold uppercase tracking-[.2em] text-slate-600">Free first lesson · {c.modules[0].lessons[0]}</p>
-              <TrailerPlayer sku={c.sku} kind="lesson" label={c.modules[0].lessons[0]} />
+            <section id="free-lesson" aria-label="Free first lesson" className="scroll-mt-20 rounded-3xl border border-emerald-200 bg-white p-4 shadow-sm sm:p-5">
+              <FreeLesson sku={c.sku} fallbackTitle={c.modules[0].lessons[0]} onEnrol={() => document.getElementById("syllabus-title")?.scrollIntoView({ behavior: "smooth" })} />
             </section>
           )}
 
@@ -208,7 +210,7 @@ export default function CourseLanding({ course: c }: { course: CatalogueCourse }
             <div className="divide-y divide-slate-100 rounded-3xl border border-slate-200 bg-white shadow-sm">
               {[
                 ["How long do I keep access?", `${c.accessDays} days from the day you pay. Your progress is saved on your account.`],
-                ["Can I try it first?", "Yes. The trailer and the first lesson are free, no sign-in needed."],
+                ["Can I try it first?", "Yes. The trailer and the whole first lesson are free: its video, revision sheet and practice quiz. No sign-in needed."],
                 ...(c.tracks ? [["Do I pay separately for NDA and CDS?", "No. One purchase opens both exam paths, so switch whenever you like."]] : []),
                 ["Is this a complete textbook course?", "It is a concept and revision course: short lessons on what the exams ask, then lots of practice. Use it alongside PYQ Drill and the full mocks."],
                 ["How do I pay?", "UPI, card or net banking through Razorpay. The course opens as soon as the payment is confirmed."],

@@ -3,6 +3,7 @@ import Link from "next/link";
 import { ArrowRight, BookOpen, CheckCircle2, Clock, GraduationCap, ListChecks, Newspaper, PlayCircle, Sparkles } from "lucide-react";
 import { COURSES, courseForId, rupees, type CatalogueCourse } from "@/lib/learn/catalogue";
 import CourseArt from "./CourseArt";
+import SubjectRail from "./SubjectRail";
 
 export type EnrolledCourse = { id: string; title: string; done: number; total: number; resume: string };
 
@@ -32,6 +33,7 @@ export default function LearnHub({
           Short video lessons, one-page revision sheets and graded practice after every lesson, built around what UPSC asks in NDA, CDS, CAPF and AFCAT.
         </p>
       </header>
+      <SubjectRail />
 
       {list.length > 0 && (
         <section aria-labelledby="continue-title" className="space-y-3">

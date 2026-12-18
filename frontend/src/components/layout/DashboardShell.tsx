@@ -137,7 +137,7 @@ const PILOT_TABS = [
 ] as const;
 const tabActive = (tab: string, current: string | null) =>
   tab === current ||
-  (tab === "pyqs" && (current === "decode" || current === "drill")) ||
+  (tab === "pyqs" && (current === "decode" || current === "drill" || current === "capf2")) ||
   (tab === "learn" && (current === "courses" || current === "ca" || current === "library"));
 
 function MobileTabBar() {
@@ -152,14 +152,17 @@ function MobileTabBar() {
         {(LEARN_PILOT ? PILOT_TABS : TABS).map((tab) => {
           const Icon = tab.icon;
           const active = tabActive(tab.key, current);
-          const premium = tab.key === "mocks";
+          // Pilot: Learn and Mocks are the paid tabs, set apart by a divider and the same brass chip.
+          const premium = LEARN_PILOT ? tab.key === "learn" || tab.key === "mocks" : tab.key === "mocks";
+          const firstPaid = LEARN_PILOT && tab.key === "learn";
           return (
             <Link key={tab.key} href={tab.key === "command" && afcatMode ? "/afcat/dashboard" : tab.keepPaper ? withPaper(tab.href, paper) : tab.href} aria-current={active ? "page" : undefined}
+              aria-label={premium && LEARN_PILOT ? `${tab.label}, premium` : undefined}
               className={`relative flex min-h-[4.25rem] flex-col items-center justify-center gap-1 text-[11px] font-semibold transition-colors focus-visible:outline-brass-soft! focus-visible:outline-offset-[-4px]! ${premium ? "group" : ""} ${active ? "text-white" : premium ? "text-brass-soft hover:text-white" : "text-slate-400 hover:text-white"}`}>
+              {firstPaid && <span aria-hidden className="absolute inset-y-3 left-0 w-px bg-gradient-to-b from-transparent via-brass/60 to-transparent" />}
               {active && <span aria-hidden className="absolute top-0 h-[3px] w-8 rounded-b bg-brass" />}
               {premium ? (
-                // The Mock tab is the premium product: a small brass-edged chip, filled when active. The top bar above stays the active indicator.
-                <span aria-hidden className={`dp-mocks-crown relative -my-1 flex h-8 w-11 items-center justify-center rounded-xl border motion-safe:transition-transform motion-safe:group-active:scale-90 ${active ? "dp-tab-settle border-brass bg-gradient-to-b from-[#fff0aa] to-[#bd8a35] text-ink shadow-[0_2px_14px_#e7c65a40]" : "dp-tab-ring border-brass/50 bg-gradient-to-b from-[#5b412b] to-[#2b211a] text-brass-soft group-hover:border-brass"}`}>
+                <span aria-hidden className={`${LEARN_PILOT ? "" : "dp-mocks-crown "}relative -my-1 flex h-8 w-11 items-center justify-center rounded-xl border motion-safe:transition-transform motion-safe:group-active:scale-90 ${active ? "dp-tab-settle border-brass bg-gradient-to-b from-[#fff0aa] to-[#bd8a35] text-ink shadow-[0_2px_14px_#e7c65a40]" : `${LEARN_PILOT ? "" : "dp-tab-ring "}border-brass/50 bg-gradient-to-b from-[#5b412b] to-[#2b211a] text-brass-soft group-hover:border-brass`}`}>
                   <Icon className="h-[19px] w-[19px] motion-safe:transition-transform motion-safe:group-hover:-translate-y-0.5" strokeWidth={2.15} />
                 </span>
               ) : (

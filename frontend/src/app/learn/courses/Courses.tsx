@@ -280,6 +280,10 @@ export default function Courses() {
                     }
                   }}
                   previous={() => open(idx - 1)}
+                  revise={(() => {
+                    const r = rows.findIndex((x) => x.lesson === current.lesson && x.kind === "reading");
+                    return r >= 0 && r !== idx ? () => open(r) : undefined;
+                  })()}
                   first={idx === 0}
                   nextLabel={rows[idx + 1] ? (rows[idx + 1].kind === "assessment" ? rows[idx + 1].lesson : KIND[rows[idx + 1].kind].label) : "Course overview"}
                   busy={busy}
@@ -312,11 +316,12 @@ type Props = {
   mark: (id: string) => void;
   next: () => void;
   previous: () => void;
+  revise?: () => void;
   first: boolean;
   nextLabel: string;
   busy: boolean;
 };
-function ActivityView({ course, row, data, mark, next, previous, first, nextLabel, busy }: Props) {
+function ActivityView({ course, row, data, mark, next, previous, revise, first, nextLabel, busy }: Props) {
   const [answers, pick] = useState<number[]>(data.previous?.answers ?? []),
     [result, set] = useState<Result | undefined>(data.previous ?? undefined),
     [waiting, wait] = useState(false),
@@ -378,11 +383,16 @@ function ActivityView({ course, row, data, mark, next, previous, first, nextLabe
               </span>
               <div className="min-w-0 flex-1">
                 <p className="text-xl font-black text-ink">{result.score} of {answers.length} correct</p>
-                <p className="text-sm text-slate-700">{result.complete ? (row.kind === "assessment" ? "Module test passed." : "Quiz complete. Review the explanations below.") : "You need 70% to pass. Review the explanations, then try again."}</p>
+                <p className="text-sm text-slate-700">{result.complete ? (row.kind === "assessment" ? "Module test passed." : "Quiz complete. Review the explanations below.") : "70% marks this complete. We suggest revising and retaking it, but you can carry on and come back any time."}</p>
               </div>
-              <button type="button" className={ghost} onClick={() => { request.current = ""; pick([]); select(0); set(undefined); }}>
-                <RotateCcw aria-hidden className="size-4" /> Retake
-              </button>
+              <div className="flex flex-wrap gap-2">
+                {!result.complete && revise && (
+                  <button type="button" className={ghost} onClick={revise}><FileText aria-hidden className="size-4" /> Revise the sheet</button>
+                )}
+                <button type="button" className={ghost} onClick={() => { request.current = ""; pick([]); select(0); set(undefined); }}>
+                  <RotateCcw aria-hidden className="size-4" /> Retake
+                </button>
+              </div>
             </div>
             <ol className="space-y-3">
               {result.review.map((r, i) => {
@@ -438,7 +448,7 @@ function ActivityView({ course, row, data, mark, next, previous, first, nextLabe
         </button>
         <button type="button" className={primary + " min-w-0 flex-1 sm:flex-none"} onClick={proceed} disabled={busy || waiting || (quiz && !result && answers[q] === undefined)}>
           <span className="truncate">
-            {waiting ? "Saving…" : quiz && !result ? (q === total - 1 ? "Submit answers" : "Next question") : row.kind === "reading" ? "Mark as revised, continue" : `Next: ${nextLabel}`}
+            {waiting ? "Saving…" : quiz && !result ? (q === total - 1 ? "Submit answers" : "Next question") : row.kind === "reading" ? "Mark as revised, continue" : result && !result.complete ? `Continue anyway: ${nextLabel}` : `Next: ${nextLabel}`}
           </span>
           <ArrowRight aria-hidden className="size-4 shrink-0" />
         </button>

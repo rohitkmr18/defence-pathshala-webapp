@@ -5,7 +5,7 @@ import Link from "next/link";
 import { usePathname, useRouter, useSearchParams } from "next/navigation";
 import { authUrl } from "@/lib/auth-redirect";
 import {
-  LayoutDashboard, Radar, Crosshair, ClipboardCheck, Vault, Newspaper, Library, Shield, GraduationCap,
+  LayoutDashboard, Radar, Crosshair, ClipboardCheck, Vault, Newspaper, Library, Shield, GraduationCap, PenLine,
   ChevronLeft, ChevronRight, Coins, LogIn, LogOut, X, RefreshCw, UserPen, Wallet,
 } from "lucide-react";
 import type { User as SupabaseUser } from "@supabase/supabase-js";
@@ -16,7 +16,7 @@ import { rememberExamMode, useActivePaper, useRememberedExamMode, withPaper } fr
 import { initialsOf, useProfileName } from "@/lib/use-profile-name";
 import DPLogo from "@/components/common/DPLogo";
 
-type NavKey = "command" | "decode" | "pyqs" | "courses" | "drill" | "mocks" | "mistakes" | "ca" | "library" | "wallet" | "admin" | "monetisation";
+type NavKey = "command" | "decode" | "pyqs" | "capf2" | "courses" | "drill" | "mocks" | "mistakes" | "ca" | "library" | "wallet" | "admin" | "monetisation";
 type NavItem = { key: NavKey; name: string; href: string; icon: typeof LayoutDashboard; keepPaper?: boolean };
 
 const TRAIN: NavItem[] = [
@@ -31,8 +31,13 @@ export const LEARN_PILOT = process.env.NEXT_PUBLIC_LEARN_PILOT === "1";
 const PILOT_TRAIN: NavItem[] = [
   TRAIN[0],
   { key: "pyqs", name: "Explore PYQs", href: "/dashboard/practice", icon: Crosshair, keepPaper: true },
-  TRAIN[3],
+  { key: "capf2", name: "CAPF Paper II", href: "/dashboard/capf-paper-2", icon: PenLine },
   TRAIN[4],
+];
+/** Paid products sit together, apart from the free practice tools. */
+const PILOT_PREMIUM: NavItem[] = [
+  { key: "courses", name: "Courses", href: "/learn/courses", icon: GraduationCap },
+  TRAIN[3],
 ];
 /** Active state for the merged PYQs entry: Drill and Decode both belong to it. */
 export const navMatches = (item: NavKey, current: NavKey | null) =>
@@ -52,6 +57,7 @@ export function activeNavKey(pathname: string, params: URLSearchParams): NavKey 
   if (under("/admin/monetisation")) return "monetisation";
   if (under("/dashboard/question-bank")) return "decode";
   if (under("/learn/courses")) return "courses";
+  if (under("/dashboard/capf-paper-2")) return "capf2";
   if (under("/dashboard/practice")) return "drill";
   if (under("/dashboard/mistakes")) return "mistakes";
   if (under("/dashboard/admin")) return "admin";
@@ -84,7 +90,7 @@ export default function DashboardSidebar({ collapsed = false, mobile = false, cl
   const current = activeNavKey(pathname, new URLSearchParams(searchParams.toString()));
 
   const train: NavItem[] = [...(LEARN_PILOT ? PILOT_TRAIN : TRAIN)];
-  const read: NavItem[] = LEARN_PILOT ? [{ key: "courses", name: "Courses", href: "/learn/courses", icon: GraduationCap }, ...READ] : READ;
+  const read: NavItem[] = READ;
   if (walletOpen) train.push({ key: "wallet", name: "Wallet", href: "/dashboard/wallet", icon: Wallet });
   if (canManageDataset) {
     train.push({ key: "admin", name: "Admin Dataset Sync", href: "/dashboard/admin", icon: RefreshCw });
@@ -153,8 +159,9 @@ export default function DashboardSidebar({ collapsed = false, mobile = false, cl
 
       {/* Navigation */}
       <nav className="flex-1 space-y-5 overflow-y-auto px-3 py-4" aria-label="Main navigation">
-        {group("Train", train)}
-        {group(LEARN_PILOT ? "Learn" : "Read", read)}
+        {group(LEARN_PILOT ? "Practise · free" : "Train", train)}
+        {LEARN_PILOT && group("Premium", PILOT_PREMIUM)}
+        {group(LEARN_PILOT ? "Read · free" : "Read", read)}
       </nav>
 
       <nav aria-label="Secondary navigation" className="border-t border-white/5 px-3 py-2">
