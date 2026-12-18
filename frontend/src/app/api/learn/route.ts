@@ -1,18 +1,12 @@
 import { createClient as admin } from "@supabase/supabase-js";
 import { createClient } from "@/lib/supabase/server";
 import { hasSameOrigin } from "@/lib/admin";
+import { learnMode } from "@/lib/learn/mode";
 const fail = (status: number) => Response.json({ error: true }, { status });
 export async function POST(req: Request) {
   const url = process.env.NEXT_PUBLIC_SUPABASE_URL,
     key = process.env.SUPABASE_SERVICE_ROLE_KEY;
-  if (
-    process.env.NEXT_PUBLIC_LEARN_PILOT !== "1" ||
-    !url ||
-    !key ||
-    process.env.LEARN_STAGING_URL !== url ||
-    process.env.VERCEL_ENV === "production"
-  )
-    return fail(404);
+  if (learnMode() === "off" || !url || !key) return fail(404);
   if (
     !hasSameOrigin(req) ||
     !req.headers.get("content-type")?.startsWith("application/json")

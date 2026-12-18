@@ -3,6 +3,7 @@
  * no media paths, question text or answer keys live here. Counts match the
  * reviewed staging curriculum (dp_learn schema) as loaded on 18 Dec 2026.
  */
+import { learnPagesOn } from "./mode";
 export type CourseSku = "physics" | "biology";
 
 /** Price of one subject course in paise. Must match dp_learn_store on the database. */
@@ -124,8 +125,8 @@ export function onePerSubject<T extends { id: string; title: string; done: numbe
   });
 }
 export const rupees = (paise: number) => "₹" + Math.round(paise / 100).toLocaleString("en-IN");
-export const learnPilotOn = () =>
-  process.env.NEXT_PUBLIC_LEARN_PILOT === "1" && process.env.VERCEL_ENV !== "production";
+/** Learn pages show in staging previews, or on the live site once NEXT_PUBLIC_LEARN_LIVE=1. */
+export const learnPilotOn = () => learnPagesOn();
 
 /** Subjects shown in the Learn subject rail. Live ones link to their course page. */
 export const SUBJECTS: { id: string; title: string; live: boolean }[] = [

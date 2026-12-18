@@ -6,6 +6,7 @@ import CapfP2Evaluator from "@/components/capf-p2/CapfP2Evaluator";
 import CapfPaper2Browser from "@/components/public/CapfPaper2Browser";
 import { PyqViewSwitch } from "@/components/layout/DecodePyqTabs";
 import { CAPF_P2_YEARS, capfP2Stats, capfP2ThemeCounts } from "@/lib/capf-paper2-pyqs";
+import { LEARN_ON } from "@/lib/learn/mode";
 
 export const metadata: Metadata = {
   title: "CAPF Paper II: essay and argument PYQs and answer evaluation | Defence Pathshala",
@@ -27,7 +28,7 @@ export default async function CapfPaper2Page({ searchParams }: { searchParams: P
   ];
   return (
     <main className="mx-auto max-w-5xl space-y-5 p-4 pb-28 text-slate-900 sm:p-6">
-      {process.env.NEXT_PUBLIC_LEARN_PILOT === "1" && <Suspense fallback={null}><PyqViewSwitch /></Suspense>}
+      {LEARN_ON && <Suspense fallback={null}><PyqViewSwitch /></Suspense>}
       <header className="relative isolate overflow-hidden rounded-3xl bg-ink px-5 py-6 text-white shadow-md sm:px-8 sm:py-8">
         <div aria-hidden className="dp-blueprint dp-fade-mask absolute inset-0 -z-10" />
         <p className="font-mono text-[10px] font-bold uppercase tracking-[.22em] text-brass-soft">CAPF (AC) · Paper II</p>
