@@ -4,6 +4,7 @@ import { Geist, Geist_Mono } from "next/font/google";
 import "./globals.css";
 import "katex/dist/katex.min.css";
 import { SOCIAL_CHANNELS } from "@/lib/social-links";
+import WhatsNewDialog from "@/components/common/WhatsNewDialog";
 
 const geistSans = Geist({
   variable: "--font-geist-sans",
@@ -166,6 +167,7 @@ export default function RootLayout({
           }}
         />
         {children}
+        <WhatsNewDialog />
         {process.env.VERCEL_ENV === "production" && <GoogleAnalytics gaId="G-22KSG5GLDT" />}
       </body>
     </html>

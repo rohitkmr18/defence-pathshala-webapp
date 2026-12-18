@@ -4,6 +4,8 @@
 // The source PDF is intentionally NOT shipped to the browser.
 // ─────────────────────────────────────────────────────────────────────────────
 
+import { NOV_2026_HOTSPOTS } from "./monthly-capsule-2026-11-hotspots";
+
 export interface CapsuleSection {
   title: string;
   page: number;
@@ -20,6 +22,14 @@ export interface CapsuleHotspot {
   height: number;
 }
 
+/** Coin-gated capsule: the first `freePages` pages are public, the rest need `coins` once. */
+export interface CapsuleUnlock {
+  coins: number;
+  freePages: number;
+  /** Wallet product id (engine "capsule"); must match the row inserted by the capsule-product migration. */
+  productId: string;
+}
+
 export interface MonthlyCapsule {
   edition: string; // YYYY-MM
   label: string; // "October 2026"
@@ -32,9 +42,43 @@ export interface MonthlyCapsule {
   highlights: string[];
   sections: CapsuleSection[];
   contentsPage: number;
+  unlock?: CapsuleUnlock;
+  hotspots?: CapsuleHotspot[];
 }
 
 export const MONTHLY_CAPSULES: MonthlyCapsule[] = [
+  {
+    edition: "2026-11",
+    label: "November 2026",
+    title: "November 2026 Current Affairs Capsule",
+    description:
+      "All of November 2026 for AFCAT, CDS, NDA and CAPF in one visual capsule: defence, international relations, economy, polity, environment and geography, science, sports and awards, with 40 MCQs and an answer key with traps.",
+    pageCount: 48,
+    pageWidth: 1215,
+    pageHeight: 1720,
+    publishedOn: "2026-12-19",
+    highlights: ["48 pages", "74 dated stories", "40 MCQs + traps", "Exam hooks & static GK link-ups"],
+    contentsPage: 3,
+    unlock: { coins: 20, freePages: 5, productId: "42a16887-c9b5-4906-8cd5-9f1c6aa7af5a" },
+    hotspots: NOV_2026_HOTSPOTS,
+    sections: [
+      { title: "About the author", page: 2 },
+      { title: "Contents", page: 3 },
+      { title: "November at a glance", page: 4 },
+      { title: "10 numbers to remember", page: 5 },
+      { title: "Defence & Security", page: 6 },
+      { title: "International Relations", page: 12 },
+      { title: "Economy", page: 15 },
+      { title: "Polity & Governance", page: 19 },
+      { title: "Environment & Geography", page: 22 },
+      { title: "Science & Technology", page: 26 },
+      { title: "Sports", page: 31 },
+      { title: "Awards, Reports & Days", page: 34 },
+      { title: "MCQ Practice", page: 36 },
+      { title: "Answer Key & Traps", page: 44 },
+      { title: "Where do you stand?", page: 47 },
+    ],
+  },
   {
     edition: "2026-10",
     label: "October 2026",
@@ -91,6 +135,7 @@ export function sectionForPage(capsule: MonthlyCapsule, page: number): CapsuleSe
  * the contents rows (page 2) and the "INDEX ↑" link in each page header.
  */
 export function capsuleHotspots(capsule: MonthlyCapsule): CapsuleHotspot[] {
+  if (capsule.hotspots) return capsule.hotspots;
   if (capsule.edition !== "2026-10") return [];
   const H = 796; // reference height of the contents layout
   const rows: Array<[number, number, number, string]> = [

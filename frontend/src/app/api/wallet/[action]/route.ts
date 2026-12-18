@@ -74,8 +74,10 @@ export async function GET(req: NextRequest, context: Context) {
   try {
     const user = await walletUser();
     if (!user) return out(401, { error: "Sign in required" });
-    const snapshot = await walletRPC<Snapshot | null>("dp_wallet_snapshot", { p_user: user.id });
-    if (!snapshot) return notFound(); // The database switch is still off.
+    const raw = await walletRPC<Snapshot | null>("dp_wallet_snapshot", { p_user: user.id });
+    if (!raw) return notFound(); // The database switch is still off.
+    // Capsule products have their own routes; the mock wallet UI only ever sees mock and AFCAT products.
+    const snapshot: Snapshot = { ...raw, products: raw.products?.filter((p) => (p.engine as string) !== "capsule") };
     const params=new URL(req.url).searchParams;
     const select=params.get("product");
     const [engine,test]=select?.split(":")??[];
