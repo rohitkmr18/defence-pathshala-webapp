@@ -24,6 +24,8 @@ export default function WhatsNewDialog() {
 
   useEffect(() => {
     if (!showOn(pathname)) return;
+    // Automated browsers (e2e, crawlers that set the flag) never get a modal over the page under test.
+    if (typeof navigator !== "undefined" && navigator.webdriver) return;
     let seen = false;
     try { seen = localStorage.getItem(STORAGE_KEY) !== null; } catch { /* private mode: show once per visit */ }
     if (seen) return;
