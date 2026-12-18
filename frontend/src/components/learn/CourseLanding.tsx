@@ -4,7 +4,7 @@ import Link from "next/link";
 import { useRouter } from "next/navigation";
 import {
   ArrowLeft, ArrowRight, Award, BookOpenText, CalendarClock, Check, CheckCircle2, ChevronDown, Eye, FileText,
-  Lock, PlayCircle, ListChecks, ShieldCheck, Smartphone, Target,
+  Lock, PlayCircle, ListChecks, ShieldCheck, Smartphone,
 } from "lucide-react";
 import { authUrl } from "@/lib/auth-redirect";
 import { rupees, type CatalogueCourse } from "@/lib/learn/catalogue";
@@ -143,19 +143,6 @@ export default function CourseLanding({ course: c }: { course: CatalogueCourse }
             </ol>
           </section>
 
-          {c.tracks && (
-            <section aria-labelledby="tracks-title" className="rounded-3xl bg-ink-2 p-5 text-white sm:p-6">
-              <h2 id="tracks-title" className="flex items-center gap-2 text-lg font-black"><Target aria-hidden className="size-5 text-brass-soft" /> Two exam paths, one purchase</h2>
-              <div className="mt-3 grid gap-3 sm:grid-cols-2">
-                {c.tracks.map((t) => (
-                  <div key={t.label} className="rounded-2xl bg-white/[.06] p-4 ring-1 ring-white/10">
-                    <p className="font-extrabold">{t.label}</p>
-                    <p className="mt-1 text-sm text-slate-300">{t.note}</p>
-                  </div>
-                ))}
-              </div>
-            </section>
-          )}
 
           <section aria-labelledby="syllabus-title" className="space-y-3">
             <div className="flex flex-wrap items-end justify-between gap-2">
@@ -217,7 +204,7 @@ export default function CourseLanding({ course: c }: { course: CatalogueCourse }
               {[
                 ["How long do I keep access?", `${c.accessDays} days from the day you pay. Your progress is saved on your account.`],
                 ["Can I try it first?", "Yes. The trailer and the whole first lesson are free: its video, revision sheet and practice quiz. No sign-in needed."],
-                ...(c.tracks ? [["Do I pay separately for NDA and CDS?", "No. One purchase opens both exam paths, so switch whenever you like."]] : []),
+                ["Is there a separate course for NDA and CDS?", "No. One course covers NDA, CDS, CAPF and AFCAT, so you buy it once."],
                 ["Is this a complete textbook course?", "It is a concept and revision course: short lessons on what the exams ask, then lots of practice. Use it alongside PYQ Drill and the full mocks."],
                 ["How do I pay?", "UPI, card or net banking through Razorpay. The course opens as soon as the payment is confirmed."],
               ].map(([q, a]) => (

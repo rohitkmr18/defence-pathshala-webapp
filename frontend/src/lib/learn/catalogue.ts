@@ -28,7 +28,6 @@ export type CatalogueCourse = {
   accent: "blue" | "emerald";
   stats: { videos: number; minutes: number; readings: number; mcqs: string; modules: number };
   outcomes: string[];
-  tracks?: { label: string; note: string }[];
   modules: CatalogueModule[];
   /** Learner course ids (dp_learn.course) this purchase unlocks. */
   courseIds: string[];
@@ -57,10 +56,6 @@ export const COURSES: CatalogueCourse[] = [
       "Trace rays through mirrors and lenses and predict the image",
       "Work out current, resistance and power in any exam circuit",
       "Recall units, half-life, photons and semiconductors without cramming",
-    ],
-    tracks: [
-      { label: "NDA path", note: "Waves and the final test follow the NDA GAT paper." },
-      { label: "CDS · CAPF · AFCAT path", note: "Waves and the final test follow the graduate-level papers." },
     ],
     modules: [
       { title: "Mechanics I", blurb: "Motion, forces, work and energy", lessons: ["Position, Distance and Displacement", "Motion Graphs", "Uniform Acceleration, Free Fall and Braking", "Newton’s Laws, Friction, Momentum and Impulse", "Work, Energy and Power"], minutes: 13, questions: 63 },
@@ -108,6 +103,26 @@ export const COURSES: CatalogueCourse[] = [
 
 export const courseBySku = (sku: string) => COURSES.find((c) => c.sku === sku);
 export const courseForId = (id: string) => COURSES.find((c) => c.courseIds.includes(id));
+
+/**
+ * One course per subject for every exam. A purchase can unlock more than one stored path
+ * (Physics has two); learners see a single "Physics" entry: the path they have progressed
+ * most in, else the subject's main path, always under the catalogue title.
+ */
+export function onePerSubject<T extends { id: string; title: string; done: number }>(list: T[]): T[] {
+  const best = new Map<string, T>();
+  for (const item of list) {
+    const c = courseForId(item.id);
+    if (!c) continue;
+    const prev = best.get(c.sku);
+    const rank = (x: T) => x.done * 10 + (x.id === c.courseIds[0] ? 1 : 0);
+    if (!prev || rank(item) > rank(prev)) best.set(c.sku, item);
+  }
+  return COURSES.flatMap((c) => {
+    const item = best.get(c.sku);
+    return item ? [{ ...item, title: c.title }] : [];
+  });
+}
 export const rupees = (paise: number) => "₹" + Math.round(paise / 100).toLocaleString("en-IN");
 export const learnPilotOn = () =>
   process.env.NEXT_PUBLIC_LEARN_PILOT === "1" && process.env.VERCEL_ENV !== "production";

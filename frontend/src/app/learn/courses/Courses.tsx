@@ -7,6 +7,7 @@ import {
 } from "lucide-react";
 import { authUrl } from "@/lib/auth-redirect";
 import LearnHub, { pct, type EnrolledCourse } from "@/components/learn/LearnHub";
+import { onePerSubject } from "@/lib/learn/catalogue";
 
 type Course = EnrolledCourse;
 type Kind = "video" | "reading" | "quiz" | "assessment";
@@ -48,7 +49,7 @@ export function ResumeCard() {
   const [course, set] = useState<Course>();
   useEffect(() => {
     api<Course[]>("list")
-      .then((list) => set(list.find((c) => c.done < c.total)))
+      .then((list) => set(onePerSubject(list).find((c) => c.done < c.total)))
       .catch(() => {});
   }, []);
   if (!course) return null;
@@ -113,8 +114,9 @@ export default function Courses() {
   useEffect(() => {
     let live = true;
     api<Course[]>("list")
-      .then((items) => {
+      .then((all) => {
         if (!live) return;
+        const items = onePerSubject(all);
         setList(items);
         const c = items.find((x) => x.id === new URLSearchParams(location.search).get("resume"));
         if (c) void select(c, true);
@@ -148,7 +150,7 @@ export default function Courses() {
     if (busy) return;
     wait(true);
     try {
-      setList(await api<Course[]>("list"));
+      setList(onePerSubject(await api<Course[]>("list")));
       setCourse(undefined);
       index(-1);
       show(undefined);
