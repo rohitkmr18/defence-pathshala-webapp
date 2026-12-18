@@ -5,7 +5,7 @@ import type { CatalogueCourse } from "@/lib/learn/catalogue";
 
 /** The designed catalogue PDF, page by page as images (like a revision sheet), with the original PDF to download. */
 export default function CatalogueViewer({ course: c }: { course: CatalogueCourse }) {
-  const [all, setAll] = useState(false);
+  const [all, setAll] = useState(c.cataloguePages <= 3);
   if (!c.cataloguePages) {
     return (
       <section aria-labelledby="catalogue-title" className="flex flex-wrap items-center gap-3 rounded-3xl border border-slate-200 bg-white p-4 shadow-sm sm:p-5">
