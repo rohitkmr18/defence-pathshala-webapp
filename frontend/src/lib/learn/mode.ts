@@ -10,8 +10,13 @@ type Env = Record<string, string | undefined>;
 export type LearnMode = "off" | "staging" | "live";
 
 /** Client-safe visibility flag for menus and links (NEXT_PUBLIC_* values are inlined at build). */
-export const LEARN_ON =
-  process.env.NEXT_PUBLIC_LEARN_PILOT === "1" || process.env.NEXT_PUBLIC_LEARN_LIVE === "1";
+export const LEARN_ON = (() => {
+  try {
+    return process.env.NEXT_PUBLIC_LEARN_PILOT === "1" || process.env.NEXT_PUBLIC_LEARN_LIVE === "1";
+  } catch {
+    return false; // sandboxed test loaders have no process global
+  }
+})();
 
 export function learnMode(env: Env = process.env): LearnMode {
   const url = env.NEXT_PUBLIC_SUPABASE_URL;

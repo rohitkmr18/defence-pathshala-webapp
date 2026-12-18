@@ -47,6 +47,10 @@ test('refund webhooks name the refunded payment', () => {
 test('course pages index only when live, and the reconciliation cron is set', () => {
   const page = readFileSync(new URL('../app/learn/courses/[sku]/page.tsx', import.meta.url), 'utf8');
   assert.match(page, /NEXT_PUBLIC_LEARN_LIVE === "1"/);
+  const sitemap = readFileSync(new URL('../app/sitemap.ts', import.meta.url), 'utf8');
+  const catalogue = readFileSync(new URL('../lib/learn/catalogue.ts', import.meta.url), 'utf8');
+  const skus = [...catalogue.matchAll(/^\s+sku: "([a-z]+)"/gm)].map((m) => m[1]);
+  assert.deepEqual(JSON.parse(sitemap.match(/LEARN_COURSE_SKUS = (\[[^\]]+\])/)[1]), skus, 'sitemap courses match the catalogue');
   const vercel = JSON.parse(readFileSync(new URL('../../vercel.json', import.meta.url), 'utf8'));
   assert.deepEqual(vercel.crons.map((c) => c.path), ['/api/learn/store']);
   const route = readFileSync(new URL('../app/api/learn/store/route.ts', import.meta.url), 'utf8');
