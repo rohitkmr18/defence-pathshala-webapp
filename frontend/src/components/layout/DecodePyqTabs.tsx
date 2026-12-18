@@ -4,7 +4,7 @@ import { Suspense } from "react";
 import Link from "next/link";
 import { usePathname, useSearchParams } from "next/navigation";
 import { Crosshair, PenLine, Radar } from "lucide-react";
-import { useRememberedExamMode } from "@/lib/learner-mode";
+import { useShowCapfPaper2 } from "@/lib/capf-paper2-audience";
 import PaperTabs, { TAB_TONES } from "./PaperTabs";
 import { ModeLinks } from "./ExamModeSwitcher";
 
@@ -24,12 +24,12 @@ export function PyqViewSwitch() {
   const pathname = usePathname();
   const params = useSearchParams();
   const query = params.size ? `?${params.toString()}` : "";
-  const mode = useRememberedExamMode();
+  const capf2 = useShowCapfPaper2();
   const views = [
     { href: "/dashboard/practice", label: "Drill", note: "Practise PYQs", icon: Crosshair },
     { href: "/dashboard/question-bank", label: "Decode", note: "See what UPSC repeats", icon: Radar },
-    // CAPF Paper II is descriptive: its own page, offered beside Drill and Decode for CDS/CAPF learners.
-    ...(mode === "nda" || mode === "afcat" ? [] : [{ href: "/dashboard/capf-paper-2", label: "CAPF Paper II", note: "Essays", icon: PenLine }]),
+    // CAPF Paper II is descriptive: its own page, offered beside Drill and Decode for CAPF learners and guests.
+    ...(!capf2 ? [] : [{ href: "/dashboard/capf-paper-2", label: "CAPF Paper II", note: "Essays", icon: PenLine }]),
   ];
   return (
     <nav aria-label="PYQ view" className={`grid gap-1 rounded-2xl bg-ink p-1 shadow-sm ${views.length === 3 ? "grid-cols-3" : "grid-cols-2"}`}>

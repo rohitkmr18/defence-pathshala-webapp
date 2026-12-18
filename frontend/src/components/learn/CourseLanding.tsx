@@ -3,7 +3,7 @@ import { useEffect, useState } from "react";
 import Link from "next/link";
 import { useRouter } from "next/navigation";
 import {
-  ArrowLeft, ArrowRight, Award, BookOpenText, CalendarClock, Check, CheckCircle2, ChevronDown, Eye, FileText,
+  ArrowLeft, ArrowRight, Award, Download, BookOpenText, CalendarClock, Check, CheckCircle2, ChevronDown, Eye, FileText,
   Lock, PlayCircle, ListChecks, ShieldCheck, Smartphone, Target,
 } from "lucide-react";
 import { authUrl } from "@/lib/auth-redirect";
@@ -27,7 +27,7 @@ export default function CourseLanding({ course: c }: { course: CatalogueCourse }
   const [busy, setBusy] = useState(false);
   const [msg, setMsg] = useState("");
   const [open, setOpen] = useState<number>(0);
-  const [freeLesson, setFreeLesson] = useState(false);
+  const [freeLesson, setFreeLesson] = useState(true);
   const [enrolled, setEnrolled] = useState(false);
   const owned = enrolled || owns(status, c.sku);
   const next = `/learn/courses/${c.sku}`;
@@ -182,8 +182,16 @@ export default function CourseLanding({ course: c }: { course: CatalogueCourse }
                           return (
                             <li key={l} className="flex items-center gap-3 rounded-xl px-3 py-2.5 text-sm odd:bg-field">
                               {revision ? <BookOpenText aria-hidden className="size-4 shrink-0 text-slate-500" /> : <PlayCircle aria-hidden className="size-4 shrink-0 text-slate-500" />}
-                              <span className="min-w-0 flex-1 text-slate-800">{l}</span>
-                              {!revision && <span className="hidden text-xs text-slate-500 sm:inline">Video · sheet · quiz</span>}
+                              <span className="min-w-0 flex-1">
+                                <span className="block text-slate-800">{l}</span>
+                                {!revision && (
+                                  <span className="mt-1 flex flex-wrap gap-1 text-[11px] font-semibold text-slate-600">
+                                    <span className="inline-flex items-center gap-1 rounded-md bg-white px-1.5 py-0.5 ring-1 ring-slate-200"><PlayCircle aria-hidden className="size-3" /> Video</span>
+                                    <span className="inline-flex items-center gap-1 rounded-md bg-white px-1.5 py-0.5 ring-1 ring-slate-200"><FileText aria-hidden className="size-3" /> Revision sheet</span>
+                                    <span className="inline-flex items-center gap-1 rounded-md bg-white px-1.5 py-0.5 ring-1 ring-slate-200"><ListChecks aria-hidden className="size-3" /> Practice quiz</span>
+                                  </span>
+                                )}
+                              </span>
                               {free && !owned ? (
                                 <button type="button" onClick={() => setFreeLesson(true)} className="rounded-full bg-emerald-50 px-2.5 py-0.5 text-xs font-extrabold text-emerald-700 ring-1 ring-emerald-200">Free</button>
                               ) : !owned ? (
@@ -203,6 +211,15 @@ export default function CourseLanding({ course: c }: { course: CatalogueCourse }
                 );
               })}
             </ol>
+          </section>
+
+          <section aria-labelledby="catalogue-title" className="flex flex-wrap items-center gap-4 rounded-3xl border border-slate-200 bg-white p-5 shadow-sm">
+            <span className="grid size-12 shrink-0 place-items-center rounded-2xl bg-ink text-brass-soft"><BookOpenText aria-hidden className="size-6" /></span>
+            <div className="min-w-0 flex-1">
+              <h2 id="catalogue-title" className="font-black text-ink">Course catalogue</h2>
+              <p className="text-sm text-slate-600">The whole course on two pages: what’s inside, all {c.modules.length} modules and the price. Easy to share with a friend.</p>
+            </div>
+            <Link href={`/learn/courses/${c.sku}/catalogue`} className="inline-flex min-h-11 items-center gap-2 rounded-xl border border-slate-200 px-4 text-sm font-extrabold text-ink hover:border-ink/40"><Download aria-hidden className="size-4" /> Download</Link>
           </section>
 
           <section aria-labelledby="faq-title" className="space-y-3">

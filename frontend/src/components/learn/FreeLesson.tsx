@@ -23,6 +23,11 @@ export default function FreeLesson({ sku, fallbackTitle, onEnrol }: { sku: strin
   const [q, setQ] = useState(0);
   const [result, setResult] = useState<Check>();
   const [busy, setBusy] = useState(false);
+  const [nearEnd, setNearEnd] = useState(false);
+  const go = (next: Step) => {
+    setStep(next);
+    requestAnimationFrame(() => document.getElementById("free-lesson")?.scrollIntoView({ behavior: "smooth", block: "start" }));
+  };
 
   useEffect(() => {
     storePost<Free>("free", { sku }).then(setData).catch(() => setData(null));
@@ -57,9 +62,9 @@ export default function FreeLesson({ sku, fallbackTitle, onEnrol }: { sku: strin
         <p className="font-mono text-[10px] font-bold uppercase tracking-[.2em] text-emerald-700">Free lesson · {data.module.replace(/^\d+\.\s*/, "")}</p>
         <h3 className="mt-1 text-xl font-black tracking-tight text-ink">{data.lesson}</h3>
       </div>
-      <nav aria-label="Lesson steps" className="grid grid-cols-3 gap-1 rounded-2xl bg-field p-1">
+      <nav aria-label="Lesson steps" className="sticky top-16 z-10 grid grid-cols-3 gap-1 rounded-2xl bg-field/95 p-1 shadow-sm backdrop-blur">
         {steps.filter((s) => s.ok).map((s, i) => (
-          <button key={s.id} type="button" onClick={() => setStep(s.id)} aria-current={step === s.id ? "step" : undefined}
+          <button key={s.id} type="button" onClick={() => go(s.id)} aria-current={step === s.id ? "step" : undefined}
             className={`flex min-h-11 items-center justify-center gap-1.5 rounded-xl px-2 text-xs font-extrabold sm:text-sm ${step === s.id ? "bg-white text-ink shadow" : "text-slate-600 hover:text-ink"}`}>
             <span className="font-mono text-[10px] text-slate-400">{i + 1}</span><s.icon aria-hidden className="size-4" /> {s.label}
           </button>
@@ -68,8 +73,19 @@ export default function FreeLesson({ sku, fallbackTitle, onEnrol }: { sku: strin
 
       {step === "video" && data.video && (
         <div className="space-y-3">
-          <video className="aspect-video w-full rounded-2xl bg-black shadow" src={data.video} controls playsInline controlsList="nodownload" disablePictureInPicture onContextMenu={(e) => e.preventDefault()} />
-          <button type="button" onClick={() => setStep("reading")} className="inline-flex min-h-11 items-center gap-1.5 rounded-xl bg-ink px-4 text-sm font-extrabold text-white">Next: revision sheet</button>
+          <div className="relative overflow-hidden rounded-2xl bg-black shadow">
+            <video className="aspect-video w-full" src={data.video} controls playsInline controlsList="nodownload" disablePictureInPicture onContextMenu={(e) => e.preventDefault()}
+              onTimeUpdate={(e) => { const v = e.currentTarget; if (v.duration && v.currentTime / v.duration > 0.85) setNearEnd(true); }}
+              onEnded={() => setNearEnd(true)} />
+            {nearEnd && (
+              // As the video ends, the next step sits on the video itself: no scrolling needed.
+              <div className="absolute inset-x-2 bottom-12 flex flex-wrap justify-center gap-2 sm:bottom-14">
+                <button type="button" onClick={() => go("reading")} className="inline-flex min-h-11 items-center gap-1.5 rounded-xl bg-white px-4 text-sm font-extrabold text-ink shadow-lg"><FileText aria-hidden className="size-4" /> Start the revision sheet</button>
+                <button type="button" onClick={() => go("quiz")} className="inline-flex min-h-11 items-center gap-1.5 rounded-xl bg-brass-soft px-4 text-sm font-extrabold text-ink shadow-lg"><ListChecks aria-hidden className="size-4" /> Start the quiz</button>
+              </div>
+            )}
+          </div>
+          <button type="button" onClick={() => go("reading")} className="inline-flex min-h-11 items-center gap-1.5 rounded-xl bg-ink px-4 text-sm font-extrabold text-white">Next: revision sheet</button>
         </div>
       )}
 
@@ -80,7 +96,9 @@ export default function FreeLesson({ sku, fallbackTitle, onEnrol }: { sku: strin
               <img className="w-full" src={src} alt={`${data.lesson} revision sheet, page ${i + 1}`} loading={i ? "lazy" : "eager"} />
             </figure>
           ))}
-          <button type="button" onClick={() => setStep("quiz")} className="inline-flex min-h-11 items-center gap-1.5 rounded-xl bg-ink px-4 text-sm font-extrabold text-white">Next: practice quiz</button>
+          <div className="sticky bottom-[calc(9rem+env(safe-area-inset-bottom))] z-10 flex justify-center lg:bottom-4">
+            <button type="button" onClick={() => go("quiz")} className="inline-flex min-h-12 items-center gap-1.5 rounded-xl bg-ink px-5 text-sm font-extrabold text-white shadow-xl"><ListChecks aria-hidden className="size-4" /> Start the practice quiz</button>
+          </div>
         </div>
       )}
 

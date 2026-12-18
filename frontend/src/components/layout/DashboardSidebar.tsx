@@ -15,6 +15,7 @@ import ExamModeSwitcher from "./ExamModeSwitcher";
 import { rememberExamMode, useActivePaper, useRememberedExamMode, withPaper } from "@/lib/learner-mode";
 import { initialsOf, useProfileName } from "@/lib/use-profile-name";
 import DPLogo from "@/components/common/DPLogo";
+import { useShowCapfPaper2 } from "@/lib/capf-paper2-audience";
 
 type NavKey = "command" | "decode" | "pyqs" | "capf2" | "courses" | "drill" | "mocks" | "mistakes" | "ca" | "library" | "wallet" | "admin" | "monetisation";
 type NavItem = { key: NavKey; name: string; href: string; icon: typeof LayoutDashboard; keepPaper?: boolean };
@@ -89,7 +90,8 @@ export default function DashboardSidebar({ collapsed = false, mobile = false, cl
   const wide = !collapsed || mobile;
   const current = activeNavKey(pathname, new URLSearchParams(searchParams.toString()));
 
-  const train: NavItem[] = [...(LEARN_PILOT ? PILOT_TRAIN : TRAIN)];
+  const capf2 = useShowCapfPaper2();
+  const train: NavItem[] = (LEARN_PILOT ? PILOT_TRAIN : TRAIN).filter((i) => i.key !== "capf2" || capf2);
   const read: NavItem[] = READ;
   if (walletOpen) train.push({ key: "wallet", name: "Wallet", href: "/dashboard/wallet", icon: Wallet });
   if (canManageDataset) {

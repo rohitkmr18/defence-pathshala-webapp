@@ -50,8 +50,8 @@ test('catalogue shows the demo near the top and the old sample question is gone'
 });
 test('bottom-bar Mocks tab is premium, keeps the active indicator, label and focus', () => {
   const shell = fs.readFileSync('frontend/src/components/layout/DashboardShell.tsx', 'utf8');
-  // Mocks is always premium; in the Learn pilot, Learn shares the same premium chip.
-  assert.match(shell, /const premium = LEARN_PILOT \? tab\.key === "learn" \|\| tab\.key === "mocks" : tab\.key === "mocks"/);
+  // Mocks keeps its premium chip outside the Learn pilot; in the pilot a divider sets the paid tabs apart.
+  assert.match(shell, /const premium = !LEARN_PILOT && tab\.key === "mocks"/);
   assert.match(shell, /\{active && <span aria-hidden className="absolute top-0 h-\[3px\] w-8 rounded-b bg-brass"/, 'active indicator kept');
   assert.match(shell, /aria-current=\{active \? "page" : undefined\}/);
   assert.match(shell, /focus-visible:outline-brass-soft!/);
