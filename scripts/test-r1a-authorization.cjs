@@ -145,26 +145,29 @@ test('database administrator capability is reevaluated after role removal', asyn
   assert.equal(backendCalls(calls).length, 0);
 });
 
-test('desktop and mobile admin navigation show Monetisation only for an admin with the wallet enabled', async () => {
+test('desktop and mobile navigation respect Learn, role and wallet settings independently', async () => {
   const React = require('../frontend/node_modules/react');
   const { renderToStaticMarkup } = require('../frontend/node_modules/react-dom/server');
-  const setupSidebar = createLoader({
-    'next/link': ({ href, children, ...props }) => React.createElement('a', { href, ...props }, children),
-    'next/navigation': { usePathname: () => '/dashboard/admin', useRouter: () => ({}), useSearchParams: () => new URLSearchParams() },
-    '@/lib/use-profile-name': { useProfileName: () => 'Test profile', initialsOf: () => 'TP' },
-    '@/lib/learner-mode': { useActivePaper: () => '', useRememberedExamMode: () => '', withPaper: (href) => href },
-    '@/components/dashboard/EditTargetModal': () => null,
-    '@/components/common/DPLogo': () => null,
-    './ExamModeSwitcher': () => null,
-  });
-  const { default: Sidebar } = setupSidebar('frontend/src/components/layout/DashboardSidebar.tsx');
-  for (const profile of [{ role: 'admin' }, { role: 'student' }]) {
-    const { canManageDataset } = await (await setup({ profile }).route('admin/capabilities').GET()).json();
-    for (const mobile of [false, true]) {
-      for (const walletOpen of [false, true]) {
-        const html = renderToStaticMarkup(React.createElement(Sidebar, { canManageDataset, mobile, walletOpen }));
-        assert.equal(html.includes('href="/admin/monetisation"'), profile.role === 'admin' && walletOpen);
-        assert.equal(html.includes('href="/dashboard/admin"'), profile.role === 'admin');
+  for (const pilot of [false, true]) {
+    const setupSidebar = createLoader({
+      'next/link': ({ href, children, ...props }) => React.createElement('a', { href, ...props }, children),
+      'next/navigation': { usePathname: () => '/dashboard/admin', useRouter: () => ({}), useSearchParams: () => new URLSearchParams() },
+      '@/lib/use-profile-name': { useProfileName: () => 'Test profile', initialsOf: () => 'TP' },
+      '@/lib/learner-mode': { useActivePaper: () => '', useRememberedExamMode: () => '', withPaper: (href) => href },
+      '@/components/dashboard/EditTargetModal': () => null,
+      '@/components/common/DPLogo': () => null,
+      './ExamModeSwitcher': () => null,
+    }, { process: { env: pilot ? { NEXT_PUBLIC_LEARN_PILOT: '1' } : {} } });
+    const { default: Sidebar } = setupSidebar('frontend/src/components/layout/DashboardSidebar.tsx');
+    for (const profile of [{ role: 'admin' }, { role: 'student' }]) {
+      const { canManageDataset } = await (await setup({ profile }).route('admin/capabilities').GET()).json();
+      for (const mobile of [false, true]) {
+        for (const walletOpen of [false, true]) {
+          const html = renderToStaticMarkup(React.createElement(Sidebar, { canManageDataset, mobile, walletOpen }));
+          assert.equal(html.includes('href="/learn/courses"'), pilot);
+          assert.equal(html.includes('href="/admin/monetisation"'), profile.role === 'admin' && walletOpen);
+          assert.equal(html.includes('href="/dashboard/admin"'), profile.role === 'admin');
+        }
       }
     }
   }
