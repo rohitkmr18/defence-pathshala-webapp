@@ -109,20 +109,23 @@ export default function LearnHub({
 }
 
 function CourseCard({ course: c, owned }: { course: CatalogueCourse; owned: boolean }) {
+  const page = `/learn/courses/${c.sku}`;
   return (
-    <Link href={`/learn/courses/${c.sku}`} className="group flex flex-col overflow-hidden rounded-3xl border border-slate-200 bg-white shadow-sm transition hover:-translate-y-0.5 hover:shadow-lg focus-visible:outline-2 focus-visible:outline-blue-700">
-      <div className="relative aspect-[16/8]">
-        <CourseArt course={c} className="absolute inset-0" />
+    <article className="group flex flex-col overflow-hidden rounded-3xl border border-slate-200 bg-white shadow-sm transition hover:-translate-y-0.5 hover:shadow-lg">
+      {/* Fixed height, not an aspect ratio: the art always has a box to fill, on every browser. */}
+      <div className="relative h-56 bg-ink sm:h-60">
+        <CourseArt course={c} className="absolute inset-0" showLoop={false} />
         <div className="absolute inset-0 flex flex-col justify-between p-5 text-white">
           <div className="flex flex-wrap gap-1.5">
             {c.exams.map((e) => <span key={e} className="rounded-full bg-white/12 px-2.5 py-0.5 font-mono text-[10px] font-bold tracking-wider ring-1 ring-white/20">{e}</span>)}
           </div>
-          <div className="flex items-end justify-between gap-3">
-            <div>
-              <h3 className="text-3xl font-black tracking-tight">{c.title}</h3>
-              <p className="text-sm text-slate-200">{c.tagline}</p>
+          <div>
+            <h3 className="text-3xl font-black tracking-tight"><Link href={page} className="focus-visible:outline-2 focus-visible:outline-white">{c.title}</Link></h3>
+            <p className="text-sm text-slate-200">{c.tagline}</p>
+            <div className="mt-4 grid grid-cols-2 gap-2">
+              <Link href={`${page}#trailer`} className="inline-flex min-h-11 items-center justify-center gap-1.5 rounded-xl bg-white px-3 text-sm font-extrabold text-ink shadow hover:bg-brass-soft"><PlayCircle aria-hidden className="size-4" /> Watch trailer</Link>
+              <Link href={`${page}#catalogue`} className="inline-flex min-h-11 items-center justify-center gap-1.5 rounded-xl bg-white/10 px-3 text-sm font-extrabold text-white ring-1 ring-white/30 hover:bg-white/20"><BookOpen aria-hidden className="size-4" /> Course catalogue</Link>
             </div>
-            <span className="inline-flex shrink-0 items-center gap-1.5 rounded-full bg-white/95 px-3 py-1.5 text-xs font-extrabold text-ink shadow"><PlayCircle aria-hidden className="size-4" /> Trailer</span>
           </div>
         </div>
       </div>
@@ -151,9 +154,9 @@ function CourseCard({ course: c, owned }: { course: CatalogueCourse; owned: bool
           ) : (
             <span><strong className="text-2xl font-black text-ink">{rupees(c.pricePaise)}</strong> <span className="text-xs text-slate-600">one-time · {c.accessDays} days</span></span>
           )}
-          <span className="inline-flex items-center gap-1 rounded-xl bg-ink px-4 py-2.5 text-sm font-extrabold text-white group-hover:bg-ink-3">View course <ArrowRight aria-hidden className="size-4" /></span>
+          <Link href={page} className="inline-flex items-center gap-1 rounded-xl bg-ink px-4 py-2.5 text-sm font-extrabold text-white hover:bg-ink-3">View course <ArrowRight aria-hidden className="size-4" /></Link>
         </div>
       </div>
-    </Link>
+    </article>
   );
 }

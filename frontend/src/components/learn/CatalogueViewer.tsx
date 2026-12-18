@@ -6,7 +6,17 @@ import type { CatalogueCourse } from "@/lib/learn/catalogue";
 /** The designed catalogue PDF, page by page as images (like a revision sheet), with the original PDF to download. */
 export default function CatalogueViewer({ course: c }: { course: CatalogueCourse }) {
   const [all, setAll] = useState(false);
-  if (!c.cataloguePages) return null;
+  if (!c.cataloguePages) {
+    return (
+      <section aria-labelledby="catalogue-title" className="flex flex-wrap items-center gap-3 rounded-3xl border border-slate-200 bg-white p-4 shadow-sm sm:p-5">
+        <span className="grid size-11 shrink-0 place-items-center rounded-2xl bg-ink text-brass-soft"><BookOpenText aria-hidden className="size-5" /></span>
+        <div className="min-w-0 flex-1">
+          <h2 id="catalogue-title" className="font-black text-ink">{c.title} course catalogue</h2>
+          <p className="text-sm text-slate-600">The full catalogue PDF opens here, ready to read and download. Coming soon.</p>
+        </div>
+      </section>
+    );
+  }
   const pdf = `/learn/catalogue/${c.sku}.pdf`;
   const pages = Array.from({ length: all ? c.cataloguePages : 1 }, (_, i) => `/learn/catalogue/${c.sku}/page-${i + 1}.webp`);
   return (

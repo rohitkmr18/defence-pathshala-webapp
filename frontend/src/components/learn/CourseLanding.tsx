@@ -73,7 +73,7 @@ export default function CourseLanding({ course: c }: { course: CatalogueCourse }
     <div className="-mx-4 -mt-4 pb-24 sm:mx-0 sm:mt-0 lg:pb-8">
       <div className="px-4 pb-4 pt-4 sm:px-0 sm:pt-0"><SubjectRail active={c.sku} /></div>
       {/* Hero: the trailer is the first thing a learner sees. */}
-      <section className="relative isolate overflow-hidden bg-ink text-white sm:rounded-3xl">
+      <section id="trailer" className="relative isolate scroll-mt-20 overflow-hidden bg-ink text-white sm:rounded-3xl">
         <div aria-hidden className="dp-blueprint dp-fade-mask absolute inset-0 -z-10" />
         <div className="grid gap-6 px-4 py-6 sm:px-8 sm:py-9 lg:grid-cols-[1.15fr_1fr] lg:items-center lg:gap-10">
           <div className="lg:order-last">
@@ -110,7 +110,7 @@ export default function CourseLanding({ course: c }: { course: CatalogueCourse }
       </section>
 
       {/* The catalogue sits right under the trailer: the second thing a buyer sees. */}
-      {c.cataloguePages > 0 && <div className="mt-4 px-4 sm:px-0"><CatalogueViewer course={c} /></div>}
+      <div id="catalogue" className="mt-4 scroll-mt-20 px-4 sm:px-0"><CatalogueViewer course={c} /></div>
 
       <div className="mt-6 grid gap-6 px-4 sm:px-0 lg:grid-cols-[1fr_340px] lg:items-start">
         <div className="min-w-0 space-y-6">

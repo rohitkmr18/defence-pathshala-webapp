@@ -15,7 +15,7 @@ export default function CourseArt({ course, className = "", showLoop = true }: {
   const physics = course.sku === "physics";
   const first = course.modules[0];
   return (
-    <div aria-hidden className={`relative isolate overflow-hidden ${className}`} style={{ background: BG[course.sku] ?? BG.physics }}>
+    <div aria-hidden className={`isolate overflow-hidden ${className || "relative"}`} style={{ background: BG[course.sku] ?? BG.physics }}>
       <div className="dp-blueprint absolute inset-0" />
       <svg viewBox="0 0 400 225" className="absolute inset-0 h-full w-full" preserveAspectRatio="xMidYMid slice">
         {physics ? (
