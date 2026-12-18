@@ -15,6 +15,10 @@ const nextConfig: NextConfig = {
       { source: "/pyq/capf/:path*", destination: "/pyqs/capf/:path*", statusCode: 301 },
     ];
   },
+  // Locked monthly-capsule pages live outside /public and are streamed by an entitlement-checked route.
+  outputFileTracingIncludes: {
+    "/api/monthly-capsule/[edition]/pages/[file]": ["./private/monthly-capsule/**/*"],
+  },
   turbopack: {
     root: path.join(__dirname),
   },

@@ -1,6 +1,6 @@
 "use client";
 
-import { useCallback, useEffect, useMemo, useRef, useState } from "react";
+import { useCallback, useEffect, useMemo, useRef, useState, type ReactNode } from "react";
 import { ChevronDown, ChevronLeft, ChevronRight, List } from "lucide-react";
 import { trackLearningEvent } from "@/lib/learning-events";
 
@@ -44,6 +44,14 @@ export interface EbookPageReaderProps {
   pageAnchors?: boolean;
   /** Accessible name of the contents menu. */
   contentsLabel?: string;
+  /** Overrides the image URL of a page (e.g. a gated route for locked pages). */
+  pageSrc?: (page: number) => string;
+  /** Rendered after the last page, e.g. an unlock panel. */
+  footer?: ReactNode;
+  /** Element id of `footer`. Jumps to pages beyond `pages` scroll here instead of clamping. */
+  overflowAnchor?: string;
+  /** Total pages in the document when `pages` is only the readable part of it. */
+  totalPages?: number;
 }
 
 const pageFile = (base: string, page: number) => `${base}/page-${String(page).padStart(2, "0")}.webp`;
@@ -73,6 +81,10 @@ export default function EbookPageReader({
   anchorTarget,
   pageAnchors = false,
   contentsLabel = "Contents",
+  pageSrc,
+  footer,
+  overflowAnchor,
+  totalPages,
 }: EbookPageReaderProps) {
   const first = pages[0] ?? 1;
   const last = pages[pages.length - 1] ?? 1;
@@ -131,10 +143,14 @@ export default function EbookPageReader({
         if (anchorTarget) document.getElementById(anchorTarget)?.scrollIntoView({ behavior: "smooth", block: "start" });
         return;
       }
+      if (page > last && overflowAnchor) {
+        document.getElementById(overflowAnchor)?.scrollIntoView({ behavior: "smooth", block: "start" });
+        return;
+      }
       const target = Math.min(Math.max(page, first), last);
       pageRefs.current.get(target)?.scrollIntoView({ behavior: "smooth", block: "start" });
     },
-    [anchorTarget, first, last],
+    [anchorTarget, first, last, overflowAnchor],
   );
 
   // "#page-N" links (contents, score card "Revise p. N") — handled here so they also work
@@ -154,11 +170,12 @@ export default function EbookPageReader({
 
   const step = useCallback(
     (delta: number) => {
+      if (delta > 0 && current >= last && overflowAnchor) { goTo(last + 1); return; }
       const i = pages.indexOf(current);
       const next = pages[Math.min(Math.max(i + delta, 0), pages.length - 1)];
       if (next !== undefined) goTo(next);
     },
-    [current, goTo, pages],
+    [current, goTo, pages, last, overflowAnchor],
   );
 
   useEffect(() => {
@@ -229,9 +246,9 @@ export default function EbookPageReader({
               <ChevronLeft className="h-4 w-4" aria-hidden="true" />
             </button>
             <span className="min-w-[4.5rem] text-center font-mono text-sm font-semibold text-slate-700" aria-live="polite">
-              {current} / {last}
+              {current} / {totalPages ?? last}
             </span>
-            <button type="button" onClick={() => step(1)} disabled={current >= last} aria-label="Next page"
+            <button type="button" onClick={() => step(1)} disabled={current >= last && !overflowAnchor} aria-label="Next page"
               className="flex h-11 w-11 items-center justify-center rounded-xl border border-slate-200 text-slate-700 transition hover:bg-slate-50 disabled:opacity-40">
               <ChevronRight className="h-4 w-4" aria-hidden="true" />
             </button>
@@ -265,13 +282,13 @@ export default function EbookPageReader({
               id={pageAnchors ? `page-${page}` : undefined}
               data-page={page}
               ref={(el) => { if (el) pageRefs.current.set(page, el); else pageRefs.current.delete(page); }}
-              aria-label={`Page ${page} of ${last}`}
+              aria-label={`Page ${page} of ${totalPages ?? last}`}
               className={`relative scroll-mt-24 overflow-hidden rounded-xl bg-slate-900 shadow-sm ring-1 ring-slate-200`}
               style={{ aspectRatio: `${pageWidth} / ${pageHeight}` }}
             >
               {/* eslint-disable-next-line @next/next/no-img-element -- static pre-rendered page; next/image would expose an optimiser URL per size */}
               <img
-                src={pageFile(srcBase, page)}
+                src={pageSrc ? pageSrc(page) : pageFile(srcBase, page)}
                 alt={`${title}, page ${page}${pageSection ? ` — ${pageSection.title}` : ""}`}
                 width={pageWidth}
                 height={pageHeight}
@@ -307,6 +324,7 @@ export default function EbookPageReader({
           );
         })}
       </div>
+      {footer}
     </div>
   );
 }
