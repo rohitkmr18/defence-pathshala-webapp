@@ -1,0 +1,511 @@
+<!doctype html>
+<html lang="en">
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" /><title>
+    Mechanics I · DP Learn
+  </title>
+  <style>
+    * {
+      box-sizing: border-box;
+    }
+    body {
+      margin: 0;
+      background: #f6f6f1;
+      color: #14263a;
+      font: 16px/1.5 system-ui;
+    }
+    header,
+    footer,
+    .row {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+    }
+    header {
+      background: #112338;
+      color: white;
+      padding: 14px 5%;
+      font-weight: 700;
+    }
+    small,
+    label {
+      font: 700 12px/1.5 system-ui;
+      letter-spacing: 1px;
+      color: #347265;
+    }
+    header small {
+      color: #ffda88;
+    }
+    button,
+    select {
+      font: 600 15px system-ui;
+      color: inherit;
+      background: white;
+      border: 1px solid #d9e0df;
+      border-radius: 10px;
+      padding: 12px;
+      cursor: pointer;
+    }
+    button:hover,
+    .chosen {
+      background: #e0f2ec;
+      border-color: #35786b;
+    }
+    button:disabled {
+      opacity: 0.55;
+      cursor: default;
+    }
+    .primary {
+      background: #126354;
+      color: white;
+      border: 0;
+    }
+    .primary:hover {
+      background: #104e44;
+    }
+    main {
+      display: grid;
+      grid-template-columns: minmax(0, 1fr) 330px;
+      gap: 32px;
+      max-width: 1350px;
+      margin: auto;
+      padding: 32px 4% 100px;
+    }
+    aside,
+    article {
+      border: 1px solid #dde2df;
+      background: white;
+      border-radius: 16px;
+      padding: 20px;
+    }
+    aside {
+      height: fit-content;
+      position: sticky;
+      top: 12px;
+      max-height: 82vh;
+      overflow: auto;
+    }
+    aside button {
+      width: 100%;
+      text-align: left;
+      border: none;
+      padding: 10px;
+      font-weight: 500;
+    }
+    summary {
+      font-weight: 650;
+      cursor: pointer;
+      padding: 14px 0;
+    }
+    details {
+      border-top: 1px solid #eee;
+    }
+    h1 {
+      font-size: clamp(23px, 3vw, 34px);
+      line-height: 1.16;
+      margin: 10px 0 22px;
+      letter-spacing: -0.7px;
+    }
+    h2 {
+      margin: 0 0 10px;
+    }
+    progress {
+      width: 100%;
+      accent-color: #17715e;
+    }
+    video,
+    img {
+      width: 100%;
+      border-radius: 12px;
+      display: block;
+      background: #102237;
+    }
+    video {
+      aspect-ratio: 16/9;
+      touch-action: manipulation;
+    }
+    img {
+      margin: 10px 0;
+    }
+    footer {
+      position: fixed;
+      bottom: 0;
+      width: 100%;
+      background: #fff;
+      border-top: 1px solid #ddd;
+      padding: 12px 5% max(12px, env(safe-area-inset-bottom));
+    }
+    #menu {
+      display: none;
+      color: #123;
+    }
+    .answer {
+      width: 100%;
+      text-align: left;
+      margin: 6px 0;
+      line-height: 1.55;
+    }
+    .controls {
+      display: flex;
+      align-items: center;
+      gap: 6px;
+      margin: 10px 0;
+      flex-wrap: wrap;
+    }
+    .controls input {
+      flex: 1;
+      width: 100%;
+      min-width: 75px;
+      accent-color: #126354;
+    }
+    .controls button,
+    .controls select {
+      padding: 10px;
+    }
+    p {
+      color: #495b67;
+    }
+    .right {
+      color: #116b49;
+    }
+    .wrong {
+      color: #963621;
+    }
+    @media (max-width: 850px) {
+      main {
+        display: block;
+        padding: 22px 4% 115px;
+      }
+      aside {
+        display: none;
+        position: fixed;
+        inset: 70px 3% 85px;
+        z-index: 3;
+        max-height: none;
+        height: auto;
+        box-shadow: 0 0 0 100vmax #10223788;
+      }
+      aside.open,
+      #menu {
+        display: block;
+      }
+      article {
+        padding: 15px;
+      }
+      footer button {
+        font-size: 14px;
+      }
+      header small {
+        display: block;
+      }
+      .controls input {
+        order: -1;
+        flex-basis: 100%;
+      }
+    }
+  </style>
+  <header>
+    <div>Defence Pathshala　<small>LEARN / PRIVATE PILOT</small></div>
+    <button id="menu" onclick="drawer()">Contents</button>
+  </header>
+  <main>
+    <section>
+      <small id="crumb"></small>
+      <h1 id="title"></h1>
+      <div id="stage"></div>
+    </section>
+    <aside id="side"></aside>
+  </main>
+  <footer>
+    <button id="prev" onclick="go(pos - 1)">← Previous</button
+    ><button class="primary" id="next"></button>
+  </footer>
+  <script>
+    const lessons = PILOT_DATA_PLACEHOLDER,
+      $ = (id) => document.getElementById(id),
+      labels = ["Video", "Reading", "Practice quiz"],
+      key = "dp-m1-pilot-v1";
+    let s = { pos: 0, done: {}, times: {}, seen: {}, answers: {}, scores: {} };
+    try {
+      Object.assign(s, JSON.parse(localStorage.getItem(key) || "{}"));
+    } catch {}
+    let pos = s.pos,
+      item,
+      step,
+      q = 0;
+    function save() {
+      try {
+        localStorage.setItem(key, JSON.stringify(s));
+      } catch {
+        $("crumb").title = "Session only";
+      }
+    }
+    function safe(t) {
+      return t.replaceAll("&", "&amp;").replaceAll("<", "&lt;");
+    }
+    function drawer() {
+      let open = $("side").classList.toggle("open");
+      $("menu").textContent = open ? "Close" : "Contents";
+    }
+    function nav() {
+      let count = Object.keys(s.done).length;
+      $("side").innerHTML =
+        "<small>PHYSICS / MODULE 01</small><h2>Mechanics I</h2>" +
+        count +
+        " of 16 completed" +
+        (count === 16 ? " ✓" : "") +
+        '<progress max="16" value="' +
+        count +
+        '"></progress>' +
+        lessons
+          .map((l, i) => {
+            let start = i * 3,
+              list = i === 5 ? ["Final quiz"] : labels;
+            return (
+              "<details " +
+              (Math.floor(pos / 3) === i ? "open" : "") +
+              "><summary>" +
+              (list.every((_, k) => s.done[start + k]) ? "✓ " : "") +
+              (i < 5 ? "1." + (i + 1) + " · " : "") +
+              l.title +
+              "</summary>" +
+              list
+                .map(
+                  (name, k) =>
+                    '<button class="' +
+                    (start + k === pos ? "chosen" : "") +
+                    '" onclick="go(' +
+                    (start + k) +
+                    ')">' +
+                    (s.done[start + k]
+                      ? "✓ "
+                      : start + k === pos
+                        ? "● "
+                        : "○ ") +
+                    name +
+                    (k === 2 || i === 5 ? " · " + l.quiz.length + " Q" : "") +
+                    "</button>",
+                )
+                .join("") +
+              "</details>"
+            );
+          })
+          .join("");
+    }
+    function finish() {
+      s.done[pos] = true;
+      save();
+      nav();
+    }
+    function go(n) {
+      if (n === 16) {
+        n =
+          lessons
+            .flatMap((l, i) => (i === 5 ? [15] : [3 * i, 3 * i + 1, 3 * i + 2]))
+            .find((x) => !s.done[x]) ?? 0;
+      }
+      if ($("side").classList.contains("open")) drawer();
+      pos = s.pos = n;
+      save();
+      q = 0;
+      item = lessons[Math.floor(n / 3)];
+      step = n === 15 ? 2 : n % 3;
+      $("crumb").textContent =
+        "PHYSICS / MECHANICS I / " +
+        (n === 15 ? "ASSESSMENT" : labels[step].toUpperCase());
+      $("title").textContent = item.title;
+      $("prev").disabled = !n;
+      nav();
+      window.scrollTo(0, 0);
+      let next = $("next");
+      next.disabled = false;
+      next.onclick = () => go(n + 1);
+      if (step === 0) {
+        next.textContent = "Next: Reading →";
+        player(n);
+      }
+      if (step === 1) {
+        $("stage").innerHTML = item.pages
+          .map(
+            (p, i) =>
+              '<img alt="Revision sheet page ' +
+              (i + 1) +
+              '" src="data:image/jpeg;base64,' +
+              p +
+              '">',
+          )
+          .join("");
+        next.textContent = "Mark read & start quiz →";
+        next.onclick = () => {
+          finish();
+          go(n + 1);
+        };
+      }
+      if (step === 2) quiz();
+    }
+    function player(n) {
+      $("stage").innerHTML =
+        '<video playsinline preload="metadata"></video><div class="controls"><button id="play">Play</button><button id="back">−5s</button><button id="forward">+5s</button><input type="range" aria-label="Seek" min="0" value="0" step=".1"><select aria-label="Speed">' +
+        [0.5, 0.75, 1, 1.25, 1.5, 2]
+          .map(
+            (x) =>
+              "<option " + (x === 1 ? "selected" : "") + ">" + x + "×</option>",
+          )
+          .join("") +
+        '</select><button id="full">Full</button></div><div class="row"><span id="clock"></span><small id="watched"></small></div><p>Double-tap either half to jump 5 seconds. Watch 90% to earn a tick.</p>';
+      const v = document.querySelector("video"),
+        range = document.querySelector("input"),
+        seen = (s.seen[n] ??= {});
+      const fmt = (t) =>
+        Math.floor(t / 60) + ":" + String(Math.floor(t % 60)).padStart(2, "0");
+      v.onloadedmetadata = () => {
+        range.max = v.duration;
+        v.currentTime = s.times[n] || 0;
+        v.ontimeupdate();
+      };
+      v.src = "data:video/mp4;base64," + item.video;
+      v.onerror = () => {
+        $("clock").textContent =
+          "Open this file in a browser with MP4 support.";
+      };
+      $("play").onclick = () => (v.paused ? v.play() : v.pause());
+      v.onplay = () => ($("play").textContent = "Pause");
+      v.onpause = () => ($("play").textContent = "Play");
+      const jump = (d) =>
+        (v.currentTime = Math.max(0, Math.min(v.duration, v.currentTime + d)));
+      $("back").onclick = () => jump(-5);
+      $("forward").onclick = () => jump(5);
+      let last = -1000;
+      v.onpointerup = (e) => {
+        if (e.timeStamp - last < 350 && last)
+          jump(e.offsetX < v.clientWidth / 2 ? -5 : 5);
+        last = e.timeStamp;
+      };
+      $("full").onclick = () =>
+        v.requestFullscreen ? v.requestFullscreen() : v.webkitEnterFullscreen();
+      range.oninput = () => (v.currentTime = +range.value);
+      document.querySelector("select").onchange = (e) =>
+        (v.playbackRate = parseFloat(e.target.value));
+      v.ontimeupdate = () => {
+        if (pos !== n || !v.duration) return;
+        let t = v.currentTime;
+        range.value = t;
+        s.times[n] = v.ended ? 0 : t;
+        if (!v.paused && !v.seeking) seen[Math.floor(t)] = 1;
+        let pct = Math.min(
+          100,
+          Math.floor((100 * Object.keys(seen).length) / Math.ceil(v.duration)),
+        );
+        $("clock").textContent = fmt(t) + " / " + fmt(v.duration);
+        $("watched").textContent = pct + "% watched";
+        if (pct >= 90 && !s.done[n]) finish();
+        save();
+      };
+    }
+    function quiz() {
+      let a = (s.answers[pos] ??= []),
+        rows = item.quiz,
+        next = $("next"),
+        score = s.scores[pos],
+        final = pos === 15;
+      if (score !== undefined) {
+        $("stage").innerHTML =
+          "<article><small>" +
+          (!s.done[pos]
+            ? "RETRY · 70% REQUIRED"
+            : Object.keys(s.done).length === 16
+              ? "MODULE COMPLETE ✓"
+              : "SUBMITTED ✓") +
+          "</small><h2>" +
+          score +
+          " / " +
+          rows.length +
+          '</h2><button id="retry">Retake</button>' +
+          rows
+            .map(
+              ([t, o, k, e], j) =>
+                "<hr><b>" +
+                safe(t) +
+                '</b><p class="' +
+                (a[j] === k ? "right" : "wrong") +
+                '">Your answer: ' +
+                safe(o[a[j]]) +
+                "<br>Correct: " +
+                safe(o[k]) +
+                "</p>" +
+                safe(e),
+            )
+            .join("") +
+          "</article>";
+        $("retry").onclick = () => {
+          delete s.scores[pos];
+          s.answers[pos] = [];
+          q = 0;
+          save();
+          quiz();
+        };
+        next.disabled = false;
+        next.textContent = final
+          ? Object.keys(s.done).length === 16
+            ? "Review module"
+            : "First incomplete →"
+          : pos === 14
+            ? "Final assessment →"
+            : "Next lesson →";
+        next.onclick = () => go(pos + 1);
+        return;
+      }
+      let [t, o] = rows[q];
+      $("stage").innerHTML =
+        "<article><small>QUESTION " +
+        (q + 1) +
+        " / " +
+        rows.length +
+        "</small><h3>" +
+        safe(t) +
+        "</h3>" +
+        o
+          .map(
+            (x, i) =>
+              '<button class="answer ' +
+              (a[q] === i ? "chosen" : "") +
+              '">' +
+              "ABCD"[i] +
+              ".　" +
+              safe(x) +
+              "</button>",
+          )
+          .join("") +
+        '<button id="prior" ' +
+        (!q ? "disabled" : "") +
+        ">Previous question</button></article>";
+      document.querySelectorAll(".answer").forEach(
+        (b, i) =>
+          (b.onclick = () => {
+            a[q] = i;
+            save();
+            quiz();
+          }),
+      );
+      $("prior").onclick = () => {
+        q--;
+        quiz();
+      };
+      next.disabled = a[q] === undefined;
+      next.textContent =
+        q === rows.length - 1 ? "Submit quiz" : "Next question →";
+      next.onclick = () => {
+        if (++q === rows.length) {
+          let total = rows.filter((r, i) => r[2] === a[i]).length;
+          s.scores[pos] = total;
+          if (!final || total / rows.length >= 0.7) finish();
+          save();
+        }
+        quiz();
+        window.scrollTo(0, 0);
+      };
+    }
+    go(pos);
+  </script>
+</html>
