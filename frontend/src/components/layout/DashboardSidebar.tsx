@@ -5,7 +5,7 @@ import Link from "next/link";
 import { usePathname, useRouter, useSearchParams } from "next/navigation";
 import { authUrl } from "@/lib/auth-redirect";
 import {
-  LayoutDashboard, Radar, Crosshair, ClipboardCheck, Vault, Newspaper, Library, Shield,
+  LayoutDashboard, Radar, Crosshair, ClipboardCheck, Vault, Newspaper, Library, Shield, GraduationCap, PenLine,
   ChevronLeft, ChevronRight, Coins, LogIn, LogOut, X, RefreshCw, UserPen, Wallet,
 } from "lucide-react";
 import type { User as SupabaseUser } from "@supabase/supabase-js";
@@ -15,8 +15,9 @@ import ExamModeSwitcher from "./ExamModeSwitcher";
 import { rememberExamMode, useActivePaper, useRememberedExamMode, withPaper } from "@/lib/learner-mode";
 import { initialsOf, useProfileName } from "@/lib/use-profile-name";
 import DPLogo from "@/components/common/DPLogo";
+import { useShowCapfPaper2 } from "@/lib/capf-paper2-audience";
 
-type NavKey = "command" | "decode" | "drill" | "mocks" | "mistakes" | "ca" | "library" | "wallet" | "admin" | "monetisation";
+type NavKey = "command" | "decode" | "pyqs" | "capf2" | "courses" | "drill" | "mocks" | "mistakes" | "ca" | "library" | "wallet" | "admin" | "monetisation";
 type NavItem = { key: NavKey; name: string; href: string; icon: typeof LayoutDashboard; keepPaper?: boolean };
 
 const TRAIN: NavItem[] = [
@@ -26,6 +27,22 @@ const TRAIN: NavItem[] = [
   { key: "mocks", name: "Mocks", href: "/mock-tests", icon: ClipboardCheck },
   { key: "mistakes", name: "Mistakes Vault", href: "/dashboard/mistakes", icon: Vault },
 ];
+/** Learn pilot: one "PYQs" entry for Drill and Decode, and a Learn group led by Courses. */
+export const LEARN_PILOT = process.env.NEXT_PUBLIC_LEARN_PILOT === "1";
+const PILOT_TRAIN: NavItem[] = [
+  TRAIN[0],
+  { key: "pyqs", name: "Explore PYQs", href: "/dashboard/practice", icon: Crosshair, keepPaper: true },
+  { key: "capf2", name: "CAPF Paper II", href: "/dashboard/capf-paper-2", icon: PenLine },
+  TRAIN[4],
+];
+/** Paid products sit together, apart from the free practice tools. */
+const PILOT_PREMIUM: NavItem[] = [
+  { key: "courses", name: "Courses", href: "/learn/courses", icon: GraduationCap },
+  TRAIN[3],
+];
+/** Active state for the merged PYQs entry: Drill and Decode both belong to it. */
+export const navMatches = (item: NavKey, current: NavKey | null) =>
+  item === current || (item === "pyqs" && (current === "decode" || current === "drill"));
 const READ: NavItem[] = [
   { key: "ca", name: "Current Affairs", href: "/current-affairs", icon: Newspaper },
   { key: "library", name: "Library", href: "/library", icon: Library },
@@ -40,6 +57,8 @@ export function activeNavKey(pathname: string, params: URLSearchParams): NavKey 
   if (under("/dashboard/wallet")) return "wallet";
   if (under("/admin/monetisation")) return "monetisation";
   if (under("/dashboard/question-bank")) return "decode";
+  if (under("/learn/courses")) return "courses";
+  if (under("/dashboard/capf-paper-2")) return "capf2";
   if (under("/dashboard/practice")) return "drill";
   if (under("/dashboard/mistakes")) return "mistakes";
   if (under("/dashboard/admin")) return "admin";
@@ -71,7 +90,9 @@ export default function DashboardSidebar({ collapsed = false, mobile = false, cl
   const wide = !collapsed || mobile;
   const current = activeNavKey(pathname, new URLSearchParams(searchParams.toString()));
 
-  const train: NavItem[] = [...TRAIN];
+  const capf2 = useShowCapfPaper2();
+  const train: NavItem[] = (LEARN_PILOT ? PILOT_TRAIN : TRAIN).filter((i) => i.key !== "capf2" || capf2);
+  const read: NavItem[] = READ;
   if (walletOpen) train.push({ key: "wallet", name: "Wallet", href: "/dashboard/wallet", icon: Wallet });
   if (canManageDataset) {
     train.push({ key: "admin", name: "Admin Dataset Sync", href: "/dashboard/admin", icon: RefreshCw });
@@ -91,7 +112,7 @@ export default function DashboardSidebar({ collapsed = false, mobile = false, cl
       <div className="space-y-0.5">
         {items.map((item) => {
           const Icon = item.icon;
-          const active = current === item.key;
+          const active = navMatches(item.key, current);
           return (
             <Link key={item.key} href={item.key === "command" && afcatMode ? "/afcat/dashboard" : item.keepPaper ? withPaper(item.href, activePaper) : item.href}
               onClick={() => closeMobile?.()} title={wide ? undefined : item.name} aria-current={active ? "page" : undefined}
@@ -140,8 +161,9 @@ export default function DashboardSidebar({ collapsed = false, mobile = false, cl
 
       {/* Navigation */}
       <nav className="flex-1 space-y-5 overflow-y-auto px-3 py-4" aria-label="Main navigation">
-        {group("Train", train)}
-        {group("Read", READ)}
+        {group(LEARN_PILOT ? "Practise · free" : "Train", train)}
+        {LEARN_PILOT && group("Premium", PILOT_PREMIUM)}
+        {group(LEARN_PILOT ? "Read · free" : "Read", read)}
       </nav>
 
       <nav aria-label="Secondary navigation" className="border-t border-white/5 px-3 py-2">

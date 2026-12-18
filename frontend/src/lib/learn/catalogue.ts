@@ -1,0 +1,141 @@
+/**
+ * Public course catalogue for DP Learn. Marketing copy and syllabus only:
+ * no media paths, question text or answer keys live here. Counts match the
+ * reviewed staging curriculum (dp_learn schema) as loaded on 18 Dec 2026.
+ */
+export type CourseSku = "physics" | "biology";
+
+/** Price of one subject course in paise. Must match dp_learn_store on the database. */
+export const COURSE_PRICE_PAISE = 19900;
+
+export type CatalogueModule = {
+  title: string;
+  blurb: string;
+  lessons: string[];
+  /** Whole minutes of video in the module, rounded up. 0 for revision-only modules. */
+  minutes: number;
+  questions: number;
+};
+
+export type CatalogueCourse = {
+  sku: CourseSku;
+  title: string;
+  tagline: string;
+  intro: string;
+  exams: string[];
+  pricePaise: number;
+  accessDays: number;
+  accent: "blue" | "emerald";
+  stats: { videos: number; minutes: number; readings: number; mcqs: string; modules: number };
+  outcomes: string[];
+  modules: CatalogueModule[];
+  /** Learner course ids (dp_learn.course) this purchase unlocks. */
+  courseIds: string[];
+  /**
+   * Pages of the designed product catalogue PDF, shown as they are.
+   * Files: /learn/catalogue/{sku}.pdf and /learn/catalogue/{sku}/page-{n}.webp. 0 hides the section.
+   */
+  cataloguePages: number;
+};
+
+export const COURSES: CatalogueCourse[] = [
+  {
+    sku: "physics",
+    cataloguePages: 3,
+    title: "Physics",
+    tagline: "Concept lessons, revision and exam-style practice",
+    intro:
+      "Read motion graphs, trace light through lenses and solve circuits the way UPSC asks them. Short video lessons, one-page revision sheets and graded practice after every lesson.",
+    exams: ["NDA", "CDS", "CAPF", "AFCAT"],
+    pricePaise: COURSE_PRICE_PAISE,
+    accessDays: 180,
+    accent: "blue",
+    stats: { videos: 31, minutes: 54, readings: 32, mcqs: "495+", modules: 8 },
+    outcomes: [
+      "Solve motion, force and energy questions with one clear method each",
+      "Trace rays through mirrors and lenses and predict the image",
+      "Work out current, resistance and power in any exam circuit",
+      "Recall units, half-life, photons and semiconductors without cramming",
+    ],
+    modules: [
+      { title: "Mechanics I", blurb: "Motion, forces, work and energy", lessons: ["Position, Distance and Displacement", "Motion Graphs", "Uniform Acceleration, Free Fall and Braking", "Newton’s Laws, Friction, Momentum and Impulse", "Work, Energy and Power"], minutes: 13, questions: 63 },
+      { title: "Mechanics II", blurb: "Circular motion, gravity and oscillations", lessons: ["Circular Motion", "Gravitation, Mass and Weight", "Orbits, Apparent Weight and Escape Speed", "Oscillations, Pendulums and Springs"], minutes: 7, questions: 48 },
+      { title: "Optics", blurb: "Mirrors, refraction, lenses and the eye", lessons: ["Reflection and Plane Mirrors", "Refraction and Total Internal Reflection", "Curved Mirrors and Lenses", "Eye, Instruments and Dispersion"], minutes: 7, questions: 52 },
+      { title: "Electricity & Magnetism", blurb: "Circuits, magnetic fields and induction", lessons: ["Charge, Current and Voltage", "Resistance and Ohm’s Law", "Circuits, Meters and Power", "Magnetic Fields and Forces", "Electromagnetic Induction"], minutes: 9, questions: 69 },
+      { title: "Waves & Sound", blurb: "Wave basics, sound and the EM spectrum", lessons: ["Wave Anatomy and Speed", "Sound, Pitch and Echoes", "Electromagnetic Spectrum", "Resonance, Standing Waves and Doppler"], minutes: 7, questions: 48 },
+      { title: "Heat & Matter", blurb: "Heat, thermodynamics, fluids and elasticity", lessons: ["Temperature, Heat and Phase Changes", "Specific Heat, Latent Heat and Heat Transfer", "Gases and Thermodynamics", "Pressure, Buoyancy and Fluid Flow", "Stress, Strain and Elasticity"], minutes: 8, questions: 69 },
+      { title: "Measurement & Modern Physics", blurb: "Units, atoms, photons and semiconductors", lessons: ["Units, Dimensions and Measurement Error", "Atoms, Nuclei and Half-Life", "Photons and the Photoelectric Effect", "Semiconductors and Everyday Devices"], minutes: 6, questions: 48 },
+      { title: "Course revision and final", blurb: "Revision ebook and a course final of up to 100 questions", lessons: ["Physics revision ebook", "Course final"], minutes: 0, questions: 100 },
+    ],
+    courseIds: ["physics-review-common", "physics-review-nda"],
+  },
+  {
+    sku: "biology",
+    cataloguePages: 3,
+    title: "Biology",
+    tagline: "Concept lessons, revision and exam-style practice",
+    intro:
+      "Follow blood through the heart, work through inheritance problems and trace energy through food webs. Every lesson ends with a revision sheet and a short graded check.",
+    exams: ["NDA", "CDS", "CAPF", "AFCAT"],
+    pricePaise: COURSE_PRICE_PAISE,
+    accessDays: 180,
+    accent: "emerald",
+    stats: { videos: 29, minutes: 51, readings: 30, mcqs: "449", modules: 8 },
+    outcomes: [
+      "Explain cells, tissues, enzymes and cell division in exam language",
+      "Follow digestion, circulation, breathing and excretion step by step",
+      "Solve inheritance and evolution questions with confidence",
+      "Answer nutrition, immunity, plant and ecology questions quickly",
+    ],
+    modules: [
+      { title: "Cells, tissues and chemistry", blurb: "Cell types, organelles, biomolecules and division", lessons: ["Living Criteria & Cell Types", "Organelles & Membranes", "Plant & Animal Tissues", "Biomolecules & Enzymes", "Cell Division"], minutes: 13, questions: 66 },
+      { title: "Human physiology", blurb: "Digestion, circulation, breathing, excretion and movement", lessons: ["Digestion and Absorption", "Blood Flow and Double Circulation", "Breathing and Respiration", "Excretion and Kidney Function", "Movement and Support"], minutes: 13, questions: 70 },
+      { title: "Coordination and homeostasis", blurb: "Nerves, hormones and the senses", lessons: ["Neural Signalling and Reflex", "Endocrine Signalling and Feedback", "Senses and Homeostasis"], minutes: 7, questions: 48 },
+      { title: "Nutrition, health and immunity", blurb: "Diet, disease prevention and vaccines", lessons: ["Balanced Diet and Deficiencies", "Health and Prevention", "Immunity and Vaccination"], minutes: 5, questions: 48 },
+      { title: "Plant biology", blurb: "Plant tissues, transport, photosynthesis and growth", lessons: ["Plant Organs and Tissues", "Xylem, Phloem & Transpiration", "Photosynthesis and Respiration", "Plant Growth and Responses"], minutes: 6, questions: 63 },
+      { title: "Reproduction, inheritance and evolution", blurb: "Development, genetics and natural selection", lessons: ["Reproduction and Development", "Inheritance", "Variation & Natural Selection"], minutes: 4, questions: 44 },
+      { title: "Diversity and ecology", blurb: "Classification, food webs, cycles and conservation", lessons: ["Classification & Diversity", "Food Webs & Energy", "Cycles & Adaptations", "Biodiversity & Conservation"], minutes: 5, questions: 44 },
+      { title: "Applications, evidence and ethics", blurb: "Biotechnology, evidence and the course revision sheet", lessons: ["Applications & Limits", "Evidence, Ethics & Regulation", "Biology revision sheet"], minutes: 3, questions: 66 },
+    ],
+    courseIds: ["biology-review"],
+  },
+];
+
+export const courseBySku = (sku: string) => COURSES.find((c) => c.sku === sku);
+export const courseForId = (id: string) => COURSES.find((c) => c.courseIds.includes(id));
+
+/**
+ * One course per subject for every exam. A purchase can unlock more than one stored path
+ * (Physics has two); learners see a single "Physics" entry: the path they have progressed
+ * most in, else the subject's main path, always under the catalogue title.
+ */
+export function onePerSubject<T extends { id: string; title: string; done: number }>(list: T[]): T[] {
+  const best = new Map<string, T>();
+  for (const item of list) {
+    const c = courseForId(item.id);
+    if (!c) continue;
+    const prev = best.get(c.sku);
+    const rank = (x: T) => x.done * 10 + (x.id === c.courseIds[0] ? 1 : 0);
+    if (!prev || rank(item) > rank(prev)) best.set(c.sku, item);
+  }
+  return COURSES.flatMap((c) => {
+    const item = best.get(c.sku);
+    return item ? [{ ...item, title: c.title }] : [];
+  });
+}
+export const rupees = (paise: number) => "₹" + Math.round(paise / 100).toLocaleString("en-IN");
+export const learnPilotOn = () =>
+  process.env.NEXT_PUBLIC_LEARN_PILOT === "1" && process.env.VERCEL_ENV !== "production";
+
+/** Subjects shown in the Learn subject rail. Live ones link to their course page. */
+export const SUBJECTS: { id: string; title: string; live: boolean }[] = [
+  { id: "physics", title: "Physics", live: true },
+  { id: "biology", title: "Biology", live: true },
+  { id: "chemistry", title: "Chemistry", live: false },
+  { id: "geography", title: "Geography", live: false },
+  { id: "history", title: "History", live: false },
+  { id: "polity", title: "Polity", live: false },
+  { id: "economy", title: "Economy", live: false },
+  { id: "maths", title: "Maths", live: false },
+  { id: "english", title: "English", live: false },
+];
