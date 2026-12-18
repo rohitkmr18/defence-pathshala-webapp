@@ -1,44 +1,39 @@
 "use client";
-import Catalogue from "./Catalogue";
 import Link from "next/link";
 import { useState, useRef, useEffect, useCallback } from "react";
+import {
+  ArrowLeft, ArrowRight, Award, Check, ChevronDown, FileText, FastForward, ListChecks, Maximize2, Minimize2,
+  Pause, PlayCircle, Play, RotateCcw, Rewind, X, PanelLeft, Trophy,
+} from "lucide-react";
 import { authUrl } from "@/lib/auth-redirect";
-type Course = {
-  id: string;
-  title: string;
-  done: number;
-  total: number;
-  resume: string;
-};
-type Activity = {
-  id: string;
-  module: string;
-  lesson: string;
-  kind: "video" | "reading" | "quiz" | "assessment";
-  complete: boolean;
-  duration: number;
-};
+import LearnHub, { pct, type EnrolledCourse } from "@/components/learn/LearnHub";
+
+type Course = EnrolledCourse;
+type Kind = "video" | "reading" | "quiz" | "assessment";
+type Activity = { id: string; module: string; lesson: string; kind: Kind; complete: boolean; duration: number | null };
 type Content = {
   previous?: Result & { answers: number[] };
   position: number;
   assets: string[];
   questions: { stem: string; options: string[] }[];
 };
-type Result = {
-  complete: boolean;
-  score: number;
-  review: { correct: number; explanation: string }[];
+type Result = { complete: boolean; score: number; review: { correct: number; explanation: string }[] };
+
+const KIND: Record<Kind, { label: string; icon: typeof PlayCircle }> = {
+  video: { label: "Lesson video", icon: PlayCircle },
+  reading: { label: "Revision sheet", icon: FileText },
+  quiz: { label: "Practice quiz", icon: ListChecks },
+  assessment: { label: "Module test", icon: Award },
 };
-const btn =
-  "rounded-xl bg-emerald-800 px-4 py-3 text-sm font-semibold text-white disabled:opacity-40";
+const primary =
+  "inline-flex min-h-11 items-center justify-center gap-1.5 rounded-xl bg-ink px-4 text-sm font-extrabold text-white hover:bg-ink-3 disabled:opacity-40 focus-visible:outline-2 focus-visible:outline-blue-700";
 const ghost =
-  "rounded-xl border border-slate-300 px-3 py-2 text-sm font-semibold disabled:opacity-40";
-async function api<T>(
-  action: string,
-  course?: string,
-  id?: string,
-  data?: unknown,
-): Promise<T> {
+  "inline-flex min-h-11 items-center justify-center gap-1.5 rounded-xl border border-slate-200 bg-white px-3 text-sm font-bold text-ink hover:border-slate-300 disabled:opacity-40 focus-visible:outline-2 focus-visible:outline-blue-700";
+const mmss = (s: number) => `${Math.floor(s / 60)}:${String(Math.floor(s % 60)).padStart(2, "0")}`;
+const moduleName = (m: string) => m.replace(/^\d+\.\s*/, "");
+const moduleNo = (m: string) => m.match(/^(\d+)\./)?.[1];
+
+async function api<T>(action: string, course?: string, id?: string, data?: unknown): Promise<T> {
   const r = await fetch("/api/learn", {
     method: "POST",
     headers: { "Content-Type": "application/json" },
@@ -48,6 +43,7 @@ async function api<T>(
   if (!r.ok) throw Error(String(r.status));
   return r.json();
 }
+
 export function ResumeCard() {
   const [course, set] = useState<Course>();
   useEffect(() => {
@@ -55,18 +51,19 @@ export function ResumeCard() {
       .then((list) => set(list.find((c) => c.done < c.total)))
       .catch(() => {});
   }, []);
-  return course ? (
-    <Link
-      className="block rounded-2xl bg-slate-900 p-5 text-white"
-      href={"/learn/courses?resume=" + encodeURIComponent(course.id)}
-    >
-      Continue learning · {course.title} · {pct(course.done, course.total)}% →
+  if (!course) return null;
+  const p = pct(course.done, course.total);
+  return (
+    <Link className="group relative isolate block overflow-hidden rounded-3xl bg-ink p-5 text-white shadow-md" href={"/learn/courses?resume=" + encodeURIComponent(course.id)}>
+      <div aria-hidden className="dp-blueprint dp-fade-mask absolute inset-0 -z-10" />
+      <p className="font-mono text-[10px] font-bold uppercase tracking-[.2em] text-brass-soft">Continue learning</p>
+      <p className="mt-1 text-lg font-black">{course.title}</p>
+      <div className="mt-3 h-1.5 overflow-hidden rounded-full bg-white/15"><div className="h-full rounded-full bg-brass-soft" style={{ width: `${p}%` }} /></div>
+      <p className="mt-2 flex items-center justify-between text-xs text-slate-300">{p}% complete <span className="inline-flex items-center gap-1 font-extrabold text-white">Resume <ArrowRight aria-hidden className="size-3.5 transition-transform group-hover:translate-x-0.5" /></span></p>
     </Link>
-  ) : null;
+  );
 }
-function pct(done: number, total: number) {
-  return done === total ? 100 : Math.min(99, Math.round((done * 100) / total));
-}
+
 export default function Courses() {
   const [list, setList] = useState<Course[]>([]),
     [course, setCourse] = useState<Course>(),
@@ -82,8 +79,8 @@ export default function Courses() {
       e.message === "401"
         ? "login"
         : e.message === "403"
-          ? "Access expired. Return to your courses."
-          : "Could not sync. Check your connection and retry.",
+          ? "Your access to this course has ended. Renew it from the course page."
+          : "Couldn’t sync. Check your connection and try again.",
     );
     wait(false);
   }, []);
@@ -98,12 +95,14 @@ export default function Courses() {
         index(-1);
         show(undefined);
         if (resume) {
-          const i = items.findIndex((r) => r.id === c.resume);
+          const target = c.done === 0 ? items[0]?.id : c.resume;
+          const i = items.findIndex((r) => r.id === target);
           if (i >= 0) {
-            show(await api<Content>("open", c.id, c.resume));
+            show(await api<Content>("open", c.id, items[i].id));
             index(i);
           }
         }
+        window.scrollTo(0, 0);
         wait(false);
       } catch (e) {
         failed(e as Error);
@@ -117,9 +116,7 @@ export default function Courses() {
       .then((items) => {
         if (!live) return;
         setList(items);
-        const c = items.find(
-          (x) => x.id === new URLSearchParams(location.search).get("resume"),
-        );
+        const c = items.find((x) => x.id === new URLSearchParams(location.search).get("resume"));
         if (c) void select(c, true);
         else wait(false);
       })
@@ -128,8 +125,9 @@ export default function Courses() {
       live = false;
     };
   }, [failed, select]);
+
   async function open(i: number) {
-    if (!course || busy) return;
+    if (!course || busy || !rows[i]) return;
     wait(true);
     error("");
     try {
@@ -144,194 +142,169 @@ export default function Courses() {
     }
   }
   function mark(id: string) {
-    setRows((old) =>
-      old.map((r) => (r.id === id ? { ...r, complete: true } : r)),
-    );
+    setRows((old) => old.map((r) => (r.id === id ? { ...r, complete: true } : r)));
   }
+  async function backToLearn() {
+    if (busy) return;
+    wait(true);
+    try {
+      setList(await api<Course[]>("list"));
+      setCourse(undefined);
+      index(-1);
+      show(undefined);
+      toggle(false);
+      error("");
+      wait(false);
+    } catch (e) {
+      failed(e as Error);
+    }
+  }
+
   const done = rows.filter((r) => r.complete).length;
   const progress = pct(done, rows.length);
+  const modules = [...new Set(rows.map((r) => r.module))];
+  const nextUp = rows.findIndex((r) => !r.complete);
+
   const outline = (
-    <div className="rounded-2xl border border-slate-200 bg-white p-5">
-      <h2 className="text-xl font-bold">
-        {course?.title} · {progress}%
-      </h2>
-      <progress
-        className="w-full accent-emerald-700"
-        value={progress}
-        max={100}
-        aria-label="Course completion"
-      />
-      {[...new Set(rows.map((r) => r.module))].map((m) => {
-        const group = rows.filter((r) => r.module === m);
-        return (
-          <details key={m} open={!current || current.module === m}>
-            <summary className="cursor-pointer py-3 font-bold">
-              {m} · {pct(group.filter((r) => r.complete).length, group.length)}%
-            </summary>
-            {rows.map((r, i) =>
-              r.module === m ? (
-                <div key={r.id}>
-                  {rows[i - 1]?.lesson !== r.lesson && (
-                    <h3 className="pt-3 font-semibold">{r.lesson}</h3>
-                  )}
-                  <button
-                    className={
-                      "w-full rounded-lg p-2 text-left capitalize " +
-                      (idx === i ? "bg-emerald-50 text-emerald-900" : "")
-                    }
-                    disabled={busy}
-                    onClick={() => open(i)}
-                  >
-                    {r.complete ? "✓" : "○"} {r.kind}
-                  </button>
-                </div>
-              ) : null,
-            )}
-          </details>
-        );
-      })}
-    </div>
-  );
-  return (
-    <main className="mx-auto max-w-6xl space-y-5 p-4 pb-28 text-slate-900">
-      <div className="flex flex-wrap items-center justify-between gap-2">
-        <Link href="/dashboard">← Command Centre</Link>
-        {course && (
-          <button
-            onClick={async () => {
-              if (busy) return;
-              wait(true);
-              try {
-                setList(await api<Course[]>("list"));
-                setCourse(undefined);
-                index(-1);
-                show(undefined);
-                toggle(false);
-                error("");
-                wait(false);
-              } catch (e) {
-                failed(e as Error);
-              }
-            }}
-          >
-            My courses
-          </button>
-        )}
-        {current && (
-          <button
-            className={ghost + " lg:hidden"}
-            onClick={() => toggle(!drawer)}
-          >
-            {drawer ? "Close" : "Contents"} · {progress}%
-          </button>
-        )}
-      </div>
-      {busy && <p role="status">Syncing…</p>}
-      {err && (
-        <p role="alert">
-          {err === "login" ? (
-            <Link href={authUrl("/auth/login", "/learn/courses")}>
-              Sign in to see your courses →
-            </Link>
-          ) : (
-            err
-          )}
-        </p>
-      )}
-      {!course ? (
-        <>
-          <h1 className="text-3xl font-bold">My courses</h1>
-          {!busy && !err && !list.length && (
-            <p>Choose a course below to get started.</p>
-          )}
-          {list.map((c) => (
-            <article
-              key={c.id}
-              className="space-y-4 rounded-2xl bg-slate-900 p-6 text-white"
-            >
-              <h2 className="text-2xl font-bold">
-                {c.title} · {pct(c.done, c.total)}%
-              </h2>
-              <button
-                disabled={busy}
-                className={btn}
-                onClick={() => select(c, true)}
-              >
-                Start or resume →
-              </button>{" "}
-              <button
-                className={ghost}
-                disabled={busy}
-                onClick={() => select(c)}
-              >
-                Course outline
-              </button>
-            </article>
-          ))}
-          {!busy && (!err || err === "login") && (
-            <Catalogue
-              guest={err === "login"}
-              ids={list.map((c) => c.id)}
-              player={(url) => (
-                <Player
-                  key={url}
-                  course=""
-                  row={{
-                    id: "sample",
-                    lesson: "Free preview",
-                    kind: "video",
-                    module: "",
-                    complete: false,
-                    duration: 0,
-                  }}
-                  data={{ position: 0, assets: [url], questions: [] }}
-                  mark={() => {}}
-                />
-              )}
-            />
-          )}
-        </>
-      ) : !current || !content ? (
-        <>
-          {progress === 100 && (
-            <h1 className="text-2xl font-bold">✓ Course completed</h1>
-          )}
-          {outline}
-        </>
-      ) : (
-        <div className="grid gap-6 lg:grid-cols-[1fr_310px]">
-          <div className={(drawer ? "" : "hidden ") + "lg:order-last lg:block"}>
-            {outline}
-          </div>
-          <section className="min-w-0 space-y-4" key={current.id}>
-            <p className="uppercase tracking-wide text-emerald-800">
-              {current.module} · {current.kind}
-            </p>
-            <h1 className="text-2xl font-bold">{current.lesson}</h1>
-            <ActivityView
-              course={course.id}
-              row={current}
-              data={content}
-              mark={mark}
-              next={() => {
-                if (idx + 1 < rows.length) void open(idx + 1);
-                else {
-                  index(-1);
-                  show(undefined);
-                  window.scrollTo(0, 0);
-                }
-              }}
-              previous={() => open(idx - 1)}
-              first={idx === 0}
-              last={idx === rows.length - 1}
-              busy={busy}
-            />
-          </section>
+    <nav aria-label="Course contents" className="overflow-hidden rounded-3xl border border-slate-200 bg-white shadow-sm">
+      <div className="border-b border-slate-100 p-4">
+        <p className="font-mono text-[10px] font-bold uppercase tracking-[.2em] text-slate-500">Course contents</p>
+        <div className="mt-2 flex items-center gap-3">
+          <div className="h-1.5 flex-1 overflow-hidden rounded-full bg-slate-100"><div className="h-full rounded-full bg-brass transition-all" style={{ width: `${progress}%` }} /></div>
+          <span className="text-xs font-black tabular-nums text-ink">{progress}%</span>
         </div>
+      </div>
+      <div className="max-h-[70vh] overflow-y-auto">
+        {modules.map((m) => {
+          const group = rows.filter((r) => r.module === m);
+          const gDone = group.filter((r) => r.complete).length;
+          return (
+            <details key={m} open={current ? current.module === m : m === rows[Math.max(nextUp, 0)]?.module} className="group border-b border-slate-100 last:border-0">
+              <summary className="flex cursor-pointer list-none items-center gap-3 px-4 py-3 hover:bg-field">
+                <span className={`grid size-7 shrink-0 place-items-center rounded-lg font-mono text-[11px] font-black ${gDone === group.length ? "bg-emerald-600 text-white" : "bg-ink text-brass-soft"}`}>
+                  {gDone === group.length ? <Check aria-hidden className="size-3.5" strokeWidth={3} /> : moduleNo(m) ?? "•"}
+                </span>
+                <span className="min-w-0 flex-1">
+                  <span className="block truncate text-sm font-extrabold text-ink">{moduleName(m)}</span>
+                  <span className="text-[11px] text-slate-500">{gDone}/{group.length} done</span>
+                </span>
+                <ChevronDown aria-hidden className="size-4 shrink-0 text-slate-400 transition-transform group-open:rotate-180" />
+              </summary>
+              <ul className="pb-2">
+                {rows.map((r, i) => {
+                  if (r.module !== m) return null;
+                  const K = KIND[r.kind];
+                  const active = idx === i;
+                  const header = rows[i - 1]?.lesson !== r.lesson && r.kind !== "assessment";
+                  return (
+                    <li key={r.id}>
+                      {header && <p className="px-4 pb-1 pt-2 text-xs font-bold text-slate-700">{r.lesson}</p>}
+                      <button
+                        type="button"
+                        disabled={busy}
+                        onClick={() => open(i)}
+                        aria-current={active ? "step" : undefined}
+                        className={`flex w-full items-center gap-2.5 py-2 pl-6 pr-4 text-left text-[13px] transition ${active ? "bg-blue-50 font-bold text-ink shadow-[inset_3px_0_0_#285ff2]" : "text-slate-700 hover:bg-field"}`}
+                      >
+                        {r.complete ? <span className="grid size-4 shrink-0 place-items-center rounded-full bg-emerald-600 text-white"><Check aria-hidden className="size-2.5" strokeWidth={4} /></span> : <K.icon aria-hidden className="size-4 shrink-0 text-slate-400" />}
+                        <span className="min-w-0 flex-1 truncate">{r.kind === "assessment" ? r.lesson : K.label}</span>
+                        {r.kind === "video" && r.duration ? <span className="shrink-0 text-[11px] tabular-nums text-slate-400">{mmss(r.duration)}</span> : r.kind === "assessment" ? <span className="shrink-0 rounded bg-brass-soft/30 px-1.5 text-[10px] font-bold text-ink">Graded</span> : null}
+                      </button>
+                    </li>
+                  );
+                })}
+              </ul>
+            </details>
+          );
+        })}
+      </div>
+    </nav>
+  );
+
+  return (
+    <main className="mx-auto max-w-6xl space-y-5 p-4 pb-28 text-slate-900 sm:p-6">
+      {busy && !course && !list.length && <div role="status" className="h-1 w-full animate-pulse rounded-full bg-slate-200" aria-label="Loading" />}
+      {err && err !== "login" && <p role="alert" className="rounded-2xl border border-amber-200 bg-amber-50 p-4 text-sm text-amber-950">{err}</p>}
+      {!course ? (
+        (!busy || list.length > 0) && <LearnHub list={list} guest={err === "login"} onResume={(c) => select(c, true)} />
+      ) : (
+        <>
+          <div className="flex flex-wrap items-center justify-between gap-3">
+            <button type="button" onClick={backToLearn} className="inline-flex items-center gap-1 text-sm font-bold text-slate-600 hover:text-ink"><ArrowLeft aria-hidden className="size-4" /> Learn</button>
+            {current && (
+              <button type="button" className={ghost + " lg:hidden"} onClick={() => toggle(!drawer)}>
+                {drawer ? <X aria-hidden className="size-4" /> : <PanelLeft aria-hidden className="size-4" />} {drawer ? "Close" : "Contents"} · {progress}%
+              </button>
+            )}
+          </div>
+          {!current || !content ? (
+            <div className="grid gap-5 lg:grid-cols-[1fr_340px]">
+              <section className="relative isolate overflow-hidden rounded-3xl bg-ink p-6 text-white shadow-md sm:p-8">
+                <div aria-hidden className="dp-blueprint dp-fade-mask absolute inset-0 -z-10" />
+                <p className="font-mono text-[10px] font-bold uppercase tracking-[.2em] text-brass-soft">{progress === 100 ? "Course complete" : "Your course"}</p>
+                <h1 className="mt-2 text-2xl font-black tracking-tight sm:text-3xl">{course.title}</h1>
+                <div className="mt-4 h-2 overflow-hidden rounded-full bg-white/15"><div className="h-full rounded-full bg-brass-soft" style={{ width: `${progress}%` }} /></div>
+                <p className="mt-2 text-sm text-slate-300">{done} of {rows.length} activities complete · {modules.length} modules</p>
+                {progress === 100 ? (
+                  <p className="mt-5 inline-flex items-center gap-2 rounded-xl bg-emerald-500/15 px-4 py-3 font-extrabold text-emerald-200"><Trophy aria-hidden className="size-5" /> Every lesson, quiz and test done. Keep revising with PYQ Drill.</p>
+                ) : (
+                  <button type="button" disabled={busy || nextUp < 0} onClick={() => open(nextUp)} className="mt-5 inline-flex min-h-12 items-center gap-2 rounded-xl bg-brass-soft px-5 text-left font-extrabold text-ink hover:bg-brass">
+                    {done ? "Continue" : "Start the course"}: {rows[nextUp]?.lesson} <ArrowRight aria-hidden className="size-4 shrink-0" />
+                  </button>
+                )}
+              </section>
+              {outline}
+            </div>
+          ) : (
+            <div className="grid gap-6 lg:grid-cols-[1fr_340px]">
+              <div className={(drawer ? "" : "hidden ") + "lg:order-last lg:block lg:sticky lg:top-20 lg:self-start"}>{outline}</div>
+              <section className="min-w-0 space-y-4" key={current.id}>
+                <div>
+                  <p className="font-mono text-[10px] font-bold uppercase tracking-[.2em] text-slate-500">
+                    Module {moduleNo(current.module) ?? ""} · {moduleName(current.module)}
+                  </p>
+                  <h1 className="mt-1 text-2xl font-black tracking-tight text-ink sm:text-3xl">{current.lesson}</h1>
+                  <KindLine row={current} />
+                </div>
+                <ActivityView
+                  course={course.id}
+                  row={current}
+                  data={content}
+                  mark={mark}
+                  next={() => {
+                    if (idx + 1 < rows.length) void open(idx + 1);
+                    else {
+                      index(-1);
+                      show(undefined);
+                      window.scrollTo(0, 0);
+                    }
+                  }}
+                  previous={() => open(idx - 1)}
+                  first={idx === 0}
+                  nextLabel={rows[idx + 1] ? (rows[idx + 1].kind === "assessment" ? rows[idx + 1].lesson : KIND[rows[idx + 1].kind].label) : "Course overview"}
+                  busy={busy}
+                />
+              </section>
+            </div>
+          )}
+        </>
       )}
+      {err === "login" && course && <p role="alert"><Link className="font-bold text-blue-700 underline" href={authUrl("/auth/login", "/learn/courses")}>Sign in again to keep your progress</Link></p>}
     </main>
   );
 }
+
+function KindLine({ row }: { row: Activity }) {
+  const K = KIND[row.kind];
+  return (
+    <p className="mt-1 inline-flex items-center gap-1.5 text-sm font-semibold text-slate-600">
+      <K.icon aria-hidden className="size-4" />
+      {K.label}
+      {row.complete && <span className="ml-1 inline-flex items-center gap-1 rounded-full bg-emerald-50 px-2 py-0.5 text-xs font-bold text-emerald-700 ring-1 ring-emerald-200"><Check aria-hidden className="size-3" strokeWidth={3} /> Completed</span>}
+    </p>
+  );
+}
+
 type Props = {
   course: string;
   row: Activity;
@@ -340,20 +313,10 @@ type Props = {
   next: () => void;
   previous: () => void;
   first: boolean;
-  last: boolean;
+  nextLabel: string;
   busy: boolean;
 };
-function ActivityView({
-  course,
-  row,
-  data,
-  mark,
-  next,
-  previous,
-  first,
-  last,
-  busy,
-}: Props) {
+function ActivityView({ course, row, data, mark, next, previous, first, nextLabel, busy }: Props) {
   const [answers, pick] = useState<number[]>(data.previous?.answers ?? []),
     [result, set] = useState<Result | undefined>(data.previous ?? undefined),
     [waiting, wait] = useState(false),
@@ -376,146 +339,124 @@ function ActivityView({
     warn(false);
     try {
       request.current ||= crypto.randomUUID();
-      const res = await api<Result>(
-        quiz ? "submit" : "read",
-        course,
-        row.id,
-        quiz ? { answers, request: request.current } : {},
-      );
+      const res = await api<Result>(quiz ? "submit" : "read", course, row.id, quiz ? { answers, request: request.current } : {});
       if (res.complete) mark(row.id);
-      if (quiz) set(res);
-      else next();
+      if (quiz) {
+        set(res);
+        window.scrollTo({ top: 0, behavior: "smooth" });
+      } else next();
     } catch {
       warn(true);
     } finally {
       wait(false);
     }
   }
+  const total = data.questions.length;
   return (
     <>
-      {row.kind === "video" && (
-        <Player course={course} row={row} data={data} mark={mark} />
+      {row.kind === "video" && <Player course={course} row={row} data={data} mark={mark} />}
+      {row.kind === "reading" && (
+        <div className="space-y-4">
+          {data.assets.map((src, i) => (
+            <figure key={src} className="overflow-hidden rounded-2xl border border-slate-200 bg-white shadow-sm">
+              <img className="w-full" src={src} alt={`${row.lesson} revision sheet, page ${i + 1}`} loading={i ? "lazy" : "eager"} />
+              <figcaption className="border-t border-slate-100 px-4 py-2 text-right font-mono text-[10px] font-bold uppercase tracking-wider text-slate-400">Page {i + 1} of {data.assets.length}</figcaption>
+            </figure>
+          ))}
+        </div>
       )}
-      {row.kind === "reading" &&
-        data.assets.map((src, i) => (
-          <picture key={src}>
-            <img
-              className="w-full"
-              src={src}
-              alt={row.lesson + " · page " + (i + 1)}
-            />
-          </picture>
-        ))}
       {quiz &&
         (result ? (
           <article className="space-y-4">
-            <h2 className="text-xl font-bold">
-              {result.score} / {answers.length} ·{" "}
-              {result.complete ? "Completed" : "Retry to reach 70%"}
-            </h2>
-            <button
-              className={ghost}
-              onClick={() => {
-                request.current = "";
-                pick([]);
-                select(0);
-                set(undefined);
-              }}
-            >
-              Retake
-            </button>
-            {result.review.map((r, i) => (
-              <div key={i} className="rounded-xl bg-white p-4">
-                <b>
-                  {answers[i] === r.correct ? "✓" : "✗"}{" "}
-                  {data.questions[i].stem}
-                </b>
-                <p>Your answer · {data.questions[i].options[answers[i]]}</p>
-                <p>Correct · {data.questions[i].options[r.correct]}</p>
-                <p>{r.explanation}</p>
+            <div className={`flex flex-wrap items-center gap-5 rounded-3xl p-5 sm:p-6 ${result.complete ? "bg-emerald-50 ring-1 ring-emerald-200" : "bg-amber-50 ring-1 ring-amber-200"}`}>
+              <span className="relative grid size-20 shrink-0 place-items-center">
+                <svg viewBox="0 0 36 36" className="absolute inset-0 -rotate-90">
+                  <circle cx="18" cy="18" r="15.5" fill="none" stroke="#fff" strokeWidth="3.5" />
+                  <circle cx="18" cy="18" r="15.5" fill="none" stroke={result.complete ? "#059669" : "#d97706"} strokeWidth="3.5" strokeLinecap="round" strokeDasharray={`${(result.score / Math.max(answers.length, 1)) * 97.4} 97.4`} />
+                </svg>
+                <span className="text-lg font-black tabular-nums text-ink">{Math.round((result.score * 100) / Math.max(answers.length, 1))}%</span>
+              </span>
+              <div className="min-w-0 flex-1">
+                <p className="text-xl font-black text-ink">{result.score} of {answers.length} correct</p>
+                <p className="text-sm text-slate-700">{result.complete ? (row.kind === "assessment" ? "Module test passed." : "Quiz complete. Review the explanations below.") : "You need 70% to pass. Review the explanations, then try again."}</p>
               </div>
-            ))}
+              <button type="button" className={ghost} onClick={() => { request.current = ""; pick([]); select(0); set(undefined); }}>
+                <RotateCcw aria-hidden className="size-4" /> Retake
+              </button>
+            </div>
+            <ol className="space-y-3">
+              {result.review.map((r, i) => {
+                const right = answers[i] === r.correct;
+                return (
+                  <li key={i} className="rounded-2xl border border-slate-200 bg-white p-4 shadow-sm sm:p-5">
+                    <p className="flex gap-2 font-bold text-ink"><span className={`mt-0.5 grid size-5 shrink-0 place-items-center rounded-full text-white ${right ? "bg-emerald-600" : "bg-rose-600"}`}>{right ? <Check aria-hidden className="size-3" strokeWidth={4} /> : <X aria-hidden className="size-3" strokeWidth={4} />}</span>{i + 1}. {data.questions[i]?.stem}</p>
+                    <div className="mt-3 grid gap-1.5 text-sm">
+                      {!right && <p className="rounded-lg bg-rose-50 px-3 py-2 text-rose-900">Your answer: {data.questions[i]?.options[answers[i]] ?? "Not answered"}</p>}
+                      <p className="rounded-lg bg-emerald-50 px-3 py-2 text-emerald-900">Correct: {data.questions[i]?.options[r.correct]}</p>
+                    </div>
+                    <p className="mt-3 text-sm leading-relaxed text-slate-700">{r.explanation}</p>
+                  </li>
+                );
+              })}
+            </ol>
           </article>
         ) : question ? (
-          <article className="space-y-3">
-            <p>
-              Question {q + 1} of {data.questions.length}
-            </p>
-            <h2 className="font-bold">{question.stem}</h2>
-            {question.options.map((o, i) => (
-              <button
-                key={i}
-                disabled={waiting}
-                aria-pressed={answers[q] === i}
-                className={
-                  ghost +
-                  " w-full text-left " +
-                  (answers[q] === i ? "bg-emerald-100" : "bg-white")
-                }
-                onClick={() => {
-                  const copy = answers.slice();
-                  copy[q] = i;
-                  pick(copy);
-                  request.current = "";
-                }}
-              >
-                {o}
-              </button>
-            ))}
-            {q > 0 && (
-              <button disabled={waiting} onClick={() => select(q - 1)}>
-                ← Previous question
-              </button>
-            )}
+          <article className="rounded-3xl border border-slate-200 bg-white p-5 shadow-sm sm:p-6">
+            <div className="flex items-center justify-between gap-3">
+              <p className="font-mono text-[11px] font-bold uppercase tracking-wider text-slate-500">Question {q + 1} of {total}</p>
+              {row.kind === "assessment" && <span className="rounded-full bg-brass-soft/30 px-2.5 py-0.5 text-[11px] font-bold text-ink">Graded · 70% to pass</span>}
+            </div>
+            <div className="mt-2 flex gap-1">{data.questions.map((_, i) => <span key={i} className={`h-1 flex-1 rounded-full ${i === q ? "bg-ink" : answers[i] !== undefined ? "bg-brass" : "bg-slate-200"}`} />)}</div>
+            <h2 className="mt-4 text-lg font-bold leading-snug text-ink">{question.stem}</h2>
+            <div className="mt-4 grid gap-2">
+              {question.options.map((o, i) => {
+                const on = answers[q] === i;
+                return (
+                  <button
+                    key={i}
+                    type="button"
+                    disabled={waiting}
+                    aria-pressed={on}
+                    className={`flex min-h-12 items-center gap-3 rounded-xl border px-3 py-2.5 text-left text-sm transition ${on ? "border-ink bg-ink text-white" : "border-slate-200 bg-white text-slate-800 hover:border-slate-400"}`}
+                    onClick={() => { const copy = answers.slice(); copy[q] = i; pick(copy); request.current = ""; }}
+                  >
+                    <span className={`grid size-7 shrink-0 place-items-center rounded-lg font-mono text-xs font-black ${on ? "bg-brass-soft text-ink" : "bg-field text-slate-600"}`}>{"ABCD"[i]}</span>
+                    {o}
+                  </button>
+                );
+              })}
+            </div>
+            {q > 0 && <button type="button" className="mt-3 text-sm font-bold text-slate-600 hover:text-ink" disabled={waiting} onClick={() => select(q - 1)}>← Previous question</button>}
           </article>
         ) : (
-          <p>Questions unavailable.</p>
+          <p className="rounded-2xl bg-white p-4 text-sm text-slate-600">Questions are unavailable. Reopen this activity.</p>
         ))}
-      {warning && <p role="alert">Save failed. Retry before leaving.</p>}
-      <div className="sticky bottom-0 flex justify-between gap-2 bg-white p-3">
-        <button
-          disabled={first || waiting || busy}
-          className={ghost}
-          onClick={previous}
-        >
-          ← Previous
+      {warning && <p role="alert" className="rounded-xl bg-amber-50 p-3 text-sm text-amber-900">Couldn’t save. Try again before you leave.</p>}
+      <div className="sticky bottom-[calc(4.25rem+env(safe-area-inset-bottom))] z-10 -mx-4 flex justify-between gap-2 border-t border-slate-200 bg-white/95 p-3 backdrop-blur sm:mx-0 sm:rounded-2xl sm:border lg:bottom-3">
+        <button type="button" disabled={first || waiting || busy} className={ghost} onClick={previous}>
+          <ArrowLeft aria-hidden className="size-4" /> <span className="hidden sm:inline">Previous</span>
         </button>
-        <button
-          className={btn}
-          onClick={proceed}
-          disabled={
-            busy || waiting || (quiz && !result && answers[q] === undefined)
-          }
-        >
-          {waiting
-            ? "Saving…"
-            : quiz && !result
-              ? q === data.questions.length - 1
-                ? "Submit quiz"
-                : "Next question →"
-              : row.kind === "reading"
-                ? "Mark read & continue →"
-                : last
-                  ? "Course outline →"
-                  : "Next activity →"}
+        <button type="button" className={primary + " min-w-0 flex-1 sm:flex-none"} onClick={proceed} disabled={busy || waiting || (quiz && !result && answers[q] === undefined)}>
+          <span className="truncate">
+            {waiting ? "Saving…" : quiz && !result ? (q === total - 1 ? "Submit answers" : "Next question") : row.kind === "reading" ? "Mark as revised, continue" : `Next: ${nextLabel}`}
+          </span>
+          <ArrowRight aria-hidden className="size-4 shrink-0" />
         </button>
       </div>
     </>
   );
 }
-function Player({
-  course,
-  row,
-  data,
-  mark,
-}: Pick<Props, "course" | "row" | "data" | "mark">) {
+
+function Player({ course, row, data, mark }: Pick<Props, "course" | "row" | "data" | "mark">) {
   const ref = useRef<HTMLVideoElement>(null),
     tap = useRef(-1000),
+    single = useRef<ReturnType<typeof setTimeout> | undefined>(undefined),
     [playing, play] = useState(false),
     [time, seek] = useState(0),
     [full, expand] = useState(false),
     [failure, warn] = useState(""),
-    [length, setLength] = useState(row.duration),
+    [length, setLength] = useState(row.duration ?? 0),
+    [rate, setRate] = useState(1),
     [ready, enable] = useState(false);
   const notify = useRef(mark);
   useEffect(() => {
@@ -524,20 +465,14 @@ function Player({
   useEffect(() => {
     const video = ref.current!;
     const ticks = new Set<number>();
+    const duration = row.duration ?? 0;
     let pending = false,
       disposed = false,
       previous = -1;
     function sample() {
       const t = video.currentTime;
-      if (
-        !video.seeking &&
-        !video.paused &&
-        previous >= 0 &&
-        t > previous &&
-        t - previous < 1.25
-      ) {
-        for (let i = Math.floor(previous); i <= Math.floor(t); i++)
-          ticks.add(i);
+      if (!video.seeking && !video.paused && previous >= 0 && t > previous && t - previous < 1.25) {
+        for (let i = Math.floor(previous); i <= Math.floor(t); i++) ticks.add(i);
       }
       previous = t;
       seek(t);
@@ -552,7 +487,7 @@ function Player({
         do {
           const batch = [...ticks].slice(0, 30);
           const res = await api<Result>("watch", course, row.id, {
-            position: Math.min(row.duration, Math.floor(video.currentTime)),
+            position: Math.min(duration, Math.floor(video.currentTime)),
             ticks: batch,
           });
           batch.forEach((i) => ticks.delete(i));
@@ -562,7 +497,7 @@ function Player({
           }
         } while (ticks.size);
       } catch {
-        if (!disposed) warn("Progress could not sync. Retrying…");
+        if (!disposed) warn("Progress couldn’t sync. Retrying…");
       } finally {
         pending = false;
       }
@@ -586,110 +521,83 @@ function Player({
   }, [course, row.id, row.duration]);
   function jump(d: number) {
     const v = ref.current!;
-    if (v.duration)
-      v.currentTime = Math.max(0, Math.min(v.duration, v.currentTime + d));
+    if (v.duration) v.currentTime = Math.max(0, Math.min(v.duration, v.currentTime + d));
   }
+  function toggle() {
+    const v = ref.current!;
+    if (v.paused) void v.play().catch(() => warn("Tap play to try again."));
+    else v.pause();
+  }
+  const watched = length ? Math.min(100, (time / length) * 100) : 0;
+  const iconBtn = "grid size-9 place-items-center rounded-lg hover:bg-white/15 disabled:opacity-50";
   return (
-    <div
-      className={
-        full
-          ? "fixed inset-0 z-[100] flex flex-col justify-center bg-slate-950 p-3 text-white"
-          : "space-y-2"
-      }
-    >
-      <div className={"relative " + (full ? "min-h-0 flex-1" : "aspect-video")}>
+    <div className={full ? "fixed inset-0 z-[100] flex flex-col justify-center bg-black p-2" : "space-y-2"}>
+      <div className={`relative overflow-hidden bg-black ${full ? "min-h-0 flex-1" : "aspect-video rounded-2xl shadow-lg ring-1 ring-slate-900/10"}`}>
         <video
           ref={ref}
-          className="pointer-events-none h-full w-full bg-black"
+          className="pointer-events-none h-full w-full"
           src={data.assets[0]}
           playsInline
           disablePictureInPicture
           controlsList="nodownload"
           onLoadedMetadata={(e) => {
-            e.currentTarget.currentTime =
-              data.position >= row.duration ? 0 : data.position;
+            const d = row.duration ?? 0;
+            e.currentTarget.currentTime = data.position >= d ? 0 : data.position;
             setLength(Math.ceil(e.currentTarget.duration));
             enable(true);
           }}
           onPlay={() => play(true)}
           onPause={() => play(false)}
-          onError={() =>
-            warn("Video unavailable. Reopen the lesson to refresh access.")
-          }
+          onError={() => warn("Video unavailable. Reopen the lesson to refresh access.")}
         />
         <div
-          className="absolute inset-0 touch-manipulation select-none"
+          className="absolute inset-x-0 top-0 bottom-16 touch-manipulation select-none"
           onContextMenu={(e) => e.preventDefault()}
           onPointerUp={(e) => {
-            if (e.button !== 0) return;
-            if (e.timeStamp - tap.current < 350)
-              jump(
-                e.clientX - e.currentTarget.getBoundingClientRect().left <
-                  e.currentTarget.clientWidth / 2
-                  ? -5
-                  : 5,
-              );
+            if (e.button !== 0 || !ready) return;
+            const left = e.clientX - e.currentTarget.getBoundingClientRect().left < e.currentTarget.clientWidth / 2;
+            if (e.timeStamp - tap.current < 350) {
+              clearTimeout(single.current);
+              jump(left ? -5 : 5);
+            } else single.current = setTimeout(toggle, 300);
             tap.current = e.timeStamp;
           }}
         />
+        {!playing && ready && (
+          <span aria-hidden className="pointer-events-none absolute left-1/2 top-1/2 grid size-16 -translate-x-1/2 -translate-y-1/2 place-items-center rounded-full bg-white/95 text-ink shadow-xl ring-8 ring-white/20">
+            <Play className="ml-1 size-7 fill-current" />
+          </span>
+        )}
+        <div className="absolute inset-x-0 bottom-0 bg-gradient-to-t from-black/85 to-transparent px-3 pb-2 pt-6 text-white">
+          <input className="h-1 w-full cursor-pointer accent-[#e3c766]" type="range" min={0} max={length || 1} value={Math.floor(time)} aria-label="Seek" onChange={(e) => (ref.current!.currentTime = Number(e.target.value))} />
+          <div className="mt-1 flex items-center gap-1">
+            <button type="button" aria-label={playing ? "Pause" : "Play"} disabled={!ready} onClick={toggle} className={iconBtn}>{playing ? <Pause className="size-5 fill-current" /> : <Play className="size-5 fill-current" />}</button>
+            <button type="button" aria-label="Back 5 seconds" disabled={!ready} onClick={() => jump(-5)} className={iconBtn}><Rewind className="size-4" /></button>
+            <button type="button" aria-label="Forward 5 seconds" disabled={!ready} onClick={() => jump(5)} className={iconBtn}><FastForward className="size-4" /></button>
+            <span className="ml-1 font-mono text-xs tabular-nums text-white/85">{mmss(time)} / {mmss(length)}</span>
+            <span className="flex-1" />
+            <button
+              type="button"
+              aria-label={`Playback speed ${rate}×`}
+              onClick={() => { const speeds = [1, 1.25, 1.5, 2, 0.75]; const n = speeds[(speeds.indexOf(rate) + 1) % speeds.length]; setRate(n); ref.current!.playbackRate = n; }}
+              className="h-8 rounded-lg px-2 font-mono text-xs font-bold hover:bg-white/15"
+            >
+              {rate}×
+            </button>
+            <button type="button" aria-label={full ? "Exit full screen" : "Full screen"} onClick={() => expand(!full)} className={iconBtn}>{full ? <Minimize2 className="size-4" /> : <Maximize2 className="size-4" />}</button>
+          </div>
+        </div>
       </div>
-      <input
-        className="w-full"
-        type="range"
-        min={0}
-        max={length}
-        value={Math.floor(time)}
-        aria-label="Seek"
-        onChange={(e) => (ref.current!.currentTime = Number(e.target.value))}
-      />
-      <div className="flex flex-wrap items-center gap-2">
-        <button
-          className={ghost}
-          disabled={!ready}
-          onClick={() => {
-            const v = ref.current!;
-            if (v.paused) void v.play().catch(() => warn("Tap play to retry."));
-            else v.pause();
-          }}
-        >
-          {playing ? "Pause" : "Play"}
-        </button>
-        {[-5, 5].map((d) => (
-          <button
-            className={ghost}
-            key={d}
-            disabled={!ready}
-            onClick={() => jump(d)}
-          >
-            {d > 0 ? "+" : ""}
-            {d}s
-          </button>
-        ))}
-        <select
-          aria-label="Playback speed"
-          className="p-2 text-slate-900 bg-white"
-          defaultValue="1"
-          onChange={(e) => (ref.current!.playbackRate = Number(e.target.value))}
-        >
-          {[0.5, 0.75, 1, 1.25, 1.5, 2].map((x) => (
-            <option key={x} value={x}>
-              {x}×
-            </option>
-          ))}
-        </select>
-        <button className={ghost} onClick={() => expand(!full)}>
-          {full ? "Exit" : "Full"}
-        </button>
-      </div>
-      <p>
-        {Math.floor(time)} / {length} seconds ·{" "}
-        {!course
-          ? "Free preview"
-          : row.complete
-            ? "✓ Completed"
-            : "Watch 90% to complete"}
-      </p>
-      {failure && <p role="alert">{failure}</p>}
+      {!full && (
+        <div className="flex items-center justify-between gap-3 text-xs text-slate-600">
+          <span className="inline-flex items-center gap-2">
+            <span className="h-1.5 w-24 overflow-hidden rounded-full bg-slate-200"><span className="block h-full rounded-full bg-brass" style={{ width: `${watched}%` }} /></span>
+            {!course ? "Free preview" : row.complete ? "Completed" : "Watch 90% to complete"}
+          </span>
+          <span className="hidden sm:inline">Double-tap either side to skip 5 seconds</span>
+        </div>
+      )}
+      {failure && <p role="alert" className="text-sm text-amber-800">{failure}</p>}
     </div>
   );
 }

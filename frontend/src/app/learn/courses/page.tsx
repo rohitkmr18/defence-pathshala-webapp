@@ -1,15 +1,12 @@
 import { notFound } from "next/navigation";
 import Courses from "./Courses";
+import { learnPilotOn } from "@/lib/learn/catalogue";
 export const metadata = {
-  title: "My courses | Defence Pathshala",
+  title: "Learn | Defence Pathshala",
   robots: { index: false, follow: false },
 };
 export const dynamic = "force-dynamic";
 export default function Page() {
-  if (
-    process.env.NEXT_PUBLIC_LEARN_PILOT !== "1" ||
-    process.env.VERCEL_ENV === "production"
-  )
-    notFound();
+  if (!learnPilotOn()) notFound();
   return <Courses />;
 }

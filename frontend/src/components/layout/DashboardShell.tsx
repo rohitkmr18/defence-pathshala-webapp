@@ -19,10 +19,11 @@ import {
   Crosshair,
   Crown,
   Coins,
+  GraduationCap,
   Plus,
 } from "lucide-react";
 import { initialsOf, useProfileName } from "@/lib/use-profile-name";
-import { activeNavKey } from "./DashboardSidebar";
+import { activeNavKey, LEARN_PILOT } from "./DashboardSidebar";
 import { useActivePaper, useRememberedExamMode, withPaper } from "@/lib/learner-mode";
 import type { User as SupabaseUser } from "@supabase/supabase-js";
 import EditTargetModal from "@/components/dashboard/EditTargetModal";
@@ -127,6 +128,17 @@ const TABS = [
   { key: "drill", label: "Drill", href: "/dashboard/practice", icon: Crosshair, keepPaper: true },
   { key: "mocks", label: "Mocks", href: "/mock-tests", icon: Crown, keepPaper: false },
 ] as const;
+/** Learn pilot: Drill and Decode share one PYQs tab, which frees a slot for Learn. */
+const PILOT_TABS = [
+  TABS[0],
+  { key: "pyqs", label: "PYQs", href: "/dashboard/practice", icon: Crosshair, keepPaper: true },
+  { key: "learn", label: "Learn", href: "/learn/courses", icon: GraduationCap, keepPaper: false },
+  TABS[3],
+] as const;
+const tabActive = (tab: string, current: string | null) =>
+  tab === current ||
+  (tab === "pyqs" && (current === "decode" || current === "drill")) ||
+  (tab === "learn" && (current === "courses" || current === "ca" || current === "library"));
 
 function MobileTabBar() {
   const pathname = usePathname();
@@ -137,9 +149,9 @@ function MobileTabBar() {
   return (
     <nav aria-label="Quick navigation" className="fixed inset-x-0 bottom-0 z-30 border-t border-white/10 bg-ink/95 pb-[env(safe-area-inset-bottom)] backdrop-blur-nav lg:hidden">
       <div className="mx-auto grid max-w-md grid-cols-4">
-        {TABS.map((tab) => {
+        {(LEARN_PILOT ? PILOT_TABS : TABS).map((tab) => {
           const Icon = tab.icon;
-          const active = current === tab.key;
+          const active = tabActive(tab.key, current);
           const premium = tab.key === "mocks";
           return (
             <Link key={tab.key} href={tab.key === "command" && afcatMode ? "/afcat/dashboard" : tab.keepPaper ? withPaper(tab.href, paper) : tab.href} aria-current={active ? "page" : undefined}

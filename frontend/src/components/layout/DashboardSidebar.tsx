@@ -5,7 +5,7 @@ import Link from "next/link";
 import { usePathname, useRouter, useSearchParams } from "next/navigation";
 import { authUrl } from "@/lib/auth-redirect";
 import {
-  LayoutDashboard, Radar, Crosshair, ClipboardCheck, Vault, Newspaper, Library, Shield,
+  LayoutDashboard, Radar, Crosshair, ClipboardCheck, Vault, Newspaper, Library, Shield, GraduationCap,
   ChevronLeft, ChevronRight, Coins, LogIn, LogOut, X, RefreshCw, UserPen, Wallet,
 } from "lucide-react";
 import type { User as SupabaseUser } from "@supabase/supabase-js";
@@ -16,7 +16,7 @@ import { rememberExamMode, useActivePaper, useRememberedExamMode, withPaper } fr
 import { initialsOf, useProfileName } from "@/lib/use-profile-name";
 import DPLogo from "@/components/common/DPLogo";
 
-type NavKey = "command" | "decode" | "courses" | "drill" | "mocks" | "mistakes" | "ca" | "library" | "wallet" | "admin" | "monetisation";
+type NavKey = "command" | "decode" | "pyqs" | "courses" | "drill" | "mocks" | "mistakes" | "ca" | "library" | "wallet" | "admin" | "monetisation";
 type NavItem = { key: NavKey; name: string; href: string; icon: typeof LayoutDashboard; keepPaper?: boolean };
 
 const TRAIN: NavItem[] = [
@@ -26,6 +26,17 @@ const TRAIN: NavItem[] = [
   { key: "mocks", name: "Mocks", href: "/mock-tests", icon: ClipboardCheck },
   { key: "mistakes", name: "Mistakes Vault", href: "/dashboard/mistakes", icon: Vault },
 ];
+/** Learn pilot: one "PYQs" entry for Drill and Decode, and a Learn group led by Courses. */
+export const LEARN_PILOT = process.env.NEXT_PUBLIC_LEARN_PILOT === "1";
+const PILOT_TRAIN: NavItem[] = [
+  TRAIN[0],
+  { key: "pyqs", name: "Explore PYQs", href: "/dashboard/practice", icon: Crosshair, keepPaper: true },
+  TRAIN[3],
+  TRAIN[4],
+];
+/** Active state for the merged PYQs entry: Drill and Decode both belong to it. */
+export const navMatches = (item: NavKey, current: NavKey | null) =>
+  item === current || (item === "pyqs" && (current === "decode" || current === "drill"));
 const READ: NavItem[] = [
   { key: "ca", name: "Current Affairs", href: "/current-affairs", icon: Newspaper },
   { key: "library", name: "Library", href: "/library", icon: Library },
@@ -72,8 +83,8 @@ export default function DashboardSidebar({ collapsed = false, mobile = false, cl
   const wide = !collapsed || mobile;
   const current = activeNavKey(pathname, new URLSearchParams(searchParams.toString()));
 
-  const train: NavItem[] = [...TRAIN];
-  if (process.env.NEXT_PUBLIC_LEARN_PILOT === "1") train.splice(2, 0, { key: "courses", name: "Learn", href: "/learn/courses", icon: Library });
+  const train: NavItem[] = [...(LEARN_PILOT ? PILOT_TRAIN : TRAIN)];
+  const read: NavItem[] = LEARN_PILOT ? [{ key: "courses", name: "Courses", href: "/learn/courses", icon: GraduationCap }, ...READ] : READ;
   if (walletOpen) train.push({ key: "wallet", name: "Wallet", href: "/dashboard/wallet", icon: Wallet });
   if (canManageDataset) {
     train.push({ key: "admin", name: "Admin Dataset Sync", href: "/dashboard/admin", icon: RefreshCw });
@@ -93,7 +104,7 @@ export default function DashboardSidebar({ collapsed = false, mobile = false, cl
       <div className="space-y-0.5">
         {items.map((item) => {
           const Icon = item.icon;
-          const active = current === item.key;
+          const active = navMatches(item.key, current);
           return (
             <Link key={item.key} href={item.key === "command" && afcatMode ? "/afcat/dashboard" : item.keepPaper ? withPaper(item.href, activePaper) : item.href}
               onClick={() => closeMobile?.()} title={wide ? undefined : item.name} aria-current={active ? "page" : undefined}
@@ -143,7 +154,7 @@ export default function DashboardSidebar({ collapsed = false, mobile = false, cl
       {/* Navigation */}
       <nav className="flex-1 space-y-5 overflow-y-auto px-3 py-4" aria-label="Main navigation">
         {group("Train", train)}
-        {group("Read", READ)}
+        {group(LEARN_PILOT ? "Learn" : "Read", read)}
       </nav>
 
       <nav aria-label="Secondary navigation" className="border-t border-white/5 px-3 py-2">
