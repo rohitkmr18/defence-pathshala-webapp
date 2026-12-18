@@ -38,7 +38,7 @@ export default function CourseArt({ course, className = "", showLoop = true }: {
       <div className="absolute inset-0">
         {(MARKS[course.sku] ?? MARKS.physics).map(([Icon, left, top, size, rot], i) => (
           <Icon key={i} className="absolute text-white" strokeWidth={1.4}
-            style={{ left: `${left}%`, top: `${top}%`, width: size, height: size, opacity: size > 40 ? 0.22 : 0.15, transform: `rotate(${rot}deg)` }} />
+            style={{ left: `${left}%`, top: `${top}%`, width: size, height: size, opacity: size > 40 ? 0.32 : 0.22, transform: `rotate(${rot}deg)` }} />
         ))}
       </div>
       <svg viewBox="0 0 400 225" className="absolute inset-0 h-full w-full" preserveAspectRatio="xMidYMid slice">
