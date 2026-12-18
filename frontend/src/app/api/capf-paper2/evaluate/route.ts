@@ -12,7 +12,7 @@ import {
   validateTypedAnswer,
   type ImageInput,
 } from "@/lib/capf-p2-evaluator";
-import { callClaude, capfP2Admin, capfP2DailyLimit, capfP2Model, capfP2User, EvaluatorUnavailable } from "@/lib/capf-p2-server";
+import { capfP2Admin, capfP2DailyLimit, capfP2Model, capfP2User, evaluateWithModel, EvaluatorBusy, EvaluatorUnavailable } from "@/lib/capf-p2-server";
 
 export const dynamic = "force-dynamic";
 export const maxDuration = 120;
@@ -33,6 +33,9 @@ export async function POST(request: NextRequest) {
   } catch {
     return fail(400, "Invalid request.");
   }
+
+  // Gemini's terms bar under-18 users, so every request carries the learner's 18+ confirmation.
+  if (body.adult !== true) return fail(400, "Please confirm you are 18 or older to use the evaluator.", "AGE_CONFIRM");
 
   const target = findTarget(body.year, body.question, body.part);
   if (!target) return fail(400, "Unknown question.");
@@ -67,12 +70,12 @@ export async function POST(request: NextRequest) {
   }
 
   try {
-    const claude = await callClaude(target, { mode, answerText, wordCount: typedWordCount, images });
-    if (mode === "photo" && photoNeedsEnglishRewrite(target.question, claude.input)) {
+    const marked = await evaluateWithModel(target, { mode, answerText, wordCount: typedWordCount, images });
+    if (mode === "photo" && photoNeedsEnglishRewrite(target.question, marked.input)) {
       await db.from("capf_p2_evaluations").update({ status: "FAILED" }).eq("id", evaluationId).eq("user_id", user.id);
       return fail(422, ENGLISH_ONLY_MESSAGE, "ENGLISH_ONLY");
     }
-    const evaluation = normaliseEvaluation(claude.input, target.question, { typedWordCount });
+    const evaluation = normaliseEvaluation(marked.input, target.question, { typedWordCount });
     const { error: saveError } = await db.from("capf_p2_evaluations").update({
       status: "COMPLETED",
       answer_text: mode === "typed" ? answerText : evaluation.transcription,
@@ -80,8 +83,8 @@ export async function POST(request: NextRequest) {
       result: evaluation,
       total_score: evaluation.total,
       model: capfP2Model(),
-      input_tokens: claude.inputTokens,
-      output_tokens: claude.outputTokens,
+      input_tokens: marked.inputTokens,
+      output_tokens: marked.outputTokens,
       completed_at: new Date().toISOString(),
     }).eq("id", evaluationId).eq("user_id", user.id);
     if (saveError) throw saveError;
@@ -90,6 +93,7 @@ export async function POST(request: NextRequest) {
     // Failed attempts do not count towards the daily limit.
     await db.from("capf_p2_evaluations").update({ status: "FAILED" }).eq("id", evaluationId).eq("user_id", user.id);
     if (error instanceof EvaluatorUnavailable) return fail(503, "The evaluator is not available right now.", "UNAVAILABLE");
+    if (error instanceof EvaluatorBusy) return fail(503, "The evaluator is busy right now. Please try again in a few minutes; this attempt was not counted.", "BUSY");
     return fail(502, "We could not evaluate this answer. Please try again; this attempt was not counted.", "EVALUATION_FAILED");
   }
 }

@@ -17,6 +17,11 @@ interface HistoryRow {
 const MAX_EDGE = 1600;
 const noopSubscribe = () => () => {};
 
+const ADULT_KEY = "dp_capf_p2_adult_confirmed";
+function readAdult(): boolean {
+  try { return window.localStorage.getItem(ADULT_KEY) === "1"; } catch { return false; }
+}
+
 function readDraft(key: string): string {
   try { return window.localStorage.getItem(key) ?? ""; } catch { return ""; }
 }
@@ -69,6 +74,7 @@ export default function CapfP2Evaluator() {
   const [history, setHistory] = useState<HistoryRow[]>([]);
   const [started, setStarted] = useState<number | null>(null);
   const [now, setNow] = useState(() => Date.now());
+  const [adultTicked, setAdultTicked] = useState<boolean | null>(null);
   const fileRef = useRef<HTMLInputElement>(null);
   const resultRef = useRef<HTMLDivElement>(null);
 
@@ -76,6 +82,11 @@ export default function CapfP2Evaluator() {
   const draftKey = `dp_capf_p2_draft_${year}_${question}_${part}`;
   const answer = edited[draftKey] ?? (isClient ? readDraft(draftKey) : "");
   const words = countWords(answer);
+  const adult = adultTicked ?? (isClient ? readAdult() : false);
+  function setAdult(v: boolean) {
+    setAdultTicked(v);
+    try { if (v) window.localStorage.setItem(ADULT_KEY, "1"); else window.localStorage.removeItem(ADULT_KEY); } catch { /* storage blocked */ }
+  }
 
   const applyHistory = useCallback((body: Awaited<ReturnType<typeof fetchHistory>>) => {
     if (!body) return;
@@ -137,7 +148,7 @@ export default function CapfP2Evaluator() {
         method: "POST",
         headers: { "content-type": "application/json" },
         body: JSON.stringify({
-          year, question, part, mode,
+          year, question, part, mode, adult,
           ...(mode === "typed" ? { answer } : { images: photos.map(({ mediaType, data }) => ({ mediaType, data })) }),
         }),
       });
@@ -158,7 +169,7 @@ export default function CapfP2Evaluator() {
 
   const elapsed = started ? Math.floor((now - started) / 1000) : 0;
   const timeTarget = question === 1 ? 25 * 60 : 30 * 60;
-  const canSubmit = !busy && (quota === null || quota.remaining > 0)
+  const canSubmit = !busy && adult && (quota === null || quota.remaining > 0)
     && (mode === "typed" ? words >= CAPF_P2_LIMITS.minWords && words <= CAPF_P2_LIMITS.maxWords : photos.length > 0);
 
   return (
@@ -261,6 +272,12 @@ export default function CapfP2Evaluator() {
             <p className="mt-3 text-xs text-slate-500">Up to {CAPF_P2_LIMITS.maxImages} pages, in order. Shoot flat, in good light, one page per photo. Photos are read for evaluation and are not stored; the transcription is saved with your result.</p>
           </div>
         )}
+
+        <p className="mt-3 text-xs leading-5 text-slate-500">Don&apos;t write your name or any personal details in your answer. Answers are marked by Google&apos;s Gemini AI, and on its free tier Google may use what you submit to improve its models.</p>
+        <label className="mt-3 flex items-start gap-2 text-sm text-slate-700">
+          <input type="checkbox" checked={adult} onChange={(e) => setAdult(e.target.checked)} className="mt-1" />
+          <span>I confirm I am 18 or older. The evaluator is for learners aged 18 and over.</span>
+        </label>
 
         {error && <p role="alert" className="mt-3 rounded-lg bg-red-50 px-3 py-2 text-sm font-medium text-red-700">{error}</p>}
 

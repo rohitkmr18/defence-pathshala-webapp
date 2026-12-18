@@ -13,7 +13,7 @@ export async function resolve(specifier, context, next) {
 const {
   ESSAY_RUBRIC, ARGUMENT_RUBRIC, MAX_MARKS_PER_ITEM, findTarget, countWords, bandFor, normaliseEvaluation,
   validateTypedAnswer, validateImages, evaluationTool, userPrompt, systemPrompt, istDayStart, CAPF_P2_LIMITS,
-  needsEnglishRewrite, photoNeedsEnglishRewrite, devanagariShare, CAPF_P2_DEFAULT_MODEL, CAPF_P2_RUBRIC_VERSION,
+  needsEnglishRewrite, photoNeedsEnglishRewrite, devanagariShare, CAPF_P2_DEFAULT_MODEL, CAPF_P2_DEFAULT_GEMINI_MODEL, CAPF_P2_RUBRIC_VERSION,
 } = await import('../lib/capf-p2-evaluator.ts');
 
 const sum = (r) => r.reduce((n, c) => n + c.max, 0);
@@ -44,7 +44,8 @@ test('rubric matches the approved doc: criteria weights for Q1 and Q2', () => {
   assert.deepEqual(ESSAY_RUBRIC.map((c) => [c.id, c.max]), [['relevance', 4], ['content', 6], ['structure', 4], ['examples', 3], ['language', 3]]);
   assert.deepEqual(ARGUMENT_RUBRIC.map((c) => [c.id, c.max]), [['framing', 2], ['for', 5], ['against', 5], ['breadth', 3], ['support', 2], ['conclusion', 2], ['language', 1]]);
   assert.equal(CAPF_P2_RUBRIC_VERSION, 'capf-p2-rubric-2026-12-11');
-  assert.equal(CAPF_P2_DEFAULT_MODEL, 'claude-haiku-5-5');
+  assert.equal(CAPF_P2_DEFAULT_GEMINI_MODEL, 'gemini-3.8-flash', 'founder chose the Gemini free tier');
+  assert.equal(CAPF_P2_DEFAULT_MODEL, 'claude-haiku-5-5', 'paid fallback');
 });
 
 test('bands follow the doc: average 6–8, good 8.5–11, excellent 11.5–15, exceptional 15.5+', () => {
@@ -215,4 +216,19 @@ test('migration: RLS, own-row reads and an atomic daily limit (PGlite)', async (
   await db.exec('reset role; set role anon');
   await assert.rejects(db.query('select * from public.capf_p2_evaluations'), /permission denied/);
   await db.close();
+});
+
+test('the evaluator never sends who the student is, and asks for 18+ and no personal details', () => {
+  const server = readFileSync(new URL('../lib/capf-p2-server.ts', import.meta.url), 'utf8');
+  const route = readFileSync(new URL('../app/api/capf-paper2/evaluate/route.ts', import.meta.url), 'utf8');
+  const ui = readFileSync(new URL('../components/capf-p2/CapfP2Evaluator.tsx', import.meta.url), 'utf8');
+  const call = route.slice(route.indexOf('evaluateWithModel('), route.indexOf('evaluateWithModel(') + 120);
+  assert.doesNotMatch(call, /user|email|name/i, 'only the question and the answer go to the model');
+  assert.match(server, /generativelanguage\.googleapis\.com\/v1beta\/models\/\$\{model\}:generateContent/);
+  assert.match(server, /responseJsonSchema/);
+  assert.match(route, /body\.adult !== true/);
+  assert.match(ui, /18 or older/);
+  assert.match(ui, /name or any personal details/);
+  const p = userPrompt(findTarget(2025, 1, 'a'), { mode: 'typed', wordCount: 300, answerText: 'X' });
+  assert.doesNotMatch(p, /@|email/i);
 });

@@ -18,7 +18,7 @@ type Tab = "pyqs" | "evaluate";
 /** One home for CAPF Paper II: the official Q1/Q2 PYQs, and the answer evaluator beside them. */
 export default async function CapfPaper2Page({ searchParams }: { searchParams: Promise<{ tab?: string }> }) {
   const tab: Tab = (await searchParams).tab === "evaluate" ? "evaluate" : "pyqs";
-  const evaluatorLive = Boolean(process.env.ANTHROPIC_API_KEY);
+  const evaluatorLive = Boolean(process.env.GEMINI_API_KEY || process.env.ANTHROPIC_API_KEY);
   const stats = capfP2Stats();
   const themes = capfP2ThemeCounts();
   const tabs: { id: Tab; label: string; note: string; icon: typeof ScrollText }[] = [

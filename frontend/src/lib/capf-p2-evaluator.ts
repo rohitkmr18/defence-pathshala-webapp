@@ -3,7 +3,7 @@
 //
 // Rubrics, prompt, output schema and result validation live here so they can be
 // unit-tested without the network. The API route (app/api/capf-paper2/evaluate)
-// adds auth, the daily limit, storage and the Claude API call.
+// adds auth, the daily limit, storage and the AI call (Gemini free tier, or Claude).
 //
 // RUBRIC: the founder-approved rubric doc "CAPF (AC) Paper II evaluator rubric:
 // Q1 essay and Q2 arguments" (11 Dec 2026), including its house rules. Q2 answers
@@ -14,6 +14,8 @@
 import { CAPF_P2_YEARS, type CapfP2Item, type CapfP2Question } from "./capf-paper2-pyqs";
 
 export const CAPF_P2_RUBRIC_VERSION = "capf-p2-rubric-2026-12-11";
+/** Founder's choice (18 Dec 2026): Gemini free tier. Claude Haiku stays as a paid fallback. */
+export const CAPF_P2_DEFAULT_GEMINI_MODEL = "gemini-3.8-flash";
 export const CAPF_P2_DEFAULT_MODEL = "claude-haiku-5-5";
 export const CAPF_P2_DEFAULT_DAILY_LIMIT = 3;
 
