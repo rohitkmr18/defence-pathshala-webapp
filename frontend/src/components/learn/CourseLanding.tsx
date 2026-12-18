@@ -184,13 +184,6 @@ export default function CourseLanding({ course: c }: { course: CatalogueCourse }
                               {revision ? <BookOpenText aria-hidden className="size-4 shrink-0 text-slate-500" /> : <PlayCircle aria-hidden className="size-4 shrink-0 text-slate-500" />}
                               <span className="min-w-0 flex-1">
                                 <span className="block text-slate-800">{l}</span>
-                                {!revision && (
-                                  <span className="mt-1 flex flex-wrap gap-1 text-[11px] font-semibold text-slate-600">
-                                    <span className="inline-flex items-center gap-1 rounded-md bg-white px-1.5 py-0.5 ring-1 ring-slate-200"><PlayCircle aria-hidden className="size-3" /> Video</span>
-                                    <span className="inline-flex items-center gap-1 rounded-md bg-white px-1.5 py-0.5 ring-1 ring-slate-200"><FileText aria-hidden className="size-3" /> Revision sheet</span>
-                                    <span className="inline-flex items-center gap-1 rounded-md bg-white px-1.5 py-0.5 ring-1 ring-slate-200"><ListChecks aria-hidden className="size-3" /> Practice quiz</span>
-                                  </span>
-                                )}
                               </span>
                               {free && !owned ? (
                                 <button type="button" onClick={() => setFreeLesson(true)} className="rounded-full bg-emerald-50 px-2.5 py-0.5 text-xs font-extrabold text-emerald-700 ring-1 ring-emerald-200">Free</button>
