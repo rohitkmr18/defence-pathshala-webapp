@@ -3,7 +3,7 @@ import { useEffect, useState } from "react";
 import Link from "next/link";
 import { useRouter } from "next/navigation";
 import {
-  ArrowLeft, ArrowRight, Award, Download, BookOpenText, CalendarClock, Check, CheckCircle2, ChevronDown, Eye, FileText,
+  ArrowLeft, ArrowRight, Award, BookOpenText, CalendarClock, Check, CheckCircle2, ChevronDown, Eye, FileText,
   Lock, PlayCircle, ListChecks, ShieldCheck, Smartphone, Target,
 } from "lucide-react";
 import { authUrl } from "@/lib/auth-redirect";
@@ -12,12 +12,13 @@ import { buyCourse, owns, storePost, type StoreStatus } from "@/app/learn/course
 import TrailerPlayer from "./TrailerPlayer";
 import SubjectRail from "./SubjectRail";
 import FreeLesson from "./FreeLesson";
+import CatalogueViewer from "./CatalogueViewer";
 
 const STEPS = [
   { icon: PlayCircle, title: "Watch", note: "A 2–3 minute lesson on one idea, with speed control and resume." },
   { icon: FileText, title: "Revise", note: "A revision sheet with the formulas, diagrams and traps to remember." },
   { icon: ListChecks, title: "Practise", note: "Exam-style MCQs right after the lesson, each with an explanation." },
-  { icon: Award, title: "Prove", note: "A graded test closes every module. Score 70% to complete it." },
+  { icon: Award, title: "Prove", note: "A graded test closes every module, so you know where you stand." },
 ];
 
 export default function CourseLanding({ course: c }: { course: CatalogueCourse }) {
@@ -108,6 +109,9 @@ export default function CourseLanding({ course: c }: { course: CatalogueCourse }
         </div>
       </section>
 
+      {/* The catalogue sits right under the trailer: the second thing a buyer sees. */}
+      {c.cataloguePages > 0 && <div className="mt-4 px-4 sm:px-0"><CatalogueViewer course={c} /></div>}
+
       <div className="mt-6 grid gap-6 px-4 sm:px-0 lg:grid-cols-[1fr_340px] lg:items-start">
         <div className="min-w-0 space-y-6">
           {freeLesson && (
@@ -195,7 +199,7 @@ export default function CourseLanding({ course: c }: { course: CatalogueCourse }
                         })}
                         {m.minutes > 0 && (
                           <li className="flex items-center gap-3 rounded-xl px-3 py-2.5 text-sm font-semibold text-ink">
-                            <Award aria-hidden className="size-4 shrink-0 text-brass" /> Module test · graded, 70% to pass
+                            <Award aria-hidden className="size-4 shrink-0 text-brass" /> Module test · graded
                           </li>
                         )}
                       </ul>
@@ -206,14 +210,6 @@ export default function CourseLanding({ course: c }: { course: CatalogueCourse }
             </ol>
           </section>
 
-          <section aria-labelledby="catalogue-title" className="flex flex-wrap items-center gap-4 rounded-3xl border border-slate-200 bg-white p-5 shadow-sm">
-            <span className="grid size-12 shrink-0 place-items-center rounded-2xl bg-ink text-brass-soft"><BookOpenText aria-hidden className="size-6" /></span>
-            <div className="min-w-0 flex-1">
-              <h2 id="catalogue-title" className="font-black text-ink">Course catalogue</h2>
-              <p className="text-sm text-slate-600">The whole course on two pages: what’s inside, all {c.modules.length} modules and the price. Easy to share with a friend.</p>
-            </div>
-            <Link href={`/learn/courses/${c.sku}/catalogue`} className="inline-flex min-h-11 items-center gap-2 rounded-xl border border-slate-200 px-4 text-sm font-extrabold text-ink hover:border-ink/40"><Download aria-hidden className="size-4" /> Download</Link>
-          </section>
 
           <section aria-labelledby="faq-title" className="space-y-3">
             <h2 id="faq-title" className="text-xl font-black tracking-tight text-ink">Before you enrol</h2>

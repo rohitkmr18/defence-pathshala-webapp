@@ -25,8 +25,11 @@ export default function LearnHub({
   const owned = new Set(list.map((c) => courseForId(c.id)?.sku).filter(Boolean));
   return (
     <div className="space-y-8">
-      <header className="relative isolate overflow-hidden rounded-3xl bg-ink px-5 py-7 text-white shadow-md sm:px-8 sm:py-9">
-        <div aria-hidden className="dp-blueprint dp-fade-mask absolute inset-0 -z-10" />
+      <header className="relative isolate overflow-hidden rounded-3xl bg-ink px-5 pb-7 pt-44 text-white shadow-md sm:px-8 sm:py-12 sm:pt-12">
+        {/* Plain <img> with explicit sizing: renders the same in iPhone Safari as on desktop. */}
+        <img src="/learn/learn-hero.jpg" alt="" aria-hidden width={1536} height={1024} className="absolute inset-0 -z-20 h-full w-full object-cover object-[78%_center]" />
+        <div aria-hidden className="absolute inset-0 -z-10" style={{ background: "linear-gradient(180deg, rgba(11,31,58,0) 0%, rgba(11,31,58,.35) 35%, rgba(11,31,58,.95) 72%)" }} />
+        <div aria-hidden className="absolute inset-0 -z-10 hidden sm:block" style={{ background: "linear-gradient(90deg, rgba(11,31,58,.97) 0%, rgba(11,31,58,.85) 40%, rgba(11,31,58,.1) 75%)" }} />
         <p className="font-mono text-[10px] font-bold uppercase tracking-[.22em] text-brass-soft">Defence Pathshala · Learn</p>
         <h1 className="mt-2 max-w-2xl text-3xl font-black tracking-tight sm:text-4xl">Learn the concept. Revise it. Prove it with exam questions.</h1>
         <p className="mt-2 max-w-2xl text-sm leading-relaxed text-slate-300 sm:text-base">

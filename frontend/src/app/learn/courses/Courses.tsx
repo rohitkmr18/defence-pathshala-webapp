@@ -383,7 +383,7 @@ function ActivityView({ course, row, data, mark, next, previous, revise, first, 
               </span>
               <div className="min-w-0 flex-1">
                 <p className="text-xl font-black text-ink">{result.score} of {answers.length} correct</p>
-                <p className="text-sm text-slate-700">{result.complete ? (row.kind === "assessment" ? "Module test passed." : "Quiz complete. Review the explanations below.") : "70% marks this complete. We suggest revising and retaking it, but you can carry on and come back any time."}</p>
+                <p className="text-sm text-slate-700">{result.complete ? (row.kind === "assessment" ? "Module test passed." : "Quiz complete. Review the explanations below.") : "We suggest revising the sheet and retaking it, but you can carry on and come back any time."}</p>
               </div>
               <div className="flex flex-wrap gap-2">
                 {!result.complete && revise && (
@@ -414,7 +414,7 @@ function ActivityView({ course, row, data, mark, next, previous, revise, first, 
           <article className="rounded-3xl border border-slate-200 bg-white p-5 shadow-sm sm:p-6">
             <div className="flex items-center justify-between gap-3">
               <p className="font-mono text-[11px] font-bold uppercase tracking-wider text-slate-500">Question {q + 1} of {total}</p>
-              {row.kind === "assessment" && <span className="rounded-full bg-brass-soft/30 px-2.5 py-0.5 text-[11px] font-bold text-ink">Graded · 70% to pass</span>}
+              {row.kind === "assessment" && <span className="rounded-full bg-brass-soft/30 px-2.5 py-0.5 text-[11px] font-bold text-ink">Graded</span>}
             </div>
             <div className="mt-2 flex gap-1">{data.questions.map((_, i) => <span key={i} className={`h-1 flex-1 rounded-full ${i === q ? "bg-ink" : answers[i] !== undefined ? "bg-brass" : "bg-slate-200"}`} />)}</div>
             <h2 className="mt-4 text-lg font-bold leading-snug text-ink">{question.stem}</h2>

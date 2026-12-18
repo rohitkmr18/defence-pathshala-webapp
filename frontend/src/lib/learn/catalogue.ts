@@ -32,11 +32,17 @@ export type CatalogueCourse = {
   modules: CatalogueModule[];
   /** Learner course ids (dp_learn.course) this purchase unlocks. */
   courseIds: string[];
+  /**
+   * Pages of the designed product catalogue PDF, shown as they are.
+   * Files: /learn/catalogue/{sku}.pdf and /learn/catalogue/{sku}/page-{n}.webp. 0 hides the section.
+   */
+  cataloguePages: number;
 };
 
 export const COURSES: CatalogueCourse[] = [
   {
     sku: "physics",
+    cataloguePages: 0,
     title: "Physics",
     tagline: "Concept lessons, revision and exam-style practice",
     intro:
@@ -70,6 +76,7 @@ export const COURSES: CatalogueCourse[] = [
   },
   {
     sku: "biology",
+    cataloguePages: 0,
     title: "Biology",
     tagline: "Concept lessons, revision and exam-style practice",
     intro:
