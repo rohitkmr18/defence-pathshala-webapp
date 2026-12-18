@@ -13,6 +13,7 @@ export async function resolve(specifier, context, next) {
 const {
   ESSAY_RUBRIC, ARGUMENT_RUBRIC, MAX_MARKS_PER_ITEM, findTarget, countWords, bandFor, normaliseEvaluation,
   validateTypedAnswer, validateImages, evaluationTool, userPrompt, systemPrompt, istDayStart, CAPF_P2_LIMITS,
+  needsEnglishRewrite, photoNeedsEnglishRewrite, devanagariShare, CAPF_P2_DEFAULT_MODEL, CAPF_P2_RUBRIC_VERSION,
 } = await import('../lib/capf-p2-evaluator.ts');
 
 const sum = (r) => r.reduce((n, c) => n + c.max, 0);
@@ -39,52 +40,110 @@ test('word count handles English and Hindi', () => {
   assert.equal(countWords(''), 0);
 });
 
-test('bands follow the founder calibration: average 6–8, good 8–11, excellent 11–15', () => {
-  assert.equal(bandFor(5.5), 'Needs work');
+test('rubric matches the approved doc: criteria weights for Q1 and Q2', () => {
+  assert.deepEqual(ESSAY_RUBRIC.map((c) => [c.id, c.max]), [['relevance', 4], ['content', 6], ['structure', 4], ['examples', 3], ['language', 3]]);
+  assert.deepEqual(ARGUMENT_RUBRIC.map((c) => [c.id, c.max]), [['framing', 2], ['for', 5], ['against', 5], ['breadth', 3], ['support', 2], ['conclusion', 2], ['language', 1]]);
+  assert.equal(CAPF_P2_RUBRIC_VERSION, 'capf-p2-rubric-2026-12-11');
+  assert.equal(CAPF_P2_DEFAULT_MODEL, 'claude-haiku-5-5');
+});
+
+test('bands follow the doc: average 6–8, good 8.5–11, excellent 11.5–15, exceptional 15.5+', () => {
+  assert.equal(bandFor(4), 'Poor');
+  assert.equal(bandFor(5), 'Below average');
   assert.equal(bandFor(6), 'Average');
-  assert.equal(bandFor(7.5), 'Average');
-  assert.equal(bandFor(8), 'Good');
-  assert.equal(bandFor(10.5), 'Good');
-  assert.equal(bandFor(11), 'Excellent');
-  assert.match(systemPrompt(), /average answer earns 6–8 of 20, a good answer 8–11, an excellent answer 11–15/);
+  assert.equal(bandFor(8), 'Average');
+  assert.equal(bandFor(8.5), 'Good');
+  assert.equal(bandFor(11), 'Good');
+  assert.equal(bandFor(11.5), 'Excellent');
+  assert.equal(bandFor(15), 'Excellent');
+  assert.equal(bandFor(15.5), 'Exceptional');
+  assert.match(systemPrompt(), /average answer scores 6 to 8, a good one 8.5 to 11, an excellent one 11.5 to 15/);
 });
 
 const essayRaw = (scores, extra = {}) => ({
-  answer_language: 'en', word_count: 310, off_topic: false, unreadable: false,
-  criteria: ESSAY_RUBRIC.map((c, i) => ({ id: c.id, score: scores[i], comment: `c${i}` })),
+  answer_language: 'en', unreadable: false, flags: [], factual_errors: 0,
+  criteria: ESSAY_RUBRIC.map((c, i) => ({ id: c.id, level: 'L2', score: scores[i], comment: `c${i}`, evidence: 'q' })),
   strengths: ['a', 'b', 'c', 'd'], improvements: ['x'], model_outline: ['Intro'], examiner_note: 'ok', ...extra,
+});
+const argRaw = (scores, extra = {}) => ({
+  answer_language: 'en', unreadable: false, flags: [], factual_errors: 0,
+  criteria: ARGUMENT_RUBRIC.map((c, i) => ({ id: c.id, level: 'L2', score: scores[i], comment: '', evidence: '' })),
+  strengths: [], improvements: [], model_outline: [], examiner_note: '', ...extra,
 });
 
 test('normalise clamps scores, rounds to half marks and recomputes the total itself', () => {
-  const e = normaliseEvaluation(essayRaw([9, 3.3, 4, 2, 2.74, 1]), 1, { typedWordCount: 305 });
-  assert.deepEqual(e.criteria.map((c) => c.score), [4, 3.5, 4, 2, 2.5, 1]);
-  assert.equal(e.total, 17);
+  const e = normaliseEvaluation(essayRaw([9, 3.3, 2, 2, 1.74]), 1, { typedWordCount: 305 });
+  assert.deepEqual(e.criteria.map((c) => c.score), [4, 3.5, 2, 2, 1.5]);
+  assert.equal(e.subtotal, 13);
+  assert.equal(e.total, 13);
   assert.equal(e.band, 'Excellent');
   assert.equal(e.wordCount, 305, 'typed word count wins over the model estimate');
   assert.equal(e.strengths.length, 3);
+  assert.deepEqual(e.penalties, []);
 });
 
-test('normalise rejects a result with a missing criterion', () => {
-  const raw = essayRaw([1, 1, 1, 1, 1, 1]);
-  raw.criteria.pop();
-  assert.throws(() => normaliseEvaluation(raw, 1, { typedWordCount: 300 }), /Missing criterion/);
-  assert.throws(() => normaliseEvaluation(null, 1, { typedWordCount: 300 }));
+test('rule against inflation: above 15 needs L4 on two criteria and nothing below L3', () => {
+  assert.equal(normaliseEvaluation(essayRaw([4, 6, 4, 2, 2]), 1, { typedWordCount: 300 }).total, 18);
+  const capped = normaliseEvaluation(essayRaw([4, 6, 4, 1.5, 2]), 1, { typedWordCount: 300 });
+  assert.equal(capped.subtotal, 17.5);
+  assert.equal(capped.total, 15, 'examples below L3 blocks a total above 15');
 });
 
-test('Q2 answers not in English are capped at 10 even if the model forgot', () => {
-  const raw = {
-    answer_language: 'hi', word_count: 200, off_topic: false, unreadable: false,
-    criteria: ARGUMENT_RUBRIC.map((c) => ({ id: c.id, score: c.max, comment: '' })),
-    strengths: [], improvements: [], model_outline: [], examiner_note: '',
-  };
-  assert.equal(normaliseEvaluation(raw, 2, { typedWordCount: 200 }).total, 10);
-  assert.equal(normaliseEvaluation({ ...raw, answer_language: 'en' }, 2, { typedWordCount: 200 }).total, 20);
+test('Q1 penalties: word bands, flags and factual errors', () => {
+  const base = [2, 3, 2, 1.5, 1.5]; // 10
+  const total = (words, extra) => normaliseEvaluation(essayRaw(base, extra), 1, { typedWordCount: words }).total;
+  assert.equal(total(300), 10);
+  assert.equal(total(240), 9);
+  assert.equal(total(380), 9);
+  assert.equal(total(180), 8);
+  assert.equal(total(430), 8);
+  assert.equal(total(500), 7);
+  assert.equal(total(120), 5);
+  assert.equal(total(300, { flags: ['completely_off_topic'] }), 4);
+  assert.equal(total(300, { flags: ['drifts_off_topic', 'bullets_only', 'mixed_language'] }), 5);
+  assert.equal(total(300, { factual_errors: 2 }), 9);
+  assert.equal(total(300, { factual_errors: 9 }), 8, 'factual errors cost at most 2');
+  assert.equal(total(300, { flags: ['one_side_only'] }), 10, 'Q2 flags are ignored on Q1');
+});
+
+test('Q2 penalties: one side, lopsided, opinion essay, misread and the house word rule', () => {
+  const base = [1, 3, 3, 1.5, 1, 1, 0.5]; // 11
+  const total = (words, extra) => normaliseEvaluation(argRaw(base, extra), 2, { typedWordCount: words }).total;
+  assert.equal(total(300), 11);
+  assert.equal(total(200), 11, 'no penalty between 150 and 450');
+  assert.equal(total(120), 6);
+  assert.equal(total(500), 10);
+  assert.equal(total(300, { flags: ['one_side_only'] }), 7);
+  assert.equal(total(300, { flags: ['lopsided', 'opinion_essay'] }), 8);
+  assert.equal(total(300, { flags: ['misreads_statement'] }), 5);
+  assert.equal(normaliseEvaluation(argRaw([0, 0, 0, 0, 0, 0, 0], { factual_errors: 3 }), 2, { typedWordCount: 300 }).total, 0, 'never below 0');
+});
+
+test('Q2 in Hindi is refused with a request to rewrite in English, not marked', () => {
+  const hindi = 'परमाणु हथियार युद्ध को रोकते हैं क्योंकि कोई भी देश विनाश नहीं चाहता है और यह संतुलन बनाए रखता है';
+  assert.ok(devanagariShare(hindi) > 0.9);
+  assert.equal(needsEnglishRewrite(2, hindi), true);
+  assert.equal(needsEnglishRewrite(1, hindi), false, 'Q1 essays may be in Hindi');
+  assert.equal(needsEnglishRewrite(2, 'Nuclear weapons deter war because no country wants mutual destruction (परमाणु).'), false);
+  assert.equal(photoNeedsEnglishRewrite(2, { answer_language: 'hi' }), true);
+  assert.equal(photoNeedsEnglishRewrite(2, { answer_language: 'en', transcription: hindi }), true);
+  assert.equal(photoNeedsEnglishRewrite(2, { answer_language: 'en', transcription: 'All in English.' }), false);
+  assert.equal(photoNeedsEnglishRewrite(1, { answer_language: 'hi' }), false);
 });
 
 test('photo results use the transcription for word count', () => {
-  const e = normaliseEvaluation(essayRaw([2, 2, 2, 1, 1, 0], { transcription: 'one two three four five' }), 1, { typedWordCount: null });
+  const e = normaliseEvaluation(essayRaw([2, 2, 2, 1, 1], { transcription: 'one two three four five' }), 1, { typedWordCount: null });
   assert.equal(e.wordCount, 5);
   assert.equal(e.transcription, 'one two three four five');
+  const unknown = normaliseEvaluation(essayRaw([2, 3, 2, 1.5, 1.5]), 1, { typedWordCount: null });
+  assert.equal(unknown.total, 10, 'no word penalty when the word count is unknown');
+});
+
+test('normalise rejects a result with a missing criterion', () => {
+  const raw = essayRaw([1, 1, 1, 1, 1]);
+  raw.criteria.pop();
+  assert.throws(() => normaliseEvaluation(raw, 1, { typedWordCount: 300 }), /Missing criterion/);
+  assert.throws(() => normaliseEvaluation(null, 1, { typedWordCount: 300 }));
 });
 
 test('input validation', () => {
@@ -104,7 +163,8 @@ test('prompt and tool carry the official question and the right rubric', () => {
   const p = userPrompt(t, { mode: 'typed', wordCount: 220, answerText: 'ANSWER BODY' });
   assert.ok(p.includes('A nuclear weapon is a deterrent to warfare'));
   assert.ok(p.includes('<candidate_answer>\nANSWER BODY\n</candidate_answer>'));
-  assert.ok(p.includes('- for (Arguments for, max 7)'));
+  assert.ok(p.includes('- for (Arguments for, max 5; L0 0–0.5'));
+  assert.ok(p.includes('one_side_only'));
   const photo = userPrompt(findTarget(2025, 1, 'b'), { mode: 'photo', wordCount: null });
   assert.ok(photo.includes('transcribe') && !photo.includes('<candidate_answer>'));
   assert.ok(photo.includes('सांस्कृतिक कूटनीति और विश्व शान्ति'));

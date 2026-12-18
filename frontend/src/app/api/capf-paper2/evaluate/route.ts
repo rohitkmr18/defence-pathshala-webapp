@@ -2,9 +2,12 @@ import { NextRequest, NextResponse } from "next/server";
 import {
   CAPF_P2_RUBRIC_VERSION,
   countWords,
+  ENGLISH_ONLY_MESSAGE,
   findTarget,
   istDayStart,
+  needsEnglishRewrite,
   normaliseEvaluation,
+  photoNeedsEnglishRewrite,
   validateImages,
   validateTypedAnswer,
   type ImageInput,
@@ -41,6 +44,8 @@ export async function POST(request: NextRequest) {
   const invalid = mode === "typed" ? validateTypedAnswer(answerText) : validateImages(images);
   if (invalid) return fail(400, invalid);
   const typedWordCount = mode === "typed" ? countWords(answerText!) : null;
+  // Q2 is English only (founder's decision): refuse a Hindi answer before any cost or daily-limit use.
+  if (mode === "typed" && needsEnglishRewrite(target.question, answerText!)) return fail(422, ENGLISH_ONLY_MESSAGE, "ENGLISH_ONLY");
 
   let db: ReturnType<typeof capfP2Admin>;
   try {
@@ -63,6 +68,10 @@ export async function POST(request: NextRequest) {
 
   try {
     const claude = await callClaude(target, { mode, answerText, wordCount: typedWordCount, images });
+    if (mode === "photo" && photoNeedsEnglishRewrite(target.question, claude.input)) {
+      await db.from("capf_p2_evaluations").update({ status: "FAILED" }).eq("id", evaluationId).eq("user_id", user.id);
+      return fail(422, ENGLISH_ONLY_MESSAGE, "ENGLISH_ONLY");
+    }
     const evaluation = normaliseEvaluation(claude.input, target.question, { typedWordCount });
     const { error: saveError } = await db.from("capf_p2_evaluations").update({
       status: "COMPLETED",

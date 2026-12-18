@@ -209,7 +209,7 @@ export default function CapfP2Evaluator() {
             ))}
           </div>
         </fieldset>
-        <p className="mt-3 text-xs text-slate-500">{target.q.directionEn.replace(/\s*:$/, "")} · {question === 1 ? "20 marks · Hindi or English" : "20 marks · English only · no word limit stated"}</p>
+        <p className="mt-3 text-xs text-slate-500">{target.q.directionEn.replace(/\s*:$/, "")} · {question === 1 ? "20 marks · Hindi or English" : "20 marks · English only · aim for 250–350 words"}</p>
       </section>
 
       <section aria-label="Answer input" className="rounded-2xl border border-slate-200 bg-white p-5 shadow-sm">
@@ -323,7 +323,9 @@ export default function CapfP2Evaluator() {
 }
 
 export function EvaluationReport({ evaluation: e, answer, label, compact = false }: { evaluation: CapfP2Evaluation; answer: string | null; label: string; compact?: boolean }) {
-  const tone = e.band === "Excellent" ? "bg-emerald-600" : e.band === "Good" ? "bg-blue-600" : e.band === "Average" ? "bg-amber-500" : "bg-red-500";
+  const band = String(e.band);
+  const penalties = e.penalties ?? [];
+  const tone = band === "Exceptional" || band === "Excellent" ? "bg-emerald-600" : band === "Good" ? "bg-blue-600" : band === "Average" ? "bg-amber-500" : "bg-red-500";
   return (
     <article className={`rounded-2xl border border-slate-200 bg-white ${compact ? "p-4" : "p-5 shadow-sm sm:p-6"}`}>
       <div className="flex flex-wrap items-center gap-4">
@@ -332,7 +334,7 @@ export function EvaluationReport({ evaluation: e, answer, label, compact = false
           <span className="text-lg font-bold text-slate-400">/ {e.max}</span>
         </div>
         <div>
-          <span className={`rounded-full px-3 py-1 text-xs font-bold text-white ${tone}`}>{e.band}</span>
+          <span className={`rounded-full px-3 py-1 text-xs font-bold text-white ${tone}`}>{band}</span>
           <p className="mt-1 text-xs text-slate-500">{label} · {e.wordCount} words{e.offTopic ? " · off-topic" : ""}{e.unreadable ? " · hard to read" : ""}</p>
         </div>
       </div>
@@ -351,6 +353,14 @@ export function EvaluationReport({ evaluation: e, answer, label, compact = false
           </li>
         ))}
       </ul>
+
+      {penalties.length > 0 && (
+        <div className="mt-4">
+          <h3 className="text-sm font-bold uppercase tracking-wide text-slate-500">Deductions</h3>
+          <p className="mt-1 text-xs text-slate-500">Criteria add up to {e.subtotal ?? e.total}/{e.max} before these.</p>
+          <ul className="mt-2 space-y-1">{penalties.map((p) => <li key={p.rule} className="flex justify-between gap-3 text-sm text-slate-700"><span>{p.rule}</span><span className="shrink-0 font-bold text-red-600">{p.effect}</span></li>)}</ul>
+        </div>
+      )}
 
       <div className="mt-5 grid gap-4 sm:grid-cols-2">
         {e.strengths.length > 0 && (
