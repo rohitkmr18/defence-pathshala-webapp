@@ -1,7 +1,7 @@
 "use client";
 import Link from "next/link";
 import { ArrowRight, BookOpen, CheckCircle2, Clock, GraduationCap, ListChecks, Newspaper, PlayCircle, Sparkles } from "lucide-react";
-import { COURSES, courseForId, rupees, type CatalogueCourse } from "@/lib/learn/catalogue";
+import { COURSES, COURSE_PRICE_PAISE, courseForId, rupees, type CatalogueCourse } from "@/lib/learn/catalogue";
 import CourseArt from "./CourseArt";
 import SubjectRail from "./SubjectRail";
 
@@ -68,7 +68,7 @@ export default function LearnHub({
             <p className="font-mono text-[10px] font-bold uppercase tracking-[.2em] text-slate-600">Premium courses</p>
             <h2 id="courses-title" className="text-xl font-black tracking-tight text-ink sm:text-2xl">Concept and revision courses</h2>
           </div>
-          <p className="text-xs text-slate-600">Trailer and first lesson free · {rupees(29900)} each · 180 days</p>
+          <p className="text-xs text-slate-600">Trailer and first lesson free · {rupees(COURSE_PRICE_PAISE)} each · 180 days</p>
         </div>
         <div className="grid gap-4 md:grid-cols-2">
           {COURSES.map((c) => <CourseCard key={c.sku} course={c} owned={owned.has(c.sku)} />)}

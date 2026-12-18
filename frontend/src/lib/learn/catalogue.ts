@@ -5,6 +5,9 @@
  */
 export type CourseSku = "physics" | "biology";
 
+/** Price of one subject course in paise. Must match dp_learn_store on the database. */
+export const COURSE_PRICE_PAISE = 19900;
+
 export type CatalogueModule = {
   title: string;
   blurb: string;
@@ -39,7 +42,7 @@ export const COURSES: CatalogueCourse[] = [
     intro:
       "Read motion graphs, trace light through lenses and solve circuits the way UPSC asks them. Short video lessons, one-page revision sheets and graded practice after every lesson.",
     exams: ["NDA", "CDS", "CAPF", "AFCAT"],
-    pricePaise: 29900,
+    pricePaise: COURSE_PRICE_PAISE,
     accessDays: 180,
     accent: "blue",
     stats: { videos: 31, minutes: 54, readings: 32, mcqs: "495+", modules: 8 },
@@ -72,7 +75,7 @@ export const COURSES: CatalogueCourse[] = [
     intro:
       "Follow blood through the heart, work through inheritance problems and trace energy through food webs. Every lesson ends with a revision sheet and a short graded check.",
     exams: ["NDA", "CDS", "CAPF", "AFCAT"],
-    pricePaise: 29900,
+    pricePaise: COURSE_PRICE_PAISE,
     accessDays: 180,
     accent: "emerald",
     stats: { videos: 29, minutes: 51, readings: 30, mcqs: "449", modules: 8 },

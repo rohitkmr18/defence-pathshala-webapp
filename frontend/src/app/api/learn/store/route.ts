@@ -10,6 +10,7 @@ import {
   paymentId,
   type PaymentEvidence,
 } from "@/lib/wallet/razorpay";
+import { COURSE_PRICE_PAISE } from "@/lib/learn/catalogue";
 const send = (data: unknown, status = 200) =>
   Response.json(data, {
     status,
@@ -47,7 +48,7 @@ export async function POST(req: Request) {
     return data;
   }
   async function capture(e: PaymentEvidence, u: string | null) {
-    if (e.amount !== 29900 || e.currency !== "INR") return fail(400);
+    if (e.amount !== COURSE_PRICE_PAISE || e.currency !== "INR") return fail(400);
     return send(
       await rpc("capture", {
         p_user: u,
@@ -134,7 +135,7 @@ export async function POST(req: Request) {
     if (action === "order") {
       let o = await rpc("order", args);
       if (!o.order) {
-        const created = await gateway.create(29900, randomUUID());
+        const created = await gateway.create(COURSE_PRICE_PAISE, randomUUID());
         o = await rpc("register", {
           ...args,
           p_order: created.order,
