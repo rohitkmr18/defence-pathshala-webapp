@@ -26,14 +26,20 @@ export default function CourseLanding({ course: c }: { course: CatalogueCourse }
   const [msg, setMsg] = useState("");
   const [open, setOpen] = useState<number>(0);
   const [freeLesson, setFreeLesson] = useState(false);
-  const owned = owns(status, c.sku);
+  const [enrolled, setEnrolled] = useState(false);
+  const owned = enrolled || owns(status, c.sku);
   const next = `/learn/courses/${c.sku}`;
 
   useEffect(() => {
     storePost<StoreStatus>("status")
       .then(setStatus)
       .catch((e: Error) => (e.message === "401" ? setGuest(true) : setStatus({ enabled: false, history: [] })));
-  }, []);
+    // Access can also come from a grant, not only a purchase.
+    fetch("/api/learn", { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify({ action: "list" }) })
+      .then((r) => (r.ok ? r.json() : []))
+      .then((list: { id: string }[]) => setEnrolled(list.some((x) => c.courseIds.includes(x.id))))
+      .catch(() => {});
+  }, [c.courseIds]);
 
   async function enrol() {
     if (busy) return;

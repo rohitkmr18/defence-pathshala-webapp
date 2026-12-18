@@ -19,6 +19,8 @@ export default function LearnHub({
   guest: boolean;
   onResume: (c: EnrolledCourse) => void;
 }) {
+  // Only catalogue courses: older pilot rows stay out of the learner's view.
+  list = list.filter((c) => courseForId(c.id));
   const owned = new Set(list.map((c) => courseForId(c.id)?.sku).filter(Boolean));
   return (
     <div className="space-y-8">
