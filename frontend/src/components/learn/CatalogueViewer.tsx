@@ -1,5 +1,5 @@
 "use client";
-import { useState } from "react";
+import { useEffect, useState } from "react";
 import { BookOpenText, ChevronDown, Download } from "lucide-react";
 import type { CatalogueCourse } from "@/lib/learn/catalogue";
 
@@ -11,6 +11,20 @@ export default function CatalogueViewer({ course: c }: { course: CatalogueCourse
   const [open, setOpen] = useState(false);
   const ready = c.cataloguePages > 0;
   const pdf = `/learn/catalogue/${c.sku}.pdf`;
+  // Arriving from "Course catalogue" on Learn home (#catalogue): open it and bring it into view.
+  useEffect(() => {
+    if (!ready) return;
+    const go = () => {
+      if (window.location.hash !== "#catalogue") return;
+      setOpen(true);
+      const scroll = () => document.getElementById("catalogue")?.scrollIntoView({ behavior: "smooth", block: "start" });
+      requestAnimationFrame(scroll);
+      setTimeout(scroll, 350);
+    };
+    go();
+    window.addEventListener("hashchange", go);
+    return () => window.removeEventListener("hashchange", go);
+  }, [ready]);
   return (
     <section aria-label={`${c.title} course catalogue`} className="overflow-hidden rounded-2xl border border-slate-200 bg-white shadow-sm">
       <button
