@@ -1,11 +1,11 @@
-import { cdsMockTitle, legacyCdsSuccessor } from "@/lib/mock/cds-mock-order";
+import { cdsMockTitle, relatedCdsPresentationCodes } from "@/lib/mock/cds-mock-order";
 import type { mockAdmin } from "@/lib/mock/server";
 
 type Db = ReturnType<typeof mockAdmin>;
 type Row = { code: string; title: string };
 
 export async function publishedCdsSuccessors(db: Db, rows: readonly Row[]): Promise<string[]> {
-  const wanted = [...new Set(rows.map(({ code }) => legacyCdsSuccessor(code)).filter((code) => code !== undefined))];
+  const wanted = [...new Set(rows.flatMap(({ code }) => relatedCdsPresentationCodes(code)))];
   if (!wanted.length) return [];
   try {
     const { data, error } = await db.from("mock_tests").select("code").eq("status", "PUBLISHED").in("code", wanted);
