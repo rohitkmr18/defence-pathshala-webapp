@@ -31,7 +31,7 @@ export async function generateMetadata({ params }: { params: Promise<{ month: st
   if (!data) return {};
   const label = formatMonthLabel(month);
   return pageMetadata({
-    title: `Current Affairs ${label} for Defence Exams`,
+    title: `Daily Current Affairs Archive: ${label}`,
     description: `All ${data.posts.length} daily current affairs editions for ${label}, with exam-focused stories and MCQs for CDS, CAPF, AFCAT and NDA.`,
     path: `/current-affairs/month/${month}`,
   });
