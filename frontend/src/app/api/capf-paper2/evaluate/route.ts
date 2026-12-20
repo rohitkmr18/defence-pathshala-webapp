@@ -15,7 +15,7 @@ import {
 import { capfP2Admin, capfP2DailyLimit, capfP2Model, capfP2User, evaluateWithModel, EvaluatorBusy, EvaluatorUnavailable } from "@/lib/capf-p2-server";
 
 export const dynamic = "force-dynamic";
-export const maxDuration = 120;
+export const maxDuration = 180;
 const NO_STORE = { "Cache-Control": "no-store" };
 
 function fail(status: number, error: string, code?: string) {

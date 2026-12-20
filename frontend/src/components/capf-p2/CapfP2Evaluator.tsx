@@ -285,7 +285,7 @@ export default function CapfP2Evaluator() {
           <button type="button" onClick={() => void submit()} disabled={!canSubmit}
             className="inline-flex min-h-11 items-center gap-2 rounded-xl bg-blue-600 px-5 text-sm font-bold text-white hover:bg-blue-700 disabled:opacity-40">
             {busy ? <Loader2 className="h-4 w-4 animate-spin" /> : <Sparkles className="h-4 w-4" />}
-            {busy ? "Evaluating… (about 30 seconds)" : "Evaluate my answer"}
+            {busy ? "Evaluating… (usually under a minute)" : "Evaluate my answer"}
           </button>
           {mode === "typed" && answer && !busy && (
             <button type="button" onClick={() => { updateAnswer(""); setStarted(null); setResult(null); }} className="inline-flex items-center gap-1 text-sm font-semibold text-slate-500 hover:text-slate-800">

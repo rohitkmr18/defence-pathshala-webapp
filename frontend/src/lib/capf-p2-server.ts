@@ -73,7 +73,7 @@ export async function callGemini(target: CapfP2Target, opts: EvalOpts): Promise<
     { text: userPrompt(target, { mode: opts.mode, wordCount: opts.wordCount, answerText: opts.answerText }) },
   ];
   const controller = new AbortController();
-  const timer = setTimeout(() => controller.abort(), 110_000);
+  const timer = setTimeout(() => controller.abort(), 170_000);
   try {
     const model = encodeURIComponent(capfP2Model());
     const request = () => fetch(`https://generativelanguage.googleapis.com/v1beta/models/${model}:generateContent`, {
@@ -93,7 +93,7 @@ export async function callGemini(target: CapfP2Target, opts: EvalOpts): Promise<
       }),
     });
     // Google's free tier often answers 500/503 when the model is overloaded; these pass in
-    // seconds, so retry twice with a short pause before giving up (all within the 110 s limit).
+    // seconds, so retry twice with a short pause before giving up (all within the 170 s limit).
     let res = await request();
     for (const pause of [2_000, 6_000]) {
       if (res.status !== 500 && res.status !== 503) break;
@@ -113,7 +113,7 @@ export async function callGemini(target: CapfP2Target, opts: EvalOpts): Promise<
     if (finish === "MAX_TOKENS") throw new Error(`Evaluation cut off at the output limit (thoughts ${body.usageMetadata?.thoughtsTokenCount ?? "?"})`);
     return { input: JSON.parse(text), inputTokens: body.usageMetadata?.promptTokenCount ?? null, outputTokens: body.usageMetadata?.candidatesTokenCount ?? null };
   } catch (error) {
-    if ((error as Error)?.name === "AbortError") throw new Error("Gemini did not answer within 110 seconds");
+    if ((error as Error)?.name === "AbortError") throw new Error("Gemini did not answer within 170 seconds");
     throw error;
   } finally {
     clearTimeout(timer);
