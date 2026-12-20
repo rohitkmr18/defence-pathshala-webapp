@@ -13,7 +13,7 @@ export const dynamic = "force-dynamic";
 const base = "https://www.defencepathshala.in";
 
 /** Learn course pages join the sitemap only once Learn is live. Keep in step with COURSES in lib/learn/catalogue.ts. */
-const LEARN_COURSE_SKUS = ["physics", "biology"] as const;
+const LEARN_COURSE_SKUS = ["physics", "biology", "chemistry"] as const;
 const learnLive = () => typeof process !== "undefined" && process.env.NEXT_PUBLIC_LEARN_LIVE === "1";
 
 export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
