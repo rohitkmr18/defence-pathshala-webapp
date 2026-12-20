@@ -138,7 +138,7 @@ export const COURSES: CatalogueCourse[] = [
   },
   {
     sku: "chemistry",
-    cataloguePages: 0,
+    cataloguePages: 4,
     title: "Chemistry",
     tagline: "Concept lessons, revision and exam-style practice",
     intro:
