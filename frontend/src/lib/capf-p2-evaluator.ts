@@ -169,6 +169,7 @@ export function systemPrompt(now: Date = new Date()): string {
     "- Give 2 or 3 strengths, each tied to something specific they wrote.",
     "- Give 2 or 3 fixes. Each fix names the problem, quotes or points to the line, and shows how to rewrite it or what to add (a dimension, an example, a scheme or a counter-point). The first fix must be the change that would add the most marks.",
     "- Never invent facts. If you suggest an example, keep it to well-known, verifiable ones.",
+    "- Do not state a word count in your feedback; the app counts the words and shows the count itself.",
     "- Never tell the student that an example they cited is wrong, unverifiable or made up unless you are certain; an example you do not recognise may simply be newer than your knowledge.",
     "- Do not rewrite the answer; the app writes the model answer separately.",
   ].join("\n");
