@@ -20,7 +20,7 @@ assert.equal(o.lesson, "Motion"); assert.equal(o.video, "v.mp4"); assert.deepEqu
 const c = (await db.query(`select public.dp_learn_free('physics','check','[2,1]'::jsonb) v`)).rows[0].v;
 assert.equal(c.score, 1); assert.equal(c.total, 2); assert.equal(c.review[0].correct, 2);
 await assert.rejects(db.query(`select public.dp_learn_free('physics','check','[2]'::jsonb)`));
-await assert.rejects(db.query(`select public.dp_learn_free('chemistry')`));
+await assert.rejects(db.query(`select public.dp_learn_free('geography')`));
 const b = (await db.query("select public.dp_learn_free('biology') v")).rows[0].v;
 assert.equal(b.video, null);
 console.log("free-lesson ok");

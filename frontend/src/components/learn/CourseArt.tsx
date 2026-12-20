@@ -1,12 +1,14 @@
 import {
-  Atom, Bone, Brain, Check, CircuitBoard, Dna, Eye, FileText, Fish, Gauge, HeartPulse, Leaf, Lightbulb, ListChecks,
-  Magnet, Microscope, Orbit, Play, Rainbow, Sprout, Telescope, Thermometer, Waves, Zap, type LucideIcon,
+  Atom, Beaker, Bone, Brain, Check, CircuitBoard, Dna, Droplets, Eye, Factory, FileText, Fish, Flame, FlaskConical, FlaskRound, Fuel, Gauge,
+  Hexagon, HeartPulse, Leaf, Lightbulb, ListChecks, Magnet, Microscope, Orbit, Pipette, Play, Rainbow, Sprout, Telescope, TestTube,
+  Thermometer, Waves, Zap, type LucideIcon,
 } from "lucide-react";
 import type { CatalogueCourse } from "@/lib/learn/catalogue";
 
 const BG: Record<string, string> = {
   physics: "radial-gradient(120% 90% at 85% 10%, #285ff2 0%, #16294a 48%, #0a1628 100%)",
   biology: "radial-gradient(120% 90% at 85% 10%, #0f766e 0%, #103a3a 48%, #0a1628 100%)",
+  chemistry: "radial-gradient(120% 90% at 85% 10%, #b45309 0%, #3f2a14 48%, #0a1628 100%)",
 };
 
 /**
@@ -26,6 +28,11 @@ const MARKS: Record<string, Mark[]> = {
     [Dna, 74, 6, 60, 18], [Microscope, 90, 48, 34, -10], [Leaf, 54, 28, 28, -24], [HeartPulse, 36, 6, 30, 0],
     [Brain, 66, 62, 38, 8], [Sprout, 14, 30, 32, -6], [Eye, 44, 52, 28, 0], [Fish, 84, 84, 30, 12],
     [Bone, 4, 6, 26, 30], [Leaf, 24, 70, 22, 40], [Dna, 93, 18, 24, -20],
+  ],
+  chemistry: [
+    [FlaskConical, 74, 6, 58, -10], [Hexagon, 90, 46, 34, 30], [TestTube, 54, 28, 28, 20], [Beaker, 36, 6, 30, 0],
+    [FlaskRound, 66, 62, 38, 8], [Flame, 14, 30, 30, -6], [Pipette, 44, 52, 28, -30], [Fuel, 84, 84, 28, 0],
+    [Droplets, 4, 6, 26, 0], [Factory, 24, 70, 24, 0], [Hexagon, 93, 16, 22, 0],
   ],
 };
 

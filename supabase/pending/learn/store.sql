@@ -52,7 +52,7 @@ begin
    join included i using(sku) join curriculum c using(course) join activity a on a.module=c.module
    where p.sku=p_sku and a.kind='video' order by i.course,c.ordinal,a.ordinal limit 1);
  end if;
- if p_user is null or p_sku is null or p_sku not in ('physics','biology') then raise insufficient_privilege;end if;
+ if p_user is null or p_sku is null or p_sku not in ('physics','biology','chemistry') then raise insufficient_privilege;end if;
  perform pg_advisory_xact_lock(hashtextextended(p_user::text||p_sku,0));
  if p_action='owns_order' then
   return to_jsonb(exists(select from purchase where order_id=p_order and learner=p_user and sku=p_sku));
