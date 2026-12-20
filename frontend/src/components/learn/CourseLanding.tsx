@@ -1,5 +1,6 @@
 "use client";
 import { useEffect, useState } from "react";
+import PriceTag from "./PriceTag";
 import Link from "next/link";
 import { useRouter } from "next/navigation";
 import {
@@ -222,7 +223,7 @@ export default function CourseLanding({ course: c }: { course: CatalogueCourse }
           <div className="overflow-hidden rounded-3xl border border-slate-200 bg-white shadow-lg">
             <div className="bg-ink p-5 text-white">
               <p className="font-mono text-[10px] font-bold uppercase tracking-[.2em] text-brass-soft">{owned ? "You’re enrolled" : "One-time payment"}</p>
-              <p className="mt-1 text-4xl font-black">{rupees(c.pricePaise)}</p>
+              <p className="mt-1 text-4xl font-black"><PriceTag paise={c.pricePaise} light /></p>
               <p className="text-sm text-slate-300">{c.accessDays} days of full access</p>
             </div>
             <div className="space-y-4 p-5">
@@ -253,7 +254,7 @@ export default function CourseLanding({ course: c }: { course: CatalogueCourse }
           {owned ? (
             <span className="inline-flex items-center gap-1.5 text-sm font-extrabold text-emerald-700"><CheckCircle2 aria-hidden className="size-4" /> Enrolled</span>
           ) : (
-            <span className="shrink-0"><strong className="block text-xl font-black leading-none text-ink">{rupees(c.pricePaise)}</strong><span className="text-[11px] text-slate-600">{c.accessDays} days</span></span>
+            <span className="shrink-0"><strong className="block text-xl font-black leading-none text-ink"><PriceTag paise={c.pricePaise} compact /></strong><span className="text-[11px] text-slate-600">{c.accessDays} days</span></span>
           )}
           <div className="min-w-0 flex-1 [&>*]:min-h-11 [&>*]:bg-ink [&>*]:text-sm [&>*]:text-white">{cta}</div>
         </div>
