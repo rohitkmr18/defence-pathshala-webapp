@@ -5,7 +5,7 @@ create or replace function public.dp_learn_free(p_sku text, p_action text defaul
 returns jsonb language plpgsql security definer set search_path = pg_catalog, dp_learn as $$
 declare v_module text; v_lesson text; v_quiz text; n int; points int; review jsonb;
 begin
-  if p_sku is null or p_sku not in ('physics', 'biology') then raise insufficient_privilege; end if;
+  if p_sku is null or p_sku not in ('physics', 'biology', 'chemistry') then raise insufficient_privilege; end if;
   select c.module into v_module from included i join curriculum c using (course)
    where i.sku = p_sku order by i.course, c.ordinal limit 1;
   select lesson into v_lesson from activity where module = v_module order by ordinal limit 1;

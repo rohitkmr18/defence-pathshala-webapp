@@ -12,10 +12,10 @@ import {
   validateTypedAnswer,
   type ImageInput,
 } from "@/lib/capf-p2-evaluator";
-import { capfP2Admin, capfP2DailyLimit, capfP2Model, capfP2User, evaluateWithModel, EvaluatorBusy, EvaluatorUnavailable } from "@/lib/capf-p2-server";
+import { capfP2Admin, capfP2DailyLimit, capfP2Model, capfP2User, evaluateWithModel, modelAnswerWithModel, EvaluatorBusy, EvaluatorUnavailable } from "@/lib/capf-p2-server";
 
 export const dynamic = "force-dynamic";
-export const maxDuration = 120;
+export const maxDuration = 180;
 const NO_STORE = { "Cache-Control": "no-store" };
 
 function fail(status: number, error: string, code?: string) {
@@ -70,12 +70,20 @@ export async function POST(request: NextRequest) {
   }
 
   try {
-    const marked = await evaluateWithModel(target, { mode, answerText, wordCount: typedWordCount, images });
+    const opts = { mode: mode as "typed" | "photo", answerText, wordCount: typedWordCount, images };
+    // The model answer depends only on the question and language, so it is written alongside the marking.
+    const modelAnswerJob = modelAnswerWithModel(target, opts);
+    const marked = await evaluateWithModel(target, opts);
     if (mode === "photo" && photoNeedsEnglishRewrite(target.question, marked.input)) {
       await db.from("capf_p2_evaluations").update({ status: "FAILED" }).eq("id", evaluationId).eq("user_id", user.id);
       return fail(422, ENGLISH_ONLY_MESSAGE, "ENGLISH_ONLY");
     }
     const evaluation = normaliseEvaluation(marked.input, target.question, { typedWordCount });
+    const modelAnswer = await modelAnswerJob;
+    if (modelAnswer) {
+      evaluation.modelOutline = modelAnswer.structure;
+      evaluation.modelAnswer = modelAnswer.answer;
+    }
     const { error: saveError } = await db.from("capf_p2_evaluations").update({
       status: "COMPLETED",
       answer_text: mode === "typed" ? answerText : evaluation.transcription,
@@ -90,6 +98,8 @@ export async function POST(request: NextRequest) {
     if (saveError) throw saveError;
     return NextResponse.json({ id: evaluationId, evaluation }, { headers: NO_STORE });
   } catch (error) {
+    // Log the cause (never the answer text) so failures can be diagnosed from the runtime logs.
+    console.error("capf-p2 evaluation failed", { mode, question: target.question, model: capfP2Model(), reason: error instanceof Error ? error.message : String(error) });
     // Failed attempts do not count towards the daily limit.
     await db.from("capf_p2_evaluations").update({ status: "FAILED" }).eq("id", evaluationId).eq("user_id", user.id);
     if (error instanceof EvaluatorUnavailable) return fail(503, "The evaluator is not available right now.", "UNAVAILABLE");

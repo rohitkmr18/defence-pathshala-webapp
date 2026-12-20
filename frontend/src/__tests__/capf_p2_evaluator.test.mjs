@@ -13,6 +13,7 @@ export async function resolve(specifier, context, next) {
 const {
   ESSAY_RUBRIC, ARGUMENT_RUBRIC, MAX_MARKS_PER_ITEM, findTarget, countWords, bandFor, normaliseEvaluation,
   validateTypedAnswer, validateImages, evaluationTool, userPrompt, systemPrompt, istDayStart, CAPF_P2_LIMITS,
+  modelAnswerSystemPrompt, modelAnswerPrompt, modelAnswerTool, normaliseModelAnswer,
   needsEnglishRewrite, photoNeedsEnglishRewrite, devanagariShare, CAPF_P2_DEFAULT_MODEL, CAPF_P2_DEFAULT_GEMINI_MODEL, CAPF_P2_RUBRIC_VERSION,
 } = await import('../lib/capf-p2-evaluator.ts');
 
@@ -43,7 +44,7 @@ test('word count handles English and Hindi', () => {
 test('rubric matches the approved doc: criteria weights for Q1 and Q2', () => {
   assert.deepEqual(ESSAY_RUBRIC.map((c) => [c.id, c.max]), [['relevance', 4], ['content', 6], ['structure', 4], ['examples', 3], ['language', 3]]);
   assert.deepEqual(ARGUMENT_RUBRIC.map((c) => [c.id, c.max]), [['framing', 2], ['for', 5], ['against', 5], ['breadth', 3], ['support', 2], ['conclusion', 2], ['language', 1]]);
-  assert.equal(CAPF_P2_RUBRIC_VERSION, 'capf-p2-rubric-2026-12-11');
+  assert.equal(CAPF_P2_RUBRIC_VERSION, 'capf-p2-rubric-2026-12-20b');
   assert.equal(CAPF_P2_DEFAULT_GEMINI_MODEL, 'gemini-3.8-flash', 'founder chose the Gemini free tier');
   assert.equal(CAPF_P2_DEFAULT_MODEL, 'claude-haiku-5-5', 'paid fallback');
 });
@@ -231,4 +232,20 @@ test('the evaluator never sends who the student is, and asks for 18+ and no pers
   assert.match(ui, /name or any personal details/);
   const p = userPrompt(findTarget(2025, 1, 'a'), { mode: 'typed', wordCount: 300, answerText: 'X' });
   assert.doesNotMatch(p, /@|email/i);
+});
+
+test('the model answer has its own prompt: structure first, then the answer, in the student\'s language', () => {
+  const t = findTarget(2026, 1, 'a');
+  assert.match(modelAnswerSystemPrompt(), /model structure/i);
+  assert.match(modelAnswerPrompt(t, 'hi'), /Hindi/);
+  assert.match(modelAnswerPrompt(t, 'en'), /Write in English/);
+  assert.match(modelAnswerPrompt(findTarget(2026, 2, 'a'), 'hi'), /Write in English/);
+  assert.deepEqual(modelAnswerTool().input_schema.required, ['model_structure', 'model_answer']);
+  assert.deepEqual(normaliseModelAnswer({ model_structure: ['Intro', 'Body'], model_answer: 'Para one.\n\nPara two.' }), { structure: ['Intro', 'Body'], answer: 'Para one.\n\nPara two.' });
+  assert.deepEqual(normaliseModelAnswer(null), { structure: [], answer: '' });
+  assert.ok(!evaluationTool(1).input_schema.required.includes('model_answer'));
+});
+
+test('the prompt gives today\'s date in India so recent events are not marked as errors', () => {
+  assert.match(systemPrompt(new Date('2026-12-20T09:00:00Z')), /Today is 20 December 2026\./);
 });

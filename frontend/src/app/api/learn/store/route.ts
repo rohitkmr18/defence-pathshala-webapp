@@ -12,7 +12,7 @@ import {
   paymentId,
   type PaymentEvidence,
 } from "@/lib/wallet/razorpay";
-import { COURSE_PRICE_PAISE } from "@/lib/learn/catalogue";
+import { COURSE_PRICE_PAISE, isCourseSku } from "@/lib/learn/catalogue";
 import { learnGatewayEnv, learnMode, refundedPayment } from "@/lib/learn/mode";
 const send = (data: unknown, status = 200) =>
   Response.json(data, {
@@ -108,7 +108,7 @@ export async function POST(req: Request) {
     const { action, sku, kind } = b;
     if (
       action === "sample" &&
-      (sku === "physics" || sku === "biology") &&
+      isCourseSku(sku) &&
       (kind === "lesson" || kind === "trailer")
     ) {
       const paths = await rpc("sample", { p_sku: sku });
@@ -119,7 +119,7 @@ export async function POST(req: Request) {
       return data ? send({ url: data.signedUrl }) : fail(503);
     }
     // The first lesson of each course is free: video, revision sheet and practice quiz.
-    if ((action === "free" || action === "free_check") && (sku === "physics" || sku === "biology")) {
+    if ((action === "free" || action === "free_check") && isCourseSku(sku)) {
       if (action === "free_check") {
         const answers = b.answers;
         if (!Array.isArray(answers) || answers.length > 50 || answers.some((x) => ![0, 1, 2, 3].includes(x as number)))
@@ -156,7 +156,7 @@ export async function POST(req: Request) {
         history: await rpc("history", { p_user: user.id }),
       });
     if (!gateway || !checkout) return fail(503);
-    if (sku !== "physics" && sku !== "biology") return fail(400);
+    if (!isCourseSku(sku)) return fail(400);
     const args = { p_user: user.id, p_sku: sku };
     if (action === "order") {
       let o = await rpc("order", args);

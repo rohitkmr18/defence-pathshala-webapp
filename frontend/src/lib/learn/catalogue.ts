@@ -1,10 +1,13 @@
 /**
  * Public course catalogue for DP Learn. Marketing copy and syllabus only:
  * no media paths, question text or answer keys live here. Counts match the
- * reviewed staging curriculum (dp_learn schema) as loaded on 18 Dec 2026.
+ * reviewed staging curriculum (dp_learn schema) as loaded on 18 Dec 2026 (Chemistry on 20 Dec).
  */
 import { learnPagesOn } from "./mode";
-export type CourseSku = "physics" | "biology";
+export type CourseSku = "physics" | "biology" | "chemistry";
+
+/** True for a sku that has a course in the catalogue. */
+export const isCourseSku = (sku: unknown): sku is CourseSku => sku === "physics" || sku === "biology" || sku === "chemistry";
 
 /** Price of one subject course in paise. Must match dp_learn_store on the database. */
 export const COURSE_PRICE_PAISE = 19900;
@@ -60,7 +63,7 @@ export type CatalogueCourse = {
   exams: string[];
   pricePaise: number;
   accessDays: number;
-  accent: "blue" | "emerald";
+  accent: "blue" | "emerald" | "amber";
   stats: { videos: number; minutes: number; readings: number; mcqs: string; modules: number };
   outcomes: string[];
   modules: CatalogueModule[];
@@ -134,6 +137,35 @@ export const COURSES: CatalogueCourse[] = [
     ],
     courseIds: ["biology-review"],
   },
+  {
+    sku: "chemistry",
+    cataloguePages: 4,
+    title: "Chemistry",
+    tagline: "Concept lessons, revision and exam-style practice",
+    intro:
+      "See why reactions happen, balance equations with confidence and pick the right principle to rule out wrong options. Short video lessons, revision sheets and graded practice after every lesson.",
+    exams: ["NDA", "CDS", "CAPF", "AFCAT"],
+    pricePaise: COURSE_PRICE_PAISE,
+    accessDays: 180,
+    accent: "amber",
+    stats: { videos: 28, minutes: 87, readings: 28, mcqs: "224", modules: 7 },
+    outcomes: [
+      "Separate mixtures and tell physical from chemical change at a glance",
+      "Work out valency, formulae, moles and redox without guesswork",
+      "Answer acids, bases, salts and pH questions with one clear method",
+      "Recall metals, carbon compounds, fuels and fertilisers for the exam",
+    ],
+    modules: [
+      { title: "Matter & mixtures", blurb: "States of matter, changes, mixtures and separation", lessons: ["States & Particles", "Physical & Chemical Changes", "Matter & Mixtures", "Separating Mixtures"], minutes: 10, questions: 20 },
+      { title: "Atoms, periodicity & bonding", blurb: "Atomic models, isotopes, configuration and bonds", lessons: ["Atomic Models", "Isotopes, Isobars & Atomic Masses", "Electron Configuration & Periodicity", "Valency, Formulae & Bonds"], minutes: 16, questions: 24 },
+      { title: "Reactions, calculations & redox", blurb: "Equations, moles, oxidation numbers and energy", lessons: ["Balanced Equations & Reaction Types", "Moles & Solution Concentration", "Redox & Oxidation Numbers", "Heat, Light & Catalysts"], minutes: 13, questions: 24 },
+      { title: "Acids, bases, pH & salts", blurb: "Indicators, pH, neutralisation and hard water", lessons: ["Acids, Bases & Indicators", "pH & Excess Reactant", "Neutralisation, Oxides & Salts", "Common Salts & Hard Water"], minutes: 14, questions: 24 },
+      { title: "Metals & electrolysis", blurb: "Reactivity, corrosion, alloys, metallurgy and electrolysis", lessons: ["Reactivity, Displacement & Storage", "Corrosion & Alloys", "Metallurgy", "Electrolysis"], minutes: 13, questions: 24 },
+      { title: "Carbon & everyday organic chemistry", blurb: "Carbon forms, hydrocarbons, functional groups and soaps", lessons: ["Carbon Forms", "Hydrocarbons & Isomers", "Alcohols, Acids & Esters", "Soaps, Detergents & Micelles"], minutes: 13, questions: 24 },
+      { title: "Materials, fuels & applied chemistry", blurb: "Cement, polymers, fuels, fertilisers, a module test and the course final", lessons: ["Cement, Glass & Minerals", "Paint, Paper & Polymers", "Fuels, Fractions, Octane & Cetane", "Fertilisers & Industrial Gases", "Module assessment", "Course final"], minutes: 12, questions: 84 },
+    ],
+    courseIds: ["chemistry-review"],
+  },
 ];
 
 export const courseBySku = (sku: string) => COURSES.find((c) => c.sku === sku);
@@ -166,7 +198,7 @@ export const learnPilotOn = () => learnPagesOn();
 export const SUBJECTS: { id: string; title: string; live: boolean }[] = [
   { id: "physics", title: "Physics", live: true },
   { id: "biology", title: "Biology", live: true },
-  { id: "chemistry", title: "Chemistry", live: false },
+  { id: "chemistry", title: "Chemistry", live: true },
   { id: "geography", title: "Geography", live: false },
   { id: "history", title: "History", live: false },
   { id: "polity", title: "Polity", live: false },

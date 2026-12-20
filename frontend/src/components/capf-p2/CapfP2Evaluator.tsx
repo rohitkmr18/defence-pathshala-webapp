@@ -179,7 +179,7 @@ export default function CapfP2Evaluator() {
         <h1 className="mt-1 text-2xl font-black text-slate-900 sm:text-3xl">Write. Get marked. Improve.</h1>
         <p className="mt-2 text-sm leading-6 text-slate-600">
           Answer a real Q1 essay or Q2 for-and-against question, typed or as a photo of your handwritten page.
-          You get marks out of 20 on a UPSC-style rubric, with specific fixes and an outline of a top answer.
+          You get marks out of 20 on a UPSC-style rubric, with specific fixes, then a model structure and a full model answer.
         </p>
         {quota && (
           <p className="mt-3 inline-flex rounded-full bg-slate-100 px-3 py-1 text-xs font-semibold text-slate-700">
@@ -285,7 +285,7 @@ export default function CapfP2Evaluator() {
           <button type="button" onClick={() => void submit()} disabled={!canSubmit}
             className="inline-flex min-h-11 items-center gap-2 rounded-xl bg-blue-600 px-5 text-sm font-bold text-white hover:bg-blue-700 disabled:opacity-40">
             {busy ? <Loader2 className="h-4 w-4 animate-spin" /> : <Sparkles className="h-4 w-4" />}
-            {busy ? "Evaluating… (about 30 seconds)" : "Evaluate my answer"}
+            {busy ? "Evaluating… (usually under a minute)" : "Evaluate my answer"}
           </button>
           {mode === "typed" && answer && !busy && (
             <button type="button" onClick={() => { updateAnswer(""); setStarted(null); setResult(null); }} className="inline-flex items-center gap-1 text-sm font-semibold text-slate-500 hover:text-slate-800">
@@ -394,11 +394,22 @@ export function EvaluationReport({ evaluation: e, answer, label, compact = false
         )}
       </div>
 
-      {e.modelOutline.length > 0 && (
-        <div className="mt-5 rounded-xl border border-blue-100 bg-blue-50/60 p-4">
-          <h3 className="text-sm font-bold uppercase tracking-wide text-blue-800">Outline of a top answer</h3>
-          <ul className="mt-2 list-disc space-y-1 pl-5 text-sm leading-6 text-slate-800">{e.modelOutline.map((s) => <li key={s}>{s}</li>)}</ul>
-        </div>
+      {(e.modelOutline.length > 0 || e.modelAnswer) && (
+        <section className="mt-5 rounded-xl border border-blue-100 bg-blue-50/60 p-4" aria-label="Model answer">
+          <h3 className="text-sm font-bold uppercase tracking-wide text-blue-800">Model answer</h3>
+          {e.modelOutline.length > 0 && (
+            <>
+              <p className="mt-3 text-xs font-bold uppercase tracking-wide text-slate-500">1 · Model structure</p>
+              <ol className="mt-2 list-decimal space-y-1 pl-5 text-sm leading-6 text-slate-800">{e.modelOutline.map((s) => <li key={s}>{s}</li>)}</ol>
+            </>
+          )}
+          {e.modelAnswer && (
+            <>
+              <p className="mt-4 text-xs font-bold uppercase tracking-wide text-slate-500">2 · The answer written out</p>
+              <div className="mt-2 whitespace-pre-wrap rounded-lg bg-white p-3 text-sm leading-7 text-slate-800">{e.modelAnswer}</div>
+            </>
+          )}
+        </section>
       )}
 
       {answer && (
