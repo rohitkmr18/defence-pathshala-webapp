@@ -179,7 +179,7 @@ export default function CapfP2Evaluator() {
         <h1 className="mt-1 text-2xl font-black text-slate-900 sm:text-3xl">Write. Get marked. Improve.</h1>
         <p className="mt-2 text-sm leading-6 text-slate-600">
           Answer a real Q1 essay or Q2 for-and-against question, typed or as a photo of your handwritten page.
-          You get marks out of 20 on a UPSC-style rubric, with specific fixes and an outline of a top answer.
+          You get marks out of 20 on a UPSC-style rubric, with specific fixes, then a model structure and a full model answer.
         </p>
         {quota && (
           <p className="mt-3 inline-flex rounded-full bg-slate-100 px-3 py-1 text-xs font-semibold text-slate-700">

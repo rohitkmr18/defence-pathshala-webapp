@@ -70,7 +70,7 @@ export default async function CapfPaper2Page({ searchParams }: { searchParams: P
                 [PenLine, "Type your answer", "Live word count against UPSC’s 300 words, with a timer."],
                 [Camera, "Or photograph your page", "Upload up to 4 photos of a handwritten answer."],
                 [Target, "Marked out of 20", "A strict UPSC-style rubric. An average answer scores 6 to 8."],
-                [BookOpenCheck, "Fix these next", "Criterion-wise comments and an outline of a top answer."],
+                [BookOpenCheck, "Fix these next", "Criterion-wise comments, a model structure and a full model answer."],
                 [Clock, "Your history", "Every evaluation saved, so you can see marks rise."],
               ].map(([I, t, n]) => {
                 const Icon = I as typeof Clock;
