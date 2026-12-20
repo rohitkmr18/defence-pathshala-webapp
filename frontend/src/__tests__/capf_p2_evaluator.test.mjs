@@ -43,7 +43,7 @@ test('word count handles English and Hindi', () => {
 test('rubric matches the approved doc: criteria weights for Q1 and Q2', () => {
   assert.deepEqual(ESSAY_RUBRIC.map((c) => [c.id, c.max]), [['relevance', 4], ['content', 6], ['structure', 4], ['examples', 3], ['language', 3]]);
   assert.deepEqual(ARGUMENT_RUBRIC.map((c) => [c.id, c.max]), [['framing', 2], ['for', 5], ['against', 5], ['breadth', 3], ['support', 2], ['conclusion', 2], ['language', 1]]);
-  assert.equal(CAPF_P2_RUBRIC_VERSION, 'capf-p2-rubric-2026-12-11');
+  assert.equal(CAPF_P2_RUBRIC_VERSION, 'capf-p2-rubric-2026-12-20');
   assert.equal(CAPF_P2_DEFAULT_GEMINI_MODEL, 'gemini-3.8-flash', 'founder chose the Gemini free tier');
   assert.equal(CAPF_P2_DEFAULT_MODEL, 'claude-haiku-5-5', 'paid fallback');
 });

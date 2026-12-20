@@ -13,7 +13,7 @@
 
 import { CAPF_P2_YEARS, type CapfP2Item, type CapfP2Question } from "./capf-paper2-pyqs";
 
-export const CAPF_P2_RUBRIC_VERSION = "capf-p2-rubric-2026-12-11";
+export const CAPF_P2_RUBRIC_VERSION = "capf-p2-rubric-2026-12-20";
 /** Founder's choice (18 Dec 2026): Gemini free tier. Claude Haiku stays as a paid fallback. */
 export const CAPF_P2_DEFAULT_GEMINI_MODEL = "gemini-3.8-flash";
 export const CAPF_P2_DEFAULT_MODEL = "claude-haiku-5-5";
@@ -155,7 +155,7 @@ export function systemPrompt(): string {
     "How to grade:",
     "1. Read the topic, then the whole answer once before scoring.",
     "2. For each criterion, pick a level (L0 to L4), then a score inside that level's range. Half marks are allowed. Quote a short phrase from the answer as evidence for each score.",
-    "3. Report every penalty flag that fits and count clear factual errors (a wrong date, scheme, article or figure). The app applies the penalties and the word-limit rules itself; do not deduct them from criterion scores.",
+    "3. Report every penalty flag that fits and count clear factual errors (a wrong date, scheme, article or figure). Count only what you are certain is wrong. Events, operations, schemes, laws and appointments from the last two years may be newer than your knowledge: if you do not recognise one, do not count it as an error and do not tell the student it is wrong or made up. The app applies the penalties and the word-limit rules itself; do not deduct them from criterion scores.",
     "4. Calibration: an average answer scores 6 to 8, a good one 8.5 to 11, an excellent one 11.5 to 15. A total above 15 needs L4 on at least two criteria and nothing below L3. Re-read the answer and confirm each L4 before giving it.",
     "5. Do not reward length, big words or memorised phrases. Reward relevance, specifics and clear reasoning.",
     "6. Q1 may be in English or Hindi. Q2 must be in English.",
@@ -234,7 +234,7 @@ export function evaluationTool(question: 1 | 2) {
           items: { type: "string", enum: flagIds },
           description: "Penalty flags that clearly apply; empty if none.",
         },
-        factual_errors: { type: "integer", minimum: 0, description: "Number of clear factual errors." },
+        factual_errors: { type: "integer", minimum: 0, description: "Number of factual errors you are certain of; never count recent events you do not recognise." },
         strengths: { type: "array", maxItems: 3, items: { type: "string" } },
         improvements: { type: "array", maxItems: 3, items: { type: "string" }, description: "2 or 3 fixes; the first adds the most marks." },
         model_outline: { type: "array", maxItems: 8, items: { type: "string" }, description: "Skeleton of a top-scoring answer: headings and key points only." },
