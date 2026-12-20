@@ -9,6 +9,40 @@ export type CourseSku = "physics" | "biology";
 /** Price of one subject course in paise. Must match dp_learn_store on the database. */
 export const COURSE_PRICE_PAISE = 19900;
 
+export interface CourseOffer { mrpPaise: number; endsOn: string; percentOff: number }
+
+/**
+ * Optional launch offer: a struck-out original price beside the real price, with its end date.
+ * Off unless both NEXT_PUBLIC_LEARN_OFFER_MRP_PAISE (for example 39900) and NEXT_PUBLIC_LEARN_OFFER_ENDS
+ * (YYYY-MM-DD, last day of the offer in India) are set. Use it only when the original price is the
+ * genuine price after the offer ends: a made-up MRP is a false-urgency dark pattern under India's
+ * 2023 guidelines. The amount charged is always COURSE_PRICE_PAISE.
+ */
+export function courseOffer(
+  pricePaise: number = COURSE_PRICE_PAISE,
+  now: Date = new Date(),
+  env: { mrp?: string; ends?: string } = readOfferEnv(),
+): CourseOffer | null {
+  const mrpPaise = Number(env.mrp);
+  const endsOn = env.ends ?? "";
+  if (!Number.isSafeInteger(mrpPaise) || mrpPaise <= pricePaise || !/^\d{4}-\d{2}-\d{2}$/.test(endsOn)) return null;
+  const end = Date.parse(`${endsOn}T23:59:59+05:30`);
+  if (!Number.isFinite(end) || now.getTime() > end) return null;
+  return { mrpPaise, endsOn, percentOff: Math.round((1 - pricePaise / mrpPaise) * 100) };
+}
+
+function readOfferEnv(): { mrp?: string; ends?: string } {
+  try {
+    return { mrp: process.env.NEXT_PUBLIC_LEARN_OFFER_MRP_PAISE, ends: process.env.NEXT_PUBLIC_LEARN_OFFER_ENDS };
+  } catch {
+    return {};
+  }
+}
+
+/** "31 Dec" for an offer's last day. */
+export const offerEndLabel = (endsOn: string) =>
+  new Date(`${endsOn}T12:00:00+05:30`).toLocaleDateString("en-IN", { day: "numeric", month: "short", timeZone: "Asia/Kolkata" });
+
 export type CatalogueModule = {
   title: string;
   blurb: string;

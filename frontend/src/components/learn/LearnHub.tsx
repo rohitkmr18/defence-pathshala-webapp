@@ -3,6 +3,7 @@ import Link from "next/link";
 import { ArrowRight, BookOpen, CheckCircle2, Clock, GraduationCap, ListChecks, Newspaper, PlayCircle, Sparkles } from "lucide-react";
 import { COURSES, COURSE_PRICE_PAISE, courseForId, rupees, type CatalogueCourse } from "@/lib/learn/catalogue";
 import CourseArt from "./CourseArt";
+import PriceTag from "./PriceTag";
 import SubjectRail from "./SubjectRail";
 
 export type EnrolledCourse = { id: string; title: string; done: number; total: number; resume: string };
@@ -152,7 +153,7 @@ function CourseCard({ course: c, owned }: { course: CatalogueCourse; owned: bool
           {owned ? (
             <span className="inline-flex items-center gap-1.5 text-sm font-extrabold text-emerald-700"><CheckCircle2 aria-hidden className="size-4" /> In your courses</span>
           ) : (
-            <span><strong className="text-2xl font-black text-ink">{rupees(c.pricePaise)}</strong> <span className="text-xs text-slate-600">one-time · {c.accessDays} days</span></span>
+            <span><strong className="text-2xl font-black text-ink"><PriceTag paise={c.pricePaise} /></strong> <span className="text-xs text-slate-600">one-time · {c.accessDays} days</span></span>
           )}
           <Link href={page} className="inline-flex items-center gap-1 rounded-xl bg-ink px-4 py-2.5 text-sm font-extrabold text-white hover:bg-ink-3">View course <ArrowRight aria-hidden className="size-4" /></Link>
         </div>
