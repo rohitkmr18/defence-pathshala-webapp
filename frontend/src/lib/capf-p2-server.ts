@@ -4,7 +4,12 @@ import {
   CAPF_P2_DEFAULT_DAILY_LIMIT,
   CAPF_P2_DEFAULT_GEMINI_MODEL,
   CAPF_P2_DEFAULT_MODEL,
+  devanagariShare,
   evaluationTool,
+  modelAnswerPrompt,
+  modelAnswerSystemPrompt,
+  modelAnswerTool,
+  normaliseModelAnswer,
   systemPrompt,
   userPrompt,
   type CapfP2Target,
@@ -64,14 +69,9 @@ const GEMINI_SAFETY = ["HARM_CATEGORY_HARASSMENT", "HARM_CATEGORY_HATE_SPEECH", 
   .map((category) => ({ category, threshold: "BLOCK_ONLY_HIGH" }));
 
 /** One structured-output call to the Gemini API (generateContent). Throws on any failure. */
-export async function callGemini(target: CapfP2Target, opts: EvalOpts): Promise<ModelResult> {
+async function geminiJson(system: string, parts: unknown[], schema: unknown, maxOutputTokens: number, what: string): Promise<ModelResult> {
   const apiKey = process.env.GEMINI_API_KEY;
   if (!apiKey) throw new EvaluatorUnavailable("GEMINI_API_KEY is not set");
-  const tool = evaluationTool(target.question);
-  const parts: unknown[] = [
-    ...(opts.images ?? []).map((img) => ({ inlineData: { mimeType: img.mediaType, data: img.data } })),
-    { text: userPrompt(target, { mode: opts.mode, wordCount: opts.wordCount, answerText: opts.answerText }) },
-  ];
   const controller = new AbortController();
   const timer = setTimeout(() => controller.abort(), 170_000);
   try {
@@ -81,15 +81,10 @@ export async function callGemini(target: CapfP2Target, opts: EvalOpts): Promise<
       signal: controller.signal,
       headers: { "content-type": "application/json", "x-goog-api-key": apiKey },
       body: JSON.stringify({
-        systemInstruction: { parts: [{ text: `${systemPrompt()}\n\nReturn only the JSON object described by the response schema (${tool.description})` }] },
+        systemInstruction: { parts: [{ text: system }] },
         contents: [{ role: "user", parts }],
         safetySettings: GEMINI_SAFETY,
-        generationConfig: {
-          responseMimeType: "application/json",
-          responseJsonSchema: tool.input_schema,
-          temperature: 0.2,
-          maxOutputTokens: opts.mode === "photo" ? 20000 : 12000,
-        },
+        generationConfig: { responseMimeType: "application/json", responseJsonSchema: schema, temperature: 0.2, maxOutputTokens },
       }),
     });
     // Google's free tier often answers 500/503 when the model is overloaded; these pass in
@@ -109,14 +104,44 @@ export async function callGemini(target: CapfP2Target, opts: EvalOpts): Promise<
     };
     const text = (body.candidates?.[0]?.content?.parts ?? []).filter((p) => !p.thought && typeof p.text === "string").map((p) => p.text).join("");
     const finish = body.candidates?.[0]?.finishReason ?? "none";
-    if (!text) throw new Error(`No evaluation returned (finish ${finish}, thoughts ${body.usageMetadata?.thoughtsTokenCount ?? "?"}, output ${body.usageMetadata?.candidatesTokenCount ?? "?"})`);
-    if (finish === "MAX_TOKENS") throw new Error(`Evaluation cut off at the output limit (thoughts ${body.usageMetadata?.thoughtsTokenCount ?? "?"})`);
+    if (!text) throw new Error(`No ${what} returned (finish ${finish}, thoughts ${body.usageMetadata?.thoughtsTokenCount ?? "?"}, output ${body.usageMetadata?.candidatesTokenCount ?? "?"})`);
+    if (finish === "MAX_TOKENS") throw new Error(`${what} cut off at the output limit (thoughts ${body.usageMetadata?.thoughtsTokenCount ?? "?"})`);
     return { input: JSON.parse(text), inputTokens: body.usageMetadata?.promptTokenCount ?? null, outputTokens: body.usageMetadata?.candidatesTokenCount ?? null };
   } catch (error) {
-    if ((error as Error)?.name === "AbortError") throw new Error("Gemini did not answer within 170 seconds");
+    if ((error as Error)?.name === "AbortError") throw new Error(`Gemini did not answer within 170 seconds (${what})`);
     throw error;
   } finally {
     clearTimeout(timer);
+  }
+}
+
+const imageParts = (images?: ImageInput[]) => (images ?? []).map((img) => ({ inlineData: { mimeType: img.mediaType, data: img.data } }));
+
+export async function callGemini(target: CapfP2Target, opts: EvalOpts): Promise<ModelResult> {
+  const tool = evaluationTool(target.question);
+  const parts = [...imageParts(opts.images), { text: userPrompt(target, { mode: opts.mode, wordCount: opts.wordCount, answerText: opts.answerText }) }];
+  const system = `${systemPrompt()}\n\nReturn only the JSON object described by the response schema (${tool.description})`;
+  return geminiJson(system, parts, tool.input_schema, opts.mode === "photo" ? 16000 : 8000, "evaluation");
+}
+
+/**
+ * The model structure and model answer for the question, in the student's language. Runs alongside
+ * the marking. Gemini only; returns null with any other provider or on any failure, and the marks
+ * are still shown.
+ */
+export async function modelAnswerWithModel(target: CapfP2Target, opts: EvalOpts): Promise<{ structure: string[]; answer: string } | null> {
+  if (capfP2Provider() !== "gemini") return null;
+  try {
+    const language = opts.mode === "photo" ? "photo" : devanagariShare(opts.answerText ?? "") > 0.5 ? "hi" : "en";
+    const tool = modelAnswerTool();
+    const parts = [...(language === "photo" && target.question === 1 ? imageParts(opts.images) : []), { text: modelAnswerPrompt(target, language) }];
+    const system = `${modelAnswerSystemPrompt()}\n\nReturn only the JSON object described by the response schema (${tool.description})`;
+    const result = await geminiJson(system, parts, tool.input_schema, 12000, "model answer");
+    const model = normaliseModelAnswer(result.input);
+    return model.answer ? model : null;
+  } catch (error) {
+    console.error("capf-p2 model answer failed", { question: target.question, reason: error instanceof Error ? error.message : String(error) });
+    return null;
   }
 }
 

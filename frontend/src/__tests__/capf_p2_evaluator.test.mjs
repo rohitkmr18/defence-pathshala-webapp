@@ -13,6 +13,7 @@ export async function resolve(specifier, context, next) {
 const {
   ESSAY_RUBRIC, ARGUMENT_RUBRIC, MAX_MARKS_PER_ITEM, findTarget, countWords, bandFor, normaliseEvaluation,
   validateTypedAnswer, validateImages, evaluationTool, userPrompt, systemPrompt, istDayStart, CAPF_P2_LIMITS,
+  modelAnswerSystemPrompt, modelAnswerPrompt, modelAnswerTool, normaliseModelAnswer,
   needsEnglishRewrite, photoNeedsEnglishRewrite, devanagariShare, CAPF_P2_DEFAULT_MODEL, CAPF_P2_DEFAULT_GEMINI_MODEL, CAPF_P2_RUBRIC_VERSION,
 } = await import('../lib/capf-p2-evaluator.ts');
 
@@ -233,12 +234,16 @@ test('the evaluator never sends who the student is, and asks for 18+ and no pers
   assert.doesNotMatch(p, /@|email/i);
 });
 
-test('a model answer follows the model structure and is kept with the result', () => {
-  const e = normaliseEvaluation(essayRaw([3, 4, 3, 2, 2], { model_outline: ['Intro', 'Body'], model_answer: 'Para one.\n\nPara two.' }), 1, { typedWordCount: 300 });
-  assert.deepEqual(e.modelOutline, ['Intro', 'Body']);
-  assert.equal(e.modelAnswer, 'Para one.\n\nPara two.');
-  assert.equal(normaliseEvaluation(essayRaw([3, 4, 3, 2, 2]), 1, { typedWordCount: 300 }).modelAnswer, '');
-  assert.match(systemPrompt(), /model answer/i);
+test('the model answer has its own prompt: structure first, then the answer, in the student\'s language', () => {
+  const t = findTarget(2026, 1, 'a');
+  assert.match(modelAnswerSystemPrompt(), /model structure/i);
+  assert.match(modelAnswerPrompt(t, 'hi'), /Hindi/);
+  assert.match(modelAnswerPrompt(t, 'en'), /Write in English/);
+  assert.match(modelAnswerPrompt(findTarget(2026, 2, 'a'), 'hi'), /Write in English/);
+  assert.deepEqual(modelAnswerTool().input_schema.required, ['model_structure', 'model_answer']);
+  assert.deepEqual(normaliseModelAnswer({ model_structure: ['Intro', 'Body'], model_answer: 'Para one.\n\nPara two.' }), { structure: ['Intro', 'Body'], answer: 'Para one.\n\nPara two.' });
+  assert.deepEqual(normaliseModelAnswer(null), { structure: [], answer: '' });
+  assert.ok(!evaluationTool(1).input_schema.required.includes('model_answer'));
 });
 
 test('the prompt gives today\'s date in India so recent events are not marked as errors', () => {

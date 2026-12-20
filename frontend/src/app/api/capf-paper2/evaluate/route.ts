@@ -12,7 +12,7 @@ import {
   validateTypedAnswer,
   type ImageInput,
 } from "@/lib/capf-p2-evaluator";
-import { capfP2Admin, capfP2DailyLimit, capfP2Model, capfP2User, evaluateWithModel, EvaluatorBusy, EvaluatorUnavailable } from "@/lib/capf-p2-server";
+import { capfP2Admin, capfP2DailyLimit, capfP2Model, capfP2User, evaluateWithModel, modelAnswerWithModel, EvaluatorBusy, EvaluatorUnavailable } from "@/lib/capf-p2-server";
 
 export const dynamic = "force-dynamic";
 export const maxDuration = 180;
@@ -70,12 +70,20 @@ export async function POST(request: NextRequest) {
   }
 
   try {
-    const marked = await evaluateWithModel(target, { mode, answerText, wordCount: typedWordCount, images });
+    const opts = { mode: mode as "typed" | "photo", answerText, wordCount: typedWordCount, images };
+    // The model answer depends only on the question and language, so it is written alongside the marking.
+    const modelAnswerJob = modelAnswerWithModel(target, opts);
+    const marked = await evaluateWithModel(target, opts);
     if (mode === "photo" && photoNeedsEnglishRewrite(target.question, marked.input)) {
       await db.from("capf_p2_evaluations").update({ status: "FAILED" }).eq("id", evaluationId).eq("user_id", user.id);
       return fail(422, ENGLISH_ONLY_MESSAGE, "ENGLISH_ONLY");
     }
     const evaluation = normaliseEvaluation(marked.input, target.question, { typedWordCount });
+    const modelAnswer = await modelAnswerJob;
+    if (modelAnswer) {
+      evaluation.modelOutline = modelAnswer.structure;
+      evaluation.modelAnswer = modelAnswer.answer;
+    }
     const { error: saveError } = await db.from("capf_p2_evaluations").update({
       status: "COMPLETED",
       answer_text: mode === "typed" ? answerText : evaluation.transcription,
