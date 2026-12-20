@@ -76,7 +76,7 @@ export async function callGemini(target: CapfP2Target, opts: EvalOpts): Promise<
   const timer = setTimeout(() => controller.abort(), 110_000);
   try {
     const model = encodeURIComponent(capfP2Model());
-    const res = await fetch(`https://generativelanguage.googleapis.com/v1beta/models/${model}:generateContent`, {
+    const request = () => fetch(`https://generativelanguage.googleapis.com/v1beta/models/${model}:generateContent`, {
       method: "POST",
       signal: controller.signal,
       headers: { "content-type": "application/json", "x-goog-api-key": apiKey },
@@ -92,6 +92,15 @@ export async function callGemini(target: CapfP2Target, opts: EvalOpts): Promise<
         },
       }),
     });
+    // Google's free tier often answers 500/503 when the model is overloaded; these pass in
+    // seconds, so retry twice with a short pause before giving up (all within the 110 s limit).
+    let res = await request();
+    for (const pause of [2_000, 6_000]) {
+      if (res.status !== 500 && res.status !== 503) break;
+      await new Promise((resolve) => setTimeout(resolve, pause));
+      res = await request();
+    }
+    if (res.status === 503) throw new EvaluatorBusy("Gemini is overloaded (503 after retries)");
     if (res.status === 429) throw new EvaluatorBusy("Gemini free-tier limit reached");
     if (!res.ok) throw new Error(`Gemini API ${res.status}`);
     const body = (await res.json()) as {
