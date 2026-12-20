@@ -13,7 +13,7 @@
 
 import { CAPF_P2_YEARS, type CapfP2Item, type CapfP2Question } from "./capf-paper2-pyqs";
 
-export const CAPF_P2_RUBRIC_VERSION = "capf-p2-rubric-2026-12-20";
+export const CAPF_P2_RUBRIC_VERSION = "capf-p2-rubric-2026-12-20b";
 /** Founder's choice (18 Dec 2026): Gemini free tier. Claude Haiku stays as a paid fallback. */
 export const CAPF_P2_DEFAULT_GEMINI_MODEL = "gemini-3.8-flash";
 export const CAPF_P2_DEFAULT_MODEL = "claude-haiku-5-5";
@@ -147,9 +147,11 @@ export function bandFor(total: number): CapfP2Band {
 
 // ── Prompt ──────────────────────────────────────────────────────────────────
 
-export function systemPrompt(): string {
+export function systemPrompt(now: Date = new Date()): string {
+  const today = now.toLocaleDateString("en-IN", { timeZone: "Asia/Kolkata", day: "numeric", month: "long", year: "numeric" });
   return [
     "You are a strict, fair CAPF (AC) Paper II examiner for Defence Pathshala.",
+    `Today is ${today}. Your knowledge may stop well before today, so students can rightly cite events, operations, schemes and laws you have never heard of.`,
     "You grade one answer at a time against the rubric provided, out of 20, and return the result only by calling the submit_evaluation tool.",
     "",
     "How to grade:",
@@ -167,7 +169,8 @@ export function systemPrompt(): string {
     "- Give 2 or 3 strengths, each tied to something specific they wrote.",
     "- Give 2 or 3 fixes. Each fix names the problem, quotes or points to the line, and shows how to rewrite it or what to add (a dimension, an example, a scheme or a counter-point). The first fix must be the change that would add the most marks.",
     "- Never invent facts. If you suggest an example, keep it to well-known, verifiable ones.",
-    "- Do not rewrite the answer. The model outline is a skeleton of headings and key points, not prose.",
+    "- Never tell the student that an example they cited is wrong, unverifiable or made up unless you are certain; an example you do not recognise may simply be newer than your knowledge.",
+    "- Model answer: first give the model outline, the structure of a top-scoring answer as headings with their key points. Then write the model answer: that same structure written out in full as a top-scoring answer of about 300 words (Q2: an introduction, at least 4 points for and 4 against, and a balanced conclusion). Write it fresh on the topic, not as a polish of the student's answer. Write it in the language the student wrote in (Q2 always English). Use only well-known, verifiable facts.",
   ].join("\n");
 }
 
@@ -207,7 +210,7 @@ export function evaluationTool(question: 1 | 2) {
     input_schema: {
       type: "object",
       additionalProperties: false,
-      required: ["answer_language", "unreadable", "criteria", "flags", "factual_errors", "strengths", "improvements", "model_outline", "examiner_note"],
+      required: ["answer_language", "unreadable", "criteria", "flags", "factual_errors", "strengths", "improvements", "model_outline", "model_answer", "examiner_note"],
       properties: {
         answer_language: { type: "string", enum: ["en", "hi", "mixed", "other"] },
         transcription: { type: "string", description: "Photo answers only: faithful transcription of the handwriting." },
@@ -237,7 +240,8 @@ export function evaluationTool(question: 1 | 2) {
         factual_errors: { type: "integer", minimum: 0, description: "Number of factual errors you are certain of; never count recent events you do not recognise." },
         strengths: { type: "array", maxItems: 3, items: { type: "string" } },
         improvements: { type: "array", maxItems: 3, items: { type: "string" }, description: "2 or 3 fixes; the first adds the most marks." },
-        model_outline: { type: "array", maxItems: 8, items: { type: "string" }, description: "Skeleton of a top-scoring answer: headings and key points only." },
+        model_outline: { type: "array", maxItems: 8, items: { type: "string" }, description: "Model structure of a top-scoring answer: each item is a heading and its key points, in order." },
+        model_answer: { type: "string", description: "The model structure written out in full as a top-scoring answer of about 300 words, in the student's language (Q2 in English). Plain text; separate paragraphs with a blank line." },
         examiner_note: { type: "string", description: "Overall verdict in at most 60 words." },
       },
     },
@@ -266,6 +270,8 @@ export interface CapfP2Evaluation {
   strengths: string[];
   improvements: string[];
   modelOutline: string[];
+  /** Full top-scoring answer that follows modelOutline. Absent on results saved before 2026-12-20. */
+  modelAnswer?: string;
   examinerNote: string;
 }
 
@@ -356,6 +362,7 @@ export function normaliseEvaluation(raw: unknown, question: 1 | 2, opts: { typed
     strengths: strList(r.strengths, 3),
     improvements: strList(r.improvements, 3),
     modelOutline: strList(r.model_outline, 8),
+    modelAnswer: str(r.model_answer, 6000),
     examinerNote: str(r.examiner_note, 600),
   };
 }

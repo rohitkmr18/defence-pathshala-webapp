@@ -394,11 +394,22 @@ export function EvaluationReport({ evaluation: e, answer, label, compact = false
         )}
       </div>
 
-      {e.modelOutline.length > 0 && (
-        <div className="mt-5 rounded-xl border border-blue-100 bg-blue-50/60 p-4">
-          <h3 className="text-sm font-bold uppercase tracking-wide text-blue-800">Outline of a top answer</h3>
-          <ul className="mt-2 list-disc space-y-1 pl-5 text-sm leading-6 text-slate-800">{e.modelOutline.map((s) => <li key={s}>{s}</li>)}</ul>
-        </div>
+      {(e.modelOutline.length > 0 || e.modelAnswer) && (
+        <section className="mt-5 rounded-xl border border-blue-100 bg-blue-50/60 p-4" aria-label="Model answer">
+          <h3 className="text-sm font-bold uppercase tracking-wide text-blue-800">Model answer</h3>
+          {e.modelOutline.length > 0 && (
+            <>
+              <p className="mt-3 text-xs font-bold uppercase tracking-wide text-slate-500">1 · Model structure</p>
+              <ol className="mt-2 list-decimal space-y-1 pl-5 text-sm leading-6 text-slate-800">{e.modelOutline.map((s) => <li key={s}>{s}</li>)}</ol>
+            </>
+          )}
+          {e.modelAnswer && (
+            <>
+              <p className="mt-4 text-xs font-bold uppercase tracking-wide text-slate-500">2 · The answer written out</p>
+              <div className="mt-2 whitespace-pre-wrap rounded-lg bg-white p-3 text-sm leading-7 text-slate-800">{e.modelAnswer}</div>
+            </>
+          )}
+        </section>
       )}
 
       {answer && (

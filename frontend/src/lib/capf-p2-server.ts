@@ -88,7 +88,7 @@ export async function callGemini(target: CapfP2Target, opts: EvalOpts): Promise<
           responseMimeType: "application/json",
           responseJsonSchema: tool.input_schema,
           temperature: 0.2,
-          maxOutputTokens: opts.mode === "photo" ? 16000 : 8000,
+          maxOutputTokens: opts.mode === "photo" ? 20000 : 12000,
         },
       }),
     });
@@ -138,7 +138,7 @@ export async function callClaude(target: CapfP2Target, opts: EvalOpts): Promise<
       headers: { "content-type": "application/json", "x-api-key": apiKey, "anthropic-version": "2023-06-01" },
       body: JSON.stringify({
         model: capfP2Model(),
-        max_tokens: opts.mode === "photo" ? 6000 : 3000,
+        max_tokens: opts.mode === "photo" ? 8000 : 6000,
         system: systemPrompt(),
         tools: [tool],
         tool_choice: { type: "tool", name: tool.name },

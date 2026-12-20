@@ -43,7 +43,7 @@ test('word count handles English and Hindi', () => {
 test('rubric matches the approved doc: criteria weights for Q1 and Q2', () => {
   assert.deepEqual(ESSAY_RUBRIC.map((c) => [c.id, c.max]), [['relevance', 4], ['content', 6], ['structure', 4], ['examples', 3], ['language', 3]]);
   assert.deepEqual(ARGUMENT_RUBRIC.map((c) => [c.id, c.max]), [['framing', 2], ['for', 5], ['against', 5], ['breadth', 3], ['support', 2], ['conclusion', 2], ['language', 1]]);
-  assert.equal(CAPF_P2_RUBRIC_VERSION, 'capf-p2-rubric-2026-12-20');
+  assert.equal(CAPF_P2_RUBRIC_VERSION, 'capf-p2-rubric-2026-12-20b');
   assert.equal(CAPF_P2_DEFAULT_GEMINI_MODEL, 'gemini-3.8-flash', 'founder chose the Gemini free tier');
   assert.equal(CAPF_P2_DEFAULT_MODEL, 'claude-haiku-5-5', 'paid fallback');
 });
@@ -231,4 +231,16 @@ test('the evaluator never sends who the student is, and asks for 18+ and no pers
   assert.match(ui, /name or any personal details/);
   const p = userPrompt(findTarget(2025, 1, 'a'), { mode: 'typed', wordCount: 300, answerText: 'X' });
   assert.doesNotMatch(p, /@|email/i);
+});
+
+test('a model answer follows the model structure and is kept with the result', () => {
+  const e = normaliseEvaluation(essayRaw([3, 4, 3, 2, 2], { model_outline: ['Intro', 'Body'], model_answer: 'Para one.\n\nPara two.' }), 1, { typedWordCount: 300 });
+  assert.deepEqual(e.modelOutline, ['Intro', 'Body']);
+  assert.equal(e.modelAnswer, 'Para one.\n\nPara two.');
+  assert.equal(normaliseEvaluation(essayRaw([3, 4, 3, 2, 2]), 1, { typedWordCount: 300 }).modelAnswer, '');
+  assert.match(systemPrompt(), /model answer/i);
+});
+
+test('the prompt gives today\'s date in India so recent events are not marked as errors', () => {
+  assert.match(systemPrompt(new Date('2026-12-20T09:00:00Z')), /Today is 20 December 2026\./);
 });
