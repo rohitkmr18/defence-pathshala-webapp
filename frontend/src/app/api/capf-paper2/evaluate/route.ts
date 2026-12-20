@@ -90,6 +90,8 @@ export async function POST(request: NextRequest) {
     if (saveError) throw saveError;
     return NextResponse.json({ id: evaluationId, evaluation }, { headers: NO_STORE });
   } catch (error) {
+    // Log the cause (never the answer text) so failures can be diagnosed from the runtime logs.
+    console.error("capf-p2 evaluation failed", { mode, question: target.question, model: capfP2Model(), reason: error instanceof Error ? error.message : String(error) });
     // Failed attempts do not count towards the daily limit.
     await db.from("capf_p2_evaluations").update({ status: "FAILED" }).eq("id", evaluationId).eq("user_id", user.id);
     if (error instanceof EvaluatorUnavailable) return fail(503, "The evaluator is not available right now.", "UNAVAILABLE");

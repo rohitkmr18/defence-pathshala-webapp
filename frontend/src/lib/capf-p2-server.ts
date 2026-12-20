@@ -95,12 +95,17 @@ export async function callGemini(target: CapfP2Target, opts: EvalOpts): Promise<
     if (res.status === 429) throw new EvaluatorBusy("Gemini free-tier limit reached");
     if (!res.ok) throw new Error(`Gemini API ${res.status}`);
     const body = (await res.json()) as {
-      candidates?: { content?: { parts?: { text?: string; thought?: boolean }[] } }[];
-      usageMetadata?: { promptTokenCount?: number; candidatesTokenCount?: number };
+      candidates?: { finishReason?: string; content?: { parts?: { text?: string; thought?: boolean }[] } }[];
+      usageMetadata?: { promptTokenCount?: number; candidatesTokenCount?: number; thoughtsTokenCount?: number };
     };
     const text = (body.candidates?.[0]?.content?.parts ?? []).filter((p) => !p.thought && typeof p.text === "string").map((p) => p.text).join("");
-    if (!text) throw new Error("No evaluation returned");
+    const finish = body.candidates?.[0]?.finishReason ?? "none";
+    if (!text) throw new Error(`No evaluation returned (finish ${finish}, thoughts ${body.usageMetadata?.thoughtsTokenCount ?? "?"}, output ${body.usageMetadata?.candidatesTokenCount ?? "?"})`);
+    if (finish === "MAX_TOKENS") throw new Error(`Evaluation cut off at the output limit (thoughts ${body.usageMetadata?.thoughtsTokenCount ?? "?"})`);
     return { input: JSON.parse(text), inputTokens: body.usageMetadata?.promptTokenCount ?? null, outputTokens: body.usageMetadata?.candidatesTokenCount ?? null };
+  } catch (error) {
+    if ((error as Error)?.name === "AbortError") throw new Error("Gemini did not answer within 110 seconds");
+    throw error;
   } finally {
     clearTimeout(timer);
   }
