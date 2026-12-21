@@ -1,12 +1,16 @@
 import { NextRequest, NextResponse } from "next/server";
 import { createClient } from "@supabase/supabase-js";
-import { liveDbPaperValues, paperTabDbValues } from "@/lib/exam-registry";
+import { paperTabDbValues } from "@/lib/exam-registry";
+import { makeFacetCache } from "@/lib/practice-facet-cache";
 
 const supabaseUrl =
   process.env.NEXT_PUBLIC_SUPABASE_URL ||
   "https://afhwegrxnvgsqbqadvwr.supabase.co";
 const serviceRoleKey = process.env.SUPABASE_SERVICE_ROLE_KEY;
 const anonKey = process.env.NEXT_PUBLIC_SUPABASE_ANON_KEY;
+
+// Only the public facet inventory is shared; learner state and live counts are not cached.
+const loadFacets = makeFacetCache<Record<string, unknown>[]>(60_000);
 
 export async function GET(request: NextRequest) {
   // Read canonical content directly so an older backend cannot bypass holds or omit versions.
@@ -19,30 +23,35 @@ export async function GET(request: NextRequest) {
       );
     }
 
-    const supabase = createClient(supabaseUrl, key);
-    const query = supabase
-      .from("v_dp_question_intelligence_v2")
-      .select("exam,year,cycle,subject,topic,subtopic")
-      .eq("content_eligible", true).in("paper", paperTabDbValues(request.nextUrl.searchParams.get("paper")))
-      ;
+    const papers = paperTabDbValues(request.nextUrl.searchParams.get("paper"));
+    const rows = await loadFacets(JSON.stringify([...papers].sort()), async () => {
+      const supabase = createClient(supabaseUrl, key);
+      const query = supabase
+        .from("v_dp_question_intelligence_v2")
+        .select("exam,year,cycle,subject,topic,subtopic")
+        .eq("content_eligible", true).in("paper", papers);
 
-    const pageSize = 1000;
-    const rows: Record<string, unknown>[] = [];
-    let start = 0;
-    while (true) {
-      const { data: pageData, error: pageErr } = await query.range(
-        start,
-        start + pageSize - 1
-      );
-      if (pageErr) {
-        console.error("Supabase practice filters page query error:", pageErr);
-        break;
+      const pageSize = 1000;
+      const rows: Record<string, unknown>[] = [];
+      let start = 0;
+      let complete = true;
+      while (true) {
+        const { data: pageData, error: pageErr } = await query.range(
+          start,
+          start + pageSize - 1
+        );
+        if (pageErr) {
+          console.error("Supabase practice filters page query error:", pageErr);
+          complete = false;
+          break;
+        }
+        if (!pageData || pageData.length === 0) break;
+        rows.push(...pageData);
+        if (pageData.length < pageSize) break;
+        start += pageSize;
       }
-      if (!pageData || pageData.length === 0) break;
-      rows.push(...pageData);
-      if (pageData.length < pageSize) break;
-      start += pageSize;
-    }
+      return { rows, complete };
+    });
 
     if (rows.length === 0) {
       return NextResponse.json(
