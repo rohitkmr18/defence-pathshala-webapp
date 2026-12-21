@@ -249,3 +249,23 @@ test('the model answer has its own prompt: structure first, then the answer, in 
 test('the prompt gives today\'s date in India so recent events are not marked as errors', () => {
   assert.match(systemPrompt(new Date('2026-12-20T09:00:00Z')), /Today is 20 December 2026\./);
 });
+
+const { capfP2Rollout, capfP2Allowed } = await import('../lib/capf-p2-rollout.ts');
+test('CAPF evaluator needs explicit environment, identity and release approval', () => {
+  const env = {
+    NEXT_PUBLIC_SUPABASE_URL: 'https://prod.invalid', CAPF_P2_PRODUCTION_URL: 'https://prod.invalid',
+    CAPF_P2_STAGING_URL: 'https://preview.invalid', SUPABASE_SERVICE_ROLE_KEY: 'fixture',
+    GEMINI_API_KEY: 'fixture', CAPF_P2_CANARY_USER_ID: '11111111-1111-1111-1111-111111111111'
+  };
+  assert.equal(capfP2Rollout(env), 'off');
+  assert.equal(capfP2Rollout({ ...env, VERCEL_ENV:'preview', CAPF_P2_ROLLOUT:'staging' }), 'off');
+  assert.equal(capfP2Rollout({ ...env, VERCEL_ENV:'preview', CAPF_P2_ROLLOUT:'staging', NEXT_PUBLIC_SUPABASE_URL:env.CAPF_P2_STAGING_URL }), 'staging');
+  assert.equal(capfP2Rollout({ ...env, VERCEL_ENV:'production', CAPF_P2_ROLLOUT:'canary' }), 'canary');
+  assert.equal(capfP2Rollout({ ...env, VERCEL_ENV:'production', CAPF_P2_ROLLOUT:'public', CAPF_P2_BUDGET_VERIFIED:'1' }), 'off');
+  assert.equal(capfP2Rollout({ ...env, VERCEL_ENV:'production', CAPF_P2_ROLLOUT:'public', CAPF_P2_BUDGET_VERIFIED:'1', CAPF_P2_PRIVACY_VERIFIED:'1' }), 'public');
+  assert.equal(capfP2Rollout({ ...env, VERCEL_ENV:'production', CAPF_P2_ROLLOUT:'canary', GEMINI_API_KEY:undefined, ANTHROPIC_API_KEY:'fixture' }), 'off');
+  assert.equal(capfP2Allowed('canary', { id:env.CAPF_P2_CANARY_USER_ID }, env), true);
+  assert.equal(capfP2Allowed('canary', { id:'other' }, env), false);
+  assert.equal(capfP2Allowed('public', { id:'guest', is_anonymous:true }, env), false);
+  assert.equal(capfP2Allowed('staging', null, env), false);
+});

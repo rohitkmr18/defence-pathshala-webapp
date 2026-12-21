@@ -82,6 +82,9 @@ jobs:
           scripts/test-learning-continuity.cjs scripts/test-learner-intelligence.cjs scripts/test-dashboard-mode.cjs
           scripts/test-paid-mock-intent.cjs scripts/test-contextual-mock-offers.cjs
 
+      - name: Verify CAPF Paper II evaluator routes with synthetic data
+        run: node --experimental-strip-types --test frontend/src/__tests__/capf_p2_routes.test.mjs
+
       - name: Verify auth state and atomic onboarding regressions
         run: >-
           node --experimental-strip-types --test --experimental-test-isolation=none

@@ -1,3 +1,4 @@
+import { capfP2Allowed, capfP2Rollout } from "@/lib/capf-p2-rollout";
 import { NextRequest, NextResponse } from "next/server";
 import {
   CAPF_P2_RUBRIC_VERSION,
@@ -23,8 +24,11 @@ function fail(status: number, error: string, code?: string) {
 }
 
 export async function POST(request: NextRequest) {
+  const modeOfRollout = capfP2Rollout();
+  if (modeOfRollout === "off") return fail(404, "Evaluator unavailable.");
   const user = await capfP2User().catch(() => null);
   if (!user) return fail(401, "Sign in to get your answer evaluated.", "SIGN_IN");
+  if (!capfP2Allowed(modeOfRollout, user)) return fail(404, "Evaluator unavailable.");
 
   let body: Record<string, unknown>;
   try {

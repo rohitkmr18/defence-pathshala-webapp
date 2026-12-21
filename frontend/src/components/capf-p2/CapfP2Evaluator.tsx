@@ -276,7 +276,7 @@ export default function CapfP2Evaluator() {
         <p className="mt-3 text-xs leading-5 text-slate-500">Don&apos;t write your name or any personal details in your answer. Answers are marked by Google&apos;s Gemini AI, and on its free tier Google may use what you submit to improve its models.</p>
         <label className="mt-3 flex items-start gap-2 text-sm text-slate-700">
           <input type="checkbox" checked={adult} onChange={(e) => setAdult(e.target.checked)} className="mt-1" />
-          <span>I confirm I am 18 or older. The evaluator is for learners aged 18 and over.</span>
+          <span>I confirm I am 18 or older. I have removed names, roll numbers and other identifying details from my answer.</span>
         </label>
 
         {error && <p role="alert" className="mt-3 rounded-lg bg-red-50 px-3 py-2 text-sm font-medium text-red-700">{error}</p>}

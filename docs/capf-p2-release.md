@@ -1,0 +1,13 @@
+# CAPF Paper II evaluation release gates
+
+The archive and PYQs are independent of evaluator rollout. The evaluator page and both APIs fail closed. Leave the evaluator disabled unless the matching environment, provider, and account are ready.
+
+| Gate | Requirements |
+| --- | --- |
+| Preview | `CAPF_P2_ROLLOUT=staging`, exact staging Supabase URL, distinct configured production URL, approved Gemini key and synthetic test answers. |
+| Production canary | `CAPF_P2_ROLLOUT=canary`, exact production Supabase URL, approved Gemini key, and one explicitly configured `CAPF_P2_CANARY_USER_ID` UUID. Use only synthetic learner content. |
+| Public | `CAPF_P2_ROLLOUT=public`, exact production Supabase URL and Gemini configuration. Before marking `CAPF_P2_BUDGET_VERIFIED=1` and `CAPF_P2_PRIVACY_VERIFIED=1`, verify the provider project uses approved data terms, document any retention and consent, and verify an actual request budget and a way to shut off provider access. The flags do not create those controls. |
+
+Set `CAPF_P2_STAGING_URL` and `CAPF_P2_PRODUCTION_URL` to the corresponding non-secret Supabase URL values. Never use production secrets or real learner data on a preview. Do not enable Claude fallback for this rollout. Verify the evaluation table, quota reservation function and owner-only history grants using read-only inspection before smoke tests. Do not rerun table-creation SQL on a database where the objects already exist.
+
+On the actual preview and isolated test account, verify typed and photo evaluation, English-only Q2, failed runs and quota handling, recent history, and no access for a separate test account. On production canary, repeat with authorized synthetic submissions and observe provider usage before public enablement. Never enable public access based on a green build alone. Roll back by disabling `CAPF_P2_ROLLOUT`; leave stored records intact.
