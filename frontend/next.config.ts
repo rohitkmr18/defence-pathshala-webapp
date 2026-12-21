@@ -2,6 +2,26 @@ import type { NextConfig } from "next";
 import path from "path";
 
 const nextConfig: NextConfig = {
+  // Public, non-user-specific PWA metadata/assets only. Keep revalidation finite
+  // so updated branding or manifest data does not remain stale indefinitely.
+  async headers() {
+    const icons = [
+      "/android-chrome-192x192.png", "/android-chrome-512x512.png",
+      "/favicon.ico", "/favicon-16x16.png", "/favicon-32x32.png",
+      "/icon.png", "/apple-icon.png", "/apple-touch-icon.png",
+    ];
+    return [
+      ...icons.map(source => ({
+        source,
+        headers: [{ key: "Cache-Control", value: "public, max-age=86400" }],
+      })),
+      {
+        source: "/manifest.webmanifest",
+        headers: [{ key: "Cache-Control", value: "public, max-age=3600" }],
+      },
+    ];
+  },
+
   // The plural /pyqs routes are canonical. Singular exam aliases must redirect without intercepting existing /pyq/[questionId] question links.
   async redirects() {
     return [

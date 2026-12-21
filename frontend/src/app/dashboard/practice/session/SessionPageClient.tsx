@@ -14,7 +14,7 @@ import {
   initializeSession,
   completePracticeSession,
   claimCompletedPracticeSession,
-  updateSessionProgress,
+  persistPracticeTiming,
   getLocalSession,
   LOCAL_SESSION_PREFIX,
   settleActiveDrillCreation,
@@ -374,15 +374,24 @@ export default function SessionPageClient({
     elapsedBaseRef.current = base;
     const started = Date.now();
     startTimeRef.current = started;
-    const persist = () => {
-      if (getLocalSession()?.id === sessionId) updateSessionProgress(sessionId, {
+    const persist = (flush = false) => {
+      if (getLocalSession()?.id === sessionId) persistPracticeTiming(sessionId, {
         time_spent_seconds: base + Math.round((Date.now() - started) / 1000),
-      });
+      }, flush);
     };
+    const flush = () => persist(true);
+    const onVisibilityChange = () => { if (document.visibilityState === "hidden") flush(); };
     const tick = window.setInterval(() => setElapsedSeconds(base + Math.round((Date.now() - started) / 1000)), 1000);
-    const timer = window.setInterval(persist, 5000);
-    window.addEventListener("pagehide", persist);
-    return () => { window.clearInterval(timer); window.clearInterval(tick); window.removeEventListener("pagehide", persist); persist(); };
+    const timer = window.setInterval(() => persist(), 5000);
+    window.addEventListener("pagehide", flush);
+    document.addEventListener("visibilitychange", onVisibilityChange);
+    return () => {
+      window.clearInterval(timer);
+      window.clearInterval(tick);
+      window.removeEventListener("pagehide", flush);
+      document.removeEventListener("visibilitychange", onVisibilityChange);
+      flush();
+    };
   }, [sessionId, completed, savingCompletion]);
 
   return (
