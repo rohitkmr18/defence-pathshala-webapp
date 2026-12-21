@@ -69,7 +69,7 @@ test('closed demo shows proof of value, labelled illustrative, and is the anchor
 });
 test('hub hero: outcome, concrete promise, honest paid terms, anchors, no forbidden claims', () => {
   const page = fs.readFileSync('frontend/src/app/mock-tests/page.tsx', 'utf8');
-  assert.match(page, /Know where you’re losing marks before exam day/);
+  assert.match(page, /<h1[^>]*>Defence Exam Mock Tests for NDA, CDS, AFCAT and CAPF<\/h1>/, 'the heading names every supported exam');
   for (const t of ['Real timer', 'Negative marking', 'Topic and time breakdown', 'Explanations and priorities']) assert.ok(page.includes(t), t);
   assert.match(page, /id="available-mocks"/);
   assert.match(page, /showWallet \? "\/\/ Mock tests" : "\/\/ Free mock tests"/, 'no "free" when the wallet is on');
