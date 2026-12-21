@@ -21,14 +21,14 @@ export const LEARN_ON = (() => {
 export function learnMode(env: Env = process.env): LearnMode {
   const url = env.NEXT_PUBLIC_SUPABASE_URL;
   if (!url || !env.SUPABASE_SERVICE_ROLE_KEY) return "off";
-  if (env.NEXT_PUBLIC_LEARN_LIVE === "1") return "live";
-  if (env.NEXT_PUBLIC_LEARN_PILOT === "1" && env.VERCEL_ENV !== "production" && env.LEARN_STAGING_URL === url) return "staging";
+  if (env.NEXT_PUBLIC_LEARN_LIVE === "1" && env.VERCEL_ENV === "production" && env.LEARN_PRODUCTION_URL === url && env.LEARN_STAGING_URL !== url) return "live";
+  if (env.NEXT_PUBLIC_LEARN_PILOT === "1" && env.VERCEL_ENV === "preview" && env.LEARN_STAGING_URL === url && env.LEARN_PRODUCTION_URL && env.LEARN_PRODUCTION_URL !== url) return "staging";
   return "off";
 }
 
 /** Pages: shown in staging previews or once the launch switch is on. */
 export function learnPagesOn(env: Env = process.env): boolean {
-  return env.NEXT_PUBLIC_LEARN_LIVE === "1" || (env.NEXT_PUBLIC_LEARN_PILOT === "1" && env.VERCEL_ENV !== "production");
+  return learnMode(env) !== "off";
 }
 
 /**
@@ -42,7 +42,7 @@ export function learnGatewayEnv(mode: LearnMode, env: Env = process.env): NodeJS
     if (!keyId?.startsWith("rzp_test_")) return null;
     return { VERCEL_ENV: env.VERCEL_ENV, RAZORPAY_KEY_ID: keyId, RAZORPAY_KEY_SECRET: env.LEARN_TEST_KEY_SECRET, RAZORPAY_WEBHOOK_SECRET: env.LEARN_TEST_WEBHOOK_SECRET } as unknown as NodeJS.ProcessEnv;
   }
-  if (mode === "live") {
+  if (mode === "live" && learnMode(env) === "live") {
     const keyId = env.LEARN_LIVE_KEY_ID;
     if (!keyId?.startsWith("rzp_live_")) return null;
     return {
@@ -61,11 +61,21 @@ export function learnGatewayEnv(mode: LearnMode, env: Env = process.env): NodeJS
 /** Razorpay events that take access away again. */
 export const REFUND_EVENTS = ["refund.processed", "payment.refunded"] as const;
 
-/** The refunded payment id in a Razorpay webhook body, or null if it is not a refund event. */
-export function refundedPayment(body: unknown): string | null {
+/** A deduplicated refund receipt. Full payment snapshots never double-count partial receipts. */
+export function refundedPayment(body: unknown): { payment: string; receipt: string; amount: number } | null {
   if (!body || typeof body !== "object") return null;
   const b = body as { event?: unknown; payload?: Record<string, { entity?: Record<string, unknown> }> };
-  if (!REFUND_EVENTS.includes(b.event as (typeof REFUND_EVENTS)[number])) return null;
-  const id = b.payload?.refund?.entity?.payment_id ?? b.payload?.payment?.entity?.id;
-  return typeof id === "string" && /^pay_[A-Za-z0-9]+$/.test(id) ? id : null;
+  const refund = b.payload?.refund?.entity;
+  const payment = b.payload?.payment?.entity;
+  const paymentId = (id: unknown): id is string => typeof id === "string" && /^pay_[A-Za-z0-9]+$/.test(id);
+  if (b.event === "refund.processed" && refund?.status === "processed" && paymentId(refund.payment_id) &&
+      typeof refund.id === "string" && /^rfnd_[A-Za-z0-9]+$/.test(refund.id) &&
+      typeof refund.amount === "number" && Number.isSafeInteger(refund.amount) && refund.amount > 0 && refund.amount <= 19900) {
+    return { payment: refund.payment_id, receipt: refund.id, amount: refund.amount };
+  }
+  if (b.event === "payment.refunded" && paymentId(payment?.id) && payment?.refund_status === "full" &&
+      payment.currency === "INR" && payment.amount === 19900 && payment.amount_refunded === payment.amount) {
+    return { payment: payment.id, receipt: "full", amount: payment.amount };
+  }
+  return null;
 }

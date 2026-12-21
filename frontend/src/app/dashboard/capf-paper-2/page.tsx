@@ -1,3 +1,5 @@
+import { capfP2Allowed, capfP2Rollout } from "@/lib/capf-p2-rollout";
+import { capfP2User } from "@/lib/capf-p2-server";
 import { Suspense } from "react";
 import type { Metadata } from "next";
 import Link from "next/link";
@@ -19,7 +21,8 @@ type Tab = "pyqs" | "evaluate";
 /** One home for CAPF Paper II: the official Q1/Q2 PYQs, and the answer evaluator beside them. */
 export default async function CapfPaper2Page({ searchParams }: { searchParams: Promise<{ tab?: string }> }) {
   const tab: Tab = (await searchParams).tab === "evaluate" ? "evaluate" : "pyqs";
-  const evaluatorLive = Boolean(process.env.GEMINI_API_KEY || process.env.ANTHROPIC_API_KEY);
+  const rollout = capfP2Rollout();
+  const evaluatorLive = rollout !== "off" && capfP2Allowed(rollout, await capfP2User().catch(() => null));
   const stats = capfP2Stats();
   const themes = capfP2ThemeCounts();
   const tabs: { id: Tab; label: string; note: string; icon: typeof ScrollText }[] = [

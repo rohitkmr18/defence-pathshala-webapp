@@ -1,3 +1,4 @@
+import { capfP2Allowed, capfP2Rollout } from "@/lib/capf-p2-rollout";
 import { NextResponse } from "next/server";
 import { istDayStart } from "@/lib/capf-p2-evaluator";
 import { capfP2DailyLimit, capfP2User } from "@/lib/capf-p2-server";
@@ -8,8 +9,11 @@ const NO_STORE = { "Cache-Control": "no-store" };
 
 /** The signed-in learner's recent evaluations (read through RLS) and today's remaining quota. */
 export async function GET() {
+  const modeOfRollout = capfP2Rollout();
+  if (modeOfRollout === "off") return NextResponse.json({ error: "Evaluator unavailable" }, { status: 404, headers: NO_STORE });
   const user = await capfP2User().catch(() => null);
   if (!user) return NextResponse.json({ error: "Sign in required" }, { status: 401, headers: NO_STORE });
+  if (!capfP2Allowed(modeOfRollout, user)) return NextResponse.json({ error: "Evaluator unavailable" }, { status: 404, headers: NO_STORE });
   try {
     const client = await createClient();
     const { data, error } = await client.from("capf_p2_evaluations")

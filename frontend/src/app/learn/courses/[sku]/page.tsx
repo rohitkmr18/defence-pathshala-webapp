@@ -1,3 +1,4 @@
+import { learnMode } from "@/lib/learn/mode";
 import { notFound } from "next/navigation";
 import type { Metadata } from "next";
 import CourseLanding from "@/components/learn/CourseLanding";
@@ -9,7 +10,7 @@ export async function generateMetadata({ params }: { params: Promise<{ sku: stri
   const sku = (await params).sku;
   const c = courseBySku(sku);
   // Course pages are indexed only once Learn is live; staging previews stay out of search.
-  const live = process.env.NEXT_PUBLIC_LEARN_LIVE === "1" && !!c;
+  const live = learnMode() === "live" && !!c;
   const title = c ? `${c.title} course for NDA, CDS, CAPF and AFCAT` : "Course";
   return {
     title,

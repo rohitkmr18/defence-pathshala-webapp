@@ -1,3 +1,4 @@
+import { learnMode } from "@/lib/learn/mode";
 import { MetadataRoute } from "next";
 import { getAllEligibleSeoRoutes } from "@/lib/seo-data";
 import { getPublishedCurrentAffairsEditions, toLastModified } from "@/lib/current-affairs-sitemap";
@@ -14,7 +15,7 @@ const base = "https://www.defencepathshala.in";
 
 /** Learn course pages join the sitemap only once Learn is live. Keep in step with COURSES in lib/learn/catalogue.ts. */
 const LEARN_COURSE_SKUS = ["physics", "biology", "chemistry"] as const;
-const learnLive = () => typeof process !== "undefined" && process.env.NEXT_PUBLIC_LEARN_LIVE === "1";
+const learnLive = () => typeof process !== "undefined" && learnMode() === "live";
 
 export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
   const staticEntries: MetadataRoute.Sitemap = [

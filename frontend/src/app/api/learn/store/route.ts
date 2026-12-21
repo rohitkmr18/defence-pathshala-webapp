@@ -87,7 +87,7 @@ export async function POST(req: Request) {
       if (cfg && signatureOK(cfg.webhookSecret, raw, signature)) {
         const refunded = refundedPayment(JSON.parse(raw.toString("utf8") || "null"));
         if (refunded) {
-          const { error: e } = await db.rpc("dp_learn_ops", { p_action: "refund", p_payment: refunded });
+          const { error: e } = await db.rpc("dp_learn_ops", { p_action: "refund", p_payment: refunded.payment, p_receipt: refunded.receipt, p_amount: refunded.amount });
           return e ? fail(503) : send({ refunded: true });
         }
       }
