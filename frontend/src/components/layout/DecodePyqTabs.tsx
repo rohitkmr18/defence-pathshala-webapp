@@ -21,7 +21,7 @@ export function isDecodePyqPath(pathname: string): boolean {
 }
 
 /** Learn pilot: Drill and Decode read as one PYQs page with two switchable views. */
-export function PyqViewSwitch() {
+export function PyqViewSwitch({ showCapf = true }: { showCapf?: boolean } = {}) {
   const pathname = usePathname();
   const params = useSearchParams();
   const query = params.size ? `?${params.toString()}` : "";
@@ -30,7 +30,7 @@ export function PyqViewSwitch() {
     { href: "/dashboard/practice", label: "Drill", note: "Practise PYQs", icon: Crosshair },
     { href: "/dashboard/question-bank", label: "Decode", note: "See what UPSC repeats", icon: Radar },
     // CAPF Paper II is descriptive: its own page, offered beside Drill and Decode for CAPF learners and guests.
-    ...(!capf2 ? [] : [{ href: "/dashboard/capf-paper-2", label: "CAPF Paper II", note: "Essays", icon: PenLine }]),
+    ...(!showCapf || !capf2 ? [] : [{ href: "/dashboard/capf-paper-2", label: "CAPF Paper II", note: "Essays", icon: PenLine }]),
   ];
   return (
     <nav aria-label="PYQ view" className={`grid gap-1 rounded-2xl bg-ink p-1 shadow-sm ${views.length === 3 ? "grid-cols-3" : "grid-cols-2"}`}>
@@ -59,16 +59,17 @@ export default function DecodePyqTabs({ dashboard = false, isAfcat = false, show
   dashboard?: boolean; isAfcat?: boolean; showSubjects?: boolean;
 }) {
   const pathname = usePathname();
+  const mergedPyqView = !dashboard && LEARN_ON && isDecodePyqPath(pathname);
   return (
     <div className="mb-5 space-y-2.5 sm:mb-6">
-      {!dashboard && LEARN_ON && isDecodePyqPath(pathname) && <Suspense fallback={null}><PyqViewSwitch /></Suspense>}
-      <div className="flex items-center gap-3">
+      {mergedPyqView && <Suspense fallback={null}><PyqViewSwitch showCapf={false} /></Suspense>}
+      {!mergedPyqView && <div className="flex items-center gap-3">
         <span className={LABEL}>Exam</span>
         <nav aria-label="Exam" className={`${ROW} ${TAB_TONES.light.group}`}>
           <Suspense fallback={null}><ModeLinks isAfcat={isAfcat} tone="light" base={dashboard ? "/dashboard" : pathname} showAfcat={dashboard} /></Suspense>
         </nav>
-      </div>
-      {showSubjects && !isAfcat && <div className="flex items-center gap-3 [&:not(:has(nav))]:hidden">
+      </div>}
+      {showSubjects && !isAfcat && !mergedPyqView && <div className="flex items-center gap-3 [&:not(:has(nav))]:hidden">
         <span className={LABEL}>Subject</span>
         <div className={`${ROW} [&_nav]:w-full sm:[&_nav]:w-auto`}>
           <PaperTabs />

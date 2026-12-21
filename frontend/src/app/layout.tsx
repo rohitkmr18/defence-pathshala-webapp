@@ -3,6 +3,9 @@ import { GoogleAnalytics } from "@next/third-parties/google";
 import { Geist, Geist_Mono } from "next/font/google";
 import "./globals.css";
 import "katex/dist/katex.min.css";
+import WhatsNewDialog from "@/components/common/WhatsNewDialog";
+import { learnMode } from "@/lib/learn/mode";
+import { capfP2Rollout } from "@/lib/capf-p2-rollout";
 import { SOCIAL_CHANNELS } from "@/lib/social-links";
 
 const geistSans = Geist({
@@ -166,6 +169,7 @@ export default function RootLayout({
           }}
         />
         {children}
+        {learnMode() === "live" && process.env.LEARN_LIVE_CHECKOUT_ENABLED === "true" && capfP2Rollout() === "public" && <WhatsNewDialog />}
         {process.env.VERCEL_ENV === "production" && <GoogleAnalytics gaId="G-22KSG5GLDT" />}
       </body>
     </html>
