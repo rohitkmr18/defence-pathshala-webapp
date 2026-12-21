@@ -23,13 +23,14 @@ export async function GET(request: NextRequest) {
       );
     }
 
-    const papers = paperTabDbValues(request.nextUrl.searchParams.get("paper"));
+    const paperTab = request.nextUrl.searchParams.get("paper");
+    const papers = paperTabDbValues(paperTab);
     const rows = await loadFacets(JSON.stringify([...papers].sort()), async () => {
       const supabase = createClient(supabaseUrl, key);
       const query = supabase
         .from("v_dp_question_intelligence_v2")
         .select("exam,year,cycle,subject,topic,subtopic")
-        .eq("content_eligible", true).in("paper", papers);
+        .eq("content_eligible", true).in("paper", paperTabDbValues(paperTab));
 
       const pageSize = 1000;
       const rows: Record<string, unknown>[] = [];
