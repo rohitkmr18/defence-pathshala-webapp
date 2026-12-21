@@ -4,6 +4,7 @@ import { useMemo, useState, type ReactNode } from "react";
 import Link from "next/link";
 import { Clock, ListChecks, Target, TrendingDown } from "lucide-react";
 import ResultHero, { resultActionClass } from "@/components/results/ResultHero";
+import NextMockPackCard from "@/components/results/NextMockPackCard";
 import { ScoreStoryCard, StaminaStrip } from "@/components/mock/MockDebrief";
 import { paceRead, scoreStory, strategyVerdict, type DebriefRow } from "@/lib/mock/debrief";
 import { AfcatContentBlock } from "@/components/afcat/AfcatVisualQuestion";
@@ -178,6 +179,8 @@ export default function AfcatResultAnalysis({
         outcome={{ correct: summary.correct_count, incorrect: summary.incorrect_count, skipped: summary.unanswered_count }}
         note="This is a Defence Pathshala practice mock and does not predict your AFCAT result or cut-off."
       />
+
+      <NextMockPackCard examLabel="AFCAT" />
 
       {!analysis ? (
         <p className="rounded-xl border border-slate-200 bg-white p-4 text-sm text-slate-600">

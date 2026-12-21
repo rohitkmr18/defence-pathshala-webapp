@@ -15,6 +15,7 @@ export default function PublicNavbar() {
         </Link>
         <div className="flex shrink-0 items-center gap-2">
           <Link
+            prefetch={false}
             href="/auth/login"
             className="inline-flex min-h-11 items-center rounded-xl border border-blue-200 bg-blue-50/60 px-4 py-2 text-xs font-semibold text-blue-700 transition hover:bg-blue-100 sm:text-sm"
           >

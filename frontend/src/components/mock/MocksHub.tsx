@@ -82,6 +82,7 @@ export default function MocksHub({ data, unavailable, guest, showDemo, coinPrice
           {next.resume ? <span className="inline-flex items-center gap-1.5 rounded-full bg-white/10 px-3 py-1 text-xs font-bold"><Clock aria-hidden className="size-3.5"/> In progress</span> : next.coinPrice ? <span className="inline-flex items-center gap-1.5 rounded-full bg-brass-soft px-3 py-1 text-xs font-black text-ink"><Coins aria-hidden className="size-3.5"/>{withRupees(next.coinPrice)}</span>:null}
         </div>
         <h3 id="next-full-mock" className="mt-2 text-xl font-black tracking-tight sm:text-2xl">{next.resume?"Continue your mock":`Attempt your ${fullMockOrder(next.order)} mock`}</h3>
+        {next.languageBadge && <span className="mt-2 inline-flex rounded-full bg-white/10 px-3 py-1 text-xs font-bold text-white">{next.languageBadge}</span>}
         <p className="mt-1 text-sm text-slate-300">Sit it under exam conditions, then see where your marks went.</p>
         <Link href={guest ? authUrl("/auth/login", next.href) : next.href} prefetch={guest ? false : undefined} onClick={guest && data.exam === "AFCAT" ? () => trackLearningEvent("afcat_signin_click", { placement: "full_mocks" }) : undefined} className={action+" mt-4 bg-brass-soft text-ink hover:bg-brass"}>{guest?"Sign in to continue":next.resume?"Resume mock":next.coinPrice?"Unlock and start your mock":"Start your mock"}<ArrowRight aria-hidden className="size-4"/></Link>
       </article>

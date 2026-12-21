@@ -1,4 +1,15 @@
 // These are display identifiers only. Database IDs, source codes, sessions and entitlements stay unchanged.
+export const CDS_ENGLISH_NEW_FIRST = "CDS-ENG-M02-V1";
+const CDS_ENGLISH_FLAGSHIP = "CDS-ENG-FLAGSHIP-A-RC1";
+const CDS_ENGLISH_LEGACY = "CDS-ENG-M01-V1";
+
+export function relatedCdsPresentationCodes(code: string | undefined): string[] {
+  if (code === CDS_ENGLISH_NEW_FIRST || code === CDS_ENGLISH_FLAGSHIP || code === CDS_ENGLISH_LEGACY)
+    return [CDS_ENGLISH_NEW_FIRST, CDS_ENGLISH_FLAGSHIP, CDS_ENGLISH_LEGACY];
+  const successor = legacyCdsSuccessor(code);
+  return successor ? [successor] : [];
+}
+
 const CDS_RELEASE = [
   { paper: "cds-english", flagship: "CDS-ENG-FLAGSHIP-A-RC1", legacy: "CDS-ENG-M01-V1", label: "CDS English" },
   { paper: "cds-gk", flagship: "CDS-GK-FLAGSHIP-A-RC1", legacy: "CDS-GK-M01-V1", label: "CDS GK" },
@@ -9,18 +20,31 @@ export function legacyCdsSuccessor(code: string | undefined) {
 }
 
 export function cdsMockPublicNumber(code: string | undefined, published: ReadonlySet<string>) {
+  if (published.has(CDS_ENGLISH_NEW_FIRST)) {
+    if (code === CDS_ENGLISH_NEW_FIRST) return 1;
+    if (code === CDS_ENGLISH_FLAGSHIP) return 2;
+    if (code === CDS_ENGLISH_LEGACY) return published.has(CDS_ENGLISH_FLAGSHIP) ? 3 : 2;
+  }
   const row = CDS_RELEASE.find(({ flagship, legacy }) => flagship === code || legacy === code);
   if (!row || !published.has(row.flagship)) return undefined;
   return code === row.flagship ? 1 : 2;
 }
 
 export function cdsMockTitle(row: { code?: string; title: string }, published: ReadonlySet<string>) {
+  if (row.code?.startsWith("CDS-ENG-") && published.has(CDS_ENGLISH_NEW_FIRST)) {
+    const number = cdsMockPublicNumber(row.code, published);
+    if (number) return `CDS English Full Mock ${String(number).padStart(2, "0")}`;
+  }
   const mapping = CDS_RELEASE.find(({ legacy }) => legacy === row.code);
   return mapping && published.has(mapping.flagship) ? `${mapping.label} Full Mock 02` : row.title;
 }
 
 /** A shared legacy URL receives a one-item catalogue; use its resolved label instead of position 1. */
 export function mockCatalogueOrdinal(row: { code: string; title: string }, position: number) {
+  if ([CDS_ENGLISH_NEW_FIRST, CDS_ENGLISH_FLAGSHIP, CDS_ENGLISH_LEGACY].includes(row.code)) {
+    const number = /^CDS English Full Mock 0([1-3])$/.exec(row.title);
+    if (number) return Number(number[1]);
+  }
   const mapping = CDS_RELEASE.find(({ legacy }) => legacy === row.code);
   return mapping && row.title === `${mapping.label} Full Mock 02` ? 2 : position;
 }

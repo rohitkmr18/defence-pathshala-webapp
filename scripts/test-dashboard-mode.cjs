@@ -23,10 +23,14 @@ test("dashboard renders learner intelligence for authenticated users", async () 
     "@/components/dashboard/LearnerDashboardOverview": "learner-dashboard",
     "@/components/dashboard/LoggedOutDashboard": "logged-out-dashboard",
     "@/components/layout/DecodePyqTabs": "subject-tabs",
+    "@/components/common/StudyReleaseLinks": {
+      DashboardCoursesEntry: "dashboard-course-entry",
+      DashboardCapfEvaluationEntry: "dashboard-capf-evaluation-entry",
+    },
     "@/lib/mock/sectional-runtime": { sectionalRuntime: () => ({ attemptUI: true }) },
     "@/lib/profile-server": {
       getSafeProfile: async () => ({
-        user: { email: "aspirant@example.test" },
+        user: { id: "staging-learner", email: "aspirant@example.test" },
         profile: { full_name: "Test Aspirant", target_exams: ["CDS"] },
       }),
     },
@@ -38,7 +42,12 @@ test("dashboard renders learner intelligence for authenticated users", async () 
   const children = [].concat(tree.props.children.props.children);
   assert.equal(children[0].type, "subject-tabs");
   assert.equal(children[0].props.dashboard, true);
-  const boundary = children[1];
+  assert.equal(children[1].type, "dashboard-course-entry");
+  const boundary = children.find((child) => child.props.fallback !== undefined);
+  assert.ok(boundary, "learner overview remains wrapped in Suspense");
+  const evaluation = children[children.indexOf(boundary) + 1];
+  assert.equal(evaluation.type, "dashboard-capf-evaluation-entry");
+  assert.equal(evaluation.props.user.id, "staging-learner");
   const learner = boundary.props.fallback !== undefined ? boundary.props.children : boundary;
   assert.equal(learner.type, "learner-dashboard");
   assert.equal(learner.props.firstName, "Test");

@@ -18,8 +18,8 @@ export async function generateMetadata({ params }: { params: Promise<{ edition: 
   const capsule = getMonthlyCapsule(edition);
   if (!capsule) return {};
   return pageMetadata({
-    title: `${capsule.title}: Read Online for AFCAT, CDS, NDA, CAPF`,
-    description: capsule.description,
+    title: edition === "2026-11" ? "November 2026 Current Affairs Capsule | 40 MCQs" : `${capsule.title}: Read Online for AFCAT, CDS, NDA, CAPF`,
+    description: edition === "2026-11" ? "Revise November 2026 current affairs for NDA, CDS, AFCAT and CAPF. Read 5 pages free online. The 48-page capsule includes 40 MCQs and an answer key with exam traps." : capsule.description,
     path: `/current-affairs/monthly/${capsule.edition}`,
     type: "article",
     image: capsulePageSrc(capsule.edition, 1),
@@ -51,6 +51,22 @@ export default async function MonthlyCapsulePage({ params }: { params: Promise<{
             <BookOpen className="h-4 w-4" aria-hidden="true" /> Read online on Defence Pathshala. Use Contents to jump to any section.
           </p>
         </ContentHero></div>
+
+        {edition === "2026-11" && (
+          <section aria-labelledby="november-capsule-preview" className="mt-6 rounded-2xl border border-slate-200 bg-white p-5">
+            <h2 id="november-capsule-preview" className="text-base font-bold text-slate-950">November 2026 revision and practice</h2>
+            <p className="mt-2 text-sm leading-6 text-slate-700">
+              Read the first 5 pages free, including the month at a glance and 10 numbers to remember.
+              The full 48-page capsule groups 74 dated stories by subject and includes 40 practice MCQs with an answer key and common traps.
+            </p>
+            <p className="mt-2 text-sm leading-6 text-slate-700">
+              Looking for news by date instead?{" "}
+              <Link href="/current-affairs/month/2026-11" className="font-semibold text-blue-700 underline underline-offset-2">
+                Browse the November 2026 daily current affairs archive
+              </Link>.
+            </p>
+          </section>
+        )}
 
         <div className="mt-6">
           <MonthlyCapsuleReader capsule={capsule} />

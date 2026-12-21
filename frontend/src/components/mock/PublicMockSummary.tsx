@@ -9,7 +9,7 @@ const FAQS: Record<SummaryPaper, [string, string][]> = {
   "capf-p1": [
     ["Is this CAPF Paper I mock test free?", "Yes. The CAPF (AC) Paper I full mock is free. Sign in to start, resume or review your attempt."],
     ["What is the CAPF AC Paper I pattern?", "Paper I (General Ability and Intelligence) has 125 multiple-choice questions, 250 marks and a duration of 2 hours. This mock follows that format."],
-    ["Is there negative marking?", "Yes. Each correct answer earns 2 marks and each wrong answer costs one-third of that, so 0.66 marks. Unanswered questions score zero."],
+    ["Is there negative marking?", "Yes. Each correct answer earns 2 marks and each wrong answer costs one-third of that, so two-thirds of a mark. Unanswered questions score zero."],
     ["Are these the actual UPSC questions?", "No. The mock is built around UPSC CAPF Paper I patterns and previous-year themes, with original Defence Pathshala questions. It is not an official UPSC paper."],
     ["What do I get after the test?", "Your score, subject-wise accuracy, difficulty-wise performance, and an explanation with sources for every question."],
   ],
@@ -48,6 +48,13 @@ export default function PublicMockSummary({ paper }: { paper: SummaryPaper }) {
   const isNda = paper === "nda-maths" || paper === "nda-gat";
   const label = MOCK_PAPER_COPY[paper].label;
   const pricingEnabled = walletEnabled();
+  const format = {
+    "capf-p1": "125 questions · 250 marks · 2 hours",
+    "cds-gk": "120 questions · 100 marks · 2 hours",
+    "cds-english": "120 questions · 100 marks · 2 hours · English only",
+    "nda-maths": "120 questions · 300 marks · 2 hours 30 minutes",
+    "nda-gat": "150 questions · 600 marks · 2 hours 30 minutes",
+  }[paper];
   const faqs = pricingEnabled
     ? [[`How do I unlock a ${label} mock?`, "The mock card shows whether the test is free or requires a one-time coin unlock. Sign in to start, resume or review an attempt."], ...FAQS[paper].slice(1)]
     : FAQS[paper];
@@ -55,8 +62,9 @@ export default function PublicMockSummary({ paper }: { paper: SummaryPaper }) {
     <div className="bg-slate-50"><section aria-labelledby="mock-summary-title" className="mx-auto max-w-5xl space-y-6 px-4 pb-12 text-slate-900 sm:px-6">
       <div className="rounded-2xl border border-slate-200 bg-white p-6">
         <h2 id="mock-summary-title" className="text-2xl font-black">{pricingEnabled ? "" : "Free "}{label} full-length mock test</h2>
+        <p className="mt-2 text-sm font-semibold text-slate-700">Paper format: {format}</p>
         <p className="dp-description mt-4 text-sm leading-6 text-slate-700">
-          {isNda ? "Questions are original and written in the latest UPSC NDA pattern. This is independent practice, not an official UPSC paper. " : isCapf ? "Built around UPSC CAPF Paper I patterns and previous-year themes, with original questions. This is independent practice, not an official UPSC paper." : "Questions are original and written in the latest UPSC pattern. This is independent practice, not an official UPSC paper."}
+          {isNda ? "Questions are original and written in the latest UPSC NDA pattern. This is independent practice, not an official UPSC paper. " : isCapf ? "Built around UPSC CAPF Paper I patterns and previous-year themes, with original questions. This is independent practice, not an official UPSC paper." : "Questions are original and written in the latest UPSC pattern. This is independent practice, not an official UPSC paper."}{" "}
           After you submit, review your score, topic-wise accuracy and explanations.
         </p>
         <div className="mt-4 flex flex-wrap gap-4 text-sm font-semibold">

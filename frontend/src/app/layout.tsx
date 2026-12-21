@@ -3,10 +3,10 @@ import { GoogleAnalytics } from "@next/third-parties/google";
 import { Geist, Geist_Mono } from "next/font/google";
 import "./globals.css";
 import "katex/dist/katex.min.css";
-import WhatsNewDialog from "@/components/common/WhatsNewDialog";
 import { learnMode } from "@/lib/learn/mode";
 import { capfP2Rollout } from "@/lib/capf-p2-rollout";
 import { SOCIAL_CHANNELS } from "@/lib/social-links";
+import WhatsNewDialog from "@/components/common/WhatsNewDialog";
 
 const geistSans = Geist({
   variable: "--font-geist-sans",

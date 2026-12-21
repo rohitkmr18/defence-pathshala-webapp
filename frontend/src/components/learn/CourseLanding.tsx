@@ -208,6 +208,7 @@ export default function CourseLanding({ course: c }: { course: CatalogueCourse }
                 ["Is there a separate course for NDA and CDS?", "No. One course covers NDA, CDS, CAPF and AFCAT, so you buy it once."],
                 ["Is this a complete textbook course?", "It is a concept and revision course: short lessons on what the exams ask, then lots of practice. Use it alongside PYQ Drill and the full mocks."],
                 ["How do I pay?", "UPI, card or net banking through Razorpay. The course opens as soon as the payment is confirmed."],
+                ["What is your refund policy?", "Once you have access to the course, we don’t offer refunds if you change your mind. If you were charged twice or paid but didn’t get access, contact support so we can review it. This does not affect your rights under applicable law."],
               ].map(([q, a]) => (
                 <details key={q} className="group p-4 sm:p-5">
                   <summary className="flex cursor-pointer list-none items-center justify-between gap-3 font-extrabold text-ink">{q}<ChevronDown aria-hidden className="size-4 shrink-0 text-slate-500 transition-transform group-open:rotate-180" /></summary>
