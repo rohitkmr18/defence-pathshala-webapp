@@ -166,7 +166,7 @@ export default async function ExamPyqArchivePage({ params }: PageProps) {
 
         <div className="grid grid-cols-1 sm:grid-cols-2 md:grid-cols-3 lg:grid-cols-5 gap-4">
           {coverage.years.map((y) => (
-            <Link
+            <Link prefetch={false}
               key={y.year}
               href={`/pyqs/${coverage.slug}/${y.year}`}
               className="group flex flex-col justify-between rounded-xl border border-slate-200 bg-white p-5 shadow-sm transition hover:border-blue-500 hover:shadow-md"
@@ -215,7 +215,7 @@ export default async function ExamPyqArchivePage({ params }: PageProps) {
               <div>
                 <div className="flex items-start justify-between">
                   <div>
-                    <Link
+                    <Link prefetch={false}
                       href={`/pyqs/${coverage.slug}/${sub.slug}`}
                       className="group"
                     >
@@ -234,13 +234,13 @@ export default async function ExamPyqArchivePage({ params }: PageProps) {
               </div>
 
               <div className="mt-4 pt-3 border-t border-slate-100 flex items-center justify-between text-xs">
-                <Link
+                <Link prefetch={false}
                   href={`/pyqs/${coverage.slug}/${sub.slug}`}
                   className="font-semibold text-blue-600 hover:text-blue-700 flex items-center gap-1"
                 >
                   View {label} {sub.subject} PYQs <ChevronRight className="h-3.5 w-3.5" />
                 </Link>
-                <Link
+                <Link prefetch={false}
                   href={`${practiceHref}&subject=${encodeURIComponent(sub.subject)}`}
                   className="font-semibold text-slate-500 hover:text-blue-600 flex items-center gap-0.5"
                 >
@@ -261,7 +261,7 @@ export default async function ExamPyqArchivePage({ params }: PageProps) {
             ? "For CDS GK previous year questions, select a year to review paper context or a subject to compare related concepts. English and Elementary Mathematics are available as separate practice options when questions are present in the library."
             : "For CAPF AC previous year questions, start with the available Paper I year archives, or choose a subject to practise related questions together. This archive does not claim to cover the descriptive Paper II examination."}
         </p>
-        <p className="mt-3 text-sm leading-6 text-slate-700">{coverage.slug === "cds" ? "Choose CDS GK subject PYQs for focused revision:" : "Choose CAPF AC Paper I subject PYQs for focused revision:"} {coverage.subjects.filter(sub => (coverage.slug === "cds" ? ["history", "polity", "economy"] : ["general-mental-ability", "science-technology", "geography"]).includes(sub.slug)).map((sub) => <Link key={sub.slug} href={`/pyqs/${coverage.slug}/${sub.slug}`} className="mr-3 inline-block font-semibold text-blue-700 underline underline-offset-2">{label} {sub.subject} PYQs</Link>)}</p>
+        <p className="mt-3 text-sm leading-6 text-slate-700">{coverage.slug === "cds" ? "Choose CDS GK subject PYQs for focused revision:" : "Choose CAPF AC Paper I subject PYQs for focused revision:"} {coverage.subjects.filter(sub => (coverage.slug === "cds" ? ["history", "polity", "economy"] : ["general-mental-ability", "science-technology", "geography"]).includes(sub.slug)).map((sub) => <Link prefetch={false} key={sub.slug} href={`/pyqs/${coverage.slug}/${sub.slug}`} className="mr-3 inline-block font-semibold text-blue-700 underline underline-offset-2">{label} {sub.subject} PYQs</Link>)}</p>
         <ol className="mt-3 list-decimal space-y-2 pl-5 text-sm leading-6 text-slate-700">
           <li>Choose an available year or subject from the archive above.</li>
           <li>Try each question before checking the available answer and explanation.</li>

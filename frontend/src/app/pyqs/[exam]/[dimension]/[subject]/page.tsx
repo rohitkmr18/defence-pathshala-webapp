@@ -226,14 +226,14 @@ export default async function ExamYearSubjectPyqPage({ params }: PageProps) {
             Practise {subjectCoverage.questionCount} Available Questions
             <ArrowRight className="h-4 w-4" />
           </Link>
-          <Link
+          <Link prefetch={false}
             href={`/pyqs/${subjectCoverage.examSlug}/${yearNum}`}
             className="inline-flex items-center gap-2 rounded-xl border border-slate-300 bg-white/5 px-6 py-3 text-sm font-semibold text-slate-200 hover:bg-slate-50 transition"
           >
             All {yearNum} Subjects
           </Link>
           {(subjectCoverage.examSlug === "cds" || subjectCoverage.examSlug === "capf") && (
-            <Link href={`/pyqs/${subjectCoverage.examSlug}/${subjectCoverage.subjectSlug}`} className="inline-flex items-center gap-2 rounded-xl border border-blue-200 bg-blue-50 px-6 py-3 text-sm font-semibold text-blue-800 hover:bg-blue-100">
+            <Link prefetch={false} href={`/pyqs/${subjectCoverage.examSlug}/${subjectCoverage.subjectSlug}`} className="inline-flex items-center gap-2 rounded-xl border border-blue-200 bg-blue-50 px-6 py-3 text-sm font-semibold text-blue-800 hover:bg-blue-100">
               Explore {subjectCoverage.examSlug === "cds" ? "CDS" : "CAPF AC"} {subjectCoverage.subject} PYQs from all available years
             </Link>
           )}
@@ -253,7 +253,7 @@ export default async function ExamYearSubjectPyqPage({ params }: PageProps) {
 
           <div className="grid grid-cols-2 sm:grid-cols-3 md:grid-cols-5 gap-3">
             {otherYearsForSubject.map((other) => (
-              <Link
+              <Link prefetch={false}
                 key={other.year}
                 href={`/pyqs/${subjectCoverage.examSlug}/${other.year}/${subjectCoverage.subjectSlug}`}
                 className="group rounded-xl border border-slate-200 bg-slate-50/70 p-4 hover:border-blue-500 hover:bg-blue-50/50 transition"
@@ -283,7 +283,7 @@ export default async function ExamYearSubjectPyqPage({ params }: PageProps) {
 
           <div className="grid grid-cols-1 sm:grid-cols-2 md:grid-cols-3 lg:grid-cols-4 gap-3">
             {otherSubjectsInYear.map((otherSub) => (
-              <Link
+              <Link prefetch={false}
                 key={otherSub.slug}
                 href={`/pyqs/${subjectCoverage.examSlug}/${yearNum}/${otherSub.slug}`}
                 className="group flex items-center justify-between rounded-xl border border-slate-200 bg-white p-3.5 hover:border-blue-500 hover:bg-blue-50/30 transition"
@@ -406,7 +406,7 @@ async function ExamSubjectTopicPyqPage({
             Practice {archive.topic} PYQs
             <ArrowRight className="h-4 w-4" />
           </Link>
-          <Link
+          <Link prefetch={false}
             href={`/pyqs/${archive.examSlug}/${archive.subjectSlug}`}
             className="inline-flex items-center gap-2 rounded-xl border border-slate-300 bg-white/5 px-6 py-3 text-sm font-semibold text-slate-200 transition hover:bg-slate-50"
           >
