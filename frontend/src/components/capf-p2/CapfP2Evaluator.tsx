@@ -5,9 +5,11 @@ import Link from "next/link";
 import { useSearchParams } from "next/navigation";
 import { Camera, CheckCircle2, ChevronDown, ImagePlus, Loader2, PenLine, RotateCcw, Sparkles, Trash2, X } from "lucide-react";
 import { CAPF_P2_YEARS, CAPF_P2_PATH } from "@/lib/capf-paper2-pyqs";
-import { CAPF_P2_LIMITS, countWords, findTarget, type CapfP2Evaluation } from "@/lib/capf-p2-evaluator";
+import { CAPF_P2_CUSTOM_LIMITS, CAPF_P2_LIMITS, countWords, findTarget, type CapfP2Evaluation } from "@/lib/capf-p2-evaluator";
 
 type Mode = "typed" | "photo";
+type Source = "pyq" | "own";
+type OwnKind = "essay" | "argument";
 interface Photo { id: string; url: string; mediaType: "image/jpeg"; data: string }
 interface HistoryRow {
   id: string; exam_year: number; question: 1 | 2; part: string; input_mode: Mode;
@@ -64,6 +66,11 @@ export default function CapfP2Evaluator({ learnerId }: { learnerId: string }) {
   const [question, setQuestion] = useState<1 | 2>(initial.question);
   const [part, setPart] = useState(initial.part);
   const [mode, setMode] = useState<Mode>("typed");
+  // "own": the student types their own question and topic instead of picking a past-paper one.
+  const [source, setSource] = useState<Source>(() => (searchParams.get("src") === "own" ? "own" : "pyq"));
+  const [ownKind, setOwnKind] = useState<OwnKind>("essay");
+  const [ownTopic, setOwnTopic] = useState("");
+  const [ownQuestion, setOwnQuestion] = useState("");
   const [edited, setEdited] = useState<Record<string, string>>({});
   const isClient = useSyncExternalStore(noopSubscribe, () => true, () => false);
   const [photos, setPhotos] = useState<Photo[]>([]);
@@ -80,7 +87,11 @@ export default function CapfP2Evaluator({ learnerId }: { learnerId: string }) {
   const resultRef = useRef<HTMLDivElement>(null);
 
   const target = findTarget(year, question, part)!;
-  const draftKey = `dp_capf_p2_draft_${learnerId}_${year}_${question}_${part}`;
+  const own = source === "own";
+  /** Q1 rules (essay) or Q2 rules (for and against) for whichever question is being answered. */
+  const qn: 1 | 2 = own ? (ownKind === "essay" ? 1 : 2) : question;
+  const draftKey = own ? `dp_capf_p2_draft_${learnerId}_own_${ownKind}` : `dp_capf_p2_draft_${learnerId}_${year}_${question}_${part}`;
+  const ownQuestionOk = ownQuestion.trim().length >= CAPF_P2_CUSTOM_LIMITS.questionMin;
   const answer = edited[draftKey] ?? (isClient ? readDraft(draftKey) : "");
   const words = countWords(answer);
   const adult = adultTicked ?? (isClient ? readAdult(learnerId) : false);
@@ -155,7 +166,8 @@ export default function CapfP2Evaluator({ learnerId }: { learnerId: string }) {
         method: "POST",
         headers: { "content-type": "application/json" },
         body: JSON.stringify({
-          year, question, part, mode, adult, anonymousSubmission,
+          ...(own ? { custom: { kind: ownKind, topic: ownTopic, question: ownQuestion } } : { year, question, part }),
+          mode, adult, anonymousSubmission,
           ...(mode === "typed" ? { answer } : { images: photos.map(({ mediaType, data }) => ({ mediaType, data })) }),
         }),
       });
@@ -164,7 +176,7 @@ export default function CapfP2Evaluator({ learnerId }: { learnerId: string }) {
         setError(body.error ?? "Something went wrong. Please try again.");
         return;
       }
-      setResult({ evaluation: body.evaluation, answer: mode === "typed" ? answer : body.evaluation.transcription, label: `CAPF ${year} · Q${question}(${part})` });
+      setResult({ evaluation: body.evaluation, answer: mode === "typed" ? answer : body.evaluation.transcription, label: own ? `Your question · ${ownKind === "essay" ? "Essay" : "For and against"}` : `CAPF ${year} · Q${question}(${part})` });
       setTimeout(() => resultRef.current?.scrollIntoView({ behavior: "smooth", block: "start" }), 50);
       void loadHistory();
     } catch {
@@ -175,8 +187,8 @@ export default function CapfP2Evaluator({ learnerId }: { learnerId: string }) {
   }
 
   const elapsed = started ? Math.floor((now - started) / 1000) : 0;
-  const timeTarget = question === 1 ? 25 * 60 : 30 * 60;
-  const canSubmit = !busy && adult && anonymousSubmission && (quota === null || quota.remaining > 0)
+  const timeTarget = qn === 1 ? 25 * 60 : 30 * 60;
+  const canSubmit = !busy && adult && anonymousSubmission && (quota === null || quota.remaining > 0) && (!own || ownQuestionOk)
     && (mode === "typed" ? words >= CAPF_P2_LIMITS.minWords && words <= CAPF_P2_LIMITS.maxWords : photos.length > 0);
 
   return (
@@ -185,7 +197,7 @@ export default function CapfP2Evaluator({ learnerId }: { learnerId: string }) {
         <p className="text-xs font-bold uppercase tracking-[0.14em] text-blue-700">CAPF AC Paper II · Answer evaluator</p>
         <h1 className="mt-1 text-2xl font-black text-slate-900 sm:text-3xl">Write. Get marked. Improve.</h1>
         <p className="mt-2 text-sm leading-6 text-slate-600">
-          Answer a real Q1 essay or Q2 for-and-against question, typed or as a photo of your handwritten page.
+          Answer a real Q1 essay or Q2 for-and-against question, or bring your own question, typed or as a photo of your handwritten page.
           You get marks out of 20 on a UPSC-style rubric, with specific fixes, then a model structure and a full model answer.
         </p>
         {quota && (
@@ -196,6 +208,39 @@ export default function CapfP2Evaluator({ learnerId }: { learnerId: string }) {
       </header>
 
       <section aria-label="Choose a question" className="rounded-2xl border border-slate-200 bg-white p-5 shadow-sm">
+        <div className="mb-4 flex gap-1 rounded-lg border border-slate-200 bg-slate-100 p-1 sm:inline-flex">
+          {([["pyq", "Past paper question"], ["own", "My own question"]] as const).map(([s, label]) => (
+            <button key={s} type="button" onClick={() => { setSource(s); setAnonymousSubmission(false); setResult(null); setError(null); setStarted(null); }} aria-pressed={source === s}
+              className={`flex-1 rounded-md px-3 py-1.5 text-sm font-semibold ${source === s ? "bg-white text-blue-700 shadow-sm" : "text-slate-600"}`}>
+              {label}
+            </button>
+          ))}
+        </div>
+        {own ? (
+          <div className="space-y-4">
+            <div className="text-xs font-bold uppercase tracking-wide text-slate-500">Answer type
+              <div className="mt-1 flex gap-1 rounded-lg border border-slate-200 bg-slate-100 p-1 sm:inline-flex">
+                {([["essay", "Essay (like Q1)"], ["argument", "For and against (like Q2)"]] as const).map(([k, label]) => (
+                  <button key={k} type="button" onClick={() => { setOwnKind(k); setAnonymousSubmission(false); setResult(null); setStarted(null); }} aria-pressed={ownKind === k}
+                    className={`flex-1 rounded-md px-3 py-1.5 text-sm font-semibold normal-case tracking-normal ${ownKind === k ? "bg-white text-blue-700 shadow-sm" : "text-slate-600"}`}>
+                    {label}
+                  </button>
+                ))}
+              </div>
+            </div>
+            <label className="block text-xs font-bold uppercase tracking-wide text-slate-500">Topic (optional)
+              <input value={ownTopic} onChange={(e) => { setOwnTopic(e.target.value); setAnonymousSubmission(false); }} maxLength={CAPF_P2_CUSTOM_LIMITS.topicMax}
+                placeholder="For example: Internal security, Women in the armed forces"
+                className="mt-1 block w-full rounded-lg border border-slate-200 px-3 py-2 text-sm font-normal normal-case tracking-normal text-slate-900 outline-none focus:border-blue-500 focus:ring-2 focus:ring-blue-100" />
+            </label>
+            <label className="block text-xs font-bold uppercase tracking-wide text-slate-500">{ownKind === "essay" ? "Essay question" : "Statement"}
+              <textarea value={ownQuestion} onChange={(e) => { setOwnQuestion(e.target.value); setAnonymousSubmission(false); setResult(null); }} maxLength={CAPF_P2_CUSTOM_LIMITS.questionMax} rows={2}
+                placeholder={ownKind === "essay" ? "Type the essay topic you answered" : "Type the statement you argued for and against"}
+                className="mt-1 block w-full rounded-lg border border-slate-200 px-3 py-2 text-sm font-normal normal-case tracking-normal text-slate-900 outline-none focus:border-blue-500 focus:ring-2 focus:ring-blue-100" />
+            </label>
+            <p className="text-xs text-slate-500">{ownKind === "essay" ? "Marked like Q1: 20 marks · Hindi or English · about 300 words" : "Marked like Q2: 20 marks · English only · aim for 250–350 words"}</p>
+          </div>
+        ) : (<>
         <div className="flex flex-wrap gap-3">
           <label className="text-xs font-bold uppercase tracking-wide text-slate-500">Year
             <select value={year} onChange={(e) => chooseQuestion(Number(e.target.value), question)} className="mt-1 block min-h-10 rounded-lg border border-slate-200 bg-white px-2 text-sm font-semibold text-slate-900">
@@ -228,6 +273,7 @@ export default function CapfP2Evaluator({ learnerId }: { learnerId: string }) {
           </div>
         </fieldset>
         <p className="mt-3 text-xs text-slate-500">{target.q.directionEn.replace(/\s*:$/, "")} · {question === 1 ? "20 marks · Hindi or English" : "20 marks · English only · aim for 250–350 words"}</p>
+        </>)}
       </section>
 
       <section aria-label="Answer input" className="rounded-2xl border border-slate-200 bg-white p-5 shadow-sm">
@@ -240,8 +286,8 @@ export default function CapfP2Evaluator({ learnerId }: { learnerId: string }) {
           ))}
           {mode === "typed" && (
             <span className="ml-auto flex items-center gap-3 text-xs font-semibold text-slate-600">
-              <span className={question === 1 && (words < 250 || words > 350) && words > 0 ? "text-amber-700" : ""}>
-                {words} words{question === 1 ? " · target ~300" : ""}
+              <span className={qn === 1 && (words < 250 || words > 350) && words > 0 ? "text-amber-700" : ""}>
+                {words} words{qn === 1 ? " · target ~300" : ""}
               </span>
               {started ? (
                 <span className={elapsed > timeTarget ? "text-red-600" : ""}>{Math.floor(elapsed / 60)}:{String(elapsed % 60).padStart(2, "0")} / {timeTarget / 60}:00</span>
@@ -255,7 +301,7 @@ export default function CapfP2Evaluator({ learnerId }: { learnerId: string }) {
         {mode === "typed" ? (
           <textarea value={answer} onChange={(e) => { updateAnswer(e.target.value); if (!started && e.target.value) { setStarted(Date.now()); setNow(Date.now()); } }}
             rows={14} maxLength={CAPF_P2_LIMITS.maxChars} aria-label="Your answer"
-            placeholder={question === 1 ? "Introduction → body paragraphs → conclusion. Hindi or English." : "Arguments for:\n1. …\n\nArguments against:\n1. …"}
+            placeholder={qn === 1 ? "Introduction → body paragraphs → conclusion. Hindi or English." : "Arguments for:\n1. …\n\nArguments against:\n1. …"}
             className="mt-4 w-full rounded-xl border border-slate-200 p-4 text-[15px] leading-7 text-slate-900 outline-none focus:border-blue-500 focus:ring-2 focus:ring-blue-100" />
         ) : (
           <div className="mt-4">
@@ -321,20 +367,22 @@ export default function CapfP2Evaluator({ learnerId }: { learnerId: string }) {
           <h2 id="capf-p2-history" className="text-lg font-bold text-slate-900">Your evaluations</h2>
           <ul className="mt-3 divide-y divide-slate-100">
             {history.map((h) => {
-              const item = findTarget(h.exam_year, h.question, h.part)?.item;
+              const custom = h.result?.custom;
+              const item = custom ? null : findTarget(h.exam_year, h.question, h.part)?.item;
+              const label = custom ? `Your question · ${custom.kind === "essay" ? "Essay" : "For and against"}` : `CAPF ${h.exam_year} · Q${h.question}(${h.part})`;
               return (
                 <li key={h.id}>
                   <details className="group py-3">
                     <summary className="flex cursor-pointer list-none items-center gap-3">
                       <span className="w-14 shrink-0 text-lg font-black text-slate-900">{Number(h.total_score)}<span className="text-xs font-semibold text-slate-400">/20</span></span>
                       <span className="min-w-0 flex-1 text-sm">
-                        <span className="font-semibold text-slate-900">{h.exam_year} · Q{h.question}({h.part})</span>{" "}
-                        <span className="text-slate-600">{item?.en}</span>
+                        <span className="font-semibold text-slate-900">{custom ? `Your question${custom.topic ? ` · ${custom.topic}` : ""}` : `${h.exam_year} · Q${h.question}(${h.part})`}</span>{" "}
+                        <span className="text-slate-600">{custom ? custom.question : item?.en}</span>
                         <span className="block text-xs text-slate-400">{new Date(h.created_at).toLocaleString("en-IN", { dateStyle: "medium", timeStyle: "short" })} · {h.input_mode === "photo" ? "Photo" : "Typed"}</span>
                       </span>
                       <ChevronDown className="h-4 w-4 text-slate-400 transition group-open:rotate-180" />
                     </summary>
-                    <div className="mt-3"><EvaluationReport evaluation={h.result} answer={h.answer_text} label={`CAPF ${h.exam_year} · Q${h.question}(${h.part})`} compact /></div>
+                    <div className="mt-3"><EvaluationReport evaluation={h.result} answer={h.answer_text} label={label} compact /></div>
                   </details>
                 </li>
               );
@@ -344,7 +392,7 @@ export default function CapfP2Evaluator({ learnerId }: { learnerId: string }) {
       )}
 
       <p className="text-xs leading-5 text-slate-500">
-        Marks are an AI estimate on a Defence Pathshala rubric for practice, not UPSC marks. Questions are from the official UPSC papers.{" "}
+        Marks are an AI estimate on a Defence Pathshala rubric for practice, not UPSC marks. Past paper questions are from the official UPSC papers.{" "}
         <Link href={CAPF_P2_PATH} className="font-semibold text-blue-700">Browse all Paper II topics</Link>
       </p>
     </div>

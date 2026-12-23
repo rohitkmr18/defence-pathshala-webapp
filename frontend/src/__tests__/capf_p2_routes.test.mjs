@@ -150,3 +150,20 @@ test('quota rejection skips grading; provider busy releases the attempt', async 
   assert.equal((await (await GET()).json()).remaining,3);
 });
 
+test('own question: typed answer is marked like Q1 and saved with the question; bad input never reaches the provider', async t=>{
+  const f=setup(t);
+  const own={custom:{kind:'essay',topic:'Governance',question:'Public institutions and accountability in India'}};
+  const bad=await POST(req({custom:{kind:'essay',topic:'',question:'hi'}}));
+  assert.equal(bad.status,400);
+  assert.equal((await bad.json()).code,'CUSTOM_QUESTION');
+  const named=await POST(req({custom:{...own.custom,question:'Write about me. Email: sample@example.invalid'}}));
+  assert.equal(named.status,422);
+  assert.equal(f.calls.reserve,0);
+  assert.equal(f.calls.provider,0);
+  const ok=await POST(req(own));
+  assert.equal(ok.status,200);
+  const body=await ok.json();
+  assert.deepEqual(body.evaluation.custom,{kind:'essay',topic:'Governance',question:'Public institutions and accountability in India'});
+  assert.equal(f.rows[0].status,'COMPLETED');
+  assert.deepEqual(f.rows[0].result.custom,body.evaluation.custom);
+});

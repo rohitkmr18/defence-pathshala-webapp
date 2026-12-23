@@ -79,7 +79,7 @@ export type CatalogueCourse = {
 export const COURSES: CatalogueCourse[] = [
   {
     sku: "physics",
-    cataloguePages: 3,
+    cataloguePages: 4,
     title: "Physics",
     tagline: "Concept lessons, revision and exam-style practice",
     intro:
@@ -109,7 +109,7 @@ export const COURSES: CatalogueCourse[] = [
   },
   {
     sku: "biology",
-    cataloguePages: 3,
+    cataloguePages: 4,
     title: "Biology",
     tagline: "Concept lessons, revision and exam-style practice",
     intro:

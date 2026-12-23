@@ -68,7 +68,6 @@ export default function CourseLanding({ course: c }: { course: CatalogueCourse }
     </button>
   );
 
-  const lessons = c.modules.reduce((n, m) => n + m.lessons.length, 0);
 
   return (
     <div className="-mx-4 -mt-4 pb-24 sm:mx-0 sm:mt-0 lg:pb-8">
@@ -148,7 +147,7 @@ export default function CourseLanding({ course: c }: { course: CatalogueCourse }
           <section aria-labelledby="syllabus-title" className="space-y-3">
             <div className="flex flex-wrap items-end justify-between gap-2">
               <h2 id="syllabus-title" className="text-xl font-black tracking-tight text-ink">Syllabus</h2>
-              <p className="text-xs text-slate-600">{c.modules.length} modules · {lessons} lessons · each module ends in a graded test</p>
+              <p className="text-xs text-slate-600">{c.modules.length} modules · {c.stats.videos} video lessons · each module ends in a graded test</p>
             </div>
             <ol className="overflow-hidden rounded-3xl border border-slate-200 bg-white shadow-sm">
               {c.modules.map((m, i) => {

@@ -14,7 +14,7 @@ export const HOME_FAQS: FAQItem[] = [
   {
     question: "Is Defence Pathshala free to use?",
     answer:
-      "Yes. Topic-wise PYQ practice is free and opens without an account. Full-length past papers are also free. Original DP full mocks and sectional tests unlock with coins. Sign in to save your attempts and open them on another device.",
+      "PYQ practice and past papers are free, and so is your first full mock. Topic-wise PYQ practice opens without an account, and full-length past papers are also free. Original DP full mocks and sectional tests unlock with coins: every new account gets 30 welcome coins, enough for one full mock, and coin packs start at ₹99. Sign in to save your attempts and open them on another device.",
   },
   {
     question: "Which exams and previous year papers can I practise?",

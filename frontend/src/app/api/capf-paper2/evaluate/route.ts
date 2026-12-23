@@ -3,6 +3,7 @@ import { NextRequest, NextResponse } from "next/server";
 import {
   CAPF_P2_RUBRIC_VERSION,
   countWords,
+  customTarget,
   ENGLISH_ONLY_MESSAGE,
   findTarget,
   istDayStart,
@@ -45,7 +46,11 @@ export async function POST(request: NextRequest) {
   // Confirm every submission, rather than treating a saved age checkbox as consent.
   if (body.anonymousSubmission !== true) return fail(400, "Please confirm that every answer and photo contains no personal or confidential information.", "ANONYMITY_CONFIRM");
 
-  const target = findTarget(body.year, body.question, body.part);
+  // A past-paper question, or the student's own question and topic (stored with part "z").
+  const own = body.custom && typeof body.custom === "object" ? (body.custom as Record<string, unknown>) : null;
+  const built = own ? customTarget(own.kind, own.topic, own.question) : null;
+  if (built && "error" in built) return fail(400, built.error, "CUSTOM_QUESTION");
+  const target = built ? built.target : findTarget(body.year, body.question, body.part);
   if (!target) return fail(400, "Unknown question.");
   const mode = body.mode === "photo" ? "photo" : body.mode === "typed" ? "typed" : null;
   if (!mode) return fail(400, "Choose typed or photo answer.");
@@ -56,9 +61,10 @@ export async function POST(request: NextRequest) {
   if (invalid) return fail(400, invalid);
   // Catch common identifying fields before any provider call. This is a
   // conservative additional check, not a guarantee that text is anonymous.
-  if (mode === "typed" && (/[\w.+-]+@[\w.-]+\.[a-z]{2,}/i.test(answerText!) ||
-      /(?:^|\n)\s*(?:name|roll\s*(?:no\.?|number)|registration\s*(?:no\.?|number)|phone(?:\s*number)?|mobile(?:\s*number)?|aadhaar)\s*[:：]/i.test(answerText!))) {
-    return fail(422, "Remove identifying details from your answer before submitting.", "ANONYMITY_REQUIRED");
+  const looksIdentifying = (text: string) => /[\w.+-]+@[\w.-]+\.[a-z]{2,}/i.test(text) ||
+    /(?:^|\n)\s*(?:name|roll\s*(?:no\.?|number)|registration\s*(?:no\.?|number)|phone(?:\s*number)?|mobile(?:\s*number)?|aadhaar)\s*[:：]/i.test(text);
+  if ((mode === "typed" && looksIdentifying(answerText!)) || (target.custom && looksIdentifying(`${target.item.en}\n${target.custom.topic}`))) {
+    return fail(422, "Remove identifying details from your answer and question before submitting.", "ANONYMITY_REQUIRED");
   }
   const typedWordCount = mode === "typed" ? countWords(answerText!) : null;
   // Q2 is English only (founder's decision): refuse a Hindi answer before any cost or daily-limit use.
@@ -93,6 +99,7 @@ export async function POST(request: NextRequest) {
       return fail(422, ENGLISH_ONLY_MESSAGE, "ENGLISH_ONLY");
     }
     const evaluation = normaliseEvaluation(marked.input, target.question, { typedWordCount });
+    if (target.custom) evaluation.custom = { kind: target.q.kind, topic: target.custom.topic, question: target.item.en };
     const modelAnswer = await modelAnswerJob;
     if (modelAnswer) {
       evaluation.modelOutline = modelAnswer.structure;
