@@ -41,6 +41,10 @@ export async function POST(request: NextRequest) {
   // Gemini's terms bar under-18 users, so every request carries the learner's 18+ confirmation.
   if (body.adult !== true) return fail(400, "Please confirm you are 18 or older to use the evaluator.", "AGE_CONFIRM");
 
+  // The free provider does not permit personal or confidential information.
+  // Confirm every submission, rather than treating a saved age checkbox as consent.
+  if (body.anonymousSubmission !== true) return fail(400, "Please confirm that every answer and photo contains no personal or confidential information.", "ANONYMITY_CONFIRM");
+
   const target = findTarget(body.year, body.question, body.part);
   if (!target) return fail(400, "Unknown question.");
   const mode = body.mode === "photo" ? "photo" : body.mode === "typed" ? "typed" : null;
@@ -50,6 +54,12 @@ export async function POST(request: NextRequest) {
   const images = mode === "photo" ? (body.images as ImageInput[]) : undefined;
   const invalid = mode === "typed" ? validateTypedAnswer(answerText) : validateImages(images);
   if (invalid) return fail(400, invalid);
+  // Catch common identifying fields before any provider call. This is a
+  // conservative additional check, not a guarantee that text is anonymous.
+  if (mode === "typed" && (/[\w.+-]+@[\w.-]+\.[a-z]{2,}/i.test(answerText!) ||
+      /(?:^|\n)\s*(?:name|roll\s*(?:no\.?|number)|registration\s*(?:no\.?|number)|phone(?:\s*number)?|mobile(?:\s*number)?|aadhaar)\s*[:：]/i.test(answerText!))) {
+    return fail(422, "Remove identifying details from your answer before submitting.", "ANONYMITY_REQUIRED");
+  }
   const typedWordCount = mode === "typed" ? countWords(answerText!) : null;
   // Q2 is English only (founder's decision): refuse a Hindi answer before any cost or daily-limit use.
   if (mode === "typed" && needsEnglishRewrite(target.question, answerText!)) return fail(422, ENGLISH_ONLY_MESSAGE, "ENGLISH_ONLY");
@@ -111,3 +121,4 @@ export async function POST(request: NextRequest) {
     return fail(502, "We could not evaluate this answer. Please try again; this attempt was not counted.", "EVALUATION_FAILED");
   }
 }
+

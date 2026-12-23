@@ -43,7 +43,7 @@ const env={ VERCEL_ENV:'production', CAPF_P2_ROLLOUT:'canary', CAPF_P2_CANARY_US
 const answer='Public institutions can improve coordination accountability and transparency. '.repeat(35);
 const req=(override={})=>new Request('https://example.invalid/api/capf-paper2/evaluate',{
   method:'POST',headers:{'content-type':'application/json'},
-  body:JSON.stringify({adult:true,year:2024,question:1,part:'c',mode:'typed',answer,...override})
+  body:JSON.stringify({adult:true,anonymousSubmission:true,year:2024,question:1,part:'c',mode:'typed',answer,...override})
 });
 
 function setup(t, changes={}) {
@@ -101,7 +101,30 @@ test('signed-out, other-account and unsupported-age cases make no provider call'
   assert.equal(f.calls.reserve,0);
   assert.equal(f.calls.provider,0);
 });
-test('typed and photo submissions persist results; signed-in history uses own rows', async t=>{
+test('privacy confirmation is required for every submission, and obvious identifying fields are rejected before any provider or reservation', async t=>{
+  const f=setup(t);
+  for (const override of [{anonymousSubmission:undefined},{anonymousSubmission:false},{mode:'photo',images:[{mediaType:'image/jpeg',data:'/9j/'+ 'A'.repeat(200)}],anonymousSubmission:false}]) {
+    const res=await POST(req(override));
+    assert.equal(res.status,400);
+    assert.equal((await res.json()).code,'ANONYMITY_CONFIRM');
+  }
+  for(const privateAnswer of [answer+'\nName: Sample Candidate',answer+'\nEmail: sample@example.invalid']){
+    const res=await POST(req({answer:privateAnswer}));
+    assert.equal(res.status,422);
+    assert.equal((await res.json()).code,'ANONYMITY_REQUIRED');
+  }
+  assert.equal(f.calls.reserve,0);
+  assert.equal(f.calls.provider,0);
+});
+test('public rollout history separates two signed-in learners', async t=>{
+  const f=setup(t,{CAPF_P2_ROLLOUT:'public',CAPF_P2_BUDGET_VERIFIED:'1',CAPF_P2_PRIVACY_VERIFIED:'1'});
+  f.rows.push({id:'owner-only',user_id:owner,status:'COMPLETED',created_at:new Date().toISOString()},
+    {id:'other-only',user_id:other,status:'COMPLETED',created_at:new Date().toISOString()});
+  assert.deepEqual((await (await GET()).json()).evaluations.map(r=>r.id),['owner-only']);
+  f.user={id:other};
+  assert.deepEqual((await (await GET()).json()).evaluations.map(r=>r.id),['other-only']);
+});
+test('typed and photo submissions persist results; signed-in history uses own rows' , async t=>{
   const f=setup(t);
   const typed=await POST(req());
   assert.equal(typed.status,200);
@@ -126,3 +149,4 @@ test('quota rejection skips grading; provider busy releases the attempt', async 
   assert.equal(f.rows[0].status,'FAILED');
   assert.equal((await (await GET()).json()).remaining,3);
 });
+

@@ -81,7 +81,8 @@ export async function POST(request: NextRequest) {
 
     const { data: question, error: questionError } = await supabase
       .from("v_dp_question_intelligence_v2")
-      .select("*")
+      // Only the reveal response needs the full normalized question.
+      .select(reveal === true ? "*" : "id,content_eligible,content_status,content_version,question,opt_a,opt_b,opt_c,opt_d,final_opt")
       .eq("id", question_id).maybeSingle();
     if (questionError || !question) {
       return NextResponse.json({ error: "Question is not in the canonical release" }, { status: 400 });
@@ -141,3 +142,4 @@ export async function POST(request: NextRequest) {
     return NextResponse.json({ error: errorMessage(err, "Internal Server Error") }, { status: 500 });
   }
 }
+

@@ -22,7 +22,8 @@ type Tab = "pyqs" | "evaluate";
 export default async function CapfPaper2Page({ searchParams }: { searchParams: Promise<{ tab?: string }> }) {
   const tab: Tab = (await searchParams).tab === "evaluate" ? "evaluate" : "pyqs";
   const rollout = capfP2Rollout();
-  const evaluatorLive = rollout !== "off" && capfP2Allowed(rollout, await capfP2User().catch(() => null));
+  const evaluatorUser = rollout !== "off" ? await capfP2User().catch(() => null) : null;
+  const evaluatorLive = capfP2Allowed(rollout, evaluatorUser);
   const stats = capfP2Stats();
   const themes = capfP2ThemeCounts();
   const tabs: { id: Tab; label: string; note: string; icon: typeof ScrollText }[] = [
@@ -61,8 +62,8 @@ export default async function CapfPaper2Page({ searchParams }: { searchParams: P
         <section aria-label="Paper II PYQs" className="rounded-3xl border border-slate-200 bg-white p-4 shadow-sm sm:p-6">
           <CapfPaper2Browser years={CAPF_P2_YEARS} themes={themes.map((t) => t.theme)} />
         </section>
-      ) : evaluatorLive ? (
-        <Suspense fallback={null}><CapfP2Evaluator /></Suspense>
+      ) : evaluatorLive && evaluatorUser ? (
+        <Suspense fallback={null}><CapfP2Evaluator key={evaluatorUser.id} learnerId={evaluatorUser.id} /></Suspense>
       ) : (
         <section aria-labelledby="eval-soon" className="space-y-4">
           <div className="rounded-3xl border border-brass/40 bg-gradient-to-br from-[#fffaf0] to-white p-5 shadow-sm sm:p-7">
@@ -93,3 +94,4 @@ export default async function CapfPaper2Page({ searchParams }: { searchParams: P
     </main>
   );
 }
+

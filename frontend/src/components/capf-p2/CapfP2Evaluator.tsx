@@ -17,9 +17,9 @@ interface HistoryRow {
 const MAX_EDGE = 1600;
 const noopSubscribe = () => () => {};
 
-const ADULT_KEY = "dp_capf_p2_adult_confirmed";
-function readAdult(): boolean {
-  try { return window.localStorage.getItem(ADULT_KEY) === "1"; } catch { return false; }
+function adultKey(learnerId: string) { return `dp_capf_p2_adult_confirmed_${learnerId}`; }
+function readAdult(learnerId: string): boolean {
+  try { return window.localStorage.getItem(adultKey(learnerId)) === "1"; } catch { return false; }
 }
 
 function readDraft(key: string): string {
@@ -57,7 +57,7 @@ function readParams(sp: URLSearchParams) {
   return { year: CAPF_P2_YEARS[0].year, question: 1 as 1 | 2, part: "a" };
 }
 
-export default function CapfP2Evaluator() {
+export default function CapfP2Evaluator({ learnerId }: { learnerId: string }) {
   const searchParams = useSearchParams();
   const initial = useMemo(() => readParams(searchParams), [searchParams]);
   const [year, setYear] = useState(initial.year);
@@ -75,17 +75,18 @@ export default function CapfP2Evaluator() {
   const [started, setStarted] = useState<number | null>(null);
   const [now, setNow] = useState(() => Date.now());
   const [adultTicked, setAdultTicked] = useState<boolean | null>(null);
+  const [anonymousSubmission, setAnonymousSubmission] = useState(false);
   const fileRef = useRef<HTMLInputElement>(null);
   const resultRef = useRef<HTMLDivElement>(null);
 
   const target = findTarget(year, question, part)!;
-  const draftKey = `dp_capf_p2_draft_${year}_${question}_${part}`;
+  const draftKey = `dp_capf_p2_draft_${learnerId}_${year}_${question}_${part}`;
   const answer = edited[draftKey] ?? (isClient ? readDraft(draftKey) : "");
   const words = countWords(answer);
-  const adult = adultTicked ?? (isClient ? readAdult() : false);
+  const adult = adultTicked ?? (isClient ? readAdult(learnerId) : false);
   function setAdult(v: boolean) {
     setAdultTicked(v);
-    try { if (v) window.localStorage.setItem(ADULT_KEY, "1"); else window.localStorage.removeItem(ADULT_KEY); } catch { /* storage blocked */ }
+    try { if (v) window.localStorage.setItem(adultKey(learnerId), "1"); else window.localStorage.removeItem(adultKey(learnerId)); } catch { /* storage blocked */ }
   }
 
   const applyHistory = useCallback((body: Awaited<ReturnType<typeof fetchHistory>>) => {
@@ -102,6 +103,7 @@ export default function CapfP2Evaluator() {
   }, [applyHistory]);
 
   function updateAnswer(text: string) {
+    setAnonymousSubmission(false);
     setEdited((all) => ({ ...all, [draftKey]: text }));
     try { if (text) window.localStorage.setItem(draftKey, text); else window.localStorage.removeItem(draftKey); } catch { /* storage blocked */ }
   }
@@ -116,6 +118,7 @@ export default function CapfP2Evaluator() {
   const items = (question === 1 ? yearRow.q1 : yearRow.q2).items;
 
   function chooseQuestion(nextYear: number, nextQ: 1 | 2) {
+    setAnonymousSubmission(false);
     setYear(nextYear);
     setQuestion(nextQ);
     setPart("a");
@@ -126,11 +129,13 @@ export default function CapfP2Evaluator() {
 
   async function addPhotos(files: FileList | null) {
     if (!files) return;
+    setAnonymousSubmission(false);
     setError(null);
     const room = CAPF_P2_LIMITS.maxImages - photos.length;
     const picked = Array.from(files).slice(0, Math.max(0, room));
     try {
       const done = await Promise.all(picked.map(async (f) => ({ id: `${Date.now()}-${f.name}-${Math.random()}`, mediaType: "image/jpeg" as const, ...(await compress(f)) })));
+      setAnonymousSubmission(false);
       setPhotos((p) => [...p, ...done]);
       if (files.length > room) setError(`Up to ${CAPF_P2_LIMITS.maxImages} pages per answer.`);
     } catch {
@@ -140,6 +145,8 @@ export default function CapfP2Evaluator() {
   }
 
   async function submit() {
+    if (!canSubmit) return;
+    setAnonymousSubmission(false);
     setBusy(true);
     setError(null);
     setResult(null);
@@ -148,7 +155,7 @@ export default function CapfP2Evaluator() {
         method: "POST",
         headers: { "content-type": "application/json" },
         body: JSON.stringify({
-          year, question, part, mode, adult,
+          year, question, part, mode, adult, anonymousSubmission,
           ...(mode === "typed" ? { answer } : { images: photos.map(({ mediaType, data }) => ({ mediaType, data })) }),
         }),
       });
@@ -169,7 +176,7 @@ export default function CapfP2Evaluator() {
 
   const elapsed = started ? Math.floor((now - started) / 1000) : 0;
   const timeTarget = question === 1 ? 25 * 60 : 30 * 60;
-  const canSubmit = !busy && adult && (quota === null || quota.remaining > 0)
+  const canSubmit = !busy && adult && anonymousSubmission && (quota === null || quota.remaining > 0)
     && (mode === "typed" ? words >= CAPF_P2_LIMITS.minWords && words <= CAPF_P2_LIMITS.maxWords : photos.length > 0);
 
   return (
@@ -211,7 +218,7 @@ export default function CapfP2Evaluator() {
           <div className="mt-2 grid gap-2">
             {items.map((i) => (
               <label key={i.part} className={`flex cursor-pointer gap-3 rounded-xl border p-3 text-sm ${part === i.part ? "border-blue-500 bg-blue-50" : "border-slate-200 hover:bg-slate-50"}`}>
-                <input type="radio" name="capf-p2-part" value={i.part} checked={part === i.part} onChange={() => { setPart(i.part); setResult(null); setStarted(null); }} className="mt-1" />
+                <input type="radio" name="capf-p2-part" value={i.part} checked={part === i.part} onChange={() => { setPart(i.part); setAnonymousSubmission(false); setResult(null); setStarted(null); }} className="mt-1" />
                 <span>
                   <span className="font-semibold text-slate-900">({i.part}) {i.en}</span>
                   {i.hi && <span className="mt-0.5 block text-slate-600" lang="hi">{i.hi}</span>}
@@ -226,7 +233,7 @@ export default function CapfP2Evaluator() {
       <section aria-label="Answer input" className="rounded-2xl border border-slate-200 bg-white p-5 shadow-sm">
         <div className="flex flex-wrap items-center gap-2">
           {([["typed", "Type answer", PenLine], ["photo", "Upload photo", Camera]] as const).map(([m, label, Icon]) => (
-            <button key={m} type="button" onClick={() => { setMode(m); setError(null); }} aria-pressed={mode === m}
+            <button key={m} type="button" onClick={() => { setMode(m); setAnonymousSubmission(false); setError(null); }} aria-pressed={mode === m}
               className={`inline-flex items-center gap-1.5 rounded-lg px-3 py-2 text-sm font-semibold ${mode === m ? "bg-slate-900 text-white" : "border border-slate-200 text-slate-700 hover:bg-slate-50"}`}>
               <Icon className="h-4 w-4" /> {label}
             </button>
@@ -257,9 +264,9 @@ export default function CapfP2Evaluator() {
               {photos.map((p, n) => (
                 <div key={p.id} className="relative overflow-hidden rounded-xl border border-slate-200">
                   {/* eslint-disable-next-line @next/next/no-img-element */}
-                  <img src={p.url} alt={`Page ${n + 1}`} className="aspect-[3/4] w-full object-cover" />
+                  <img src={p.url} alt={`Page ${n + 1}`} className="aspect-[3/4] w-full bg-slate-50 object-contain" />
                   <span className="absolute left-2 top-2 rounded bg-black/60 px-1.5 text-xs font-bold text-white">{n + 1}</span>
-                  <button type="button" onClick={() => setPhotos((all) => all.filter((x) => x.id !== p.id))} aria-label={`Remove page ${n + 1}`}
+                  <button type="button" onClick={() => { setAnonymousSubmission(false); setPhotos((all) => all.filter((x) => x.id !== p.id)); }} aria-label={`Remove page ${n + 1}`}
                     className="absolute right-2 top-2 rounded-full bg-white/90 p-1 text-slate-700 shadow"><X className="h-4 w-4" /></button>
                 </div>
               ))}
@@ -273,10 +280,15 @@ export default function CapfP2Evaluator() {
           </div>
         )}
 
-        <p className="mt-3 text-xs leading-5 text-slate-500">Don&apos;t write your name or any personal details in your answer. Answers are marked by Google&apos;s Gemini AI, and on its free tier Google may use what you submit to improve its models.</p>
+        <p className="mt-3 text-xs leading-5 text-slate-500">Do not submit personal, sensitive or confidential information, including names, roll numbers and contact details. Check the entire photo, including margins, and crop or cover such information before uploading. Google&apos;s free Gemini service may use submissions to improve its products, including human review.</p>
         <label className="mt-3 flex items-start gap-2 text-sm text-slate-700">
           <input type="checkbox" checked={adult} onChange={(e) => setAdult(e.target.checked)} className="mt-1" />
-          <span>I confirm I am 18 or older. I have removed names, roll numbers and other identifying details from my answer.</span>
+          <span>I confirm I am 18 or older.</span>
+        </label>
+
+        <label className="mt-3 flex items-start gap-2 text-sm text-slate-700">
+          <input type="checkbox" checked={anonymousSubmission} onChange={(e) => setAnonymousSubmission(e.target.checked)} className="mt-1" />
+          <span>I checked this answer and every photo. They contain no personal, identifying, sensitive or confidential information.</span>
         </label>
 
         {error && <p role="alert" className="mt-3 rounded-lg bg-red-50 px-3 py-2 text-sm font-medium text-red-700">{error}</p>}
@@ -421,3 +433,4 @@ export function EvaluationReport({ evaluation: e, answer, label, compact = false
     </article>
   );
 }
+

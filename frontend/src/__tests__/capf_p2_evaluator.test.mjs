@@ -229,7 +229,9 @@ test('the evaluator never sends who the student is, and asks for 18+ and no pers
   assert.match(server, /responseJsonSchema/);
   assert.match(route, /body\.adult !== true/);
   assert.match(ui, /18 or older/);
-  assert.match(ui, /name or any personal details/);
+  assert.match(route, /body\.anonymousSubmission !== true/);
+  assert.match(ui, /no personal, identifying, sensitive or confidential information/);
+  assert.match(ui, /dp_capf_p2_draft_\$\{learnerId\}/);
   const p = userPrompt(findTarget(2025, 1, 'a'), { mode: 'typed', wordCount: 300, answerText: 'X' });
   assert.doesNotMatch(p, /@|email/i);
 });
@@ -269,3 +271,4 @@ test('CAPF evaluator needs explicit environment, identity and release approval',
   assert.equal(capfP2Allowed('public', { id:'guest', is_anonymous:true }, env), false);
   assert.equal(capfP2Allowed('staging', null, env), false);
 });
+
