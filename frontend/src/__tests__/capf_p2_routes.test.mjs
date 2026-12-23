@@ -43,7 +43,7 @@ const env={ VERCEL_ENV:'production', CAPF_P2_ROLLOUT:'canary', CAPF_P2_CANARY_US
 const answer='Public institutions can improve coordination accountability and transparency. '.repeat(35);
 const req=(override={})=>new Request('https://example.invalid/api/capf-paper2/evaluate',{
   method:'POST',headers:{'content-type':'application/json'},
-  body:JSON.stringify({adult:true,anonymousSubmission:true,year:2024,question:1,part:'c',mode:'typed',answer,...override})
+  body:JSON.stringify({adult:true,anonymousSubmission:true,requestId:crypto.randomUUID(),year:2024,question:1,part:'c',mode:'typed',answer,...override})
 });
 
 function setup(t, changes={}) {
@@ -51,23 +51,39 @@ function setup(t, changes={}) {
     const prior=process.env[k];process.env[k]=v;
     t.after(()=>{if(prior===undefined) delete process.env[k];else process.env[k]=prior;});
   }
-  const f={user:{id:owner},answer,calls:{auth:0,provider:0,reserve:0,history:0},rows:[],
+  const f={user:{id:owner},answer,balance:30,debited:0,calls:{auth:0,provider:0,reserve:0,history:0},rows:[],
     mark:{criteria:ESSAY_RUBRIC.map(c=>({id:c.id,score:c.l3,comment:'fixture'})),answer_language:'en'},
   };
   f.admin={
     async rpc(name,args){
-      assert.equal(name,'capf_p2_reserve_evaluation');assert.equal(args.p_user,owner);f.calls.reserve++;
+      if(name==='capf_p2_price_quote')return {data:{cost:10,balance:f.balance,available:true}};
+      assert.equal(args.p_user,owner);
+      if(name==='capf_p2_complete_paid_evaluation'){
+        const row=f.rows.find(r=>r.id===args.p_id);
+        if(f.balance<10){row.status='FAILED';return {data:{status:'insufficient'}};}
+        if(row.status!=='COMPLETED'){f.balance-=10;f.debited+=10;Object.assign(row,{status:'COMPLETED',result:args.p_result,answer_text:args.p_answer});}
+        return {data:{status:'completed',evaluation:row.result}};
+      }
+      assert.equal(name,'capf_p2_reserve_paid_evaluation');f.calls.reserve++;
+      const existing=f.rows.find(r=>r.request===args.p_request);
+      if(existing)return {data:{status:existing.status.toLowerCase(),id:existing.id,evaluation:existing.result}};
       if(f.atLimit)return {error:{message:'CAPF_P2_DAILY_LIMIT'}};
+      if(f.balance<10)return {data:{status:'insufficient'}};
       const id='entry-'+f.calls.reserve;
-      f.rows.push({id, status:'PENDING',user_id:args.p_user,input_mode:args.p_mode, created_at:new Date().toISOString()});
-      return {data:id};
+      f.rows.push({id,request:args.p_request,status:'PENDING',user_id:args.p_user,input_mode:args.p_mode,created_at:new Date().toISOString()});
+      return {data:{status:'reserved',id}};
     },
     from(table){
       assert.equal(table,'capf_p2_evaluations');
-      return {update(values){return {eq(field,id){assert.equal(field,'id');return {async eq(key,user){
-        assert.equal(key,'user_id');assert.equal(user,owner);
-        Object.assign(f.rows.find(r=>r.id===id && r.user_id===user),values);return {};
-      }};}};}};
+      return {update(values){
+        const filters={};
+        return {eq(k,v){
+          filters[k]=v;
+          if(k!=='status') return this;
+          const row=f.rows.find(r=>Object.entries(filters).every(([key,value])=>r[key]===value));
+          if(row)Object.assign(row,values);return Promise.resolve({});
+        }};
+      }};
     }
   };
   f.history={from(table){
@@ -166,4 +182,24 @@ test('own question: typed answer is marked like Q1 and saved with the question; 
   assert.deepEqual(body.evaluation.custom,{kind:'essay',topic:'Governance',question:'Public institutions and accountability in India'});
   assert.equal(f.rows[0].status,'COMPLETED');
   assert.deepEqual(f.rows[0].result.custom,body.evaluation.custom);
+});
+
+
+test('price is charged only on completion; a replay retrieves the result without a second debit', async t=>{
+  const f=setup(t);
+  const requestId=crypto.randomUUID();
+  const first=await POST(req({requestId}));assert.equal(first.status,200);
+  assert.equal(f.debited,10);
+  const second=await POST(req({requestId}));assert.equal(second.status,200);
+  assert.equal(f.debited,10);assert.equal(f.calls.provider,1);
+  f.balance=0;
+  const denied=await POST(req());assert.equal(denied.status,402);assert.equal(f.calls.provider,1);
+});
+test('provider failure and custom photo validation do not charge coins',async t=>{
+  const f=setup(t);f.providerBusy=true;
+  assert.equal((await POST(req())).status,503);assert.equal(f.debited,0);
+  f.providerBusy=false;
+  const photo=await POST(req({custom:{kind:'essay',topic:'Governance',question:'Public institutions and accountability in India'},mode:'photo',images:[{mediaType:'image/jpeg',data:'/9j/'+'A'.repeat(200)}]}));
+  assert.equal(photo.status,200);assert.equal(f.debited,10);
+  assert.equal((await photo.json()).evaluation.custom.kind,'essay');
 });

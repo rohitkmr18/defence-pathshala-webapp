@@ -77,25 +77,34 @@ export async function POST(request: NextRequest) {
     return fail(503, "The evaluator is not available right now.", "UNAVAILABLE");
   }
 
+  if (typeof body.requestId !== "string" || !/^[0-9a-f]{8}-[0-9a-f]{4}-4[0-9a-f]{3}-[89ab][0-9a-f]{3}-[0-9a-f]{12}$/i.test(body.requestId)) {
+    return fail(400, "Reload the evaluator before submitting.", "REQUEST_REQUIRED");
+  }
   const limit = capfP2DailyLimit();
-  const { data: evaluationId, error: reserveError } = await db.rpc("capf_p2_reserve_evaluation", {
-    p_user: user.id, p_year: target.year, p_question: target.question, p_part: target.part,
+  const { data: reservation, error: reserveError } = await db.rpc("capf_p2_reserve_paid_evaluation", {
+    p_user: user.id, p_request: body.requestId, p_year: target.year, p_question: target.question, p_part: target.part,
     p_mode: mode, p_rubric: CAPF_P2_RUBRIC_VERSION, p_limit: limit, p_day_start: istDayStart(),
   });
   if (reserveError) {
     if (reserveError.message?.includes("CAPF_P2_DAILY_LIMIT")) {
-      return fail(429, `You have used today's ${limit} free evaluations. Come back tomorrow.`, "DAILY_LIMIT");
+      return fail(429, `You have used today's ${limit} evaluations. Come back tomorrow.`, "DAILY_LIMIT");
     }
     return fail(503, "The evaluator is not available right now.", "UNAVAILABLE");
   }
 
+  if (reservation?.status === "completed") return NextResponse.json({ id: reservation.id, evaluation: reservation.evaluation }, { headers: NO_STORE });
+  if (reservation?.status === "insufficient") return fail(402, "You need 10 coins to evaluate an answer. Recharge your wallet.", "INSUFFICIENT_COINS");
+  if (reservation?.status === "pending") return fail(409, "This evaluation is still processing. Check your history before trying again.", "PENDING");
+  if (reservation?.status === "failed") return fail(409, "Your previous attempt did not complete. No coins were charged. You can submit again.", "RETRY");
+  if (reservation?.status !== "reserved" || typeof reservation.id !== "string") return fail(503, "The evaluator is not available right now.", "UNAVAILABLE");
+  const evaluationId = reservation.id;
   try {
     const opts = { mode: mode as "typed" | "photo", answerText, wordCount: typedWordCount, images };
     // The model answer depends only on the question and language, so it is written alongside the marking.
     const modelAnswerJob = modelAnswerWithModel(target, opts);
     const marked = await evaluateWithModel(target, opts);
     if (mode === "photo" && photoNeedsEnglishRewrite(target.question, marked.input)) {
-      await db.from("capf_p2_evaluations").update({ status: "FAILED" }).eq("id", evaluationId).eq("user_id", user.id);
+      await db.from("capf_p2_evaluations").update({ status: "FAILED" }).eq("id", evaluationId).eq("user_id", user.id).eq("status", "PENDING");
       return fail(422, ENGLISH_ONLY_MESSAGE, "ENGLISH_ONLY");
     }
     const evaluation = normaliseEvaluation(marked.input, target.question, { typedWordCount });
@@ -105,27 +114,25 @@ export async function POST(request: NextRequest) {
       evaluation.modelOutline = modelAnswer.structure;
       evaluation.modelAnswer = modelAnswer.answer;
     }
-    const { error: saveError } = await db.from("capf_p2_evaluations").update({
-      status: "COMPLETED",
-      answer_text: mode === "typed" ? answerText : evaluation.transcription,
-      word_count: evaluation.wordCount,
-      result: evaluation,
-      total_score: evaluation.total,
-      model: capfP2Model(),
-      input_tokens: marked.inputTokens,
-      output_tokens: marked.outputTokens,
-      completed_at: new Date().toISOString(),
-    }).eq("id", evaluationId).eq("user_id", user.id);
+    const { data: completion, error: saveError } = await db.rpc("capf_p2_complete_paid_evaluation", {
+      p_user: user.id, p_id: evaluationId,
+      p_answer: mode === "typed" ? answerText : evaluation.transcription,
+      p_word_count: evaluation.wordCount, p_result: evaluation, p_score: evaluation.total,
+      p_model: capfP2Model(), p_input_tokens: marked.inputTokens, p_output_tokens: marked.outputTokens,
+    });
     if (saveError) throw saveError;
-    return NextResponse.json({ id: evaluationId, evaluation }, { headers: NO_STORE });
+    if (completion?.status === "insufficient") return fail(402, "Your wallet balance changed. No coins were charged for this evaluation.", "INSUFFICIENT_COINS");
+    if (completion?.status !== "completed") return fail(503, "Unable to save your evaluation. No coins were charged.", "UNAVAILABLE");
+    return NextResponse.json({ id: evaluationId, evaluation: completion.evaluation }, { headers: NO_STORE });
   } catch (error) {
     // Log the cause (never the answer text) so failures can be diagnosed from the runtime logs.
     console.error("capf-p2 evaluation failed", { mode, question: target.question, model: capfP2Model(), reason: error instanceof Error ? error.message : String(error) });
     // Failed attempts do not count towards the daily limit.
-    await db.from("capf_p2_evaluations").update({ status: "FAILED" }).eq("id", evaluationId).eq("user_id", user.id);
+    await db.from("capf_p2_evaluations").update({ status: "FAILED" }).eq("id", evaluationId).eq("user_id", user.id).eq("status", "PENDING");
     if (error instanceof EvaluatorUnavailable) return fail(503, "The evaluator is not available right now.", "UNAVAILABLE");
     if (error instanceof EvaluatorBusy) return fail(503, "The evaluator is busy right now. Please try again in a few minutes; this attempt was not counted.", "BUSY");
-    return fail(502, "We could not evaluate this answer. Please try again; this attempt was not counted.", "EVALUATION_FAILED");
+    return fail(502, "We could not confirm this evaluation. Check your evaluation history before retrying.", "EVALUATION_FAILED");
   }
 }
+
 

@@ -8,6 +8,7 @@ import { CAPF_P2_YEARS, CAPF_P2_PATH } from "@/lib/capf-paper2-pyqs";
 import { CAPF_P2_CUSTOM_LIMITS, CAPF_P2_LIMITS, countWords, findTarget, type CapfP2Evaluation } from "@/lib/capf-p2-evaluator";
 
 type Mode = "typed" | "photo";
+type Pricing = { cost: 0 | 10; balance: number; available: boolean };
 type Source = "pyq" | "own";
 type OwnKind = "essay" | "argument";
 interface Photo { id: string; url: string; mediaType: "image/jpeg"; data: string }
@@ -28,7 +29,7 @@ function readDraft(key: string): string {
   try { return window.localStorage.getItem(key) ?? ""; } catch { return ""; }
 }
 
-async function fetchHistory(): Promise<{ limit: number; remaining: number; evaluations: HistoryRow[] } | null> {
+async function fetchHistory(): Promise<{ limit: number; remaining: number; pricing: Pricing | null; evaluations: HistoryRow[] } | null> {
   try {
     const res = await fetch("/api/capf-paper2/evaluations", { cache: "no-store" });
     return res.ok ? await res.json() : null;
@@ -78,6 +79,8 @@ export default function CapfP2Evaluator({ learnerId }: { learnerId: string }) {
   const [error, setError] = useState<string | null>(null);
   const [result, setResult] = useState<{ evaluation: CapfP2Evaluation; answer: string | null; label: string } | null>(null);
   const [quota, setQuota] = useState<{ limit: number; remaining: number } | null>(null);
+  const [pricing, setPricing] = useState<Pricing | null>(null);
+  const submissionId = useRef<string | null>(null);
   const [history, setHistory] = useState<HistoryRow[]>([]);
   const [started, setStarted] = useState<number | null>(null);
   const [now, setNow] = useState(() => Date.now());
@@ -103,6 +106,7 @@ export default function CapfP2Evaluator({ learnerId }: { learnerId: string }) {
   const applyHistory = useCallback((body: Awaited<ReturnType<typeof fetchHistory>>) => {
     if (!body) return;
     setQuota({ limit: body.limit, remaining: body.remaining });
+    setPricing(body.pricing ?? null);
     setHistory(body.evaluations ?? []);
   }, []);
   const loadHistory = useCallback(() => fetchHistory().then(applyHistory), [applyHistory]);
@@ -114,7 +118,7 @@ export default function CapfP2Evaluator({ learnerId }: { learnerId: string }) {
   }, [applyHistory]);
 
   function updateAnswer(text: string) {
-    setAnonymousSubmission(false);
+    resetSubmission();
     setEdited((all) => ({ ...all, [draftKey]: text }));
     try { if (text) window.localStorage.setItem(draftKey, text); else window.localStorage.removeItem(draftKey); } catch { /* storage blocked */ }
   }
@@ -129,7 +133,7 @@ export default function CapfP2Evaluator({ learnerId }: { learnerId: string }) {
   const items = (question === 1 ? yearRow.q1 : yearRow.q2).items;
 
   function chooseQuestion(nextYear: number, nextQ: 1 | 2) {
-    setAnonymousSubmission(false);
+    resetSubmission();
     setYear(nextYear);
     setQuestion(nextQ);
     setPart("a");
@@ -140,13 +144,13 @@ export default function CapfP2Evaluator({ learnerId }: { learnerId: string }) {
 
   async function addPhotos(files: FileList | null) {
     if (!files) return;
-    setAnonymousSubmission(false);
+    resetSubmission();
     setError(null);
     const room = CAPF_P2_LIMITS.maxImages - photos.length;
     const picked = Array.from(files).slice(0, Math.max(0, room));
     try {
       const done = await Promise.all(picked.map(async (f) => ({ id: `${Date.now()}-${f.name}-${Math.random()}`, mediaType: "image/jpeg" as const, ...(await compress(f)) })));
-      setAnonymousSubmission(false);
+      resetSubmission();
       setPhotos((p) => [...p, ...done]);
       if (files.length > room) setError(`Up to ${CAPF_P2_LIMITS.maxImages} pages per answer.`);
     } catch {
@@ -155,8 +159,21 @@ export default function CapfP2Evaluator({ learnerId }: { learnerId: string }) {
     if (fileRef.current) fileRef.current.value = "";
   }
 
+  function clearSubmission() {
+    submissionId.current = null;
+    try { window.localStorage.removeItem(`${draftKey}_submission`); } catch { /* storage blocked */ }
+  }
+  function resetSubmission() {
+    clearSubmission();
+    setAnonymousSubmission(false);
+  }
   async function submit() {
     if (!canSubmit) return;
+    let saved = "";
+    try { saved = window.localStorage.getItem(`${draftKey}_submission`) ?? ""; } catch { /* storage blocked */ }
+    const requestId = submissionId.current ?? (/^[0-9a-f-]{36}$/i.test(saved) ? saved : crypto.randomUUID());
+    submissionId.current = requestId;
+    try { window.localStorage.setItem(`${draftKey}_submission`, requestId); } catch { /* storage blocked */ }
     setAnonymousSubmission(false);
     setBusy(true);
     setError(null);
@@ -167,20 +184,27 @@ export default function CapfP2Evaluator({ learnerId }: { learnerId: string }) {
         headers: { "content-type": "application/json" },
         body: JSON.stringify({
           ...(own ? { custom: { kind: ownKind, topic: ownTopic, question: ownQuestion } } : { year, question, part }),
-          mode, adult, anonymousSubmission,
+          mode, adult, anonymousSubmission, requestId,
           ...(mode === "typed" ? { answer } : { images: photos.map(({ mediaType, data }) => ({ mediaType, data })) }),
         }),
       });
       const body = await res.json().catch(() => ({}));
       if (!res.ok) {
         setError(body.error ?? "Something went wrong. Please try again.");
+        // A lost response or transient failure can already have committed. Keep
+        // the request identity for retry; a completed receipt returns without debiting twice.
+        if (res.status < 500 && body.code !== "PENDING") clearSubmission();
+        void loadHistory();
         return;
       }
+      clearSubmission();
+      window.dispatchEvent(new Event("dp:wallet-changed"));
       setResult({ evaluation: body.evaluation, answer: mode === "typed" ? answer : body.evaluation.transcription, label: own ? `Your question · ${ownKind === "essay" ? "Essay" : "For and against"}` : `CAPF ${year} · Q${question}(${part})` });
       setTimeout(() => resultRef.current?.scrollIntoView({ behavior: "smooth", block: "start" }), 50);
       void loadHistory();
     } catch {
-      setError("Network problem. Check your connection and try again.");
+      setError("Network problem. Check your evaluation history before retrying.");
+      void loadHistory();
     } finally {
       setBusy(false);
     }
@@ -188,7 +212,7 @@ export default function CapfP2Evaluator({ learnerId }: { learnerId: string }) {
 
   const elapsed = started ? Math.floor((now - started) / 1000) : 0;
   const timeTarget = qn === 1 ? 25 * 60 : 30 * 60;
-  const canSubmit = !busy && adult && anonymousSubmission && (quota === null || quota.remaining > 0) && (!own || ownQuestionOk)
+  const canSubmit = !busy && adult && anonymousSubmission && !!pricing?.available && pricing.balance >= pricing.cost && (quota === null || quota.remaining > 0) && (!own || ownQuestionOk)
     && (mode === "typed" ? words >= CAPF_P2_LIMITS.minWords && words <= CAPF_P2_LIMITS.maxWords : photos.length > 0);
 
   return (
@@ -200,9 +224,15 @@ export default function CapfP2Evaluator({ learnerId }: { learnerId: string }) {
           Answer a real Q1 essay or Q2 for-and-against question, or bring your own question, typed or as a photo of your handwritten page.
           You get marks out of 20 on a UPSC-style rubric, with specific fixes, then a model structure and a full model answer.
         </p>
+        <div className="mt-3 flex flex-wrap items-center gap-2 text-sm">
+          <span className="rounded-full bg-amber-50 px-3 py-1 font-bold text-amber-800">{pricing?.cost === 0 ? "Admin evaluation · free" : "10 coins per evaluation"}</span>
+          {pricing && <span className="text-slate-600">Balance: {pricing.balance} coins</span>}
+          {pricing && pricing.balance < pricing.cost && <Link href="/dashboard/wallet" className="font-bold text-blue-700 underline">Recharge wallet</Link>}
+        </div>
+        <p className="mt-2 text-xs text-slate-500">Coins are deducted only when your evaluation is completed.</p>
         {quota && (
           <p className="mt-3 inline-flex rounded-full bg-slate-100 px-3 py-1 text-xs font-semibold text-slate-700">
-            {quota.remaining} of {quota.limit} free evaluations left today
+            {quota.remaining} of {quota.limit} evaluations left today
           </p>
         )}
       </header>
@@ -210,7 +240,7 @@ export default function CapfP2Evaluator({ learnerId }: { learnerId: string }) {
       <section aria-label="Choose a question" className="rounded-2xl border border-slate-200 bg-white p-5 shadow-sm">
         <div className="mb-4 flex gap-1 rounded-lg border border-slate-200 bg-slate-100 p-1 sm:inline-flex">
           {([["pyq", "Past paper question"], ["own", "My own question"]] as const).map(([s, label]) => (
-            <button key={s} type="button" onClick={() => { setSource(s); setAnonymousSubmission(false); setResult(null); setError(null); setStarted(null); }} aria-pressed={source === s}
+            <button key={s} type="button" onClick={() => { setSource(s); resetSubmission(); setResult(null); setError(null); setStarted(null); }} aria-pressed={source === s}
               className={`flex-1 rounded-md px-3 py-1.5 text-sm font-semibold ${source === s ? "bg-white text-blue-700 shadow-sm" : "text-slate-600"}`}>
               {label}
             </button>
@@ -221,7 +251,7 @@ export default function CapfP2Evaluator({ learnerId }: { learnerId: string }) {
             <div className="text-xs font-bold uppercase tracking-wide text-slate-500">Answer type
               <div className="mt-1 flex gap-1 rounded-lg border border-slate-200 bg-slate-100 p-1 sm:inline-flex">
                 {([["essay", "Essay (like Q1)"], ["argument", "For and against (like Q2)"]] as const).map(([k, label]) => (
-                  <button key={k} type="button" onClick={() => { setOwnKind(k); setAnonymousSubmission(false); setResult(null); setStarted(null); }} aria-pressed={ownKind === k}
+                  <button key={k} type="button" onClick={() => { setOwnKind(k); resetSubmission(); setResult(null); setStarted(null); }} aria-pressed={ownKind === k}
                     className={`flex-1 rounded-md px-3 py-1.5 text-sm font-semibold normal-case tracking-normal ${ownKind === k ? "bg-white text-blue-700 shadow-sm" : "text-slate-600"}`}>
                     {label}
                   </button>
@@ -229,12 +259,12 @@ export default function CapfP2Evaluator({ learnerId }: { learnerId: string }) {
               </div>
             </div>
             <label className="block text-xs font-bold uppercase tracking-wide text-slate-500">Topic (optional)
-              <input value={ownTopic} onChange={(e) => { setOwnTopic(e.target.value); setAnonymousSubmission(false); }} maxLength={CAPF_P2_CUSTOM_LIMITS.topicMax}
+              <input value={ownTopic} onChange={(e) => { setOwnTopic(e.target.value); resetSubmission(); }} maxLength={CAPF_P2_CUSTOM_LIMITS.topicMax}
                 placeholder="For example: Internal security, Women in the armed forces"
                 className="mt-1 block w-full rounded-lg border border-slate-200 px-3 py-2 text-sm font-normal normal-case tracking-normal text-slate-900 outline-none focus:border-blue-500 focus:ring-2 focus:ring-blue-100" />
             </label>
             <label className="block text-xs font-bold uppercase tracking-wide text-slate-500">{ownKind === "essay" ? "Essay question" : "Statement"}
-              <textarea value={ownQuestion} onChange={(e) => { setOwnQuestion(e.target.value); setAnonymousSubmission(false); setResult(null); }} maxLength={CAPF_P2_CUSTOM_LIMITS.questionMax} rows={2}
+              <textarea value={ownQuestion} onChange={(e) => { setOwnQuestion(e.target.value); resetSubmission(); setResult(null); }} maxLength={CAPF_P2_CUSTOM_LIMITS.questionMax} rows={2}
                 placeholder={ownKind === "essay" ? "Type the essay topic you answered" : "Type the statement you argued for and against"}
                 className="mt-1 block w-full rounded-lg border border-slate-200 px-3 py-2 text-sm font-normal normal-case tracking-normal text-slate-900 outline-none focus:border-blue-500 focus:ring-2 focus:ring-blue-100" />
             </label>
@@ -263,7 +293,7 @@ export default function CapfP2Evaluator({ learnerId }: { learnerId: string }) {
           <div className="mt-2 grid gap-2">
             {items.map((i) => (
               <label key={i.part} className={`flex cursor-pointer gap-3 rounded-xl border p-3 text-sm ${part === i.part ? "border-blue-500 bg-blue-50" : "border-slate-200 hover:bg-slate-50"}`}>
-                <input type="radio" name="capf-p2-part" value={i.part} checked={part === i.part} onChange={() => { setPart(i.part); setAnonymousSubmission(false); setResult(null); setStarted(null); }} className="mt-1" />
+                <input type="radio" name="capf-p2-part" value={i.part} checked={part === i.part} onChange={() => { setPart(i.part); resetSubmission(); setResult(null); setStarted(null); }} className="mt-1" />
                 <span>
                   <span className="font-semibold text-slate-900">({i.part}) {i.en}</span>
                   {i.hi && <span className="mt-0.5 block text-slate-600" lang="hi">{i.hi}</span>}
@@ -279,7 +309,7 @@ export default function CapfP2Evaluator({ learnerId }: { learnerId: string }) {
       <section aria-label="Answer input" className="rounded-2xl border border-slate-200 bg-white p-5 shadow-sm">
         <div className="flex flex-wrap items-center gap-2">
           {([["typed", "Type answer", PenLine], ["photo", "Upload photo", Camera]] as const).map(([m, label, Icon]) => (
-            <button key={m} type="button" onClick={() => { setMode(m); setAnonymousSubmission(false); setError(null); }} aria-pressed={mode === m}
+            <button key={m} type="button" onClick={() => { setMode(m); resetSubmission(); setError(null); }} aria-pressed={mode === m}
               className={`inline-flex items-center gap-1.5 rounded-lg px-3 py-2 text-sm font-semibold ${mode === m ? "bg-slate-900 text-white" : "border border-slate-200 text-slate-700 hover:bg-slate-50"}`}>
               <Icon className="h-4 w-4" /> {label}
             </button>
@@ -312,7 +342,7 @@ export default function CapfP2Evaluator({ learnerId }: { learnerId: string }) {
                   {/* eslint-disable-next-line @next/next/no-img-element */}
                   <img src={p.url} alt={`Page ${n + 1}`} className="aspect-[3/4] w-full bg-slate-50 object-contain" />
                   <span className="absolute left-2 top-2 rounded bg-black/60 px-1.5 text-xs font-bold text-white">{n + 1}</span>
-                  <button type="button" onClick={() => { setAnonymousSubmission(false); setPhotos((all) => all.filter((x) => x.id !== p.id)); }} aria-label={`Remove page ${n + 1}`}
+                  <button type="button" onClick={() => { resetSubmission(); setPhotos((all) => all.filter((x) => x.id !== p.id)); }} aria-label={`Remove page ${n + 1}`}
                     className="absolute right-2 top-2 rounded-full bg-white/90 p-1 text-slate-700 shadow"><X className="h-4 w-4" /></button>
                 </div>
               ))}
@@ -337,13 +367,15 @@ export default function CapfP2Evaluator({ learnerId }: { learnerId: string }) {
           <span>I checked this answer and every photo. They contain no personal, identifying, sensitive or confidential information.</span>
         </label>
 
+        {(!pricing || !pricing.available) && <p className="mt-3 text-sm font-semibold text-amber-700">Wallet status not available yet. Reload if this persists.</p>}
+        {pricing && pricing.balance < pricing.cost && <p className="mt-3 text-sm text-amber-700">You need {pricing.cost} coins. <Link href="/dashboard/wallet" className="font-bold underline">Open your wallet</Link>.</p>}
         {error && <p role="alert" className="mt-3 rounded-lg bg-red-50 px-3 py-2 text-sm font-medium text-red-700">{error}</p>}
 
         <div className="mt-4 flex flex-wrap items-center gap-3">
           <button type="button" onClick={() => void submit()} disabled={!canSubmit}
             className="inline-flex min-h-11 items-center gap-2 rounded-xl bg-blue-600 px-5 text-sm font-bold text-white hover:bg-blue-700 disabled:opacity-40">
             {busy ? <Loader2 className="h-4 w-4 animate-spin" /> : <Sparkles className="h-4 w-4" />}
-            {busy ? "Evaluating… (usually under a minute)" : "Evaluate my answer"}
+            {busy ? "Evaluating… (usually under a minute)" : pricing?.cost === 0 ? "Evaluate my answer" : "Evaluate my answer · 10 coins"}
           </button>
           {mode === "typed" && answer && !busy && (
             <button type="button" onClick={() => { updateAnswer(""); setStarted(null); setResult(null); }} className="inline-flex items-center gap-1 text-sm font-semibold text-slate-500 hover:text-slate-800">
@@ -481,4 +513,5 @@ export function EvaluationReport({ evaluation: e, answer, label, compact = false
     </article>
   );
 }
+
 

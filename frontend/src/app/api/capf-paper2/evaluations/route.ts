@@ -1,7 +1,7 @@
 import { capfP2Allowed, capfP2Rollout } from "@/lib/capf-p2-rollout";
 import { NextResponse } from "next/server";
 import { istDayStart } from "@/lib/capf-p2-evaluator";
-import { capfP2DailyLimit, capfP2User } from "@/lib/capf-p2-server";
+import { capfP2Admin, capfP2DailyLimit, capfP2User } from "@/lib/capf-p2-server";
 import { createClient } from "@/lib/supabase/server";
 
 export const dynamic = "force-dynamic";
@@ -22,6 +22,8 @@ export async function GET() {
       .order("created_at", { ascending: false })
       .limit(30);
     if (error) throw error;
+    const { data: pricing, error: priceError } = await capfP2Admin().rpc("capf_p2_price_quote", { p_user: user.id });
+    const priceQuote = !priceError && pricing && [0, 10].includes(pricing.cost) && typeof pricing.balance === "number" ? pricing : null;
     const rows = data ?? [];
     const dayStart = istDayStart();
     const fresh = Date.now() - 10 * 60_000;
@@ -29,7 +31,7 @@ export async function GET() {
       && (r.status === "COMPLETED" || (r.status === "PENDING" && Date.parse(r.created_at) > fresh))).length;
     const limit = capfP2DailyLimit();
     return NextResponse.json({
-      limit,
+      limit, pricing: priceQuote,
       remaining: Math.max(0, limit - used),
       evaluations: rows.filter((r) => r.status === "COMPLETED"),
     }, { headers: NO_STORE });
@@ -37,3 +39,4 @@ export async function GET() {
     return NextResponse.json({ error: "Unable to load evaluations" }, { status: 503, headers: NO_STORE });
   }
 }
+

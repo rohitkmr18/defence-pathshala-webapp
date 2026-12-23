@@ -12,7 +12,7 @@ const STORAGE_KEY = `dp_whatsnew:${ANNOUNCEMENT_ID}`;
 const TARGET = "/current-affairs/monthly/2026-11";
 const RELEASE_ITEMS = [
   { art: "/whats-new/courses.svg", title: "Live courses", detail: "Physics, Chemistry and Biology", cta: "Explore courses", href: "/learn/courses", tone: "bg-blue-100 text-blue-700" },
-  { art: "/whats-new/evaluation.svg", title: "CAPF Paper II Evaluation", detail: "Feedback on typed or handwritten answers", cta: "Try evaluation", href: "/dashboard/capf-paper-2?tab=evaluate", tone: "bg-violet-100 text-violet-700" },
+  { art: "/whats-new/evaluation.svg", title: "CAPF Paper II Evaluation", detail: "Feedback on typed or handwritten answers · 10 coins per evaluation", cta: "Try evaluation", href: "/dashboard/capf-paper-2?tab=evaluate", tone: "bg-violet-100 text-violet-700" },
   { art: "/whats-new/november.svg", title: "November Current Affairs", detail: "Monthly capsule with 40 practice MCQs", cta: "Read capsule", href: TARGET, tone: "bg-amber-100 text-amber-800" },
 ] as const;
 
@@ -130,3 +130,4 @@ export default function WhatsNewDialog() {
     </div>
   );
 }
+

@@ -38,7 +38,7 @@ export default async function CapfPaper2Page({ searchParams }: { searchParams: P
         <p className="font-mono text-[10px] font-bold uppercase tracking-[.22em] text-brass-soft">CAPF (AC) · Paper II</p>
         <h1 className="mt-2 text-2xl font-black tracking-tight sm:text-3xl">Essay and argument practice</h1>
         <p className="mt-2 max-w-2xl text-sm leading-relaxed text-slate-300">
-          Every Q1 essay topic and Q2 for-and-against statement UPSC set from {stats.firstYear} to {stats.lastYear}, word for word, tagged by theme. Pick one, write it, and soon get it marked out of 20.
+          Every Q1 essay topic and Q2 for-and-against statement UPSC set from {stats.firstYear} to {stats.lastYear}, word for word, tagged by theme. Pick one, write it, and get it marked out of 20 when evaluation is available. Evaluation costs 10 coins per completed answer.
         </p>
       </header>
 
@@ -69,7 +69,7 @@ export default async function CapfPaper2Page({ searchParams }: { searchParams: P
           <div className="rounded-3xl border border-brass/40 bg-gradient-to-br from-[#fffaf0] to-white p-5 shadow-sm sm:p-7">
             <span className="inline-flex items-center gap-1.5 rounded-full bg-brass-soft/40 px-3 py-1 text-xs font-extrabold text-ink"><Sparkles aria-hidden className="size-3.5" /> Coming soon</span>
             <h2 id="eval-soon" className="mt-3 text-xl font-black tracking-tight text-ink sm:text-2xl">Your answer, marked like UPSC would</h2>
-            <p className="mt-2 max-w-2xl text-sm leading-relaxed text-slate-700">Write an essay or a for-and-against answer, then get marks out of 20 with comments on each criterion, what worked and what to fix next. Start writing practice now from the PYQs tab.</p>
+            <p className="mt-2 max-w-2xl text-sm leading-relaxed text-slate-700">Choose a past question or your own essay or for-and-against statement, then get marks out of 20 with comments on each criterion, what worked and what to fix next. Each completed evaluation costs 10 coins. Start writing practice now from the PYQs tab.</p>
             <ul className="mt-5 grid gap-3 sm:grid-cols-2">
               {[
                 [PenLine, "Type your answer", "Live word count against UPSC’s 300 words, with a timer."],
@@ -94,4 +94,5 @@ export default async function CapfPaper2Page({ searchParams }: { searchParams: P
     </main>
   );
 }
+
 

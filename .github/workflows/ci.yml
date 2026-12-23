@@ -86,7 +86,7 @@ jobs:
         run: node supabase/pending/learn/live-test.mjs
 
       - name: Verify CAPF Paper II evaluator routes with synthetic data
-        run: node --experimental-strip-types --test frontend/src/__tests__/capf_p2_routes.test.mjs
+        run: node --experimental-strip-types --test frontend/src/__tests__/capf_p2_routes.test.mjs frontend/src/__tests__/capf_p2_paid.test.mjs
 
       - name: Verify auth state and atomic onboarding regressions
         run: >-
@@ -137,3 +137,4 @@ jobs:
           name: issue-47-browser-evidence
           path: test-results/issue-47
           if-no-files-found: ignore
+
