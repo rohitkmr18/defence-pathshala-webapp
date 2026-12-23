@@ -50,7 +50,8 @@ test('catalogue shows the demo near the top and the old sample question is gone'
 });
 test('bottom-bar Mocks tab is premium, keeps the active indicator, label and focus', () => {
   const shell = fs.readFileSync('frontend/src/components/layout/DashboardShell.tsx', 'utf8');
-  assert.match(shell, /const premium = tab\.key === "mocks"/);
+  // Mocks keeps its premium chip outside the Learn pilot; in the pilot a divider sets the paid tabs apart.
+  assert.match(shell, /const premium = !LEARN_PILOT && tab\.key === "mocks"/);
   assert.match(shell, /\{active && <span aria-hidden className="absolute top-0 h-\[3px\] w-8 rounded-b bg-brass"/, 'active indicator kept');
   assert.match(shell, /aria-current=\{active \? "page" : undefined\}/);
   assert.match(shell, /focus-visible:outline-brass-soft!/);
@@ -68,7 +69,7 @@ test('closed demo shows proof of value, labelled illustrative, and is the anchor
 });
 test('hub hero: outcome, concrete promise, honest paid terms, anchors, no forbidden claims', () => {
   const page = fs.readFileSync('frontend/src/app/mock-tests/page.tsx', 'utf8');
-  assert.match(page, /Know where you’re losing marks before exam day/);
+  assert.match(page, /<h1[^>]*>Defence Exam Mock Tests for NDA, CDS, AFCAT and CAPF<\/h1>/, 'the heading names every supported exam');
   for (const t of ['Real timer', 'Negative marking', 'Topic and time breakdown', 'Explanations and priorities']) assert.ok(page.includes(t), t);
   assert.match(page, /id="available-mocks"/);
   assert.match(page, /showWallet \? "\/\/ Mock tests" : "\/\/ Free mock tests"/, 'no "free" when the wallet is on');

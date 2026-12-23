@@ -24,6 +24,7 @@ import VerificationSection from "@/components/home/landing/VerificationSection";
 import FounderSection from "@/components/home/landing/FounderSection";
 import CoverageMatrix from "@/components/home/landing/CoverageMatrix";
 import StickyMobileCta from "@/components/home/landing/StickyMobileCta";
+import { PublicCoursesEntry, PublicCapfEvaluationEntry } from "@/components/common/StudyReleaseLinks";
 
 export const metadata: Metadata = { alternates: { canonical: "/" } };
 
@@ -65,10 +66,12 @@ export default async function HomePage() {
         <LandingNav />
         <HeroSection />
         <ProofStrip proof={insights.proof} />
+        <PublicCoursesEntry />
         <DpLoopSection />
         <PremiumMocksTeaser />
         <PyqIntelSection heatmaps={insights.heatmaps} />
         <DebriefSection />
+        <PublicCapfEvaluationEntry />
         <CommandCentreSection />
         <WhyDefencePathshalaSection />
         <VerificationSection />

@@ -79,10 +79,15 @@ export async function POST(request: NextRequest) {
     if (!key) return NextResponse.json({ error: "Attempt persistence unavailable" }, { status: 503 });
     const supabase = createClient(supabaseUrl, key);
 
+    // Only the reveal response needs the full normalized question. A plain string keeps
+    // supabase-js from parsing the conditional column list as one malformed literal.
+    const questionColumns: string = reveal === true
+      ? "*"
+      : "id,content_eligible,content_status,content_version,question,opt_a,opt_b,opt_c,opt_d,final_opt";
     const { data: question, error: questionError } = await supabase
       .from("v_dp_question_intelligence_v2")
-      .select("*")
-      .eq("id", question_id).maybeSingle();
+      .select(questionColumns)
+      .eq("id", question_id).maybeSingle<Record<string, unknown>>();
     if (questionError || !question) {
       return NextResponse.json({ error: "Question is not in the canonical release" }, { status: 400 });
     }
@@ -141,3 +146,4 @@ export async function POST(request: NextRequest) {
     return NextResponse.json({ error: errorMessage(err, "Internal Server Error") }, { status: 500 });
   }
 }
+
