@@ -16,7 +16,7 @@ export default function LandingNav({ coursesHref }: { coursesHref: string | null
       <div className={`${WRAP} flex min-h-16 items-center justify-between gap-2 py-2 sm:gap-6 lg:min-h-[5.5rem]`}>
         <Link href="/" className={`flex items-center gap-2.5 rounded-xl ${RING}`}>
           <span className="rounded-lg bg-white p-1"><DPLogo className="h-6 w-auto sm:h-7" /></span>
-          <span className="whitespace-nowrap text-base font-[650] tracking-[-0.015em] max-[339px]:hidden sm:text-lg">Defence Pathshala</span>
+          <span className="whitespace-nowrap text-base font-semibold tracking-[-0.015em] max-[339px]:hidden sm:text-lg">Defence Pathshala</span>
         </Link>
         <ul className="ml-auto hidden items-center gap-1 lg:flex">
           {links.map((l) => (

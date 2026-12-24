@@ -9,7 +9,7 @@ import { BTN_BLUE, LINK } from "./ui";
 export default function ExamDoors({ section, id, ask }: { section: string; id: string; ask: string }) {
   return (
     <div>
-      <p id={id} className="text-lg font-[650] tracking-[-0.01em] sm:text-xl">{ask}</p>
+      <p id={id} className="text-lg font-semibold tracking-[-0.01em] sm:text-xl">{ask}</p>
       <div role="group" aria-labelledby={id} className="mt-3 grid grid-cols-2 gap-2 sm:grid-cols-4 sm:gap-2.5">
         {LANDING_EXAMS.map((e) => (
           <Link key={e.slug} href={questionsHref(e.slug)} className={`${BTN_BLUE} !px-2`} onClick={() => {

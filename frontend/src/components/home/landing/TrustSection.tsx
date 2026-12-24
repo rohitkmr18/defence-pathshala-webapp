@@ -20,7 +20,7 @@ export default function TrustSection({ faqs }: { faqs: FAQItem[] }) {
           <ol className="mt-9 divide-y divide-ink/20 border-y border-ink/20">
             {CHECKS.map((c, i) => (
               <li key={c.title} className="grid grid-cols-[2.6rem_1fr] py-4">
-                <span aria-hidden className="text-[1.4rem] font-[680] leading-tight tracking-[-0.03em]">{i + 1}</span>
+                <span aria-hidden className="text-[1.4rem] font-semibold leading-tight tracking-[-0.03em]">{i + 1}</span>
                 <div><h3 className="text-lg font-semibold leading-snug">{c.title}</h3><p className="mt-1 text-[17px] leading-relaxed text-ink/80">{c.text}</p></div>
               </li>
             ))}
@@ -30,7 +30,7 @@ export default function TrustSection({ faqs }: { faqs: FAQItem[] }) {
         </section>
         {/* Native disclosure rows: closed answers stay in the HTML, so crawlers and AI answer engines can read them. */}
         <section aria-labelledby="faq-title" className="min-w-0">
-          <h2 id="faq-title" className="text-balance font-[680] tracking-[-0.035em] text-[1.6rem] leading-tight sm:text-[2rem]">Defence exam preparation FAQs</h2>
+          <h2 id="faq-title" className="text-balance font-semibold tracking-[-0.035em] text-[1.6rem] leading-tight sm:text-[2rem]">Defence exam preparation FAQs</h2>
           <div className="mt-7 divide-y divide-ink/20 border-y border-ink/20 lg:mt-9">
             {faqs.map((faq, i) => (
               <details key={faq.question} open={i === 0} className="group">

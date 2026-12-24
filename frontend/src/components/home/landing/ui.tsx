@@ -9,11 +9,11 @@ export const BAND = "py-20 sm:py-28 lg:py-36";
 export const RING = "focus-visible:outline-2 focus-visible:outline-offset-4";
 export const BTN = `inline-flex min-h-14 items-center justify-center whitespace-nowrap rounded-xl px-7 text-[17px] font-[650] tracking-[-0.01em] transition-colors active:brightness-90 ${RING}`;
 /** Blue is the one filled button, on every band. */
-export const BTN_BLUE = `${BTN} bg-blue-600 text-white hover:bg-blue-700 [--focus-ring:var(--color-blue-500)]`;
+export const BTN_BLUE = `${BTN} dp-blue text-white [--focus-ring:var(--color-blue-500)]`;
 export const LINK = `inline-flex min-h-11 items-center font-semibold underline decoration-current/40 decoration-[1.5px] underline-offset-[6px] transition-colors hover:decoration-current ${RING}`;
 
 export function Heading({ id, children, className = "" }: { id: string; children: ReactNode; className?: string }) {
-  return <h2 id={id} className={`text-balance text-[2.2rem] font-[680] leading-[1.06] tracking-[-0.035em] [overflow-wrap:break-word] sm:text-[3.2rem] lg:text-[4.1rem] lg:leading-[1.02] ${className}`}>{children}</h2>;
+  return <h2 id={id} className={`text-balance text-[2.3rem] font-semibold leading-[1.05] tracking-[-0.04em] [overflow-wrap:break-word] sm:text-[3.2rem] lg:text-[4.1rem] lg:leading-[1.02] ${className}`}>{children}</h2>;
 }
 
 export function Lead({ children, className = "" }: { children: ReactNode; className?: string }) {
@@ -23,10 +23,10 @@ export function Lead({ children, className = "" }: { children: ReactNode; classN
 /** Small exam switch for one section. It changes what that section shows and nothing else. */
 export function ExamTabs({ label, exams, active, onPick, dark = false }: { label: string; exams: { slug: string; label: string }[]; active: string; onPick: (slug: string) => void; dark?: boolean }) {
   return (
-    <div role="tablist" aria-label={label} className={`inline-flex max-w-full gap-1 rounded-xl p-1 ${dark ? "bg-tile" : "bg-slate-200/80"}`}>
+    <div role="tablist" aria-label={label} className={`inline-flex max-w-full gap-1 rounded-xl p-1 ${dark ? "dp-tile" : "bg-slate-200/80"}`}>
       {exams.map((e) => (
         <button key={e.slug} role="tab" type="button" aria-selected={e.slug === active} onClick={() => onPick(e.slug)}
-          className={`min-h-11 whitespace-nowrap rounded-lg px-3 text-[15px] font-[650] transition-colors min-[375px]:px-3.5 sm:px-5 ${RING} ${e.slug === active ? "bg-white text-ink" : dark ? "text-white hover:bg-white/10" : "text-ink/80 hover:text-ink"}`}>{e.label}</button>
+          className={`min-h-11 whitespace-nowrap rounded-lg px-3 text-[15px] font-[650] transition-colors min-[375px]:px-3.5 sm:px-5 ${RING} ${e.slug === active ? "bg-white text-ink shadow-[0_1px_2px_rgb(10_22_40/0.18)]" : dark ? "text-white hover:bg-white/10" : "text-ink/80 hover:text-ink"}`}>{e.label}</button>
       ))}
     </div>
   );
