@@ -16,7 +16,7 @@ export default function TrustSection({ faqs }: { faqs: FAQItem[] }) {
     <div className={`bg-coal text-ivory ${BAND}`}>
       <div className={`${WRAP} grid gap-20 lg:grid-cols-[1fr_1.25fr] lg:gap-24`}>
         <section aria-labelledby="checks-title" className="min-w-0 lg:sticky lg:top-24 lg:self-start">
-          <Heading id="checks-title">Every answer, verified like evidence.</Heading>
+          <Heading id="checks-title">Every answer, verified like evidence.</Heading>
           <ol className="mt-9 divide-y divide-ivory/20 border-y border-ivory/20">
             {CHECKS.map((c, i) => (
               <li key={c.title} className="grid grid-cols-[2.6rem_1fr] py-4">

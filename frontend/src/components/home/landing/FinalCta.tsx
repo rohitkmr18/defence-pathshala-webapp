@@ -13,12 +13,12 @@ export default function FinalCta({ courses }: { courses: { href: string } | null
   const name = useMeritName();
   const links = examLinks(exam);
   const track = (cta: string) => trackLearningEvent("landing_cta_click", { section: "final", cta, exam });
-  const cell = "font-display text-[1.7rem] leading-none min-[375px]:text-[1.95rem] sm:text-[3.6rem] lg:text-[5rem]";
+  const cell = "font-display text-[1.4rem] leading-none min-[375px]:text-[1.95rem] sm:text-[3.6rem] lg:text-[5rem]";
   return (
     <section id="final-cta" aria-labelledby="final-cta-title" className="bg-khaki py-16 text-coal sm:py-24 lg:py-32">
       <div className={WRAP}>
         <Heading id="final-cta-title">The next line is yours.</Heading>
-        <p className="mt-9 grid grid-cols-[auto_auto_minmax(0,1fr)] items-center gap-x-6 border-y-2 border-coal py-6 sm:gap-x-14 sm:py-9 lg:gap-x-24">
+        <p className="mt-9 grid grid-cols-[auto_auto_minmax(0,1fr)] items-center gap-x-4 min-[375px]:gap-x-6 border-y-2 border-coal py-6 sm:gap-x-14 sm:py-9 lg:gap-x-24">
           <span className={`${cell} whitespace-nowrap`}>{examLabel(exam)}</span><span className={cell}>Next</span><span className={`${cell} truncate py-1`}>{name || "Your name"}</span>
         </p>
         <div className="mt-9 flex flex-col gap-3 sm:flex-row sm:flex-wrap sm:items-center">

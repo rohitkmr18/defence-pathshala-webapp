@@ -62,7 +62,7 @@ export default function PyqIntelSection({ heatmaps }: { heatmaps: HeatmapData[] 
           </div>
           <table className="mt-5 w-full table-fixed border-separate border-spacing-[3px] sm:border-spacing-1">
             <caption className="sr-only">{data.label} previous year questions by subject and year</caption>
-            <colgroup><col className="w-[29%] sm:w-[27%]" />{data.years.map((y) => <col key={y} />)}</colgroup>
+            <colgroup><col className="w-[36%] min-[375px]:w-[30%] sm:w-[27%]" />{data.years.map((y) => <col key={y} />)}</colgroup>
             <thead>
               <tr>
                 <th scope="col"><span className="sr-only">Subject</span></th>
