@@ -34,13 +34,14 @@ export function learnPagesOn(env: Env = process.env): boolean {
 /**
  * The environment the shared Razorpay helpers should read for Learn. Learn keys are separate from
  * the wallet's. Staging accepts Test Mode keys only; live accepts live keys only and lets checkout
- * open for everyone (LEARN_LIVE_CHECKOUT_ENABLED=true) or for one canary account first.
+ * open for everyone (LEARN_LIVE_CHECKOUT_ENABLED=true) or for one canary account first. A stray space
+ * or line break around the key secret would still sign in to Razorpay but fail every checkout signature.
  */
 export function learnGatewayEnv(mode: LearnMode, env: Env = process.env): NodeJS.ProcessEnv | null {
   if (mode === "staging") {
     const keyId = env.LEARN_TEST_KEY_ID;
     if (!keyId?.startsWith("rzp_test_")) return null;
-    return { VERCEL_ENV: env.VERCEL_ENV, RAZORPAY_KEY_ID: keyId, RAZORPAY_KEY_SECRET: env.LEARN_TEST_KEY_SECRET, RAZORPAY_WEBHOOK_SECRET: env.LEARN_TEST_WEBHOOK_SECRET } as unknown as NodeJS.ProcessEnv;
+    return { VERCEL_ENV: env.VERCEL_ENV, RAZORPAY_KEY_ID: keyId, RAZORPAY_KEY_SECRET: env.LEARN_TEST_KEY_SECRET?.trim(), RAZORPAY_WEBHOOK_SECRET: env.LEARN_TEST_WEBHOOK_SECRET } as unknown as NodeJS.ProcessEnv;
   }
   if (mode === "live" && learnMode(env) === "live") {
     const keyId = env.LEARN_LIVE_KEY_ID;
@@ -48,7 +49,7 @@ export function learnGatewayEnv(mode: LearnMode, env: Env = process.env): NodeJS
     return {
       VERCEL_ENV: env.VERCEL_ENV,
       RAZORPAY_KEY_ID: keyId,
-      RAZORPAY_KEY_SECRET: env.LEARN_LIVE_KEY_SECRET,
+      RAZORPAY_KEY_SECRET: env.LEARN_LIVE_KEY_SECRET?.trim(),
       RAZORPAY_WEBHOOK_SECRET: env.LEARN_LIVE_WEBHOOK_SECRET,
       RAZORPAY_ALLOW_LIVE: "true",
       RAZORPAY_LIVE_CHECKOUT_ENABLED: env.LEARN_LIVE_CHECKOUT_ENABLED,
