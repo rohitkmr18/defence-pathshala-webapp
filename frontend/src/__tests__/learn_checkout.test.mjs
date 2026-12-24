@@ -105,7 +105,7 @@ test('owning one course does not pass for owning the combo', async () => {
   await assert.rejects(buyCourse('science-combo', 'All three', 180, quick), { message: '403' });
 });
 
-const { COURSES, courseEntry, findLesson } = await import('../lib/learn/catalogue.ts');
+const { COURSES, courseEntry, findLesson, moduleTest } = await import('../lib/learn/catalogue.ts');
 
 test('an owned course opens in the player, at the lesson that was tapped', () => {
   assert.equal(courseEntry('physics'), '/learn/courses?resume=physics');
@@ -120,6 +120,37 @@ test('syllabus titles find their stored lesson despite small wording differences
     assert.equal(findLesson(stored, title), at, title);
 });
 
+test('each module test opens its own test, not the first one', () => {
+  const stored = [['1. Mechanics I', 'video'], ['1. Mechanics I', 'assessment'], ['2. Mechanics II', 'quiz'], ['2. Mechanics II', 'assessment'], ['12. Extra', 'assessment']]
+    .map(([module, kind]) => ({ module, kind, lesson: kind === 'assessment' ? 'Module assessment' : 'x' }));
+  assert.deepEqual([1, 2, 12, 3].map((n) => findLesson(stored, moduleTest(n))), [1, 3, 4, -1]);
+  // Chemistry has one graded test, so its page must not promise one per module.
+  assert.deepEqual(COURSES.filter((c) => c.oneTest).map((c) => c.sku), ['chemistry']);
+});
+
 test('no syllabus lesson is left without a way into the course', () => {
   for (const c of COURSES) for (const m of c.modules) for (const l of m.lessons) assert.match(courseEntry(c.sku, l), /&lesson=./);
+});
+
+const { quizText } = await import('../lib/learn/quiz-text.ts');
+const { accessUntil } = await import('../app/learn/courses/store-client.ts');
+
+test('quiz text shows arithmetic, never maths code', () => {
+  assert.equal(quizText('\\(0.40\\times500\\times15=3000\\) J.'), '0.40×500×15=3000 J.');
+  assert.equal(quizText('Take \\(L_f=334\\) kJ/kg.'), 'Take Lf=334 kJ/kg.');
+  assert.equal(quizText('f(x) = 2x (metres)'), 'f(x) = 2x (metres)');
+});
+
+test('numbered statements get a line each, and the question its own line', () => {
+  assert.equal(quizText('Consider two statements. 1. It has many tissues. 2. It is an organ. Which is correct?'),
+    'Consider two statements.\n1. It has many tissues.\n2. It is an organ.\nWhich is correct?');
+  assert.equal(quizText('A mass of 1. 5 kg falls. What is its weight?'), 'A mass of 1. 5 kg falls. What is its weight?');
+});
+
+test('the learner is told until when a course stays open', () => {
+  const until = (expires, sku = 'physics') => accessUntil({ enabled: true, history: [{ sku, paid: '', expires }] }, 'physics');
+  assert.equal(until('2099-06-22T19:38:46Z'), '23 Jun 2099', 'the date in India');
+  assert.equal(until('2099-06-22T10:00:00Z', 'science-combo'), '22 Jun 2099');
+  assert.equal(until('2020-01-01'), undefined);
+  assert.equal(accessUntil(undefined, 'physics'), undefined);
 });

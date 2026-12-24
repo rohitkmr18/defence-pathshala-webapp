@@ -1,5 +1,6 @@
 "use client";
 import Link from "next/link";
+import { useSearchParams } from "next/navigation";
 import { useState, useRef, useEffect, useCallback } from "react";
 import {
   ArrowLeft, ArrowRight, Award, Check, ChevronDown, FileText, FastForward, ListChecks, Maximize2, Minimize2,
@@ -8,6 +9,7 @@ import {
 import { authUrl } from "@/lib/auth-redirect";
 import LearnHub, { pct, type EnrolledCourse } from "@/components/learn/LearnHub";
 import { courseForId, findLesson, onePerSubject } from "@/lib/learn/catalogue";
+import { quizText } from "@/lib/learn/quiz-text";
 
 type Course = EnrolledCourse;
 type Kind = "video" | "reading" | "quiz" | "assessment";
@@ -45,6 +47,30 @@ async function api<T>(action: string, course?: string, id?: string, data?: unkno
   return r.json();
 }
 
+/** The address says which course and step is open, so refresh stays put and Back leaves one step at a time. */
+const address = (course?: string, at?: string) =>
+  "/learn/courses" + (course ? `?course=${encodeURIComponent(course)}${at ? `&at=${encodeURIComponent(at)}` : ""}` : "");
+
+/** Unsent quiz answers, kept on this device so a refresh or a detour never loses a long test. */
+const draftKey = (course: string, id: string) => `dp_learn_draft:${course}:${id}`;
+function readDraft(course: string, id: string, total: number): number[] {
+  try {
+    const saved: unknown = JSON.parse(localStorage.getItem(draftKey(course, id)) ?? "[]");
+    if (!Array.isArray(saved) || saved.length > total) return [];
+    const out: number[] = [];
+    saved.forEach((v, i) => { if ([0, 1, 2, 3].includes(v as number)) out[i] = v as number; });
+    return out;
+  } catch {
+    return [];
+  }
+}
+function writeDraft(course: string, id: string, answers?: number[]) {
+  try {
+    if (answers?.length) localStorage.setItem(draftKey(course, id), JSON.stringify(answers));
+    else localStorage.removeItem(draftKey(course, id));
+  } catch { /* Private browsing: the quiz still works, only the draft is not kept. */ }
+}
+
 export function ResumeCard() {
   const [course, set] = useState<Course>();
   useEffect(() => {
@@ -75,6 +101,14 @@ export default function Courses() {
     [err, error] = useState(""),
     [drawer, toggle] = useState(false);
   const current = rows[idx];
+  const params = useSearchParams();
+  // The last address this page has acted on, so each one is handled once.
+  const seen = useRef("");
+  const visit = useCallback((course?: string, at?: string, replace = false) => {
+    const to = address(course, at);
+    if (location.pathname + location.search !== to) window.history[replace ? "replaceState" : "pushState"](null, "", to);
+    seen.current = location.search;
+  }, []);
   const failed = useCallback((e: Error) => {
     error(
       e.message === "401"
@@ -86,7 +120,7 @@ export default function Courses() {
     wait(false);
   }, []);
   const select = useCallback(
-    async (c: Course, resume = false, lesson?: string | null) => {
+    async (c: Course, resume = false, lesson?: string | null, at?: string | null, replace = false) => {
       wait(true);
       error("");
       try {
@@ -95,35 +129,43 @@ export default function Courses() {
         setCourse(c);
         index(-1);
         show(undefined);
-        if (resume) {
+        let i = at ? items.findIndex((r) => r.id === at) : -1;
+        if (i < 0 && resume) {
           const target = c.done === 0 ? items[0]?.id : c.resume;
-          const named = lesson ? findLesson(items, lesson) : -1;
-          const i = named >= 0 ? named : items.findIndex((r) => r.id === target);
-          if (i >= 0) {
-            show(await api<Content>("open", c.id, items[i].id));
-            index(i);
+          if (lesson) i = findLesson(items, lesson);
+          if (i < 0) {
+            // Where they left off; if that step is finished, the next one still to do.
+            i = items.findIndex((r) => r.id === target);
+            const todo = items.findIndex((r, n) => n > i && !r.complete);
+            if (items[i]?.complete && todo >= 0) i = todo;
           }
         }
+        if (i >= 0) {
+          show(await api<Content>("open", c.id, items[i].id));
+          index(i);
+        }
+        visit(c.id, items[i]?.id, replace);
         window.scrollTo(0, 0);
         wait(false);
       } catch (e) {
         failed(e as Error);
       }
     },
-    [failed],
+    [failed, visit],
   );
   useEffect(() => {
     let live = true;
+    seen.current = location.search;
     api<Course[]>("list")
       .then((all) => {
         if (!live) return;
         const items = onePerSubject(all);
         // ?resume takes a stored course id or a subject, so links never depend on which path is kept.
-        const query = new URLSearchParams(location.search), want = query.get("resume");
+        const query = new URLSearchParams(location.search), here = query.get("course"), want = here ?? query.get("resume");
         const sku = want && (courseForId(want)?.sku ?? want);
         const c = items.find((x) => x.id === want) ?? items.find((x) => courseForId(x.id)?.sku === sku);
         // The list waits until the lesson is open, so the shop never flashes past first.
-        if (c) void select(c, true, query.get("lesson")).then(() => live && setList(items));
+        if (c) void select(c, !here, query.get("lesson"), query.get("at"), true).then(() => live && setList(items));
         else {
           setList(items);
           wait(false);
@@ -135,12 +177,14 @@ export default function Courses() {
     };
   }, [failed, select]);
 
-  async function open(i: number) {
+  async function open(i: number, moved = false) {
     if (!course || busy || !rows[i]) return;
     wait(true);
     error("");
     try {
       const data = await api<Content>("open", course.id, rows[i].id);
+      // From the outline, Back returns to it. Between steps the address is replaced, so Back never replays a lesson step by step.
+      if (!moved) visit(course.id, rows[i].id, idx >= 0);
       show(data);
       index(i);
       toggle(false);
@@ -153,8 +197,35 @@ export default function Courses() {
   function mark(id: string) {
     setRows((old) => old.map((r) => (r.id === id ? { ...r, complete: true } : r)));
   }
-  async function backToLearn() {
-    if (busy) return;
+  function outlineOnly() {
+    index(-1);
+    show(undefined);
+    toggle(false);
+    window.scrollTo(0, 0);
+  }
+  // The browser's Back and Forward buttons, and the Learn tab while a lesson is open.
+  const travel = useRef(() => {});
+  useEffect(() => {
+    travel.current = () => {
+      if (location.pathname !== "/learn/courses" || location.search === seen.current) return;
+      seen.current = location.search;
+      const query = new URLSearchParams(location.search), id = query.get("course"), at = query.get("at");
+      if (!id) return void backToLearn(true);
+      if (course?.id !== id) {
+        const c = list.find((x) => x.id === id);
+        return void (c ? select(c, false, null, at, true) : backToLearn(true));
+      }
+      const i = at ? rows.findIndex((r) => r.id === at) : -1;
+      if (i < 0) outlineOnly();
+      else if (i !== idx) void open(i, true);
+    };
+  });
+  useEffect(() => {
+    if (!busy) travel.current();
+  }, [params, busy]);
+  async function backToLearn(moved = false) {
+    if (busy && !moved) return;
+    if (!moved) visit();
     wait(true);
     try {
       setList(onePerSubject(await api<Course[]>("list")));
@@ -231,7 +302,7 @@ export default function Courses() {
   );
 
   return (
-    <main className="mx-auto max-w-6xl space-y-5 p-4 pb-28 text-slate-900 sm:p-6">
+    <main className="dp-learn mx-auto max-w-6xl space-y-5 p-4 pb-28 text-slate-900 sm:p-6">
       {busy && !course && !list.length && <div role="status" className="h-1 w-full animate-pulse rounded-full bg-slate-200" aria-label="Loading" />}
       {err && err !== "login" && <p role="alert" className="rounded-2xl border border-amber-200 bg-amber-50 p-4 text-sm text-amber-950">{err}</p>}
       {!course ? (
@@ -239,7 +310,7 @@ export default function Courses() {
       ) : (
         <>
           <div className="flex flex-wrap items-center justify-between gap-3">
-            <button type="button" onClick={backToLearn} className="inline-flex items-center gap-1 text-sm font-bold text-slate-600 hover:text-ink"><ArrowLeft aria-hidden className="size-4" /> Learn</button>
+            <button type="button" onClick={() => backToLearn()} className="inline-flex items-center gap-1 text-sm font-bold text-slate-600 hover:text-ink"><ArrowLeft aria-hidden className="size-4" /> Learn</button>
             {current && (
               <button type="button" className={ghost + " lg:hidden"} onClick={() => toggle(!drawer)}>
                 {drawer ? <X aria-hidden className="size-4" /> : <PanelLeft aria-hidden className="size-4" />} {drawer ? "Close" : "Contents"} · {progress}%
@@ -253,7 +324,7 @@ export default function Courses() {
                 <p className="font-mono text-[10px] font-bold uppercase tracking-[.2em] text-brass-soft">{progress === 100 ? "Course complete" : "Your course"}</p>
                 <h1 className="mt-2 text-2xl font-black tracking-tight sm:text-3xl">{course.title}</h1>
                 <div className="mt-4 h-2 overflow-hidden rounded-full bg-white/15"><div className="h-full rounded-full bg-brass-soft" style={{ width: `${progress}%` }} /></div>
-                <p className="mt-2 text-sm text-slate-300">{done} of {rows.length} activities complete · {modules.length} modules</p>
+                <p className="mt-2 text-sm text-slate-300">{done} of {rows.length} steps complete · {modules.length} modules</p>
                 {progress === 100 ? (
                   <p className="mt-5 inline-flex items-center gap-2 rounded-xl bg-emerald-500/15 px-4 py-3 font-extrabold text-emerald-200"><Trophy aria-hidden className="size-5" /> Every lesson, quiz and test done. Keep revising with PYQ Drill.</p>
                 ) : (
@@ -267,7 +338,7 @@ export default function Courses() {
           ) : (
             <div className="grid gap-6 lg:grid-cols-[1fr_340px]">
               <div className={(drawer ? "" : "hidden ") + "lg:order-last lg:block lg:sticky lg:top-20 lg:self-start"}>{outline}</div>
-              <section className="min-w-0 space-y-4" key={current.id}>
+              <section className="dp-lesson min-w-0 space-y-4" key={current.id}>
                 <div>
                   <p className="font-mono text-[10px] font-bold uppercase tracking-[.2em] text-slate-500">
                     Module {moduleNo(current.module) ?? ""} · {moduleName(current.module)}
@@ -283,9 +354,8 @@ export default function Courses() {
                   next={() => {
                     if (idx + 1 < rows.length) void open(idx + 1);
                     else {
-                      index(-1);
-                      show(undefined);
-                      window.scrollTo(0, 0);
+                      visit(course.id, undefined, true);
+                      outlineOnly();
                     }
                   }}
                   previous={() => open(idx - 1)}
@@ -294,7 +364,7 @@ export default function Courses() {
                     return r >= 0 && r !== idx ? () => open(r) : undefined;
                   })()}
                   first={idx === 0}
-                  nextLabel={rows[idx + 1] ? (rows[idx + 1].kind === "assessment" ? rows[idx + 1].lesson : KIND[rows[idx + 1].kind].label) : "Course overview"}
+                  nextLabel={rows[idx + 1] ? (rows[idx + 1].kind === "assessment" || rows[idx + 1].lesson !== current.lesson ? rows[idx + 1].lesson : KIND[rows[idx + 1].kind].label) : "Course overview"}
                   busy={busy}
                 />
               </section>
@@ -331,11 +401,16 @@ type Props = {
   busy: boolean;
 };
 function ActivityView({ course, row, data, mark, next, previous, revise, first, nextLabel, busy }: Props) {
-  const [answers, pick] = useState<number[]>(data.previous?.answers ?? []),
+  const [answers, pick] = useState<number[]>(() => data.previous?.answers ?? readDraft(course, row.id, data.questions.length)),
     [result, set] = useState<Result | undefined>(data.previous ?? undefined),
     [waiting, wait] = useState(false),
     [warning, warn] = useState(false),
-    [q, select] = useState(0);
+    // Back to the first question still open, or the last one if all are answered.
+    [q, select] = useState(() => {
+      const todo = data.questions.findIndex((_, i) => answers[i] === undefined);
+      return todo < 0 ? Math.max(0, data.questions.length - 1) : todo;
+    }),
+    [zoom, enlarge] = useState(false);
   const request = useRef("");
   const quiz = row.kind === "assessment" || row.kind === "quiz",
     question = data.questions[q];
@@ -356,6 +431,7 @@ function ActivityView({ course, row, data, mark, next, previous, revise, first, 
       const res = await api<Result>(quiz ? "submit" : "read", course, row.id, quiz ? { answers, request: request.current } : {});
       if (res.complete) mark(row.id);
       if (quiz) {
+        writeDraft(course, row.id);
         set(res);
         window.scrollTo({ top: 0, behavior: "smooth" });
       } else next();
@@ -371,9 +447,13 @@ function ActivityView({ course, row, data, mark, next, previous, revise, first, 
       {row.kind === "video" && <Player course={course} row={row} data={data} mark={mark} />}
       {row.kind === "reading" && (
         <div className="space-y-4">
+          {/* The sheets are A4 pages, too small to read across a phone. */}
+          <button type="button" className={ghost + " sm:hidden"} aria-pressed={zoom} onClick={() => enlarge(!zoom)}>
+            {zoom ? <Minimize2 aria-hidden className="size-4" /> : <Maximize2 aria-hidden className="size-4" />} {zoom ? "Fit to screen" : "Bigger text (slide to read)"}
+          </button>
           {data.assets.map((src, i) => (
-            <figure key={src} className="overflow-hidden rounded-2xl border border-slate-200 bg-white shadow-sm">
-              <img className="w-full" src={src} alt={`${row.lesson} revision sheet, page ${i + 1}`} loading={i ? "lazy" : "eager"} />
+            <figure key={src} className={`rounded-2xl border border-slate-200 bg-white shadow-sm ${zoom ? "overflow-x-auto" : "overflow-hidden"}`}>
+              <img className={zoom ? "w-[190%] max-w-none sm:w-full" : "w-full"} src={src} alt={`${row.lesson} revision sheet, page ${i + 1}`} loading={i ? "lazy" : "eager"} />
               <figcaption className="border-t border-slate-100 px-4 py-2 text-right font-mono text-[10px] font-bold uppercase tracking-wider text-slate-400">Page {i + 1} of {data.assets.length}</figcaption>
             </figure>
           ))}
@@ -398,7 +478,7 @@ function ActivityView({ course, row, data, mark, next, previous, revise, first, 
                 {!result.complete && revise && (
                   <button type="button" className={ghost} onClick={revise}><FileText aria-hidden className="size-4" /> Revise the sheet</button>
                 )}
-                <button type="button" className={ghost} onClick={() => { request.current = ""; pick([]); select(0); set(undefined); }}>
+                <button type="button" className={ghost} onClick={() => { request.current = ""; writeDraft(course, row.id); pick([]); select(0); set(undefined); }}>
                   <RotateCcw aria-hidden className="size-4" /> Retake
                 </button>
               </div>
@@ -408,12 +488,12 @@ function ActivityView({ course, row, data, mark, next, previous, revise, first, 
                 const right = answers[i] === r.correct;
                 return (
                   <li key={i} className="rounded-2xl border border-slate-200 bg-white p-4 shadow-sm sm:p-5">
-                    <p className="flex gap-2 font-bold text-ink"><span className={`mt-0.5 grid size-5 shrink-0 place-items-center rounded-full text-white ${right ? "bg-emerald-600" : "bg-rose-600"}`}>{right ? <Check aria-hidden className="size-3" strokeWidth={4} /> : <X aria-hidden className="size-3" strokeWidth={4} />}</span>{i + 1}. {data.questions[i]?.stem}</p>
+                    <p className="flex gap-2 font-bold text-ink"><span className={`mt-0.5 grid size-5 shrink-0 place-items-center rounded-full text-white ${right ? "bg-emerald-600" : "bg-rose-600"}`}>{right ? <Check aria-hidden className="size-3" strokeWidth={4} /> : <X aria-hidden className="size-3" strokeWidth={4} />}</span><span className="whitespace-pre-line">{i + 1}. {quizText(data.questions[i]?.stem ?? "")}</span></p>
                     <div className="mt-3 grid gap-1.5 text-sm">
-                      {!right && <p className="rounded-lg bg-rose-50 px-3 py-2 text-rose-900">Your answer: {data.questions[i]?.options[answers[i]] ?? "Not answered"}</p>}
-                      <p className="rounded-lg bg-emerald-50 px-3 py-2 text-emerald-900">Correct: {data.questions[i]?.options[r.correct]}</p>
+                      {!right && <p className="rounded-lg bg-rose-50 px-3 py-2 text-rose-900">Your answer: {quizText(data.questions[i]?.options[answers[i]] ?? "Not answered")}</p>}
+                      <p className="rounded-lg bg-emerald-50 px-3 py-2 text-emerald-900">Correct: {quizText(data.questions[i]?.options[r.correct] ?? "")}</p>
                     </div>
-                    <p className="mt-3 text-sm leading-relaxed text-slate-700">{r.explanation}</p>
+                    <p className="mt-3 text-sm leading-relaxed text-slate-700">{quizText(r.explanation)}</p>
                   </li>
                 );
               })}
@@ -426,7 +506,7 @@ function ActivityView({ course, row, data, mark, next, previous, revise, first, 
               {row.kind === "assessment" && <span className="rounded-full bg-brass-soft/30 px-2.5 py-0.5 text-[11px] font-bold text-ink">Graded</span>}
             </div>
             <div className="mt-2 flex gap-1">{data.questions.map((_, i) => <span key={i} className={`h-1 flex-1 rounded-full ${i === q ? "bg-ink" : answers[i] !== undefined ? "bg-brass" : "bg-slate-200"}`} />)}</div>
-            <h2 className="mt-4 text-lg font-bold leading-snug text-ink">{question.stem}</h2>
+            <h2 className="mt-4 whitespace-pre-line text-lg font-bold leading-snug text-ink">{quizText(question.stem)}</h2>
             <div className="mt-4 grid gap-2">
               {question.options.map((o, i) => {
                 const on = answers[q] === i;
@@ -437,10 +517,10 @@ function ActivityView({ course, row, data, mark, next, previous, revise, first, 
                     disabled={waiting}
                     aria-pressed={on}
                     className={`flex min-h-12 items-center gap-3 rounded-xl border px-3 py-2.5 text-left text-sm transition ${on ? "border-ink bg-ink text-white" : "border-slate-200 bg-white text-slate-800 hover:border-slate-400"}`}
-                    onClick={() => { const copy = answers.slice(); copy[q] = i; pick(copy); request.current = ""; }}
+                    onClick={() => { const copy = answers.slice(); copy[q] = i; pick(copy); writeDraft(course, row.id, copy); request.current = ""; }}
                   >
                     <span className={`grid size-7 shrink-0 place-items-center rounded-lg font-mono text-xs font-black ${on ? "bg-brass-soft text-ink" : "bg-field text-slate-600"}`}>{"ABCD"[i]}</span>
-                    {o}
+                    {quizText(o)}
                   </button>
                 );
               })}
@@ -452,7 +532,7 @@ function ActivityView({ course, row, data, mark, next, previous, revise, first, 
         ))}
       {warning && <p role="alert" className="rounded-xl bg-amber-50 p-3 text-sm text-amber-900">Couldn’t save. Try again before you leave.</p>}
       <div className="sticky bottom-[calc(4.25rem+env(safe-area-inset-bottom))] z-10 -mx-4 flex justify-between gap-2 border-t border-slate-200 bg-white/95 p-3 backdrop-blur sm:mx-0 sm:rounded-2xl sm:border lg:bottom-3">
-        <button type="button" disabled={first || waiting || busy} className={ghost} onClick={previous}>
+        <button type="button" aria-label="Previous step" disabled={first || waiting || busy} className={ghost} onClick={previous}>
           <ArrowLeft aria-hidden className="size-4" /> <span className="hidden sm:inline">Previous</span>
         </button>
         <button type="button" className={primary + " min-w-0 flex-1 sm:flex-none"} onClick={proceed} disabled={busy || waiting || (quiz && !result && answers[q] === undefined)}>
@@ -468,6 +548,7 @@ function ActivityView({ course, row, data, mark, next, previous, revise, first, 
 
 function Player({ course, row, data, mark }: Pick<Props, "course" | "row" | "data" | "mark">) {
   const ref = useRef<HTMLVideoElement>(null),
+    box = useRef<HTMLDivElement>(null),
     tap = useRef(-1000),
     single = useRef<ReturnType<typeof setTimeout> | undefined>(undefined),
     [playing, play] = useState(false),
@@ -538,6 +619,22 @@ function Player({ course, row, data, mark }: Pick<Props, "course" | "row" | "dat
       void flush();
     };
   }, [course, row.id, row.duration]);
+  // The phone's Back button and Esc leave full screen without our button.
+  useEffect(() => {
+    const left = () => { if (!document.fullscreenElement) expand(false); };
+    document.addEventListener("fullscreenchange", left);
+    return () => document.removeEventListener("fullscreenchange", left);
+  }, []);
+  function screenful(on: boolean) {
+    expand(on);
+    if (!on) {
+      if (document.fullscreenElement) void document.exitFullscreen().catch(() => {});
+      return;
+    }
+    // Android turns the picture sideways. iPhones can't do either, so there the player fills the page and the learner turns the phone.
+    const turn = screen.orientation as ScreenOrientation & { lock?: (to: string) => Promise<void> };
+    void box.current?.requestFullscreen?.().then(() => turn.lock?.("landscape")).catch(() => {});
+  }
   function jump(d: number) {
     const v = ref.current!;
     if (v.duration) v.currentTime = Math.max(0, Math.min(v.duration, v.currentTime + d));
@@ -551,19 +648,21 @@ function Player({ course, row, data, mark }: Pick<Props, "course" | "row" | "dat
   const watched = length ? Math.min(100, (time / length) * 100) : 0;
   const iconBtn = "grid size-9 place-items-center rounded-lg hover:bg-white/15 disabled:opacity-50";
   return (
-    <div className={full ? "fixed inset-0 z-[100] flex flex-col justify-center bg-black p-2" : "space-y-2"}>
-      <div className={`relative overflow-hidden bg-black ${full ? "min-h-0 flex-1" : "aspect-video rounded-2xl shadow-lg ring-1 ring-slate-900/10"}`}>
+    <div ref={box} className={full ? "fixed inset-0 z-[100] flex flex-col justify-center bg-black p-2" : "space-y-2"}>
+      <div className={`overflow-hidden bg-black ${full ? "flex min-h-0 flex-1 flex-col" : "rounded-2xl shadow-lg ring-1 ring-slate-900/10"}`}>
+      <div className={`relative ${full ? "min-h-0 flex-1" : "aspect-video"}`}>
         <video
           ref={ref}
           className="pointer-events-none h-full w-full"
-          src={data.assets[0]}
+          // The time makes iPhones draw the first picture instead of a black box.
+          src={data.assets[0] + "#t=0.1"}
           playsInline
           preload="metadata"
           disablePictureInPicture
           controlsList="nodownload"
           onLoadedMetadata={(e) => {
             const d = row.duration ?? 0;
-            e.currentTarget.currentTime = data.position >= d ? 0 : data.position;
+            if (data.position > 0 && data.position < d) e.currentTarget.currentTime = data.position;
             setLength(Math.ceil(e.currentTarget.duration));
             enable(true);
           }}
@@ -572,7 +671,7 @@ function Player({ course, row, data, mark }: Pick<Props, "course" | "row" | "dat
           onError={() => warn("Video unavailable. Reopen the lesson to refresh access.")}
         />
         <div
-          className="absolute inset-x-0 top-0 bottom-16 touch-manipulation select-none"
+          className="absolute inset-0 touch-manipulation select-none"
           onContextMenu={(e) => e.preventDefault()}
           onPointerUp={(e) => {
             if (e.button !== 0) return;
@@ -589,7 +688,9 @@ function Player({ course, row, data, mark }: Pick<Props, "course" | "row" | "dat
             <Play className="ml-1 size-7 fill-current" />
           </span>
         )}
-        <div className="absolute inset-x-0 bottom-0 bg-gradient-to-t from-black/85 to-transparent px-3 pb-2 pt-6 text-white">
+      </div>
+        {/* Under the picture, never over it: the lessons have their subtitles along the bottom edge. */}
+        <div className="shrink-0 bg-ink px-3 pb-1.5 pt-1 text-white">
           <input className="h-1 w-full cursor-pointer accent-[#e3c766]" type="range" min={0} max={length || 1} value={Math.floor(time)} aria-label="Seek" onChange={(e) => (ref.current!.currentTime = Number(e.target.value))} />
           <div className="mt-1 flex items-center gap-1">
             <button type="button" aria-label={playing ? "Pause" : "Play"} onClick={toggle} className={iconBtn}>{playing ? <Pause className="size-5 fill-current" /> : <Play className="size-5 fill-current" />}</button>
@@ -605,7 +706,7 @@ function Player({ course, row, data, mark }: Pick<Props, "course" | "row" | "dat
             >
               {rate}×
             </button>
-            <button type="button" aria-label={full ? "Exit full screen" : "Full screen"} onClick={() => expand(!full)} className={iconBtn}>{full ? <Minimize2 className="size-4" /> : <Maximize2 className="size-4" />}</button>
+            <button type="button" aria-label={full ? "Exit full screen" : "Full screen"} onClick={() => screenful(!full)} className={iconBtn}>{full ? <Minimize2 className="size-4" /> : <Maximize2 className="size-4" />}</button>
           </div>
         </div>
       </div>
