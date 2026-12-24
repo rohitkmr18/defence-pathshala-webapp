@@ -1,8 +1,7 @@
 import Link from "next/link";
-import { ArrowRight } from "lucide-react";
-import { FOUNDER } from "@/lib/brand";
-import ProtectedPortrait from "./ProtectedPortrait";
-import { BAND, Heading, RING, WRAP } from "./ui";
+import { Plus } from "lucide-react";
+import type { FAQItem } from "../homeFaqs";
+import { BAND, Heading, LINK, RING, WRAP } from "./ui";
 
 const CHECKS = [
   { title: "Official UPSC key", text: "Where UPSC has released its key, that key is the answer." },
@@ -11,42 +10,39 @@ const CHECKS = [
   { title: "Founder review", text: "Rohit settles every disagreement personally." },
 ];
 
-/** Who built it and how answers are checked: the two reasons to trust the site, side by side. */
-export default function TrustSection() {
+/** How answers are checked, beside the questions people ask before they start. No portrait: the record speaks. */
+export default function TrustSection({ faqs }: { faqs: FAQItem[] }) {
   return (
-    <section id="founder" aria-labelledby="founder-title" className={`scroll-mt-20 bg-ink text-white ${BAND}`}>
-      <div className={WRAP}>
-        <div className="grid gap-8 md:grid-cols-[0.8fr_1.2fr] md:items-center md:gap-12 lg:gap-20">
-          <ProtectedPortrait src="/images/rohit-kumar-khaki-760.webp" position="50% 18%" className="aspect-[5/4] w-full rounded-3xl md:aspect-[4/5]" />
-          <div className="min-w-0">
-            <Heading id="founder-title">{FOUNDER.message.headline}</Heading>
-            <div className="mt-6 max-w-[38rem] space-y-4 text-base leading-relaxed text-slate-300 sm:text-lg">
-              <p className="dp-description">{FOUNDER.message.paragraphs[0]}</p>
-              <p className="dp-description text-white">{FOUNDER.message.closing}</p>
-            </div>
-            <p className="mt-6 font-semibold">{FOUNDER.name}<span className="font-normal text-slate-400">, founder</span></p>
-            <ul className="mt-5 flex flex-wrap gap-x-8 gap-y-3 border-t border-white/10 pt-5">
-              {FOUNDER.credentials.map((c) => (
-                <li key={c.label}><p className="text-lg font-semibold tracking-[-0.02em] text-brass-soft">{c.label}</p><p className="text-[13px] text-slate-400">{c.detail}</p></li>
-              ))}
-            </ul>
-            <Link href="/about" className={`group mt-5 inline-flex min-h-11 items-center gap-2 text-[15px] font-semibold text-white hover:text-brass-soft ${RING}`}>Read the full story<ArrowRight className="size-4 transition-transform group-hover:translate-x-0.5" aria-hidden /></Link>
-          </div>
-        </div>
-
-        <div className="mt-14 border-t border-white/10 pt-10 sm:mt-20 sm:pt-14">
-          <h2 className="text-2xl font-semibold tracking-[-0.03em] sm:text-4xl">Every answer, verified like evidence.</h2>
-          <ol className="mt-7 grid gap-x-8 gap-y-5 sm:grid-cols-2 lg:grid-cols-4">
+    <div className={`bg-coal text-ivory ${BAND}`}>
+      <div className={`${WRAP} grid gap-20 lg:grid-cols-[1fr_1.25fr] lg:gap-24`}>
+        <section aria-labelledby="checks-title" className="min-w-0 lg:sticky lg:top-24 lg:self-start">
+          <Heading id="checks-title">Every answer, verified like evidence.</Heading>
+          <ol className="mt-9 divide-y divide-ivory/20 border-y border-ivory/20">
             {CHECKS.map((c, i) => (
-              <li key={c.title} className="flex gap-3.5 lg:block">
-                <span className="text-lg font-semibold tabular-nums text-brass-soft">{i + 1}</span>
-                <div className="lg:mt-1"><h3 className="text-lg font-semibold tracking-[-0.02em]">{c.title}</h3><p className="mt-1 text-[15px] leading-relaxed text-slate-300">{c.text}</p></div>
+              <li key={c.title} className="grid grid-cols-[2.6rem_1fr] py-4">
+                <span aria-hidden className="font-display text-[1.7rem] leading-none text-khaki">{i + 1}</span>
+                <div><h3 className="text-lg font-semibold leading-snug">{c.title}</h3><p className="mt-1 text-[17px] leading-relaxed text-sand">{c.text}</p></div>
               </li>
             ))}
           </ol>
-          <p className="mt-7 max-w-3xl text-sm leading-relaxed text-slate-400">Questions UPSC cancelled are never scored as official PYQs. Some are corrected and offered as clearly labelled DP-adapted questions.</p>
-        </div>
+          <p className="mt-6 text-[15px] leading-relaxed text-sand">Questions UPSC cancelled are never scored as official PYQs. Some are corrected and offered as clearly labelled DP-adapted questions.</p>
+          <Link href="/about" className={`${LINK} mt-3 text-khaki`}>Who built Defence Pathshala</Link>
+        </section>
+        {/* Native disclosure rows: closed answers stay in the HTML, so crawlers and AI answer engines can read them. */}
+        <section aria-labelledby="faq-title" className="min-w-0">
+          <h2 id="faq-title" className="font-display text-[2rem] leading-tight sm:text-[2.6rem]">Defence exam preparation FAQs</h2>
+          <div className="mt-7 divide-y divide-ivory/20 border-y border-ivory/20 lg:mt-9">
+            {faqs.map((faq, i) => (
+              <details key={faq.question} open={i === 0} className="group">
+                <summary className={`flex cursor-pointer list-none items-center justify-between gap-5 py-5 text-lg font-medium leading-snug hover:text-khaki [&::-webkit-details-marker]:hidden ${RING}`}>
+                  {faq.question}<Plus aria-hidden className="size-5 shrink-0 text-khaki motion-safe:transition-transform motion-safe:duration-300 group-open:rotate-45" />
+                </summary>
+                <p className="max-w-[42rem] pb-6 pr-8 text-[17px] leading-relaxed text-sand">{faq.answer}</p>
+              </details>
+            ))}
+          </div>
+        </section>
       </div>
-    </section>
+    </div>
   );
 }

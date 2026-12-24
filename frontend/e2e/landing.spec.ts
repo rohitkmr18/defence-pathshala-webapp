@@ -4,25 +4,36 @@ for (const width of [320, 390, 820, 1440]) {
     await page.setViewportSize({ width, height: 900 });
     await page.emulateMedia({ reducedMotion: 'reduce' });
     await page.goto('/');
-    await expect(page.getByRole('heading', { level: 1 })).toHaveText('Every PYQ decoded.Every mock debriefed.');
+    await expect(page.getByRole('heading', { level: 1 })).toHaveText('Put your name on the merit list.');
     const capf = page.getByRole('button', { name: 'CAPF AC', exact: true });
     await capf.focus(); await page.keyboard.press('Enter');
     await expect(capf).toHaveAttribute('aria-pressed', 'true');
     const heroRegion = page.getByRole('region', { name: 'Exam preparation' });
     await expect(heroRegion.getByRole('link', { name: 'Attempt PYQs', exact: true })).toHaveAttribute('href', /\/dashboard\/practice\?.*exam=CAPF-AC/);
-    await expect(heroRegion.getByRole('link', { name: 'Premium Mock Tests' })).toHaveAttribute('href', '/mock-tests');
+    await expect(heroRegion.getByRole('link', { name: 'Take a free CAPF AC mock' })).toHaveAttribute('href', '/mock-tests');
     await page.reload(); await expect(capf).toHaveAttribute('aria-pressed', 'true');
     await page.getByRole('button', { name: 'AFCAT', exact: true }).click();
     await expect(page.getByRole('region', { name: 'Exam preparation' }).getByRole('link', { name: 'AFCAT Exam Guide' })).toHaveAttribute('href', '/exams/afcat');
-    await expect(page.getByRole('region', { name: 'Exam preparation' }).getByRole('link', { name: 'Premium Mock Tests' })).toHaveAttribute('href', '/mock-tests');
+    await expect(page.getByRole('region', { name: 'Exam preparation' }).getByRole('link', { name: 'Take a free AFCAT mock' })).toHaveAttribute('href', '/mock-tests');
     await page.goBack(); await expect(capf).toHaveAttribute('aria-pressed', 'true');
     await page.getByRole('button', { name: 'CDS', exact: true }).click();
     const hero = page.getByRole('region', { name: 'Exam preparation' });
     // Two buttons only. The courses line joins them once courses are on sale, which this fixture is not.
     await expect(hero.getByRole('link')).toHaveCount(2);
-    await expect(hero.getByText(/CAPF AC AIR 163 · IIT Kanpur · CDS ×4/)).toBeVisible();
+    // The founder is on the board by record only: no portrait anywhere on the page.
+    await expect(hero.getByText('DP’s founder')).toBeVisible();
+    await expect(page.getByRole('img', { name: /Rohit Kumar/ })).toHaveCount(0);
+    // A name written on the board is repeated on the last line of the page and goes nowhere else.
+    await hero.getByLabel('Write your name on the merit list').fill('Asha Rawat');
+    const closing = page.getByRole('region', { name: 'The next line is yours.' });
+    await expect(closing.getByText('Asha Rawat')).toBeVisible();
+    expect(await page.evaluate(() => JSON.stringify([{ ...localStorage }, { ...sessionStorage }, location.href, (window as unknown as { dataLayer?: IArguments[] }).dataLayer?.map(item => [...item])]))).not.toContain('Asha');
+    // The live question marks a wrong pick and explains the right one.
+    const question = page.getByRole('region', { name: 'National Disaster Management Authority is headed by' });
+    await question.getByRole('button', { name: 'the Home Minister' }).click();
+    await expect(question.getByRole('status')).toContainText('The answer is A.');
     // The final CTA follows the exam chosen in the hero.
-    await expect(page.getByRole('region', { name: /Your next mock deserves a/ }).getByRole('link', { name: 'Decode PYQs' })).toHaveAttribute('href', /practice\?.*exam=CDS/);
+    await expect(closing.getByRole('link', { name: 'Attempt PYQs' })).toHaveAttribute('href', /practice\?.*exam=CDS/);
     const ca = page.getByRole('region', { name: 'Current affairs that actually matter.' });
     // The editorial brief, quiz, capsule and library are four distinct links.
     await expect(ca.getByRole('link')).toHaveCount(4);
@@ -46,13 +57,16 @@ for (const width of [320, 390, 820, 1440]) {
         const hero = document.querySelector('[aria-label="Exam preparation"]');
         if (hero) window.scrollTo(0, window.scrollY + hero.getBoundingClientRect().bottom + 40);
       });
-      await expect(page.getByRole('link', { name: 'Attempt Premium Mocks', exact: true })).toHaveAttribute('href', '/mock-tests');
+      // Last in the page, after the hero's and the closing button: the bar that appears once the hero has gone.
+      const bar = page.getByRole('link', { name: 'Take a free CDS mock', exact: true, includeHidden: true }).last();
+      await expect(bar).toHaveAttribute('tabindex', '0');
+      await expect(bar).toHaveAttribute('href', '/mock-tests');
       await page.evaluate(() => window.scrollTo(0, 0));
     }
     const ndaButton = page.getByRole('button', { name: 'NDA', exact: true });
     if (await ndaButton.count()) {
       await ndaButton.click();
-      const ndaMock = hero.getByRole('link', { name: 'Attempt NDA Mocks', exact: true });
+      const ndaMock = hero.getByRole('link', { name: 'Take a free NDA mock', exact: true });
       await expect(ndaMock).toHaveAttribute('href', '/mock-tests?exam=NDA#available-mocks');
       await ndaMock.focus();
       await page.keyboard.press('Enter');

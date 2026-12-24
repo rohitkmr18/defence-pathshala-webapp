@@ -3,7 +3,7 @@ import { expect, test } from "@playwright/test";
 test("premium mock CTA has a thicker border and no decorative motion", async ({ page }) => {
   await page.setViewportSize({ width: 390, height: 844 });
   await page.emulateMedia({ reducedMotion: "no-preference" });
-  await page.goto("/");
+  await page.goto("/?exam=cds");
   const cta = page.getByRole("link", { name: "Premium Mock Tests", exact: true }).first();
   await expect(cta).toBeVisible();
   await expect(cta).toHaveCSS("border-top-width", "2px");

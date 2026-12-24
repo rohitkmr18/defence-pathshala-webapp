@@ -19,7 +19,7 @@ export const HOME_FAQS: FAQItem[] = [
   {
     question: "Which exams and previous year papers can I practise?",
     answer:
-      "CDS General Knowledge, English and Elementary Mathematics from 2020 to 2026 (both CDS I and CDS II), CAPF AC Paper I from 2020 to 2026, and NDA Mathematics and General Ability Test from 2024 to 2026 — over 7,000 previous year questions in total, each tagged by subject and topic. AFCAT has its own full-length mock tests.",
+      "CDS General Knowledge, English and Elementary Mathematics from 2020 to 2026 (both CDS I and CDS II), CAPF AC Paper I from 2020 to 2026, and NDA Mathematics and General Ability Test from 2024 to 2026. That is over 7,000 previous year questions in total, each tagged by subject and topic. AFCAT has its own full-length mock tests.",
   },
   {
     question: "Are the CDS mock tests on the actual UPSC pattern?",

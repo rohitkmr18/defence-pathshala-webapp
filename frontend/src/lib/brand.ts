@@ -11,7 +11,7 @@ export const FOUNDER = {
     { label: "AIR 163", detail: "UPSC CAPF AC" },
     { label: "CDS written ×4", detail: "Qualified four times" },
   ],
-  line: "IIT Kanpur · UPSC CAPF AC AIR 163 · CDS written ×4",
+  line: "IIT Kanpur, UPSC CAPF AC AIR 163, CDS written ×4",
   /** Rohit's note to aspirants: the landing-page founder section and the About page both show it. */
   message: {
     headline: "I built the system I wish I had.",

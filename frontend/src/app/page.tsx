@@ -1,5 +1,6 @@
 import type { Metadata } from "next";
 import Link from "next/link";
+import { Marcellus } from "next/font/google";
 import { Suspense } from "react";
 import HomeCurrentAffairs, { CurrentAffairsEntries } from "@/components/home/HomeCurrentAffairs";
 import { latestMonthlyCapsule } from "@/lib/monthly-capsules";
@@ -17,11 +18,14 @@ import CoursesShowcase from "@/components/home/landing/CoursesShowcase";
 import DebriefSection from "@/components/home/landing/DebriefSection";
 import PyqIntelSection from "@/components/home/landing/PyqIntelSection";
 import CommandCentreSection from "@/components/home/landing/CommandCentreSection";
+import LiveQuestion from "@/components/home/landing/LiveQuestion";
 import TrustSection from "@/components/home/landing/TrustSection";
-import FaqSection from "@/components/home/landing/FaqSection";
 import FinalCta from "@/components/home/landing/FinalCta";
 import StickyMobileCta from "@/components/home/landing/StickyMobileCta";
 import { WRAP } from "@/components/home/landing/ui";
+
+/** Roman capitals and figures, like the lettering on an academy honour board. Loaded on this page only. */
+const marcellus = Marcellus({ weight: "400", subsets: ["latin"], variable: "--font-marcellus", display: "swap" });
 
 export const metadata: Metadata = { alternates: { canonical: "/" } };
 
@@ -61,32 +65,32 @@ export default async function HomePage() {
   ];
 
   return (
-    <main className="min-h-screen bg-white text-slate-900 selection:bg-blue-600 selection:text-white" style={{ overflowX: "clip" }}>
+    <main className={`${marcellus.variable} min-h-screen bg-parade text-coal [--focus-ring:currentColor] selection:bg-coal selection:text-khaki`} style={{ overflowX: "clip" }}>
       <LandingNav coursesHref={coursesHref} />
-      <HeroSection proof={insights.proof} courses={courses && { href: "#courses", price: courses.price }} />
-      {courses && <CoursesShowcase {...courses} />}
-      <DebriefSection capfEvaluation={capfEvaluationOpen()} />
+      <HeroSection courses={courses && { href: "#courses", price: courses.price }} />
+      <LiveQuestion proof={insights.proof} />
       <PyqIntelSection heatmaps={insights.heatmaps} />
+      <DebriefSection capfEvaluation={capfEvaluationOpen()} />
+      {courses && <CoursesShowcase {...courses} />}
       <CommandCentreSection />
       <Suspense fallback={<CurrentAffairsEntries />}><HomeCurrentAffairs /></Suspense>
-      <TrustSection />
-      <FaqSection faqs={faqs} />
+      <TrustSection faqs={faqs} />
       <script type="application/ld+json" dangerouslySetInnerHTML={{ __html: JSON.stringify({
         "@context": "https://schema.org", "@type": "FAQPage",
         mainEntity: faqs.map(({ question, answer }) => ({ "@type": "Question", name: question, acceptedAnswer: { "@type": "Answer", text: answer } })),
       }).replace(/</g, "\\u003c") }} />
-      <FinalCta courses={courses && coursesHref ? { href: coursesHref, price: courses.price } : null} />
+      <FinalCta courses={courses && coursesHref ? { href: coursesHref } : null} />
 
       {/* Crawlable public hubs: exam, subject, mock and current-affairs links */}
-      <PublicExploreLinks compact className="bg-field" />
+      <PublicExploreLinks compact className="bg-parade" />
 
-      <footer className="bg-ink pb-28 pt-12 text-slate-400 lg:pb-12">
+      <footer className="bg-coal pb-28 pt-14 text-sand lg:pb-14">
         <div className={WRAP}>
-          <div className="grid gap-10 lg:grid-cols-[1fr_2.4fr]">
+          <div className="grid gap-10 xl:grid-cols-[1fr_2.4fr]">
             <div>
               <div className="flex items-center gap-2.5">
-                <span className="rounded-lg bg-white p-1"><DPLogo className="h-6 w-auto" /></span>
-                <span className="font-semibold text-white">Defence Pathshala</span>
+                <DPLogo className="h-7 w-auto" color="var(--color-ivory)" />
+                <span className="font-semibold text-ivory">Defence Pathshala</span>
               </div>
               <p className="mt-4 max-w-xs text-sm leading-relaxed">Free PYQ practice, UPSC-pattern mocks and post-mock analysis for CDS, CAPF AC, NDA and AFCAT.</p>
               <p className="mt-3 max-w-xs text-sm leading-relaxed">Built by {FOUNDER.name}. {FOUNDER.line}</p>
@@ -94,16 +98,16 @@ export default async function HomePage() {
             <div className="grid grid-cols-2 gap-x-6 gap-y-8 sm:grid-cols-3 lg:grid-cols-5">
               {footer.map((col) => (
                 <div key={col.title}>
-                  <p className="text-sm font-semibold text-white">{col.title}</p>
+                  <p className="text-sm font-semibold text-ivory">{col.title}</p>
                   <ul className="mt-2">
-                    {col.links.map((l) => <li key={l.href}><Link href={l.href} className="inline-block py-1 text-sm transition-colors hover:text-white">{l.label}</Link></li>)}
+                    {col.links.map((l) => <li key={l.href}><Link href={l.href} className="inline-block py-1 text-sm transition-colors hover:text-ivory">{l.label}</Link></li>)}
                   </ul>
                 </div>
               ))}
             </div>
           </div>
-          <div className="mt-10 border-t border-white/10 pt-6">
-            <p className="mb-3 text-sm font-medium text-slate-300">Connect with Defence Pathshala</p>
+          <div className="mt-10 border-t border-ivory/20 pt-6">
+            <p className="mb-3 text-sm font-medium text-ivory">Connect with Defence Pathshala</p>
             <SocialLinks theme="dark" />
           </div>
         </div>

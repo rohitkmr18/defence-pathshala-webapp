@@ -10,8 +10,8 @@ interface AttemptSeed { exam: string; paperId: string; title: string; timeUsedSe
 
 const SEEDS: AttemptSeed[] = [
   {
-    exam: "cds", paperId: "cds-gk", title: "CDS General Knowledge · DP Mock 03", timeUsedSeconds: 6360,
-    nextTopic: "Modern History — Revolt of 1857 & Governor-Generals", nextReason: "Weakest subject in this attempt · 5 wrong, −1.39 marks",
+    exam: "cds", paperId: "cds-gk", title: "CDS General Knowledge, DP Mock 03", timeUsedSeconds: 6360,
+    nextTopic: "Modern History: Revolt of 1857 & Governor-Generals", nextReason: "Weakest subject in this attempt: 5 wrong, −1.39 marks",
     subjects: [
       { subject: "Polity", total: 18, correct: 14, wrong: 2, avgSeconds: 48 },
       { subject: "History", total: 22, correct: 14, wrong: 5, avgSeconds: 71 },
@@ -22,8 +22,8 @@ const SEEDS: AttemptSeed[] = [
     ],
   },
   {
-    exam: "capf", paperId: "capf-p1", title: "CAPF AC Paper I · DP Mock 02", timeUsedSeconds: 6840,
-    nextTopic: "Modern India — Freedom struggle, 1905–1920", nextReason: "Weakest subject in this attempt · 5 wrong, −3.35 marks",
+    exam: "capf", paperId: "capf-p1", title: "CAPF AC Paper I, DP Mock 02", timeUsedSeconds: 6840,
+    nextTopic: "Modern India: Freedom struggle, 1905 to 1920", nextReason: "Weakest subject in this attempt: 5 wrong, −3.35 marks",
     subjects: [
       { subject: "Polity", total: 20, correct: 15, wrong: 3, avgSeconds: 50 },
       { subject: "History", total: 20, correct: 12, wrong: 5, avgSeconds: 68 },
@@ -34,8 +34,8 @@ const SEEDS: AttemptSeed[] = [
     ],
   },
   {
-    exam: "nda", paperId: "nda-maths", title: "NDA Mathematics · DP Mock 01", timeUsedSeconds: 8580,
-    nextTopic: "Calculus — Definite integrals & area under curves", nextReason: "Weakest area in this attempt · 6 wrong, −4.98 marks",
+    exam: "nda", paperId: "nda-maths", title: "NDA Mathematics, DP Mock 01", timeUsedSeconds: 8580,
+    nextTopic: "Calculus: Definite integrals & area under curves", nextReason: "Weakest area in this attempt: 6 wrong, −4.98 marks",
     subjects: [
       { subject: "Algebra", total: 24, correct: 15, wrong: 5, avgSeconds: 82 },
       { subject: "Trigonometry", total: 18, correct: 11, wrong: 4, avgSeconds: 88 },
@@ -46,8 +46,8 @@ const SEEDS: AttemptSeed[] = [
     ],
   },
   {
-    exam: "afcat", paperId: "afcat-written", title: "AFCAT Written · Full Mock 04", timeUsedSeconds: 6900,
-    nextTopic: "Numerical Ability — Time, speed & distance", nextReason: "Weakest section in this attempt · 4 wrong, −4.00 marks",
+    exam: "afcat", paperId: "afcat-written", title: "AFCAT Written, Full Mock 04", timeUsedSeconds: 6900,
+    nextTopic: "Numerical Ability: Time, speed & distance", nextReason: "Weakest section in this attempt: 4 wrong, −4.00 marks",
     subjects: [
       { subject: "General Awareness", total: 25, correct: 15, wrong: 5, avgSeconds: 30 },
       { subject: "Verbal Ability", total: 30, correct: 22, wrong: 4, avgSeconds: 42 },

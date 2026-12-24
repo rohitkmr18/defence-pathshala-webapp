@@ -73,7 +73,7 @@ section,
 /* ── Focus ring (accessible) ──────────────────────────────────────────────── */
 
 :focus-visible {
-  outline: 2px solid #3b82f6;
+  outline: 2px solid var(--focus-ring, #3b82f6);
   outline-offset: 2px;
 }
 
@@ -138,6 +138,21 @@ section,
   --color-brass: #c9a227;
   --color-brass-soft: #e3c766;
   --color-field: #f7f8fa;
+}
+
+/* Homepage palette, read off khaki service dress: cloth, leather, cravat and parade ground. */
+@theme {
+  --color-coal: #1d1c17;
+  --color-coal-2: #2d2b23;
+  --color-khaki: #d8bd84;
+  --color-ivory: #f3ecdd;
+  --color-sand: #d9cfba;
+  --color-parade: #e7eae0;
+  --color-olive: #46552d;
+  --color-signal: #a92f27;
+}
+@theme inline {
+  --font-display: var(--font-marcellus), Georgia, serif;
 }
 
 /* Blueprint grid: engineering drawing on dark bands. */

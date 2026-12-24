@@ -2,8 +2,8 @@
 
 import { useEffect, useState } from "react";
 import Link from "next/link";
-import { ArrowRight } from "lucide-react";
 import { trackLearningEvent } from "@/lib/learning-events";
+import { freeMockLabel } from "./examIntent";
 import { examLinks, useLandingExam } from "./landingExam";
 
 /** Slim bottom bar on phones once the hero has scrolled away. It steps aside for the courses, which have their own buttons, and at the final CTA. */
@@ -30,10 +30,10 @@ export default function StickyMobileCta() {
   }, []);
   const links = examLinks(exam);
   return (
-    <div aria-hidden={!show} className={`fixed inset-x-0 bottom-0 z-40 border-t border-white/10 bg-ink/95 px-4 pt-3 backdrop-blur-xl transition-transform duration-300 lg:hidden ${show ? "translate-y-0" : "pointer-events-none translate-y-full"}`} style={{ paddingBottom: "calc(0.75rem + var(--safe-bottom))" }}>
-      <Link href={links.mocks} tabIndex={show ? 0 : -1} onClick={() => trackLearningEvent("landing_cta_click", { section: "sticky", cta: "premium_mocks", exam })}
-        className="flex min-h-12 items-center justify-center gap-2 rounded-xl bg-brass-soft font-semibold text-ink">
-        Attempt Premium Mocks <ArrowRight className="h-4 w-4" aria-hidden />
+    <div aria-hidden={!show} className={`fixed inset-x-0 bottom-0 z-40 border-t border-ivory/20 bg-coal px-4 pt-3 motion-safe:transition-transform motion-safe:duration-300 lg:hidden ${show ? "translate-y-0" : "pointer-events-none translate-y-full"}`} style={{ paddingBottom: "calc(0.75rem + var(--safe-bottom))" }}>
+      <Link href={links.mocks} tabIndex={show ? 0 : -1} onClick={() => trackLearningEvent("landing_cta_click", { section: "sticky", cta: "free_mock", exam })}
+        className="flex min-h-12 items-center justify-center gap-2 rounded-[4px] bg-khaki font-semibold text-coal [--focus-ring:var(--color-khaki)] active:bg-ivory">
+        {freeMockLabel(exam)}
       </Link>
     </div>
   );

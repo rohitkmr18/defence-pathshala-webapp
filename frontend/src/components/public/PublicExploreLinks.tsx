@@ -39,12 +39,12 @@ export default async function PublicExploreLinks({
 
   return (
     <section aria-labelledby="explore-links-heading" className={className}>
-      <div className={compact ? "mx-auto max-w-[76rem] px-5 py-12 sm:px-8" : "mx-auto max-w-7xl px-4 py-12 sm:px-6 lg:px-8"}>
-        <h2 id="explore-links-heading" className={compact ? "text-xl font-semibold tracking-[-0.02em] text-ink" : "text-xl font-black tracking-tight text-slate-900 sm:text-2xl"}>
+      <div className={compact ? "mx-auto max-w-[82rem] px-5 py-14 sm:px-8 lg:px-12" : "mx-auto max-w-7xl px-4 py-12 sm:px-6 lg:px-8"}>
+        <h2 id="explore-links-heading" className={compact ? "text-xl font-semibold text-coal" : "text-xl font-black tracking-tight text-slate-900 sm:text-2xl"}>
           {heading}
         </h2>
 
-        <div className={`mt-6 grid gap-x-8 gap-y-6 ${compact ? "sm:grid-cols-2 lg:grid-cols-4" : "md:grid-cols-2 lg:grid-cols-3"}`}>
+        <div className={`mt-6 grid gap-x-8 gap-y-8 ${compact ? "[&_a]:decoration-1 [&_a]:underline-offset-4 [&_.text-blue-700]:text-coal [&_h3_a:hover]:text-coal [&_h3_a:hover]:underline [&_.text-slate-500]:text-coal/75 sm:grid-cols-2 lg:grid-cols-4" : "md:grid-cols-2 lg:grid-cols-3"}`}>
           {coverages.map((coverage) => (
             <div key={coverage.slug} className={card}>
               <h3 className="font-bold text-slate-900">
@@ -60,7 +60,7 @@ export default async function PublicExploreLinks({
                   <li key={s.slug}>
                     <Link
                       href={`/pyqs/${coverage.slug}/${s.slug}`}
-                      className={compact ? "inline-flex py-1 text-[13px] text-slate-600 hover:text-blue-700 hover:underline" : "inline-flex rounded-full border border-slate-200 bg-slate-50 px-3 py-1 text-xs font-semibold text-slate-700 transition hover:border-blue-300 hover:text-blue-700"}
+                      className={compact ? "inline-flex py-1 text-sm text-coal/80 hover:text-coal hover:underline" : "inline-flex rounded-full border border-slate-200 bg-slate-50 px-3 py-1 text-xs font-semibold text-slate-700 transition hover:border-blue-300 hover:text-blue-700"}
                     >
                       {coverage.label} {s.subject} PYQs
                     </Link>
