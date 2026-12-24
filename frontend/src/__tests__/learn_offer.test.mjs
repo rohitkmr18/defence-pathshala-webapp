@@ -53,6 +53,8 @@ test('one miss, a perfect set or another subject suggests nothing', () => {
 test('the pop-up quotes the price checkout charges', () => {
   const popup = readFileSync(new URL('../components/common/WhatsNewDialog.tsx', import.meta.url), 'utf8');
   assert.ok(popup.includes(`₹${COURSE_PRICE_PAISE / 100} each`));
+  // The homepage opens on a question to answer, so nothing may cover it on a first visit.
+  assert.doesNotMatch(popup, /path === "\/"/);
 });
 
 // Regression: the courses page said "Chemistry is coming next" after Chemistry had gone on sale.

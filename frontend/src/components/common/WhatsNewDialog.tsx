@@ -16,9 +16,9 @@ const RELEASE_ITEMS = [
   { art: "/whats-new/november.svg", title: "November Current Affairs", detail: "Monthly capsule with 40 practice MCQs", cta: "Read capsule", href: TARGET, tone: "bg-amber-100 text-amber-800" },
 ] as const;
 
-// Only calm browsing pages. Never interrupt a mock, a practice session, sign-in or an admin screen.
+// Only calm browsing pages. Never cover the homepage, which opens on a question to answer. Never interrupt a mock, a practice session, sign-in or an admin screen.
 const showOn = (path: string) =>
-  path === "/" || path === "/dashboard" || path === "/library" ||
+  path === "/dashboard" || path === "/library" ||
   (path === "/current-affairs" || path.startsWith("/current-affairs/")) && !path.startsWith(TARGET);
 
 /** One-time "what's new" notice for guests and signed-in learners. Dismissal is remembered in this browser. */

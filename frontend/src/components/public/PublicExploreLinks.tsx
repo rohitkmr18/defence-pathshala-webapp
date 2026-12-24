@@ -39,7 +39,7 @@ export default async function PublicExploreLinks({
 
   return (
     <section aria-labelledby="explore-links-heading" className={className}>
-      <div className={compact ? "mx-auto max-w-[76rem] px-5 py-14 sm:px-8" : "mx-auto max-w-7xl px-4 py-12 sm:px-6 lg:px-8"}>
+      <div className={compact ? "mx-auto max-w-[80rem] px-5 py-14 sm:px-8" : "mx-auto max-w-7xl px-4 py-12 sm:px-6 lg:px-8"}>
         <h2 id="explore-links-heading" className={compact ? "text-xl font-semibold text-ink" : "text-xl font-black tracking-tight text-slate-900 sm:text-2xl"}>
           {heading}
         </h2>

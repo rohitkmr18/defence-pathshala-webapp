@@ -1,25 +1,18 @@
 "use client";
 
-import Link from "next/link";
-import { trackLearningEvent } from "@/lib/learning-events";
-import { freeMockLabel, rememberIntent } from "./examIntent";
-import { examLinks, useLandingExam } from "./landingExam";
-import { BTN_BLUE, BTN_LINE, Heading, LINK, NAVY, WRAP } from "./ui";
+import { useAnswered } from "./answered";
+import ExamDoors from "./ExamDoors";
+import { BAND, Heading, SPLIT, WRAP } from "./ui";
 
-export default function FinalCta({ courses }: { courses: { href: string } | null }) {
-  const [exam] = useLandingExam();
-  const links = examLinks(exam);
-  const track = (cta: string) => trackLearningEvent("landing_cta_click", { section: "final", cta, exam });
+/** The same decision as the first screen, counting the question already answered there. */
+export default function FinalCta({ total }: { total: number | null }) {
+  const answered = useAnswered();
+  const n = (v: number) => v.toLocaleString("en-IN");
   return (
-    <section id="final-cta" aria-labelledby="final-cta-title" className={`${NAVY} relative isolate border-t border-white/12 py-20 [--accent:var(--color-brass-soft)] sm:py-28`}>
-      <div aria-hidden className="absolute inset-0 -z-10 bg-[radial-gradient(50rem_26rem_at_50%_0%,rgb(37_99_235/0.38),transparent_72%)]" />
-      <div className={`${WRAP} text-center`}>
-        <Heading id="final-cta-title" accent="debrief." className="mx-auto max-w-[12em]">Your next mock deserves a</Heading>
-        <div className="mt-9 flex flex-col justify-center gap-3 sm:flex-row">
-          <Link href={links.mocks} onClick={() => track("free_mock")} className={BTN_BLUE}>{freeMockLabel(exam)}</Link>
-          <Link href={links.primary} onClick={() => { rememberIntent(exam); track(links.afcat ? "afcat_exam_guide" : "decode_pyqs"); }} className={BTN_LINE}>{links.afcat ? links.primaryLabel : "Attempt PYQs"}</Link>
-        </div>
-        {courses && <Link href={courses.href} onClick={() => track("courses")} className={`${LINK} mt-5`}>See the science courses</Link>}
+    <section id="final-cta" aria-labelledby="final-cta-title" className={`relative bg-ink text-white ${BAND}`}>
+      <div className={`${WRAP} grid gap-y-10 lg:items-end ${SPLIT}`}>
+        <Heading id="final-cta-title">{total ? (answered ? `One answered. ${n(total - 1)} to go.` : `${n(total)} questions. Start with one.`) : "Real questions. Start with one."}</Heading>
+        <ExamDoors section="final" id="final-exams" ask={answered ? "Which exam is yours? Keep going, free." : "Which exam is yours? Practise free."} />
       </div>
     </section>
   );

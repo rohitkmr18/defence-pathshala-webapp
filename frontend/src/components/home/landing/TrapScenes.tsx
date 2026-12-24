@@ -51,7 +51,7 @@ export function RedoxScene({ solved }: { solved: boolean }) {
 export function CirculationScene({ solved }: { solved: boolean }) {
   const poor = "#60a5fa", rich = "#fb7185";
   return (
-    <svg viewBox="-10 0 356 170" className="h-full w-full" aria-hidden>
+    <svg viewBox="-10 0 356 170" className="h-full w-full overflow-visible" aria-hidden>
       <g fill="none" strokeWidth="3" strokeLinecap="round">
         <path d="M205 27 H250 V80 H180" stroke={rich} />
         <path d="M180 92 H250 V143 H205" stroke={rich} />

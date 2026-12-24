@@ -59,13 +59,13 @@ export const HOME_FAQS: FAQItem[] = [
 ];
 
 /** Landing FAQs, plus one on the courses while they are on sale. Every fact comes from the course catalogue. */
-export function homeFaqs(courses: { price: string; accessDays: number } | null): FAQItem[] {
+export function homeFaqs(courses: { price: string; accessDays: number; combo: { price: string } } | null): FAQItem[] {
   if (!courses) return HOME_FAQS;
   return [
     ...HOME_FAQS.slice(0, 2),
     {
       question: `What do I get in the ${courses.price} science courses?`,
-      answer: `Defence Pathshala has a Physics, a Chemistry and a Biology course for NDA, CDS, CAPF and AFCAT. Each one has short animated video lessons, a revision sheet and exam-style MCQs with explanations. A course costs ${courses.price} once and stays open for ${courses.accessDays} days. The trailer and the whole first lesson are free, with no sign-in, so you can try it before you pay.`,
+      answer: `Defence Pathshala has a Physics, a Chemistry and a Biology course for NDA, CDS, CAPF and AFCAT. Each one has short animated video lessons, a revision sheet and exam-style MCQs with explanations. A course costs ${courses.price} once and stays open for ${courses.accessDays} days. All three together cost ${courses.combo.price}. The trailer and the whole first lesson are free, with no sign-in, so you can try it before you pay.`,
     },
     ...HOME_FAQS.slice(2),
   ];

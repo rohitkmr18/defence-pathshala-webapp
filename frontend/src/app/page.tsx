@@ -6,30 +6,25 @@ import { latestMonthlyCapsule } from "@/lib/monthly-capsules";
 import { getHomeInsights } from "@/lib/home-insights";
 import { homeCourses } from "@/lib/learn/home";
 import { FOUNDER } from "@/lib/brand";
-import HeroSection from "@/components/home/HeroSection";
+import FirstQuestion from "@/components/home/FirstQuestion";
 import { homeFaqs } from "@/components/home/homeFaqs";
 import DPLogo from "@/components/common/DPLogo";
-import { capfEvaluationOpen } from "@/components/common/StudyReleaseLinks";
 import PublicExploreLinks from "@/components/public/PublicExploreLinks";
 import SocialLinks from "@/components/public/SocialLinks";
 import LandingNav from "@/components/home/landing/LandingNav";
 import CoursesShowcase from "@/components/home/landing/CoursesShowcase";
-import DebriefSection from "@/components/home/landing/DebriefSection";
+import MockSection from "@/components/home/landing/MockSection";
 import PyqIntelSection from "@/components/home/landing/PyqIntelSection";
-import CommandCentreSection from "@/components/home/landing/CommandCentreSection";
-import LiveQuestion from "@/components/home/landing/LiveQuestion";
 import TrustSection from "@/components/home/landing/TrustSection";
 import FinalCta from "@/components/home/landing/FinalCta";
-import StickyMobileCta from "@/components/home/landing/StickyMobileCta";
 import { WRAP } from "@/components/home/landing/ui";
-
-/** Roman capitals and figures, like the lettering on an academy honour board. Loaded on this page only. */
 
 export const metadata: Metadata = { alternates: { canonical: "/" } };
 
 export default async function HomePage() {
   const capsule = latestMonthlyCapsule();
   const insights = await getHomeInsights();
+  const total = insights.proof?.totalPyqs ?? null;
   const courses = homeCourses();
   const coursesHref = courses && `${courses.base}/learn/courses`;
   const faqs = homeFaqs(courses);
@@ -63,26 +58,24 @@ export default async function HomePage() {
   ];
 
   return (
-    <main className={`min-h-screen bg-field text-ink [--accent:var(--color-blue-700)] [--focus-ring:currentColor] selection:bg-ink selection:text-white`} style={{ overflowX: "clip" }}>
+    <main className="min-h-screen bg-field text-ink [--focus-ring:currentColor]" style={{ overflowX: "clip" }}>
       <LandingNav coursesHref={coursesHref} />
-      <HeroSection courses={courses && { href: "#courses", price: courses.price }} />
-      <LiveQuestion proof={insights.proof} />
+      <FirstQuestion total={total} />
       <PyqIntelSection heatmaps={insights.heatmaps} />
-      <DebriefSection capfEvaluation={capfEvaluationOpen()} />
+      <MockSection />
       {courses && <CoursesShowcase {...courses} />}
-      <CommandCentreSection />
       <Suspense fallback={<CurrentAffairsEntries />}><HomeCurrentAffairs /></Suspense>
       <TrustSection faqs={faqs} />
       <script type="application/ld+json" dangerouslySetInnerHTML={{ __html: JSON.stringify({
         "@context": "https://schema.org", "@type": "FAQPage",
         mainEntity: faqs.map(({ question, answer }) => ({ "@type": "Question", name: question, acceptedAnswer: { "@type": "Answer", text: answer } })),
       }).replace(/</g, "\\u003c") }} />
-      <FinalCta courses={courses && coursesHref ? { href: coursesHref } : null} />
+      <FinalCta total={total} />
 
       {/* Crawlable public hubs: exam, subject, mock and current-affairs links */}
       <PublicExploreLinks compact className="bg-field" />
 
-      <footer className="bg-ink pb-28 pt-14 text-slate-300 lg:pb-14">
+      <footer className="bg-ink py-14 text-slate-300">
         <div className={WRAP}>
           <div className="grid gap-10 xl:grid-cols-[1fr_2.4fr]">
             <div>
@@ -110,7 +103,6 @@ export default async function HomePage() {
           </div>
         </div>
       </footer>
-      <StickyMobileCta />
     </main>
   );
 }

@@ -1,25 +1,33 @@
 import type { ReactNode } from "react";
 
 /** Shared landing type and spacing, so every section reads as one page. */
-export const WRAP = "mx-auto w-full max-w-[76rem] px-5 sm:px-8";
-export const BAND = "py-16 sm:py-20 lg:py-28";
-/** Navy with the blueprint grid: DP's dark band. */
-export const NAVY = "dp-blueprint bg-ink text-white";
+export const WRAP = "mx-auto w-full max-w-[80rem] px-5 sm:px-8";
+/** Text on the left, the working part on the right, at the same width all the way down the page. */
+export const SPLIT = "lg:grid-cols-[1fr_27rem] lg:gap-x-12 xl:grid-cols-[1fr_36.25rem] xl:gap-x-20";
+export const BAND = "py-20 sm:py-28 lg:py-36";
 /** The page sets --focus-ring to the text colour, so the ring shows on navy and light bands. Filled buttons name their own. */
 export const RING = "focus-visible:outline-2 focus-visible:outline-offset-4";
-export const BTN = `inline-flex min-h-13 items-center justify-center whitespace-nowrap rounded-xl px-6 text-base font-bold transition-colors active:brightness-90 ${RING}`;
-/** Blue is the main button on every band. Brass marks premium mocks. */
-export const BTN_BLUE = `${BTN} bg-blue-600 text-white hover:bg-blue-500 [--focus-ring:var(--color-blue-500)]`;
-export const BTN_BRASS = `${BTN} border-2 border-brass-soft bg-brass-soft text-ink hover:border-white hover:bg-white [--focus-ring:var(--color-brass-soft)]`;
-export const BTN_INK = `${BTN} bg-ink text-white hover:bg-ink-3 [--focus-ring:var(--color-ink)]`;
-export const BTN_LINE = `${BTN} border-2 border-brass-soft/60 bg-brass-soft/10 text-white hover:border-brass-soft`;
-export const LINK = `inline-flex min-h-11 items-center font-semibold underline decoration-current/35 decoration-1 underline-offset-[6px] transition-colors hover:decoration-current ${RING}`;
+export const BTN = `inline-flex min-h-14 items-center justify-center whitespace-nowrap rounded-xl px-7 text-[17px] font-[650] tracking-[-0.01em] transition-colors active:brightness-90 ${RING}`;
+/** Blue is the one filled button, on every band. */
+export const BTN_BLUE = `${BTN} bg-blue-600 text-white hover:bg-blue-700 [--focus-ring:var(--color-blue-500)]`;
+export const LINK = `inline-flex min-h-11 items-center font-semibold underline decoration-current/40 decoration-[1.5px] underline-offset-[6px] transition-colors hover:decoration-current ${RING}`;
 
-/** The blue half of the headline is DP's signature. */
-export function Heading({ id, children, accent, className = "" }: { id: string; children: ReactNode; accent?: ReactNode; className?: string }) {
-  return <h2 id={id} className={`text-balance text-[2.1rem] font-black leading-[1.08] tracking-[-0.03em] [overflow-wrap:break-word] sm:text-[2.9rem] lg:text-[3.4rem] ${className}`}>{children}{accent && <> <span className="text-(--accent)">{accent}</span></>}</h2>;
+export function Heading({ id, children, className = "" }: { id: string; children: ReactNode; className?: string }) {
+  return <h2 id={id} className={`text-balance text-[2.2rem] font-[680] leading-[1.06] tracking-[-0.035em] [overflow-wrap:break-word] sm:text-[3.2rem] lg:text-[4.1rem] lg:leading-[1.02] ${className}`}>{children}</h2>;
 }
 
 export function Lead({ children, className = "" }: { children: ReactNode; className?: string }) {
-  return <p className={`dp-description max-w-[36rem] text-[17px] leading-relaxed sm:text-lg ${className}`}>{children}</p>;
+  return <p className={`max-w-[34rem] text-pretty text-[17px] leading-relaxed sm:text-xl sm:leading-relaxed ${className}`}>{children}</p>;
+}
+
+/** Small exam switch for one section. It changes what that section shows and nothing else. */
+export function ExamTabs({ label, exams, active, onPick, dark = false }: { label: string; exams: { slug: string; label: string }[]; active: string; onPick: (slug: string) => void; dark?: boolean }) {
+  return (
+    <div role="tablist" aria-label={label} className={`inline-flex max-w-full gap-1 rounded-xl p-1 ${dark ? "bg-tile" : "bg-slate-200/80"}`}>
+      {exams.map((e) => (
+        <button key={e.slug} role="tab" type="button" aria-selected={e.slug === active} onClick={() => onPick(e.slug)}
+          className={`min-h-11 whitespace-nowrap rounded-lg px-3 text-[15px] font-[650] transition-colors min-[375px]:px-3.5 sm:px-5 ${RING} ${e.slug === active ? "bg-white text-ink" : dark ? "text-white hover:bg-white/10" : "text-ink/80 hover:text-ink"}`}>{e.label}</button>
+      ))}
+    </div>
+  );
 }

@@ -47,7 +47,7 @@ export default function HomeNavMenu({ dark = false, coursesHref = null }: { dark
         aria-expanded={open}
         aria-controls="home-nav-menu"
         aria-label={open ? "Close menu" : "Open menu"}
-        className={`inline-flex h-11 w-11 items-center justify-center rounded-xl border transition ${dark ? "border-white/15 text-white hover:bg-white/10" : "border-slate-200 bg-white text-slate-700 hover:border-blue-300 hover:text-blue-700"}`}
+        className={`inline-flex h-11 w-11 items-center justify-center rounded-xl border transition ${dark ? "border-transparent text-white hover:bg-white/10" : "border-slate-200 bg-white text-slate-700 hover:border-blue-300 hover:text-blue-700"}`}
       >
         {open ? <X className="h-5 w-5" aria-hidden="true" /> : <Menu className="h-5 w-5" aria-hidden="true" />}
       </button>
