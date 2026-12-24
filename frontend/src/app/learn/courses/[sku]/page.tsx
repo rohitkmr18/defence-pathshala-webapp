@@ -26,5 +26,5 @@ export async function generateMetadata({ params }: { params: Promise<{ sku: stri
 export default async function Page({ params }: { params: Promise<{ sku: string }> }) {
   const course = courseBySku((await params).sku);
   if (!learnPilotOn() || !course) notFound();
-  return <main className="mx-auto max-w-6xl p-4 text-slate-900 sm:p-6"><CourseLanding course={course} /></main>;
+  return <main className="dp-learn mx-auto max-w-6xl p-4 text-slate-900 sm:p-6"><CourseLanding course={course} /></main>;
 }

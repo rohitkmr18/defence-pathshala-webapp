@@ -4,24 +4,24 @@ import PriceTag from "./PriceTag";
 import Link from "next/link";
 import { useRouter } from "next/navigation";
 import {
-  ArrowLeft, ArrowRight, Award, BookOpenText, CalendarClock, Check, CheckCircle2, ChevronDown, Eye, FileText,
+  ArrowLeft, ArrowRight, Award, BookOpenText, CalendarClock, Check, ChevronDown, Eye, FileText,
   Lock, PlayCircle, ListChecks, ShieldCheck, Smartphone,
 } from "lucide-react";
 import { authUrl } from "@/lib/auth-redirect";
 import { trackLearningEvent } from "@/lib/learning-events";
-import { COMBO, courseForId, rupees, type CatalogueCourse } from "@/lib/learn/catalogue";
-import { buyCourse, owns, storePost, type StoreStatus } from "@/app/learn/courses/store-client";
+import { COMBO, courseEntry, moduleTest, courseForId, rupees, type CatalogueCourse } from "@/lib/learn/catalogue";
+import { accessUntil, buyCourse, checkoutMessage, owns, storePost, type StoreStatus } from "@/app/learn/courses/store-client";
 import TrailerPlayer from "./TrailerPlayer";
 import SubjectRail from "./SubjectRail";
 import FreeLesson from "./FreeLesson";
 import CatalogueViewer from "./CatalogueViewer";
 import ComboOffer from "./ComboOffer";
 
-const STEPS = [
+const STEPS: { icon: typeof Award; title: string; note: string; once?: string }[] = [
   { icon: PlayCircle, title: "Watch", note: "A 2–3 minute lesson on one idea, with speed control and resume." },
   { icon: FileText, title: "Revise", note: "A revision sheet with the formulas, diagrams and traps to remember." },
   { icon: ListChecks, title: "Practise", note: "Exam-style MCQs right after the lesson, each with an explanation." },
-  { icon: Award, title: "Prove", note: "A graded test closes every module, so you know where you stand." },
+  { icon: Award, title: "Prove", note: "A graded test closes every module, so you know where you stand.", once: "A graded test and a course final close the course, so you know where you stand." },
 ];
 
 export default function CourseLanding({ course: c }: { course: CatalogueCourse }) {
@@ -32,10 +32,11 @@ export default function CourseLanding({ course: c }: { course: CatalogueCourse }
   const [msg, setMsg] = useState("");
   const [open, setOpen] = useState<number>(0);
   const [freeLesson, setFreeLesson] = useState(true);
-  const [enrolled, setEnrolled] = useState(false);
+  const [mine, setMine] = useState<{ done: number; total: number }>();
   // Whether the learner has any course open. Unknown until the list loads, so the combo never flashes at an owner.
   const [hasCourse, setHasCourse] = useState<boolean>();
-  const owned = enrolled || owns(status, c.sku);
+  const owned = !!mine || owns(status, c.sku);
+  const until = accessUntil(status, c.sku);
   const showCombo = guest || (!!status && hasCourse === false && !COMBO.courses.some((sku) => owns(status, sku)));
   const next = `/learn/courses/${c.sku}`;
 
@@ -50,8 +51,9 @@ export default function CourseLanding({ course: c }: { course: CatalogueCourse }
     // Access can also come from a grant, not only a purchase.
     fetch("/api/learn", { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify({ action: "list" }) })
       .then((r) => (r.ok ? r.json() : []))
-      .then((list: { id: string }[]) => {
-        setEnrolled(list.some((x) => c.courseIds.includes(x.id)));
+      .then((list: { id: string; done: number; total: number }[]) => {
+        // The same path the player keeps: the one with most progress.
+        setMine(list.filter((x) => c.courseIds.includes(x.id)).sort((a, b) => b.done - a.done)[0]);
         setHasCourse(list.some((x) => courseForId(x.id)));
       })
       .catch(() => {});
@@ -63,17 +65,15 @@ export default function CourseLanding({ course: c }: { course: CatalogueCourse }
     setMsg("");
     trackLearningEvent("course_enrol_tap", { sku: c.sku, signed_in: true });
     try {
-      if (await buyCourse(c.sku, `${c.title} course`, c.accessDays)) router.push("/learn/courses");
-    } catch {
-      setMsg("Payment confirmation is pending. Refresh in a minute before trying again.");
+      if (await buyCourse(c.sku, `${c.title} course`, c.accessDays)) router.push(courseEntry(c.sku));
+    } catch (e) {
+      setMsg(checkoutMessage(e));
     } finally {
       setBusy(false);
     }
   }
 
-  const cta = owned ? (
-    <Link href="/learn/courses" className="inline-flex min-h-12 w-full items-center justify-center gap-2 rounded-xl bg-emerald-600 px-5 text-base font-extrabold text-white hover:bg-emerald-700">Go to course <ArrowRight aria-hidden className="size-4" /></Link>
-  ) : guest ? (
+  const cta = guest ? (
     <Link href={authUrl("/auth/login", next)} onClick={() => trackLearningEvent("course_enrol_tap", { sku: c.sku, signed_in: false })} className="inline-flex min-h-12 w-full items-center justify-center gap-2 rounded-xl bg-brass-soft px-5 text-base font-extrabold text-ink hover:bg-brass">Sign in to enrol · {rupees(c.pricePaise)}</Link>
   ) : (
     <button type="button" onClick={enrol} disabled={busy || !status?.enabled} className="inline-flex min-h-12 w-full items-center justify-center gap-2 rounded-xl bg-brass-soft px-5 text-base font-extrabold text-ink hover:bg-brass disabled:cursor-not-allowed disabled:opacity-60">
@@ -81,12 +81,22 @@ export default function CourseLanding({ course: c }: { course: CatalogueCourse }
     </button>
   );
 
-
   return (
     <div className="-mx-4 -mt-4 pb-24 sm:mx-0 sm:mt-0 lg:pb-8">
       <div className="px-4 pb-4 pt-4 sm:px-0 sm:pt-0"><SubjectRail active={c.sku} /></div>
-      {/* Hero: the trailer is the first thing a learner sees. */}
-      <section id="trailer" className="relative isolate scroll-mt-20 overflow-hidden bg-ink text-white sm:rounded-3xl">
+      {owned && (
+        // A buyer comes back to study: progress and a way in, not the pitch.
+        <section aria-labelledby="mine-title" className="relative isolate overflow-hidden bg-ink px-4 py-6 text-white sm:rounded-3xl sm:px-8 sm:py-8">
+          <div aria-hidden className="dp-blueprint dp-fade-mask absolute inset-0 -z-10" />
+          <Link href="/learn/courses" className="inline-flex items-center gap-1 text-xs font-bold text-slate-300 hover:text-white"><ArrowLeft aria-hidden className="size-3.5" /> All courses</Link>
+          <h1 id="mine-title" className="mt-3 text-4xl font-black tracking-tight">{c.title}</h1>
+          <p className="mt-2 text-sm text-slate-300">{mine ? `${mine.done} of ${mine.total} steps done` : "In your courses"}{until ? ` · open until ${until}` : ""}</p>
+          {mine && mine.total > 0 && <div className="mt-3 h-2 max-w-xl overflow-hidden rounded-full bg-white/15"><div className="h-full rounded-full bg-brass-soft" style={{ width: `${(mine.done / mine.total) * 100}%` }} /></div>}
+          <div className="mt-5 max-w-sm"><Link href={courseEntry(c.sku)} className="inline-flex min-h-12 w-full items-center justify-center gap-2 rounded-xl bg-brass-soft px-5 text-base font-extrabold text-ink hover:bg-brass">{mine?.done ? "Carry on where I left off" : "Start lesson 1"} <ArrowRight aria-hidden className="size-4" /></Link></div>
+        </section>
+      )}
+      {/* Hero: the trailer is the first thing a new learner sees. */}
+      {!owned && <section id="trailer" className="relative isolate scroll-mt-20 overflow-hidden bg-ink text-white sm:rounded-3xl">
         <div aria-hidden className="dp-blueprint dp-fade-mask absolute inset-0 -z-10" />
         <div className="grid gap-6 px-4 py-6 sm:px-8 sm:py-9 lg:grid-cols-[1.15fr_1fr] lg:items-center lg:gap-10">
           <div className="lg:order-last">
@@ -120,14 +130,14 @@ export default function CourseLanding({ course: c }: { course: CatalogueCourse }
             {msg && <p role="status" className="mt-3 text-sm text-amber-200">{msg}</p>}
           </div>
         </div>
-      </section>
+      </section>}
 
       {/* The catalogue sits right under the trailer: the second thing a buyer sees. */}
-      <div id="catalogue" className="mt-4 scroll-mt-20 px-4 sm:px-0"><CatalogueViewer course={c} /></div>
+      {!owned && <div id="catalogue" className="mt-4 scroll-mt-20 px-4 sm:px-0"><CatalogueViewer course={c} /></div>}
 
-      <div className="mt-6 grid gap-6 px-4 sm:px-0 lg:grid-cols-[1fr_340px] lg:items-start">
+      <div className={`mt-6 grid gap-6 px-4 sm:px-0 lg:items-start ${owned ? "" : "lg:grid-cols-[1fr_340px]"}`}>
         <div className="min-w-0 space-y-6">
-          {freeLesson && (
+          {freeLesson && !owned && (
             <section id="free-lesson" aria-label="Free first lesson" className="scroll-mt-20 rounded-3xl border border-emerald-200 bg-white p-4 shadow-sm sm:p-5">
               <FreeLesson sku={c.sku} fallbackTitle={c.modules[0].lessons[0]} enrol={cta} onDetails={() => document.getElementById("syllabus-title")?.scrollIntoView({ behavior: "smooth" })} />
             </section>
@@ -135,16 +145,16 @@ export default function CourseLanding({ course: c }: { course: CatalogueCourse }
 
           {showCombo && <ComboOffer status={status} guest={guest} returnTo={`${next}#combo`} />}
 
-          <section aria-labelledby="learn-title" className="rounded-3xl border border-slate-200 bg-white p-5 shadow-sm sm:p-6">
+          {!owned && <section aria-labelledby="learn-title" className="rounded-3xl border border-slate-200 bg-white p-5 shadow-sm sm:p-6">
             <h2 id="learn-title" className="text-xl font-black tracking-tight text-ink">What you’ll be able to do</h2>
             <ul className="mt-4 grid gap-3 sm:grid-cols-2">
               {c.outcomes.map((o) => (
                 <li key={o} className="flex gap-2.5 text-sm leading-relaxed text-slate-700"><Check aria-hidden className="mt-0.5 size-4 shrink-0 text-emerald-600" strokeWidth={3} />{o}</li>
               ))}
             </ul>
-          </section>
+          </section>}
 
-          <section aria-labelledby="how-title" className="space-y-3">
+          {!owned && <section aria-labelledby="how-title" className="space-y-3">
             <h2 id="how-title" className="text-xl font-black tracking-tight text-ink">How every lesson works</h2>
             <ol className="grid gap-3 sm:grid-cols-4">
               {STEPS.map((s, i) => (
@@ -152,17 +162,16 @@ export default function CourseLanding({ course: c }: { course: CatalogueCourse }
                   <span className="font-mono text-[10px] font-bold text-slate-400">0{i + 1}</span>
                   <s.icon aria-hidden className="mt-1 size-6 text-ink" />
                   <p className="mt-2 font-extrabold text-ink">{s.title}</p>
-                  <p className="mt-1 text-xs leading-relaxed text-slate-600">{s.note}</p>
+                  <p className="mt-1 text-xs leading-relaxed text-slate-600">{(c.oneTest && s.once) || s.note}</p>
                 </li>
               ))}
             </ol>
-          </section>
-
+          </section>}
 
           <section aria-labelledby="syllabus-title" className="space-y-3">
             <div className="flex flex-wrap items-end justify-between gap-2">
-              <h2 id="syllabus-title" className="text-xl font-black tracking-tight text-ink">Syllabus</h2>
-              <p className="text-xs text-slate-600">{c.modules.length} modules · {c.stats.videos} video lessons · each module ends in a graded test</p>
+              <h2 id="syllabus-title" className="text-xl font-black tracking-tight text-ink">{owned ? "All lessons" : "Syllabus"}</h2>
+              <p className="text-xs text-slate-600">{c.modules.length} modules · {c.stats.videos} video lessons · {c.oneTest ? "a graded test and a course final at the end" : "each module ends in a graded test"}</p>
             </div>
             <ol className="overflow-hidden rounded-3xl border border-slate-200 bg-white shadow-sm">
               {c.modules.map((m, i) => {
@@ -188,9 +197,11 @@ export default function CourseLanding({ course: c }: { course: CatalogueCourse }
                           return (
                             <li key={l} className="flex items-center gap-3 rounded-xl px-3 py-2.5 text-sm odd:bg-field">
                               {revision ? <BookOpenText aria-hidden className="size-4 shrink-0 text-slate-500" /> : <PlayCircle aria-hidden className="size-4 shrink-0 text-slate-500" />}
-                              <span className="min-w-0 flex-1">
-                                <span className="block text-slate-800">{l}</span>
-                              </span>
+                              {owned ? (
+                                <Link href={courseEntry(c.sku, l)} className="flex min-w-0 flex-1 items-center justify-between gap-3 font-semibold text-ink hover:underline">{l} <ArrowRight aria-hidden className="size-4 shrink-0 text-blue-700" /></Link>
+                              ) : (
+                                <span className="min-w-0 flex-1 text-slate-800">{l}</span>
+                              )}
                               {free && !owned ? (
                                 <button type="button" onClick={() => setFreeLesson(true)} className="rounded-full bg-emerald-50 px-2.5 py-0.5 text-xs font-extrabold text-emerald-700 ring-1 ring-emerald-200">Free</button>
                               ) : !owned ? (
@@ -199,9 +210,12 @@ export default function CourseLanding({ course: c }: { course: CatalogueCourse }
                             </li>
                           );
                         })}
-                        {m.minutes > 0 && (
+                        {m.minutes > 0 && !c.oneTest && (
                           <li className="flex items-center gap-3 rounded-xl px-3 py-2.5 text-sm font-semibold text-ink">
-                            <Award aria-hidden className="size-4 shrink-0 text-brass" /> Module test · graded
+                            <Award aria-hidden className="size-4 shrink-0 text-brass" />
+                            {owned ? (
+                              <Link href={courseEntry(c.sku, moduleTest(i + 1))} className="flex min-w-0 flex-1 items-center justify-between gap-3 hover:underline">Module test · graded <ArrowRight aria-hidden className="size-4 shrink-0 text-blue-700" /></Link>
+                            ) : "Module test · graded"}
                           </li>
                         )}
                       </ul>
@@ -213,7 +227,7 @@ export default function CourseLanding({ course: c }: { course: CatalogueCourse }
           </section>
 
 
-          <section aria-labelledby="faq-title" className="space-y-3">
+          {!owned && <section aria-labelledby="faq-title" className="space-y-3">
             <h2 id="faq-title" className="text-xl font-black tracking-tight text-ink">Before you enrol</h2>
             <div className="divide-y divide-slate-100 rounded-3xl border border-slate-200 bg-white shadow-sm">
               {[
@@ -230,14 +244,14 @@ export default function CourseLanding({ course: c }: { course: CatalogueCourse }
                 </details>
               ))}
             </div>
-          </section>
+          </section>}
         </div>
 
         {/* Price card: sticky on desktop. */}
-        <aside className="hidden lg:sticky lg:top-20 lg:block">
+        {!owned && <aside className="hidden lg:sticky lg:top-20 lg:block">
           <div className="overflow-hidden rounded-3xl border border-slate-200 bg-white shadow-lg">
             <div className="bg-ink p-5 text-white">
-              <p className="font-mono text-[10px] font-bold uppercase tracking-[.2em] text-brass-soft">{owned ? "You’re enrolled" : "One-time payment"}</p>
+              <p className="font-mono text-[10px] font-bold uppercase tracking-[.2em] text-brass-soft">One-time payment</p>
               <p className="mt-1 text-4xl font-black"><PriceTag paise={c.pricePaise} light /></p>
               <p className="text-sm text-slate-300">{c.accessDays} days of full access</p>
             </div>
@@ -260,20 +274,16 @@ export default function CourseLanding({ course: c }: { course: CatalogueCourse }
               {msg && <p role="status" className="text-sm text-amber-800">{msg}</p>}
             </div>
           </div>
-        </aside>
+        </aside>}
       </div>
 
       {/* Mobile: price and enrol stay in reach above the tab bar. */}
-      <div className="fixed inset-x-0 bottom-[calc(4.25rem+env(safe-area-inset-bottom))] z-20 border-t border-slate-200 bg-white/95 px-4 py-3 backdrop-blur lg:hidden">
+      {!owned && <div className="fixed inset-x-0 bottom-[calc(4.25rem+env(safe-area-inset-bottom))] z-20 border-t border-slate-200 bg-white/95 px-4 py-3 backdrop-blur lg:hidden">
         <div className="mx-auto flex max-w-md items-center gap-3">
-          {owned ? (
-            <span className="inline-flex items-center gap-1.5 text-sm font-extrabold text-emerald-700"><CheckCircle2 aria-hidden className="size-4" /> Enrolled</span>
-          ) : (
-            <span className="shrink-0"><strong className="block text-xl font-black leading-none text-ink"><PriceTag paise={c.pricePaise} compact /></strong><span className="text-[11px] text-slate-600">{c.accessDays} days</span></span>
-          )}
+          <span className="shrink-0"><strong className="block text-xl font-black leading-none text-ink"><PriceTag paise={c.pricePaise} compact /></strong><span className="text-[11px] text-slate-600">{c.accessDays} days</span></span>
           <div className="min-w-0 flex-1 [&>*]:min-h-11 [&>*]:bg-ink [&>*]:text-sm [&>*]:text-white">{cta}</div>
         </div>
-      </div>
+      </div>}
     </div>
   );
 }

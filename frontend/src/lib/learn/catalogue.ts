@@ -81,6 +81,8 @@ export type CatalogueCourse = {
   exams: string[];
   pricePaise: number;
   accessDays: number;
+  /** Set when the course has a graded test only in its last module, listed there by name. */
+  oneTest?: true;
   accent: "blue" | "emerald" | "amber";
   stats: { videos: number; minutes: number; readings: number; mcqs: string; modules: number };
   outcomes: string[];
@@ -157,6 +159,7 @@ export const COURSES: CatalogueCourse[] = [
   },
   {
     sku: "chemistry",
+    oneTest: true,
     cataloguePages: 4,
     title: "Chemistry",
     tagline: "Concept lessons, revision and exam-style practice",
@@ -207,6 +210,21 @@ export function onePerSubject<T extends { id: string; title: string; done: numbe
     const item = best.get(c.sku);
     return item ? [{ ...item, title: c.title }] : [];
   });
+}
+/** Opens a course the learner owns straight in the player: at a named lesson, or where they left off. */
+export const courseEntry = (sku: CourseSku, lesson?: string) =>
+  `/learn/courses?resume=${sku}${lesson ? `&lesson=${encodeURIComponent(lesson)}` : ""}`;
+
+const plain = (s: string) => s.toLowerCase().replace(/[^a-z0-9]/g, "");
+/** The name findLesson knows a module's graded test by. */
+export const moduleTest = (n: number) => `Module ${n} test`;
+/** Where a syllabus lesson starts in the stored course. Titles differ a little ("Half-Life", "Half Life"). -1 if it is not there. */
+export function findLesson(items: { lesson: string; module?: string; kind?: string }[], lesson: string): number {
+  const test = /^module (\d+) test$/i.exec(lesson)?.[1];
+  if (test) return items.findIndex((x) => x.kind === "assessment" && x.module?.startsWith(`${test}.`));
+  const want = plain(lesson);
+  const exact = items.findIndex((x) => plain(x.lesson) === want);
+  return exact >= 0 || !want ? exact : items.findIndex((x) => plain(x.lesson).endsWith(want));
 }
 export const rupees = (paise: number) => "₹" + Math.round(paise / 100).toLocaleString("en-IN");
 /** Learn pages show in staging previews, or on the live site once NEXT_PUBLIC_LEARN_LIVE=1. */

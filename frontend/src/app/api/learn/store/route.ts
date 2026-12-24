@@ -14,6 +14,7 @@ import {
 } from "@/lib/wallet/razorpay";
 import { checkoutPrefill } from "@/lib/wallet/checkout-prefill";
 import { isCourseSku, isStoreAmount, isStoreSku, storePrice } from "@/lib/learn/catalogue";
+import { confirmPayment } from "@/lib/learn/confirm-payment";
 import { learnGatewayEnv, learnMode, refundedPayment } from "@/lib/learn/mode";
 const send = (data: unknown, status = 200) =>
   Response.json(data, {
@@ -175,7 +176,7 @@ export async function POST(req: Request) {
     if (action === "verify" && orderId(b.order) && paymentId(b.payment)) {
       if (!(await rpc("owns_order", { ...args, p_order: b.order })))
         return fail(403);
-      const proof = await gateway.verify(b.order, b.payment, b.signature);
+      const proof = await confirmPayment(gateway, b.order, b.payment, b.signature);
       return proof ? await capture(proof, user.id) : fail(400);
     }
     return fail(400);

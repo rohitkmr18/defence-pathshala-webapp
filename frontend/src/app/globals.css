@@ -65,6 +65,19 @@ section,
   }
 }
 
+/* Learn pages: overflow-x:hidden on main and section would make each one a scroll container, so a
+   sticky action bar sat on top of the video controls and the last quiz option. Clip keeps the
+   no-sideways-scroll rule without that. */
+.dp-learn,
+.dp-learn main,
+.dp-learn section {
+  overflow-x: clip;
+}
+/* The lesson column lets its action bar reach the screen edges; .dp-learn still clips the page. */
+.dp-learn section.dp-lesson {
+  overflow-x: visible;
+}
+
 .table-scroll {
   overflow-x: auto;
   -webkit-overflow-scrolling: touch;
