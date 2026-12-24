@@ -83,7 +83,9 @@ jobs:
           scripts/test-paid-mock-intent.cjs scripts/test-contextual-mock-offers.cjs
 
       - name: Verify Learn checkout access and refund ordering
-        run: node supabase/pending/learn/live-test.mjs
+        run: |
+          node supabase/pending/learn/live-test.mjs
+          node supabase/pending/learn/combo-test.mjs
 
       - name: Verify CAPF Paper II evaluator routes with synthetic data
         run: node --experimental-strip-types --test frontend/src/__tests__/capf_p2_routes.test.mjs frontend/src/__tests__/capf_p2_paid.test.mjs

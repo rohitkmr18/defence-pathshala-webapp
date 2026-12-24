@@ -9,12 +9,13 @@ import {
 } from "lucide-react";
 import { authUrl } from "@/lib/auth-redirect";
 import { trackLearningEvent } from "@/lib/learning-events";
-import { rupees, type CatalogueCourse } from "@/lib/learn/catalogue";
+import { COMBO, courseForId, rupees, type CatalogueCourse } from "@/lib/learn/catalogue";
 import { buyCourse, owns, storePost, type StoreStatus } from "@/app/learn/courses/store-client";
 import TrailerPlayer from "./TrailerPlayer";
 import SubjectRail from "./SubjectRail";
 import FreeLesson from "./FreeLesson";
 import CatalogueViewer from "./CatalogueViewer";
+import ComboOffer from "./ComboOffer";
 
 const STEPS = [
   { icon: PlayCircle, title: "Watch", note: "A 2–3 minute lesson on one idea, with speed control and resume." },
@@ -32,7 +33,10 @@ export default function CourseLanding({ course: c }: { course: CatalogueCourse }
   const [open, setOpen] = useState<number>(0);
   const [freeLesson, setFreeLesson] = useState(true);
   const [enrolled, setEnrolled] = useState(false);
+  // Whether the learner has any course open. Unknown until the list loads, so the combo never flashes at an owner.
+  const [hasCourse, setHasCourse] = useState<boolean>();
   const owned = enrolled || owns(status, c.sku);
+  const showCombo = guest || (!!status && hasCourse === false && !COMBO.courses.some((sku) => owns(status, sku)));
   const next = `/learn/courses/${c.sku}`;
 
   useEffect(() => {
@@ -46,7 +50,10 @@ export default function CourseLanding({ course: c }: { course: CatalogueCourse }
     // Access can also come from a grant, not only a purchase.
     fetch("/api/learn", { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify({ action: "list" }) })
       .then((r) => (r.ok ? r.json() : []))
-      .then((list: { id: string }[]) => setEnrolled(list.some((x) => c.courseIds.includes(x.id))))
+      .then((list: { id: string }[]) => {
+        setEnrolled(list.some((x) => c.courseIds.includes(x.id)));
+        setHasCourse(list.some((x) => courseForId(x.id)));
+      })
       .catch(() => {});
   }, [c.courseIds]);
 
@@ -56,7 +63,7 @@ export default function CourseLanding({ course: c }: { course: CatalogueCourse }
     setMsg("");
     trackLearningEvent("course_enrol_tap", { sku: c.sku, signed_in: true });
     try {
-      if (await buyCourse(c.sku, c.title, c.accessDays)) router.push("/learn/courses");
+      if (await buyCourse(c.sku, `${c.title} course`, c.accessDays)) router.push("/learn/courses");
     } catch {
       setMsg("Payment confirmation is pending. Refresh in a minute before trying again.");
     } finally {
@@ -125,6 +132,8 @@ export default function CourseLanding({ course: c }: { course: CatalogueCourse }
               <FreeLesson sku={c.sku} fallbackTitle={c.modules[0].lessons[0]} enrol={cta} onDetails={() => document.getElementById("syllabus-title")?.scrollIntoView({ behavior: "smooth" })} />
             </section>
           )}
+
+          {showCombo && <ComboOffer status={status} guest={guest} returnTo={`${next}#combo`} />}
 
           <section aria-labelledby="learn-title" className="rounded-3xl border border-slate-200 bg-white p-5 shadow-sm sm:p-6">
             <h2 id="learn-title" className="text-xl font-black tracking-tight text-ink">What you’ll be able to do</h2>

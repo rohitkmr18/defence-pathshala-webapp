@@ -9,8 +9,26 @@ export type CourseSku = "physics" | "biology" | "chemistry";
 /** True for a sku that has a course in the catalogue. */
 export const isCourseSku = (sku: unknown): sku is CourseSku => sku === "physics" || sku === "biology" || sku === "chemistry";
 
-/** Price of one subject course in paise. Must match dp_learn_store on the database. */
+/** Price of one subject course in paise. Must match dp_learn.product on the database. */
 export const COURSE_PRICE_PAISE = 19900;
+
+/** All three Science courses in one purchase. Price and contents must match combo-499.sql. */
+export const COMBO = {
+  sku: "science-combo",
+  title: "Science combo",
+  courses: ["physics", "chemistry", "biology"],
+  pricePaise: 49900,
+  accessDays: 180,
+} as const satisfies { sku: string; title: string; courses: readonly CourseSku[]; pricePaise: number; accessDays: number };
+/** What the same courses cost one by one: a price every learner can really pay today. */
+export const COMBO_SEPARATE_PAISE = COMBO.courses.length * COURSE_PRICE_PAISE;
+
+/** Anything the course checkout can sell. */
+export type StoreSku = CourseSku | typeof COMBO.sku;
+export const isStoreSku = (sku: unknown): sku is StoreSku => sku === COMBO.sku || isCourseSku(sku);
+export const storePrice = (sku: StoreSku) => (sku === COMBO.sku ? COMBO.pricePaise : COURSE_PRICE_PAISE);
+/** True when an amount is one the checkout charges. The database then checks it against the exact order. */
+export const isStoreAmount = (paise: number) => paise === COURSE_PRICE_PAISE || paise === COMBO.pricePaise;
 
 export interface CourseOffer { mrpPaise: number; endsOn: string; percentOff: number }
 

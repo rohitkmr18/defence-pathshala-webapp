@@ -16,6 +16,10 @@ Learn's keys are separate from the wallet's `RAZORPAY_*` keys.
 
 Apply in order on production: `pilot.sql`, `store.sql`, `price-199.sql`, `free-lesson.sql`, `live.sql`. Then load only the approved curricula and asset files from staging. Apply `chemistry.sql` only after importing that approved curriculum and verifying its trailer object; confirm the Chemistry product mapping as well as Physics and Biology; do not copy accounts, attempts, access grants or purchases. Verify the three SKUs, all approved paths and their first free lessons before switching on. `live.sql` adds a private refund receipt ledger and `dp_learn_ops` for the webhook and reconciliation. Check offline with `live-test.mjs` (PGlite) next to the SQL files.
 
+## Science combo (₹499)
+
+`combo-499.sql` adds the three-course combo and moves prices into `dp_learn.product`. Apply it once, after everything above and with the founder's yes, and **before** deploying the code that offers the combo. The older code keeps working on it. Do not re-run `store.sql`, `price-199.sql` or `live.sql` afterwards: they would put the fixed ₹199 checks back. A refund now ends access when it reaches the amount paid for that order. Check offline with `combo-test.mjs`.
+
 ## Vercel production variables (founder)
 
 - `LEARN_LIVE_KEY_ID`, `LEARN_LIVE_KEY_SECRET`, `LEARN_LIVE_WEBHOOK_SECRET` (Sensitive)

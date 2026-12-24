@@ -61,6 +61,9 @@ export function learnGatewayEnv(mode: LearnMode, env: Env = process.env): NodeJS
 /** Razorpay events that take access away again. */
 export const REFUND_EVENTS = ["refund.processed", "payment.refunded"] as const;
 
+/** Amounts the course checkout charges, in paise: one course, or the Science combo. Matches the catalogue. */
+export const LEARN_AMOUNTS: readonly number[] = [19900, 49900];
+
 /** A deduplicated refund receipt. Full payment snapshots never double-count partial receipts. */
 export function refundedPayment(body: unknown): { payment: string; receipt: string; amount: number } | null {
   if (!body || typeof body !== "object") return null;
@@ -70,11 +73,11 @@ export function refundedPayment(body: unknown): { payment: string; receipt: stri
   const paymentId = (id: unknown): id is string => typeof id === "string" && /^pay_[A-Za-z0-9]+$/.test(id);
   if (b.event === "refund.processed" && refund?.status === "processed" && paymentId(refund.payment_id) &&
       typeof refund.id === "string" && /^rfnd_[A-Za-z0-9]+$/.test(refund.id) &&
-      typeof refund.amount === "number" && Number.isSafeInteger(refund.amount) && refund.amount > 0 && refund.amount <= 19900) {
+      typeof refund.amount === "number" && Number.isSafeInteger(refund.amount) && refund.amount > 0 && refund.amount <= Math.max(...LEARN_AMOUNTS)) {
     return { payment: refund.payment_id, receipt: refund.id, amount: refund.amount };
   }
   if (b.event === "payment.refunded" && paymentId(payment?.id) && payment?.refund_status === "full" &&
-      payment.currency === "INR" && payment.amount === 19900 && payment.amount_refunded === payment.amount) {
+      payment.currency === "INR" && typeof payment.amount === "number" && LEARN_AMOUNTS.includes(payment.amount) && payment.amount_refunded === payment.amount) {
     return { payment: payment.id, receipt: "full", amount: payment.amount };
   }
   return null;

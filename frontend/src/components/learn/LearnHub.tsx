@@ -1,7 +1,10 @@
 "use client";
 import Link from "next/link";
+import { useEffect, useState } from "react";
 import { ArrowRight, BookOpen, CheckCircle2, Clock, GraduationCap, ListChecks, Newspaper, PlayCircle } from "lucide-react";
-import { COURSES, COURSE_PRICE_PAISE, courseForId, nextSubject, rupees, type CatalogueCourse } from "@/lib/learn/catalogue";
+import { COMBO, COURSES, COURSE_PRICE_PAISE, courseForId, nextSubject, rupees, type CatalogueCourse } from "@/lib/learn/catalogue";
+import { owns, storePost, type StoreStatus } from "@/app/learn/courses/store-client";
+import ComboOffer from "./ComboOffer";
 import CourseArt from "./CourseArt";
 import NextCourseCard from "./NextCourseCard";
 import PriceTag from "./PriceTag";
@@ -26,6 +29,12 @@ export default function LearnHub({
   list = list.filter((c) => courseForId(c.id));
   const next = nextSubject();
   const owned = new Set(list.map((c) => courseForId(c.id)?.sku).filter(Boolean));
+  const [status, setStatus] = useState<StoreStatus>();
+  const canCombo = owned.size === 0 && !COMBO.courses.some((sku) => owns(status, sku));
+  useEffect(() => {
+    if (guest) return;
+    storePost<StoreStatus>("status").then(setStatus).catch(() => setStatus({ enabled: false, history: [] }));
+  }, [guest]);
   return (
     <div className="space-y-8">
       <header className="relative isolate overflow-hidden rounded-3xl bg-ink px-5 pb-7 pt-44 text-white shadow-md sm:px-8 sm:py-12 sm:pt-12">
@@ -76,6 +85,7 @@ export default function LearnHub({
           </div>
           <p className="text-xs text-slate-600">Trailer and first lesson free · {rupees(COURSE_PRICE_PAISE)} each · 180 days</p>
         </div>
+        {canCombo && (guest || status) && <ComboOffer status={status} guest={guest} returnTo="/learn/courses#combo" />}
         <div className="grid gap-4 md:grid-cols-2">
           {COURSES.map((c) => <CourseCard key={c.sku} course={c} owned={owned.has(c.sku)} />)}
           {next && <NextCourseCard id={next.id} title={next.title} />}
