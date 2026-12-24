@@ -81,7 +81,7 @@ export default function FirstQuestion({ total }: { total: number | null }) {
     <section ref={root} aria-label="Exam preparation" className="dp-studio relative scroll-mt-16 overflow-hidden text-white">
       {/* eslint-disable-next-line @next/next/no-img-element -- placed to the pixel so the drawn beam meets it */}
       <img src="/home/hero.webp" alt="" width={1320} height={780} fetchPriority="high" className={`pointer-events-none absolute max-w-none transition-opacity duration-500 ${g ? "" : "opacity-0"}`}
-        style={g ? { width: ART.w * g.u, height: ART.h * g.u, left: g.x0 - ART.left * g.u, top: g.y - (ART.h * g.u) / 2 } : undefined} />
+        style={g ? { width: ART.w * g.u, height: ART.h * g.u, left: g.x0 - ART.left * g.u, top: g.y - (ART.h * g.u) / 2, maskImage: solved && g.big ? "linear-gradient(#000 83%, transparent 85%)" : undefined } : undefined} />
       {g && <Beam g={g} picked={picked} />}
       <div className={`${WRAP} relative flex flex-col pb-10 pt-2 sm:pb-14 sm:pt-6 lg:grid lg:min-h-[min(calc(100svh-5.5rem),54rem)] lg:grid-rows-[auto_1fr_auto] lg:pb-12 ${SPLIT}`}>
         <div className={`lg:col-span-2 ${solved ? "max-lg:sr-only" : ""}`}>
@@ -106,7 +106,7 @@ export default function FirstQuestion({ total }: { total: number | null }) {
           <p role="status" className={solved ? "sr-only" : "hidden"}>{solved ? (picked === ANSWER ? "Correct." : "Not this one. The answer is D.") : ""}</p>
           {solved ? (
             <div className={`grid gap-6 ${SPLIT}`}>
-              <p className="max-w-[23em] text-pretty text-[19px] leading-[1.4] tracking-[-0.012em] sm:text-2xl sm:leading-[1.4] lg:mt-8"><strong className="font-[680]">{picked === ANSWER ? "Correct." : "It’s D."}</strong> {picked === ANSWER ? "X-rays carry no charge, so neither field can bend them. They go straight through." : "Fields bend charged particles, like electrons. X-rays carry no charge, so they go straight through."}</p>
+              <p className="max-w-[23em] text-pretty text-[19px] leading-[1.4] tracking-[-0.012em] sm:text-2xl sm:leading-[1.4] lg:mt-10"><strong className="font-[680]">{picked === ANSWER ? "Correct." : "It’s D."}</strong> {picked === ANSWER ? "X-rays carry no charge, so neither field can bend them. They go straight through." : "Fields bend charged particles, like electrons. X-rays carry no charge, so they go straight through."}</p>
               <ExamDoors section="first_question" id="hero-exams" ask="Which exam is yours? Keep going, free." />
             </div>
           ) : (
