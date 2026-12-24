@@ -1,8 +1,9 @@
 "use client";
 import Link from "next/link";
-import { ArrowRight, BookOpen, CheckCircle2, Clock, Globe2, GraduationCap, ListChecks, Newspaper, PlayCircle } from "lucide-react";
+import { ArrowRight, BookOpen, CheckCircle2, Clock, GraduationCap, ListChecks, Newspaper, PlayCircle } from "lucide-react";
 import { COURSES, COURSE_PRICE_PAISE, courseForId, nextSubject, rupees, type CatalogueCourse } from "@/lib/learn/catalogue";
 import CourseArt from "./CourseArt";
+import NextCourseCard from "./NextCourseCard";
 import PriceTag from "./PriceTag";
 import SubjectRail from "./SubjectRail";
 
@@ -77,7 +78,7 @@ export default function LearnHub({
         </div>
         <div className="grid gap-4 md:grid-cols-2">
           {COURSES.map((c) => <CourseCard key={c.sku} course={c} owned={owned.has(c.sku)} />)}
-          {next && <NextCourse id={next.id} title={next.title} />}
+          {next && <NextCourseCard id={next.id} title={next.title} />}
         </div>
       </section>
 
@@ -103,19 +104,6 @@ export default function LearnHub({
       </section>
       {guest && <p className="text-center text-sm text-slate-600">Already bought a course? <Link className="font-bold text-blue-700 underline" href="/auth/login?next=%2Flearn%2Fcourses">Sign in</Link> to see it here.</p>}
     </div>
-  );
-}
-
-/** The subject being made now. It fills the grid as a real card and gives the learner something to do today. */
-function NextCourse({ id, title }: { id: string; title: string }) {
-  return (
-    <article className="relative isolate flex min-h-72 flex-col justify-end overflow-hidden rounded-3xl bg-ink p-6 text-white sm:p-7">
-      <Globe2 aria-hidden size={260} absoluteStrokeWidth strokeWidth={1.25} className="absolute -right-16 -top-20 -z-10 text-brass-soft/35 sm:-right-10 sm:-top-10" />
-      <p className="text-sm font-semibold text-brass-soft">In the making</p>
-      <h3 className="mt-1 text-3xl font-black tracking-tight">{title} is coming next</h3>
-      <p className="mt-2 max-w-md text-sm leading-relaxed text-slate-300">The same format: watch, revise, practise, prove. Until then, {title} previous year questions are free to practise.</p>
-      <Link href={`/pyqs/cds/${id}`} className="mt-5 inline-flex min-h-11 w-fit items-center gap-1.5 rounded-xl bg-white/10 px-4 text-sm font-extrabold ring-1 ring-white/25 hover:bg-white/20">Practise {title} PYQs <ArrowRight aria-hidden className="size-4" /></Link>
-    </article>
   );
 }
 
