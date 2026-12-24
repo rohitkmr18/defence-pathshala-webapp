@@ -3,7 +3,7 @@ import Link from "next/link";
 import { useEffect, useState } from "react";
 import { ArrowRight, BookOpen, CheckCircle2, Clock, GraduationCap, ListChecks, Newspaper, PlayCircle } from "lucide-react";
 import { COMBO, COURSES, COURSE_PRICE_PAISE, courseForId, nextSubject, rupees, type CatalogueCourse } from "@/lib/learn/catalogue";
-import { owns, storePost, type StoreStatus } from "@/app/learn/courses/store-client";
+import { accessUntil, owns, storePost, type StoreStatus } from "@/app/learn/courses/store-client";
 import ComboOffer from "./ComboOffer";
 import CourseArt from "./CourseArt";
 import NextCourseCard from "./NextCourseCard";
@@ -37,7 +37,9 @@ export default function LearnHub({
   }, [guest]);
   return (
     <div className="space-y-8">
-      <header className="relative isolate overflow-hidden rounded-3xl bg-ink px-5 pb-7 pt-44 text-white shadow-md sm:px-8 sm:py-12 sm:pt-12">
+      {/* Learners with a course come here to study: their course first, no shop front. */}
+      {list.length > 0 && <h1 className="text-2xl font-black tracking-tight text-ink sm:text-3xl">Your courses</h1>}
+      {list.length === 0 && <header className="relative isolate overflow-hidden rounded-3xl bg-ink px-5 pb-7 pt-44 text-white shadow-md sm:px-8 sm:py-12 sm:pt-12">
         {/* Plain <img> with explicit sizing: renders the same in iPhone Safari as on desktop. */}
         <img src="/learn/learn-hero.jpg" alt="" aria-hidden width={1536} height={1024} className="absolute inset-0 -z-20 h-full w-full object-cover object-[78%_center]" />
         <div aria-hidden className="absolute inset-0 -z-10" style={{ background: "linear-gradient(180deg, rgba(11,31,58,0) 0%, rgba(11,31,58,.35) 35%, rgba(11,31,58,.95) 72%)" }} />
@@ -47,8 +49,8 @@ export default function LearnHub({
         <p className="mt-2 max-w-2xl text-sm leading-relaxed text-slate-300 sm:text-base">
           Short video lessons, one-page revision sheets and graded practice after every lesson, built around what UPSC asks in NDA, CDS, CAPF and AFCAT.
         </p>
-      </header>
-      <SubjectRail />
+      </header>}
+      {list.length === 0 && <SubjectRail />}
 
       {list.length > 0 && (
         <section aria-labelledby="continue-title" className="space-y-3">
@@ -67,7 +69,8 @@ export default function LearnHub({
                   </span>
                   <span className="min-w-0 flex-1">
                     <span className="block truncate font-extrabold text-ink">{c.title}</span>
-                    <span className="mt-0.5 block text-xs text-slate-600">{c.done} of {c.total} activities done</span>
+                    <span className="mt-0.5 block text-xs text-slate-600">{c.done} of {c.total} steps done</span>
+                    {accessUntil(status, courseForId(c.id)?.sku ?? "") && <span className="block text-xs text-slate-600">Open until {accessUntil(status, courseForId(c.id)?.sku ?? "")}</span>}
                   </span>
                   <span className="inline-flex items-center gap-1 rounded-xl bg-ink px-3 py-2 text-xs font-extrabold text-white group-hover:bg-ink-3">{c.done ? "Resume" : "Start"} <ArrowRight aria-hidden className="size-3.5" /></span>
                 </button>
@@ -76,6 +79,7 @@ export default function LearnHub({
           </div>
         </section>
       )}
+      {list.length > 0 && <SubjectRail />}
 
       <section aria-labelledby="courses-title" className="space-y-3">
         <div className="flex flex-wrap items-end justify-between gap-2">

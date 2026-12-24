@@ -28,6 +28,15 @@ export function owns(status: StoreStatus | undefined, sku: string) {
   return !!status?.history.some((p) => (p.sku === sku || (p.sku === COMBO.sku && isCourseSku(sku))) && new Date(p.expires).getTime() > Date.now());
 }
 
+/** "22 Jun 2027": the last day a bought course stays open. Undefined for access that did not come from a purchase. */
+export function accessUntil(status: StoreStatus | undefined, sku: string): string | undefined {
+  const ends = (status?.history ?? [])
+    .filter((p) => p.sku === sku || (p.sku === COMBO.sku && isCourseSku(sku)))
+    .map((p) => new Date(p.expires).getTime())
+    .filter((t) => t > Date.now());
+  return ends.length ? new Date(Math.max(...ends)).toLocaleDateString("en-IN", { day: "numeric", month: "short", year: "numeric", timeZone: "Asia/Kolkata" }) : undefined;
+}
+
 async function loadRazorpay() {
   const w = window as Window & { Razorpay?: Checkout };
   if (!w.Razorpay)
