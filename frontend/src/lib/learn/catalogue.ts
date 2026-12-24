@@ -216,6 +216,9 @@ export const courseEntry = (sku: CourseSku, lesson?: string) =>
   `/learn/courses?resume=${sku}${lesson ? `&lesson=${encodeURIComponent(lesson)}` : ""}`;
 
 const plain = (s: string) => s.toLowerCase().replace(/[^a-z0-9]/g, "");
+/** "31 revision sheets and an ebook". The ebook is one of the readings, and only some courses have one. */
+export const sheetsLine = (c: CatalogueCourse) =>
+  c.modules.some((m) => m.lessons.some((l) => /ebook/i.test(l))) ? `${c.stats.readings - 1} revision sheets and an ebook` : `${c.stats.readings} revision sheets`;
 /** The name findLesson knows a module's graded test by. */
 export const moduleTest = (n: number) => `Module ${n} test`;
 /** Where a syllabus lesson starts in the stored course. Titles differ a little ("Half-Life", "Half Life"). -1 if it is not there. */

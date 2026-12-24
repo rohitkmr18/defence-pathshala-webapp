@@ -9,7 +9,7 @@ import {
 } from "lucide-react";
 import { authUrl } from "@/lib/auth-redirect";
 import { trackLearningEvent } from "@/lib/learning-events";
-import { COMBO, courseEntry, moduleTest, courseForId, rupees, type CatalogueCourse } from "@/lib/learn/catalogue";
+import { COMBO, courseEntry, moduleTest, courseForId, sheetsLine, rupees, type CatalogueCourse } from "@/lib/learn/catalogue";
 import { accessUntil, buyCourse, checkoutMessage, owns, storePost, type StoreStatus } from "@/app/learn/courses/store-client";
 import TrailerPlayer from "./TrailerPlayer";
 import SubjectRail from "./SubjectRail";
@@ -260,9 +260,9 @@ export default function CourseLanding({ course: c }: { course: CatalogueCourse }
               <ul className="space-y-2.5 text-sm text-slate-700">
                 {[
                   [PlayCircle, `${c.stats.videos} short video lessons`],
-                  [FileText, `${c.stats.readings} revision sheets and an ebook`],
+                  [FileText, sheetsLine(c)],
                   [ListChecks, `${c.stats.mcqs} MCQs with explanations`],
-                  [Award, "Graded module tests and a course final"],
+                  [Award, c.oneTest ? "A graded test and a course final" : "Graded module tests and a course final"],
                   [CalendarClock, "Resume on any device, where you left off"],
                   [Smartphone, "Built for phones first"],
                 ].map(([I, t]) => {

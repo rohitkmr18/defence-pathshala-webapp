@@ -105,7 +105,7 @@ test('owning one course does not pass for owning the combo', async () => {
   await assert.rejects(buyCourse('science-combo', 'All three', 180, quick), { message: '403' });
 });
 
-const { COURSES, courseEntry, findLesson, moduleTest } = await import('../lib/learn/catalogue.ts');
+const { COURSES, courseEntry, findLesson, moduleTest, sheetsLine } = await import('../lib/learn/catalogue.ts');
 
 test('an owned course opens in the player, at the lesson that was tapped', () => {
   assert.equal(courseEntry('physics'), '/learn/courses?resume=physics');
@@ -126,6 +126,11 @@ test('each module test opens its own test, not the first one', () => {
   assert.deepEqual([1, 2, 12, 3].map((n) => findLesson(stored, moduleTest(n))), [1, 3, 4, -1]);
   // Chemistry has one graded test, so its page must not promise one per module.
   assert.deepEqual(COURSES.filter((c) => c.oneTest).map((c) => c.sku), ['chemistry']);
+});
+
+test('the price card promises an ebook only where the course has one', () => {
+  assert.deepEqual(COURSES.map((c) => `${c.sku}: ${sheetsLine(c)}`),
+    ['physics: 31 revision sheets and an ebook', 'biology: 30 revision sheets', 'chemistry: 28 revision sheets']);
 });
 
 test('no syllabus lesson is left without a way into the course', () => {
