@@ -4,7 +4,7 @@ import type { ReactNode } from "react";
 export const WRAP = "mx-auto w-full max-w-[80rem] px-5 sm:px-8";
 /** Text on the left, the working part on the right, at the same width all the way down the page. */
 export const SPLIT = "lg:grid-cols-[1fr_27rem] lg:gap-x-12 xl:grid-cols-[1fr_36.25rem] xl:gap-x-20";
-export const BAND = "py-20 sm:py-28 lg:py-36";
+export const BAND = "py-16 sm:py-28 lg:py-36";
 /** The page sets --focus-ring to the text colour, so the ring shows on navy and light bands. Filled buttons name their own. */
 export const RING = "focus-visible:outline-2 focus-visible:outline-offset-4";
 export const BTN = `inline-flex min-h-14 items-center justify-center whitespace-nowrap rounded-xl px-7 text-[17px] font-[650] tracking-[-0.01em] transition-colors active:brightness-90 ${RING}`;

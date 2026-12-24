@@ -4,7 +4,7 @@ import { useEffect, useRef, useState } from "react";
 import Link from "next/link";
 import type { HomeCourses } from "@/lib/learn/home";
 import { trackLearningEvent } from "@/lib/learning-events";
-import { BAND, BTN, BTN_BLUE, Heading, Lead, LINK, RING, WRAP } from "./ui";
+import { BAND, BTN_BLUE, Heading, Lead, LINK, RING, WRAP } from "./ui";
 import { CirculationScene, MotionGraphScene, RedoxScene } from "./TrapScenes";
 
 /** One exam trap per course, the same questions the course trailers open with. */
@@ -58,12 +58,12 @@ function TrapCard({ trap, course, base, price }: { trap: (typeof TRAPS)[number];
   );
 }
 
-/** Three courses, each shown by a question it settles, then the one price for all of them. */
-export default function CoursesShowcase({ base, price, accessDays, next, combo, list }: HomeCourses) {
+/** Three courses, each shown by a question it settles. The price for all three is in the next section. */
+export default function CoursesShowcase({ base, price, next, list }: HomeCourses) {
   return (
     <section id="courses" aria-labelledby="courses-title" className={`scroll-mt-16 bg-field text-ink ${BAND}`}>
       <div className={WRAP}>
-        <Heading id="courses-title" className="max-w-[13em]">Science courses, {price} a subject.</Heading>
+        <Heading id="courses-title" className="max-w-[11em]">Weak in Science? Fix it for {price} a subject.</Heading>
         <Lead className="mt-5 text-ink/80">Short animated lessons for NDA, CDS, CAPF and AFCAT, with a revision sheet and a quiz after each one. The first lesson is free, with no sign-in.</Lead>
       </div>
       {/* Phones and tablets swipe sideways, so three courses take one screen instead of three. */}
@@ -73,16 +73,7 @@ export default function CoursesShowcase({ base, price, accessDays, next, combo, 
           return course ? <TrapCard key={trap.sku} trap={trap} course={course} base={base} price={price} /> : null;
         })}
       </ul>
-      <div className={`${WRAP} mt-10 sm:mt-14`}>
-        <div className="flex flex-col gap-6 dp-brass rounded-[1.75rem] p-6 text-ink sm:p-10 md:flex-row md:items-center md:justify-between">
-          <div>
-            <h3 className="text-[2rem] font-semibold leading-[1.05] tracking-[-0.045em] sm:text-[3.2rem]">All three for {combo.price}</h3>
-            <p className="mt-2 text-[17px] font-medium leading-relaxed">{combo.separate} if you buy them one by one. One payment, {accessDays} days of access.</p>
-          </div>
-          <Link href={`${base}/learn/courses#combo`} onClick={() => trackLearningEvent("landing_cta_click", { section: "courses", cta: "combo" })} className={`${BTN} bg-ink text-white hover:bg-ink-3`}>Get all three</Link>
-        </div>
-        {next && <p className="mt-6 text-[17px]"><strong className="font-[650]">{next} is coming next</strong>, in the same format.</p>}
-      </div>
+      {next && <p className={`${WRAP} mt-6 text-[17px] lg:mt-10`}><strong className="font-[650]">{next} is coming next</strong>, in the same format.</p>}
     </section>
   );
 }

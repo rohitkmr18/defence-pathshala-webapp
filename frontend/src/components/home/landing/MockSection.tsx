@@ -11,15 +11,15 @@ import { BAND, BTN_BLUE, ExamTabs, Heading, Lead, SPLIT, WRAP } from "./ui";
 export default function MockSection() {
   const [exam, setExam] = useState(LANDING_EXAMS[0].slug);
   const a = sampleAttemptFor(exam);
-  const lost = [...a.subjects].sort((x, y) => y.negatives - x.negatives);
+  const lost = [...a.subjects].sort((x, y) => y.negatives - x.negatives).slice(0, 4);
   return (
     <section id="mocks" aria-labelledby="mock-title" className={`scroll-mt-16 dp-studio relative overflow-hidden text-white ${BAND}`}>
       <div className={`${WRAP} grid gap-y-14 ${SPLIT}`}>
         <div className="relative flex min-w-0 flex-col items-start">
-          <Heading id="mock-title" className="max-lg:max-w-[6.2em]">Your first full mock is free.</Heading>
-          <Lead className="mt-5 text-slate-300">The real paper’s length, clock and marking. When you submit, you see which subject cost you marks.</Lead>
+          <Heading id="mock-title" className="max-lg:max-w-[6.6em]">Know your score before exam day.</Heading>
+          <Lead className="mt-5 text-slate-300">Sit the real paper’s length, clock and marking. When you submit, you see which subject cost you marks.</Lead>
           <Link href={mocksHref(exam)} onClick={() => trackLearningEvent("landing_cta_click", { section: "mocks", cta: "free_mock", exam })} className={`${BTN_BLUE} mt-8 max-sm:w-full`}>Take a free {examLabel(exam)} mock</Link>
-          <p className="mt-4 max-w-[26rem] text-[15px] leading-relaxed text-slate-300 sm:text-base">Free with the 30 coins you get when you sign up. After that, coin packs start at ₹99.</p>
+          <p className="mt-4 max-w-[26rem] text-[15px] leading-relaxed text-slate-300 sm:text-base">Your first full mock is free, with the 30 coins you get when you sign up.</p>
           {/* eslint-disable-next-line @next/next/no-img-element -- a small static render */}
           <img src="/home/watch.webp" alt="" width={655} height={760} loading="lazy" className="pointer-events-none absolute -right-6 -top-10 w-32 min-[375px]:-right-3 sm:right-0 sm:w-52 lg:static lg:mt-12 lg:w-[20.5rem]" />
         </div>

@@ -16,6 +16,7 @@ const MENU_LINKS = [
   { href: "/exams/capf", label: "CAPF Exam" },
   { href: "/exams/nda", label: "NDA Exam" },
   { href: "/about", label: "About" },
+  { href: "/auth/login", label: "Login" },
 ];
 
 export default function HomeNavMenu({ dark = false, coursesHref = null }: { dark?: boolean; coursesHref?: string | null }) {

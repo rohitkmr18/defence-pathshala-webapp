@@ -2,6 +2,9 @@ import type { Metadata } from "next";
 import Link from "next/link";
 import { Suspense } from "react";
 import HomeCurrentAffairs, { CurrentAffairsEntries } from "@/components/home/HomeCurrentAffairs";
+import { capfP2Stats, CAPF_P2_YEARS } from "@/lib/capf-paper2-pyqs";
+import { LIBRARY_BOOKS, libraryPageSrc } from "@/lib/library/books";
+import { homeCoinPack } from "@/lib/wallet/home-pack";
 import { latestMonthlyCapsule } from "@/lib/monthly-capsules";
 import { getHomeInsights } from "@/lib/home-insights";
 import { homeCourses } from "@/lib/learn/home";
@@ -14,6 +17,8 @@ import SocialLinks from "@/components/public/SocialLinks";
 import LandingNav from "@/components/home/landing/LandingNav";
 import CoursesShowcase from "@/components/home/landing/CoursesShowcase";
 import MockSection from "@/components/home/landing/MockSection";
+import PriceSection from "@/components/home/landing/PriceSection";
+import ProblemPicker from "@/components/home/landing/ProblemPicker";
 import PyqIntelSection from "@/components/home/landing/PyqIntelSection";
 import TrustSection from "@/components/home/landing/TrustSection";
 import FinalCta from "@/components/home/landing/FinalCta";
@@ -23,7 +28,8 @@ export const metadata: Metadata = { alternates: { canonical: "/" } };
 
 export default async function HomePage() {
   const capsule = latestMonthlyCapsule();
-  const insights = await getHomeInsights();
+  const [insights, pack] = await Promise.all([getHomeInsights(), homeCoinPack()]);
+  const paper2 = capfP2Stats();
   const total = insights.proof?.totalPyqs ?? null;
   const courses = homeCourses();
   const coursesHref = courses && `${courses.base}/learn/courses`;
@@ -62,15 +68,19 @@ export default async function HomePage() {
       <LandingNav coursesHref={coursesHref} />
       <FirstQuestion total={total} />
       <PyqIntelSection heatmaps={insights.heatmaps} />
+      <ProblemPicker total={total} courses={courses && { base: courses.base, price: courses.price }}
+        books={{ count: LIBRARY_BOOKS.length, covers: LIBRARY_BOOKS.slice(1, 4).map((b) => libraryPageSrc(b.slug, 1)) }}
+        paper2={{ total: paper2.total, firstYear: paper2.firstYear, topics: CAPF_P2_YEARS[0].q1.items.slice(0, 3).map((i) => i.en) }} />
       <MockSection />
       {courses && <CoursesShowcase {...courses} />}
+      <PriceSection total={total} pack={pack} courses={courses} />
       <Suspense fallback={<CurrentAffairsEntries />}><HomeCurrentAffairs /></Suspense>
       <TrustSection faqs={faqs} />
       <script type="application/ld+json" dangerouslySetInnerHTML={{ __html: JSON.stringify({
         "@context": "https://schema.org", "@type": "FAQPage",
         mainEntity: faqs.map(({ question, answer }) => ({ "@type": "Question", name: question, acceptedAnswer: { "@type": "Answer", text: answer } })),
       }).replace(/</g, "\\u003c") }} />
-      <FinalCta total={total} />
+      <FinalCta />
 
       {/* Crawlable public hubs: exam, subject, mock and current-affairs links */}
       <PublicExploreLinks compact className="bg-field" />

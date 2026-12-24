@@ -16,7 +16,8 @@ export function questionsHref(exam: string) {
   if (exam === "nda") return `/dashboard/practice?origin=home&paper=${NDA_ENTRY_TAB}&exam=NDA`;
   return `/dashboard/practice?origin=home&paper=gs&exam=${exam === "capf" ? "CAPF-AC" : "CDS"}`;
 }
-export const mocksHref = (exam: string) => (exam === "nda" ? "/mock-tests?exam=NDA#available-mocks" : exam === "afcat" ? "/afcat" : "/mock-tests");
+/** Opens on the chosen exam and paper, so the next tap can be the mock itself. */
+export const mocksHref = (exam: string) => (exam === "nda" ? "/mock-tests?exam=NDA#available-mocks" : exam === "afcat" ? "/afcat" : exam === "capf" ? "/mock-tests?exam=CAPF&paper=capf-p1#available-mocks" : "/mock-tests?exam=CDS&paper=cds-gk#available-mocks");
 
 /** Carries the exam chosen here into practice, so the learner is not asked twice. */
 export function rememberIntent(exam: string) {

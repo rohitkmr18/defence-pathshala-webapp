@@ -20,12 +20,12 @@ export default function PyqIntelSection({ heatmaps }: { heatmaps: HeatmapData[] 
           <ExamTabs label="Exam archive" exams={heatmaps.map((h) => ({ slug: h.exam, label: examLabel(h.exam) }))} active={data.exam} onPick={setExam} />
           <h2 id="pyq-title" className="mt-8">
             <span className="dp-figure -ml-[0.05em] block text-[8.5rem] font-semibold leading-[0.82] tracking-[-0.07em] sm:text-[13rem] xl:text-[15rem]">{data.top10Share}%</span>{" "}
-            <span className="mt-6 block max-w-[17em] text-balance text-[1.65rem] font-semibold leading-[1.15] tracking-[-0.03em] sm:text-[2.2rem]">of {data.label} questions come from just 10 topics.</span>
+            <span className="mt-6 block max-w-[17em] text-balance text-[1.65rem] font-semibold leading-[1.15] tracking-[-0.03em] sm:text-[2.2rem]">of {data.label} questions come from just 10 topics. Study these first.</span>
           </h2>
           <Link href={questionsHref(data.exam)} onClick={() => { rememberIntent(data.exam); trackLearningEvent("landing_cta_click", { section: "pyq_intel", cta: "practise", exam: data.exam }); }} className={`${BTN_BLUE} mt-8 max-sm:w-full`}>Practise {data.label} free</Link>
         </div>
         <div>
-          <ol key={data.exam} aria-label={`Most asked ${data.label} topics since ${data.years[0]}`} className="grid gap-6 sm:gap-8">
+          <ol key={data.exam} aria-label={`Most asked ${data.label} topics since ${data.years[0]}`} className="grid gap-5 sm:gap-8">
             {data.topTopics.map((t, i) => (
               <li key={t.topic}>
                 <div className="flex items-baseline justify-between gap-4 tracking-[-0.02em]">

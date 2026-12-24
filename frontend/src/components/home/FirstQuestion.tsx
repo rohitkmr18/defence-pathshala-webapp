@@ -5,7 +5,7 @@ import { trackLearningEvent } from "@/lib/learning-events";
 import { markAnswered } from "./landing/answered";
 import ExamDoors from "./landing/ExamDoors";
 import { LANDING_EXAMS } from "./landing/landingExam";
-import { RING, SPLIT, WRAP } from "./landing/ui";
+import { SPLIT, WRAP } from "./landing/ui";
 
 /** CDS II 2025, General Knowledge, question 27, worded as in the paper. The official UPSC key says D. */
 const OPTIONS = ["by a magnetic field", "by an electric field", "by both electric and magnetic field", "neither by electric field nor by magnetic field"];
@@ -26,14 +26,13 @@ function Beam({ g, picked }: { g: Geometry; picked: number | null }) {
     return i === ANSWER ? `M${fx} ${y}H${x}` : `M${fx} ${y}C${fx + (x - fx) * 0.55} ${y},${fx + (x - fx) * 0.45} ${ey},${x} ${ey}`;
   };
   const dots = big ? "1.5 9" : "1 6";
-  const letter = (i: number, fill: string) => <text key={`l${i}`} x={ends[i].x + 8} y={ends[i].y + 5} fill={fill} fontSize="15" fontWeight="600">{"ABCD"[i]}</text>;
   const ray = (d: string, moving = false) => [[big ? 26 : 18, 0.16], [big ? 11 : 8, 0.38], [big ? 4.5 : 3.4, 1]].map(([width, o], i) =>
     <path key={`${d}${i}`} d={d} pathLength={moving ? 1 : undefined} className={moving ? "dp-beam" : undefined} stroke={i === 2 ? "#fff0c2" : "#f0b93c"} strokeOpacity={o} strokeWidth={width} style={i === 0 ? { filter: "blur(6px)" } : i === 1 ? { filter: "blur(2px)" } : undefined} />);
   return (
     <svg aria-hidden viewBox={`0 0 ${w} ${h}`} className="pointer-events-none absolute inset-0 size-full" fill="none">
       {picked === null
-        ? <>{ends.map((_, i) => <path key={i} d={path(i)} stroke="#f6e3ae" strokeOpacity=".8" strokeWidth={big ? 2.4 : 1.8} strokeDasharray={dots} strokeLinecap="round" />)}{!big && ends.map((_, i) => letter(i, "#fff"))}</>
-        : <>{picked !== ANSWER && <path d={path(picked)} stroke={ROSE} strokeWidth={big ? 2.6 : 2} strokeDasharray={dots} strokeLinecap="round" />}{!big && picked !== ANSWER && letter(picked, ROSE)}{ray(`M${fx} ${y}H${big ? ends[ANSWER].x : w}`, true)}</>}
+        ? big ? ends.map((_, i) => <path key={i} d={path(i)} stroke="#f6e3ae" strokeOpacity=".5" strokeWidth="2" strokeDasharray={dots} strokeLinecap="round" />) : <text x={fx + Math.min((w - fx) * 0.56, 190)} y={y + 24} textAnchor="middle" fill="var(--color-brass-soft)" fontSize="70" fontWeight="600">?</text>
+        : <>{picked !== ANSWER && <path d={path(picked)} stroke={ROSE} strokeWidth={big ? 2.6 : 2} strokeDasharray={dots} strokeLinecap="round" />}{ray(`M${fx} ${y}H${big ? ends[ANSWER].x : w}`, true)}</>}
       {ray(`M0 ${y}H${fx}`)}
       {picked === null && <><circle cx={fx} cy={y} r={big ? 16 : 11} fill="#f0b93c" fillOpacity=".35" style={{ filter: "blur(5px)" }} /><circle cx={fx} cy={y} r={big ? 5.5 : 4} fill="#fff0c2" /></>}
     </svg>
@@ -78,25 +77,24 @@ export default function FirstQuestion({ total }: { total: number | null }) {
   }
 
   return (
-    <section ref={root} aria-label="Exam preparation" className="dp-studio relative scroll-mt-16 overflow-hidden text-white">
+    <section ref={root} id="opening" aria-label="Exam preparation" className="dp-studio relative scroll-mt-16 overflow-hidden text-white">
       {/* eslint-disable-next-line @next/next/no-img-element -- placed to the pixel so the drawn beam meets it */}
       <img src="/home/hero.webp" alt="" width={1320} height={780} fetchPriority="high" className={`pointer-events-none absolute max-w-none transition-opacity duration-500 ${g ? "" : "opacity-0"}`}
         style={g ? { width: ART.w * g.u, height: ART.h * g.u, left: g.x0 - ART.left * g.u, top: g.y - (ART.h * g.u) / 2, maskImage: solved && g.big ? "linear-gradient(#000 83%, transparent 85%)" : undefined } : undefined} />
       {g && <Beam g={g} picked={picked} />}
       <div className={`${WRAP} relative flex flex-col pb-10 pt-2 sm:pb-14 sm:pt-6 lg:grid lg:min-h-[min(calc(100svh-5.5rem),54rem)] lg:grid-rows-[auto_1fr_auto] lg:pb-12 ${SPLIT}`}>
         <div className={`lg:col-span-2 ${solved ? "max-lg:sr-only" : ""}`}>
-          <p className="text-[15px] font-semibold text-white sm:text-lg">For {LANDING_EXAMS.map((e) => e.label).join(", ").replace(/, ([^,]*)$/, " and $1")}</p>
-          <h1 className="mt-1 max-w-[19em] sm:max-w-none text-[1.31rem] font-semibold leading-[1.28] tracking-[-0.015em] text-brass-soft sm:text-[1.7rem]">{total ? `${total.toLocaleString("en-IN")} real UPSC questions.` : "Real UPSC questions."} Free. Start with this one.</h1>
+          <h1 className="max-w-[16em] text-[1.2rem] font-medium leading-[1.3] tracking-[-0.015em] text-slate-200 sm:max-w-none sm:text-[1.6rem]">UPSC asked this in CDS 2025. Would you get it right?</h1>
         </div>
-        <p id="first-question" className={`font-semibold tracking-[-0.045em] lg:mt-9 lg:max-w-[5em] lg:text-[5rem] lg:leading-[0.96] xl:text-[5.7rem] ${solved ? "mt-2 text-[2.35rem] leading-[1.02] max-lg:max-w-[8.6em] sm:text-[3.4rem]" : "mt-3 text-[2.75rem] leading-none max-lg:max-w-[8.6em] min-[375px]:text-[3.1rem] sm:mt-5 sm:text-[4.6rem]"}`}>An X-ray can be deflected:</p>
+        <p id="first-question" className={`font-semibold tracking-[-0.045em] lg:mt-9 lg:max-w-[5em] lg:text-[4.4rem] lg:leading-[0.98] xl:text-[5.1rem] ${solved ? "mt-2 text-[2.35rem] leading-[1.02] max-lg:max-w-[8.6em] sm:text-[3.4rem]" : "mt-3 text-[2.75rem] leading-none max-lg:max-w-[8.6em] min-[375px]:text-[3.1rem] sm:mt-5 sm:text-[4.6rem]"}`}>An X-ray can be deflected:</p>
         <div ref={stage} aria-hidden className={`lg:hidden ${solved ? "h-[9rem] sm:h-60" : "h-[9.25rem] sm:h-60"}`} />
-        <div ref={list} role="group" aria-labelledby="first-question" className="grid gap-2 sm:gap-3 lg:col-start-2 lg:row-start-2 lg:mt-11 lg:content-start">
+        <div ref={list} role="group" aria-labelledby="first-question" className="dp-tile divide-y divide-white/10 self-start overflow-hidden rounded-2xl sm:rounded-3xl lg:col-start-2 lg:row-start-2 lg:mt-11">
           {OPTIONS.map((option, i) => {
             const right = solved && i === ANSWER, wrong = solved && i === picked && !right, spare = solved && !right && !wrong;
             return (
               <button key={option} type="button" disabled={solved} aria-pressed={picked === i} onClick={() => answer(i)}
-                className={`flex min-h-[3.4rem] w-full items-center gap-3.5 rounded-xl px-3.5 py-2 text-left text-[17px] font-[550] leading-tight tracking-[-0.01em] transition-colors enabled:cursor-pointer sm:min-h-[4.6rem] sm:gap-5 sm:rounded-2xl sm:px-6 sm:text-[21px] lg:min-h-[clamp(4.6rem,11svh,6.3rem)] ${RING} ${right ? "dp-brass text-ink" : wrong ? "shadow-[inset_0_0_0_2px_var(--color-miss)]" : spare ? "text-steel shadow-[inset_0_0_0_1px_var(--color-tile-dim)] max-lg:hidden" : "dp-tile"}`}>
-                <span aria-hidden className={`grid size-8 shrink-0 place-items-center rounded-full text-[15px] font-bold sm:size-[2.6rem] sm:text-lg ${right ? "bg-ink text-white" : wrong ? "bg-miss text-ink" : spare ? "bg-tile-dim text-slate-300" : "text-brass-soft shadow-[inset_0_0_0_1.5px_var(--color-brass-soft)]"}`}>{"ABCD"[i]}</span>
+                className={`flex min-h-[3.5rem] w-full items-center gap-4 px-5 py-2 text-left text-[17px] font-medium leading-tight tracking-[-0.01em] transition-colors enabled:cursor-pointer enabled:hover:bg-white/8 enabled:active:bg-white/12 sm:min-h-[4.6rem] sm:gap-6 sm:px-8 sm:text-[21px] lg:min-h-[clamp(4.6rem,11.5svh,6.6rem)] focus-visible:outline-2 focus-visible:-outline-offset-4 ${right ? "dp-brass text-ink" : wrong ? "bg-miss/15" : spare ? "text-slate-300 max-lg:hidden" : ""}`}>
+                <span aria-hidden className={`w-4 shrink-0 font-semibold sm:w-5 sm:text-2xl ${right ? "" : wrong ? "text-miss" : "text-brass-soft"}`}>{"ABCD"[i]}</span>
                 {option}
               </button>
             );
@@ -107,10 +105,10 @@ export default function FirstQuestion({ total }: { total: number | null }) {
           {solved ? (
             <div className={`grid gap-6 ${SPLIT}`}>
               <p className="max-w-[23em] text-pretty text-[19px] leading-[1.4] tracking-[-0.012em] sm:text-2xl sm:leading-[1.4] lg:mt-10"><strong className="font-[680]">{picked === ANSWER ? "Correct." : "It’s D."}</strong> {picked === ANSWER ? "X-rays carry no charge, so neither field can bend them. They go straight through." : "Fields bend charged particles, like electrons. X-rays carry no charge, so they go straight through."}</p>
-              <ExamDoors section="first_question" id="hero-exams" ask="Which exam is yours? Keep going, free." />
+              <ExamDoors section="first_question" id="hero-exams" ask={`${total ? `${(total - 1).toLocaleString("en-IN")} more` : "More"} real questions, free. Which exam is yours?`} />
             </div>
           ) : (
-            <p className="flex flex-wrap justify-between gap-x-10 gap-y-0.5 text-[15px] text-slate-300 sm:text-[17px] lg:pt-20"><span>CDS II 2025, General Knowledge, question 27.</span><strong className="font-semibold text-white">Built by CAPF AC AIR 163, IIT Kanpur.</strong></p>
+            <p className="max-w-[24rem] text-pretty text-[15px] leading-snug text-slate-300 sm:max-w-none sm:text-lg lg:pt-20">Past questions, mocks and courses for {LANDING_EXAMS.map((e) => e.label).join(", ").replace(/, ([^,]*)$/, " and $1")}.</p>
           )}
         </div>
       </div>
