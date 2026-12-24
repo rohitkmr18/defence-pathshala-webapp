@@ -2,7 +2,7 @@
  * Three small lesson scenes, drawn in code so they stay sharp on every screen and cost no image
  * download. Each has two states: the question, and the idea that settles it (`solved`).
  */
-const label = "fill-sand text-[12px] font-medium";
+const label = "fill-slate-300 text-[12px] font-medium";
 const fade = "transition-opacity duration-500";
 
 export function MotionGraphScene({ solved }: { solved: boolean }) {
@@ -10,11 +10,11 @@ export function MotionGraphScene({ solved }: { solved: boolean }) {
   return (
     <svg viewBox="0 0 320 170" className="h-full w-full" aria-hidden>
       <g stroke="#ffffff" strokeOpacity=".08">{[1, 2, 3, 4].map((v) => <line key={v} x1="70" x2="290" y1={140 - v * 28} y2={140 - v * 28} />)}</g>
-      <path d="M70 140 L250 28 L250 140 Z" fill="#d8bd84" fillOpacity=".28" className={`dp-wipe ${solved ? "dp-wipe-on" : ""}`} />
+      <path d="M70 140 L250 28 L250 140 Z" fill="#e3c766" fillOpacity=".28" className={`dp-wipe ${solved ? "dp-wipe-on" : ""}`} />
       <path d="M70 18 V140 H296" fill="none" stroke="#cbd5e1" strokeOpacity=".6" strokeWidth="1.5" />
       <path d="M70 28 H250 V140" fill="none" stroke="#cbd5e1" strokeOpacity=".4" strokeDasharray="3 4" />
-      <path d="M70 140 L250 28" stroke="#d8bd84" strokeWidth="3.5" strokeLinecap="round" />
-      <circle cx="250" cy="28" r="5.5" fill="#d8bd84" />
+      <path d="M70 140 L250 28" stroke="#e3c766" strokeWidth="3.5" strokeLinecap="round" />
+      <circle cx="250" cy="28" r="5.5" fill="#e3c766" />
       <text x="60" y="32" textAnchor="end" className={label}>4 m/s</text>
       <text x="60" y="144" textAnchor="end" className={label}>0</text>
       <text x="250" y="158" textAnchor="middle" className={label}>3 s</text>
@@ -61,7 +61,7 @@ export function CirculationScene({ solved }: { solved: boolean }) {
       </g>
       {[["Lungs", 27], ["Body", 143]].map(([t, y]) => (
         <g key={t}>
-          <rect x="115" y={(y as number) - 15} width="90" height="30" rx="9" fill="#2d2b23" stroke="#ffffff" strokeOpacity=".22" />
+          <rect x="115" y={(y as number) - 15} width="90" height="30" rx="9" fill="#16294a" stroke="#ffffff" strokeOpacity=".22" />
           <text x="160" y={(y as number) + 4.5} textAnchor="middle" className="fill-white text-[13px] font-semibold">{t}</text>
         </g>
       ))}

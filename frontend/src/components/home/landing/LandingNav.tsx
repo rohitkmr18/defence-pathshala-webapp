@@ -25,21 +25,21 @@ export default function LandingNav({ coursesHref }: { coursesHref: string | null
     { href: "/about", label: "About" },
   ];
   return (
-    <nav aria-label="Primary" className={`sticky top-0 z-50 border-b bg-coal transition-colors duration-300 ${scrolled ? "border-ivory/20" : "border-transparent"}`}>
+    <nav aria-label="Primary" className={`sticky top-0 z-50 border-b bg-ink transition-colors duration-300 ${scrolled ? "border-white/20" : "border-transparent"}`}>
       <div className={`${WRAP} flex items-center justify-between gap-2 py-3 sm:gap-4`}>
-        <Link href="/" className={`flex items-center gap-2 rounded-[4px] text-ivory sm:gap-2.5 ${RING}`}>
-          <DPLogo className="h-7 w-auto" color="var(--color-ivory)" />
-          <span className="whitespace-nowrap text-sm font-semibold tracking-tight text-ivory min-[360px]:text-[15px] sm:text-base">Defence Pathshala</span>
+        <Link href="/" className={`flex items-center gap-2 rounded-xl text-white sm:gap-2.5 ${RING}`}>
+          <span className="rounded-lg bg-white p-1"><DPLogo className="h-6 w-auto sm:h-7" /></span>
+          <span className="whitespace-nowrap text-sm font-semibold tracking-tight text-white min-[360px]:text-[15px] sm:text-base">Defence Pathshala</span>
         </Link>
         <ul className="hidden items-center gap-1 lg:flex">
           {links.map((l) => (
-            <li key={l.href}><Link href={l.href} className={`rounded-lg px-3 py-2 text-sm font-medium text-sand transition-colors hover:text-ivory ${RING}`}>{l.label}</Link></li>
+            <li key={l.href}><Link href={l.href} className={`rounded-lg px-3 py-2 text-sm font-medium text-slate-300 transition-colors hover:text-white ${RING}`}>{l.label}</Link></li>
           ))}
         </ul>
         <div className="flex items-center gap-1.5 sm:gap-2">
-          <Link href="/auth/login" className={`inline-flex min-h-11 items-center rounded-xl px-2 text-sm font-medium text-ivory transition-colors hover:text-khaki sm:px-3 ${RING}`}>Login</Link>
+          <Link href="/auth/login" className={`inline-flex min-h-11 items-center rounded-xl px-2 text-sm font-medium text-white transition-colors hover:text-brass-soft sm:px-3 ${RING}`}>Login</Link>
           <Link href={examLinks(exam).primary} onClick={() => trackLearningEvent("landing_cta_click", { section: "nav", cta: "start_free", exam })}
-            className={`hidden min-h-11 items-center rounded-[4px] border border-khaki/70 px-4 text-sm font-semibold text-ivory transition-colors hover:bg-khaki hover:text-coal sm:inline-flex ${RING}`}>Start free</Link>
+            className={`hidden min-h-11 items-center rounded-xl bg-brass-soft px-4 text-sm font-bold text-ink transition-colors hover:bg-white [--focus-ring:var(--color-brass-soft)] sm:inline-flex ${RING}`}>Start free</Link>
           <HomeNavMenu dark coursesHref={coursesHref} />
         </div>
       </div>

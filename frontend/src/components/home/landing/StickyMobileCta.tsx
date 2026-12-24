@@ -30,9 +30,9 @@ export default function StickyMobileCta() {
   }, []);
   const links = examLinks(exam);
   return (
-    <div aria-hidden={!show} className={`fixed inset-x-0 bottom-0 z-40 border-t border-ivory/20 bg-coal px-4 pt-3 motion-safe:transition-transform motion-safe:duration-300 lg:hidden ${show ? "translate-y-0" : "pointer-events-none translate-y-full"}`} style={{ paddingBottom: "calc(0.75rem + var(--safe-bottom))" }}>
+    <div aria-hidden={!show} className={`fixed inset-x-0 bottom-0 z-40 border-t border-white/20 bg-ink px-4 pt-3 motion-safe:transition-transform motion-safe:duration-300 lg:hidden ${show ? "translate-y-0" : "pointer-events-none translate-y-full"}`} style={{ paddingBottom: "calc(0.75rem + var(--safe-bottom))" }}>
       <Link href={links.mocks} tabIndex={show ? 0 : -1} onClick={() => trackLearningEvent("landing_cta_click", { section: "sticky", cta: "free_mock", exam })}
-        className="flex min-h-12 items-center justify-center gap-2 rounded-[4px] bg-khaki font-semibold text-coal [--focus-ring:var(--color-khaki)] active:bg-ivory">
+        className="flex min-h-12 items-center justify-center gap-2 rounded-3xl bg-blue-600 font-bold text-white [--focus-ring:var(--color-blue-500)] active:bg-blue-500">
         {freeMockLabel(exam)}
       </Link>
     </div>

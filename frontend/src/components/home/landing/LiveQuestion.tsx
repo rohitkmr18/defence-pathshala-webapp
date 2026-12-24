@@ -4,9 +4,10 @@ import { useState } from "react";
 import Link from "next/link";
 import type { HomeProof } from "@/lib/home-insights";
 import { trackLearningEvent } from "@/lib/learning-events";
-import { examLinks, useLandingExam } from "./landingExam";
+import { LANDING_EXAMS, examLabel, examLinks, useLandingExam } from "./landingExam";
 import { rememberIntent } from "./examIntent";
-import { BTN_COAL, RING, WRAP } from "./ui";
+import ExamTabs from "./ExamTabs";
+import { BTN_BLUE, RING, WRAP } from "./ui";
 
 interface Question { source: string; ask: string; options: string[]; answer: number; why: string }
 
@@ -38,32 +39,29 @@ function Card({ q, exam, total }: { q: Question; exam: string; total: number | n
   const solved = picked !== null;
   return (
     <>
-      <div className="flex flex-wrap items-baseline justify-between gap-x-8 gap-y-1 border-t-2 border-coal pt-4 text-[15px] sm:text-base">
-        <p className="font-semibold">{q.source}</p>
-        <p className="text-coal/75">Asked by UPSC. Tap your answer.</p>
-      </div>
-      <h2 id="live-question" className="mt-7 max-w-[17em] text-balance font-display text-[2.35rem] leading-[1.08] tracking-[-0.02em] sm:mt-10 sm:text-[3.6rem] lg:text-[4.9rem] lg:leading-[1.04]">{q.ask}</h2>
-      <div role="group" aria-labelledby="live-question" className="mt-8 grid border-t border-coal/30 sm:mt-12 sm:grid-cols-2 lg:grid-cols-4">
+      <p className="mt-7 text-[15px] text-ink/75 sm:text-base"><strong className="font-bold text-ink">{q.source}.</strong> Tap your answer.</p>
+      <h2 id="live-question" className="mt-3 max-w-[22em] text-balance text-[1.75rem] font-black leading-[1.15] tracking-[-0.025em] sm:text-[2.6rem] lg:text-[3rem]">{q.ask}</h2>
+      <div role="group" aria-labelledby="live-question" className="mt-7 grid gap-3 sm:mt-9 sm:grid-cols-2 lg:grid-cols-4">
         {q.options.map((option, i) => {
           const correct = solved && i === q.answer;
           const wrong = solved && i === picked && !correct;
           return (
             <button key={option} type="button" disabled={solved} aria-pressed={picked === i}
               onClick={() => { setPicked(i); trackLearningEvent("landing_live_question", { exam, correct: i === q.answer }); }}
-              className={`group flex min-h-16 items-center gap-4 border-b border-coal/30 py-3 text-left text-lg font-medium enabled:cursor-pointer sm:min-h-24 lg:border-b-0 lg:text-xl ${RING} ${solved && !correct && !wrong ? "text-coal/65" : ""}`}>
-              <span aria-hidden className={`grid size-11 shrink-0 place-items-center rounded-full border-2 text-base font-semibold transition-colors sm:size-13 ${correct ? "border-olive bg-olive text-white" : wrong ? "border-signal bg-signal text-white" : "border-current group-enabled:group-hover:bg-coal group-enabled:group-hover:text-ivory"}`}>{"ABCD"[i]}</span>
+              className={`group flex min-h-16 items-center gap-4 rounded-2xl border-2 px-4 py-3 text-left text-lg font-semibold transition-colors enabled:cursor-pointer lg:min-h-20 ${RING} ${correct ? "border-emerald-600 bg-emerald-50" : wrong ? "border-rose-600 bg-rose-50" : solved ? "border-slate-200 text-ink/70" : "border-slate-200 bg-white hover:border-blue-600"}`}>
+              <span aria-hidden className={`grid size-10 shrink-0 place-items-center rounded-full text-base font-bold transition-colors ${correct ? "bg-emerald-700 text-white" : wrong ? "bg-rose-600 text-white" : "bg-slate-100 text-ink group-enabled:group-hover:bg-blue-600 group-enabled:group-hover:text-white"}`}>{"ABCD"[i]}</span>
               {option}
             </button>
           );
         })}
       </div>
-      <div className="grid items-end gap-7 border-t border-coal/30 pt-7 lg:grid-cols-[1.5fr_auto] lg:gap-16">
+      <div className="grid items-end gap-7 pt-7 lg:grid-cols-[1.5fr_auto] lg:gap-16">
         <p role="status" className="min-h-[5.4rem] max-w-[38rem] text-lg leading-relaxed sm:min-h-16 sm:text-xl sm:leading-relaxed">
           {solved
-            ? <><strong className={`font-semibold ${picked === q.answer ? "text-olive" : "text-signal"}`}>{picked === q.answer ? "Correct. " : `The answer is ${"ABCD"[q.answer]}. `}</strong>{q.why}</>
+            ? <><strong className={`font-semibold ${picked === q.answer ? "text-emerald-700" : "text-rose-600"}`}>{picked === q.answer ? "Correct. " : `The answer is ${"ABCD"[q.answer]}. `}</strong>{q.why}</>
             : <>Every past question on Defence Pathshala opens like this: answer first, then the reason{total ? <>. There are {total.toLocaleString("en-IN")} of them, free</> : null}.</>}
         </p>
-        <Link href={links.primary} onClick={() => { rememberIntent(exam); trackLearningEvent("landing_cta_click", { section: "live_question", cta: "decode_pyqs", exam }); }} className={`${BTN_COAL} sm:justify-self-start`}>
+        <Link href={links.primary} onClick={() => { rememberIntent(exam); trackLearningEvent("landing_cta_click", { section: "live_question", cta: "decode_pyqs", exam }); }} className={`${BTN_BLUE} sm:justify-self-start`}>
           {links.afcat ? links.primaryLabel : "Attempt the next one"}
         </Link>
       </div>
@@ -71,12 +69,23 @@ function Card({ q, exam, total }: { q: Question; exam: string; total: number | n
   );
 }
 
+const TABS = LANDING_EXAMS.filter((e) => QUESTIONS[e.slug]).map((e) => ({ slug: e.slug, label: examLabel(e.slug) }));
+
 export default function LiveQuestion({ proof }: { proof: HomeProof | null }) {
-  const [exam] = useLandingExam();
-  const q = QUESTIONS[exam] ?? QUESTIONS.cds;
+  const [landingExam] = useLandingExam();
+  // A tab picked here holds until the exam at the top changes.
+  const [picked, setPicked] = useState<{ exam: string; forExam: string } | null>(null);
+  const wanted = picked?.forExam === landingExam ? picked.exam : landingExam;
+  const exam = QUESTIONS[wanted] ? wanted : "cds";
   return (
-    <section aria-labelledby="live-question" className="bg-parade pb-16 pt-14 text-coal sm:pb-24 sm:pt-20 lg:pt-24">
-      <div className={WRAP}><Card key={q.source} q={q} exam={exam} total={proof?.totalPyqs ?? null} /></div>
+    <section aria-labelledby="live-question" className="bg-white py-14 text-ink sm:py-20 lg:py-24">
+      <div className={WRAP}>
+        <div className="flex flex-wrap items-center justify-between gap-4">
+          <p className="text-lg font-bold sm:text-xl">Try a real one now</p>
+          <ExamTabs label="Question from" exams={TABS} active={exam} onPick={(slug) => setPicked({ exam: slug, forExam: landingExam })} />
+        </div>
+        <Card key={exam} q={QUESTIONS[exam]} exam={landingExam === "afcat" && !picked ? "afcat" : exam} total={proof?.totalPyqs ?? null} />
+      </div>
     </section>
   );
 }

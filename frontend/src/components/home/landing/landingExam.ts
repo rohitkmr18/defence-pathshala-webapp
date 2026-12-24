@@ -3,8 +3,8 @@
 import { useEffect, useState } from "react";
 import { liveExams, ndaModeLive, defaultTabForMode } from "@/lib/exam-registry";
 
-// Landing order: NDA leads (it appears once one of its papers is live), then CDS, CAPF AC and AFCAT.
-const HERO_ORDER = ["nda", "cds", "capf", "afcat"];
+// NDA appears once one of its papers is live.
+const HERO_ORDER = ["cds", "capf", "nda", "afcat"];
 export const LANDING_EXAMS = liveExams()
   .filter((exam) => exam.slug !== "nda" || ndaModeLive())
   .sort((a, b) => HERO_ORDER.indexOf(a.slug) - HERO_ORDER.indexOf(b.slug));
@@ -12,16 +12,17 @@ export const NDA_ENTRY_TAB = defaultTabForMode("nda") ?? "nda-maths";
 export const examLabel = (slug: string) => (slug === "capf" ? "CAPF AC" : LANDING_EXAMS.find((e) => e.slug === slug)?.label ?? slug);
 
 const EVENT = "dp-landing-exam";
-const DEFAULT_EXAM: string = LANDING_EXAMS[0]?.slug ?? "cds";
+/** Nothing is picked until the learner picks: the page speaks to all four exams first. */
+const NO_EXAM = "";
 
 function readExam(): string {
   const value = new URLSearchParams(window.location.search).get("exam");
-  return LANDING_EXAMS.some((item) => item.slug === value) ? value! : DEFAULT_EXAM;
+  return LANDING_EXAMS.some((item) => item.slug === value) ? value! : NO_EXAM;
 }
 
 /** Selected landing exam, kept in `?exam=` so back/reload work, shared by hero, final CTA and sticky bar. */
 export function useLandingExam(): [string, (slug: string) => void] {
-  const [exam, setExamState] = useState(DEFAULT_EXAM);
+  const [exam, setExamState] = useState(NO_EXAM);
   useEffect(() => {
     const sync = () => setExamState(readExam());
     sync();
@@ -51,7 +52,7 @@ export function examLinks(exam: string) {
   const nda = exam === "nda";
   const entryPaper = nda ? NDA_ENTRY_TAB : "gs";
   const params = `origin=home&paper=${entryPaper}&exam=${nda ? "NDA" : exam === "capf" ? "CAPF-AC" : "CDS"}`;
-  const decode = `/dashboard/practice?${params}`;
+  const decode = exam ? `/dashboard/practice?${params}` : "/dashboard/practice?origin=home";
   return {
     afcat,
     nda,

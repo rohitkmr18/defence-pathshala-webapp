@@ -4,7 +4,12 @@ for (const width of [320, 390, 820, 1440]) {
     await page.setViewportSize({ width, height: 900 });
     await page.emulateMedia({ reducedMotion: 'reduce' });
     await page.goto('/');
-    await expect(page.getByRole('heading', { level: 1 })).toHaveText('Put your name on the merit list.');
+    await expect(page.getByRole('heading', { level: 1 })).toHaveText('Every PYQ decoded. Every mock debriefed.');
+    // Nothing is picked for the visitor: the page opens for all four exams.
+    const opening = page.getByRole('region', { name: 'Exam preparation' });
+    await expect(opening.getByRole('button', { pressed: true })).toHaveCount(0);
+    await expect(opening.getByRole('link', { name: 'Take a free mock', exact: true })).toHaveAttribute('href', '/mock-tests');
+    await expect(opening.getByRole('link', { name: 'Attempt PYQs', exact: true })).toHaveAttribute('href', '/dashboard/practice?origin=home');
     const capf = page.getByRole('button', { name: 'CAPF AC', exact: true });
     await capf.focus(); await page.keyboard.press('Enter');
     await expect(capf).toHaveAttribute('aria-pressed', 'true');
@@ -20,18 +25,18 @@ for (const width of [320, 390, 820, 1440]) {
     const hero = page.getByRole('region', { name: 'Exam preparation' });
     // Two buttons only. The courses line joins them once courses are on sale, which this fixture is not.
     await expect(hero.getByRole('link')).toHaveCount(2);
-    // The founder is on the board by record only: no portrait anywhere on the page.
-    await expect(hero.getByText('DP’s founder')).toBeVisible();
+    // The founder's record is on the page, a portrait is not.
+    await expect(hero.getByText('Built by a serving officer.')).toBeVisible();
     await expect(page.getByRole('img', { name: /Rohit Kumar/ })).toHaveCount(0);
-    // A name written on the board is repeated on the last line of the page and goes nowhere else.
-    await hero.getByLabel('Write your name on the merit list').fill('Asha Rawat');
-    const closing = page.getByRole('region', { name: 'The next line is yours.' });
-    await expect(closing.getByText('Asha Rawat')).toBeVisible();
-    expect(await page.evaluate(() => JSON.stringify([{ ...localStorage }, { ...sessionStorage }, location.href, (window as unknown as { dataLayer?: IArguments[] }).dataLayer?.map(item => [...item])]))).not.toContain('Asha');
+    const closing = page.getByRole('region', { name: 'Your next mock deserves a debrief.' });
     // The live question marks a wrong pick and explains the right one.
     const question = page.getByRole('region', { name: 'National Disaster Management Authority is headed by' });
     await question.getByRole('button', { name: 'the Home Minister' }).click();
     await expect(question.getByRole('status')).toContainText('The answer is A.');
+    // Its own tabs change the question without changing the exam picked at the top.
+    await page.getByRole('tablist', { name: 'Question from' }).getByRole('tab', { name: 'NDA' }).click();
+    await expect(page.getByRole('region', { name: /copper wire/ })).toBeVisible();
+    await expect(hero.getByRole('button', { name: 'CDS', exact: true })).toHaveAttribute('aria-pressed', 'true');
     // The final CTA follows the exam chosen in the hero.
     await expect(closing.getByRole('link', { name: 'Attempt PYQs' })).toHaveAttribute('href', /practice\?.*exam=CDS/);
     const ca = page.getByRole('region', { name: 'Current affairs that actually matter.' });

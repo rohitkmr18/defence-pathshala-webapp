@@ -6,7 +6,7 @@ for (const width of [320, 390, 1440]) {
     await page.emulateMedia({ reducedMotion: "reduce" });
     await page.goto("/");
     const hero = page.getByRole("region", { name: "Exam preparation" });
-    const description = hero.getByText(/Real UPSC questions, full mocks and a report/);
+    const description = hero.getByText(/Free PYQs, full mocks and a report/);
     await expect(description).toHaveCSS("text-align", "justify");
     await expect(description).toHaveCSS("text-align-last", "start");
     await expect(description).toHaveCSS("hyphens", "none");
