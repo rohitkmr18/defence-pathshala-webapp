@@ -10,7 +10,7 @@ import {
 import { authUrl } from "@/lib/auth-redirect";
 import { trackLearningEvent } from "@/lib/learning-events";
 import { COMBO, courseForId, rupees, type CatalogueCourse } from "@/lib/learn/catalogue";
-import { buyCourse, owns, storePost, type StoreStatus } from "@/app/learn/courses/store-client";
+import { buyCourse, checkoutMessage, owns, storePost, type StoreStatus } from "@/app/learn/courses/store-client";
 import TrailerPlayer from "./TrailerPlayer";
 import SubjectRail from "./SubjectRail";
 import FreeLesson from "./FreeLesson";
@@ -64,8 +64,8 @@ export default function CourseLanding({ course: c }: { course: CatalogueCourse }
     trackLearningEvent("course_enrol_tap", { sku: c.sku, signed_in: true });
     try {
       if (await buyCourse(c.sku, `${c.title} course`, c.accessDays)) router.push("/learn/courses");
-    } catch {
-      setMsg("Payment confirmation is pending. Refresh in a minute before trying again.");
+    } catch (e) {
+      setMsg(checkoutMessage(e));
     } finally {
       setBusy(false);
     }

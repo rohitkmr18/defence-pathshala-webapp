@@ -5,7 +5,7 @@ import { Atom, Dna, FlaskConical, ShieldCheck } from "lucide-react";
 import { authUrl } from "@/lib/auth-redirect";
 import { trackLearningEvent } from "@/lib/learning-events";
 import { COMBO, COMBO_SEPARATE_PAISE, COURSES, courseBySku, rupees, type CourseSku } from "@/lib/learn/catalogue";
-import { buyCourse, type StoreStatus } from "@/app/learn/courses/store-client";
+import { buyCourse, checkoutMessage, type StoreStatus } from "@/app/learn/courses/store-client";
 
 const ICONS: Record<CourseSku, typeof Atom> = { physics: Atom, chemistry: FlaskConical, biology: Dna };
 const included = COURSES.filter((c) => COMBO.courses.includes(c.sku));
@@ -32,7 +32,7 @@ export default function ComboOffer({ status, guest, returnTo }: { status?: Store
     } catch (e) {
       setMsg((e as Error).message === "403"
         ? "You already have one of these courses, so the single courses cost you less."
-        : "Payment confirmation is pending. Refresh in a minute before trying again.");
+        : checkoutMessage(e));
     } finally {
       setBusy(false);
     }
