@@ -1,8 +1,9 @@
 "use client";
 import Link from "next/link";
-import { ArrowRight, BookOpen, CheckCircle2, Clock, GraduationCap, ListChecks, Newspaper, PlayCircle, Sparkles } from "lucide-react";
-import { COURSES, COURSE_PRICE_PAISE, courseForId, rupees, type CatalogueCourse } from "@/lib/learn/catalogue";
+import { ArrowRight, BookOpen, CheckCircle2, Clock, GraduationCap, ListChecks, Newspaper, PlayCircle } from "lucide-react";
+import { COURSES, COURSE_PRICE_PAISE, courseForId, nextSubject, rupees, type CatalogueCourse } from "@/lib/learn/catalogue";
 import CourseArt from "./CourseArt";
+import NextCourseCard from "./NextCourseCard";
 import PriceTag from "./PriceTag";
 import SubjectRail from "./SubjectRail";
 
@@ -23,6 +24,7 @@ export default function LearnHub({
 }) {
   // Only catalogue courses: older pilot rows stay out of the learner's view.
   list = list.filter((c) => courseForId(c.id));
+  const next = nextSubject();
   const owned = new Set(list.map((c) => courseForId(c.id)?.sku).filter(Boolean));
   return (
     <div className="space-y-8">
@@ -76,11 +78,7 @@ export default function LearnHub({
         </div>
         <div className="grid gap-4 md:grid-cols-2">
           {COURSES.map((c) => <CourseCard key={c.sku} course={c} owned={owned.has(c.sku)} />)}
-          <article className="flex flex-col justify-center rounded-3xl border border-dashed border-slate-300 bg-white/60 p-6 text-slate-600">
-            <Sparkles aria-hidden className="size-5 text-brass" />
-            <p className="mt-2 font-extrabold text-ink">Chemistry is coming next</p>
-            <p className="mt-1 text-sm">More subjects follow in the same format: watch, revise, practise, prove.</p>
-          </article>
+          {next && <NextCourseCard id={next.id} title={next.title} />}
         </div>
       </section>
 

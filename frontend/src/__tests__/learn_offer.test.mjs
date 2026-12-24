@@ -8,7 +8,7 @@ export async function resolve(specifier, context, next) {
   try { return await next(specifier, context); }
   catch (e) { if (specifier.startsWith('.') && !/\\.[cm]?[jt]s$/.test(specifier)) return next(specifier + '.ts', context); throw e; }
 }`));
-const { courseOffer, offerEndLabel, COURSE_PRICE_PAISE } = await import('../lib/learn/catalogue.ts');
+const { courseOffer, offerEndLabel, COURSE_PRICE_PAISE, COURSES, SUBJECTS, nextSubject } = await import('../lib/learn/catalogue.ts');
 const { pickCourseNudge } = await import('../lib/learn/pyq-nudge.ts');
 
 const at = (iso) => new Date(iso);
@@ -52,4 +52,13 @@ test('one miss, a perfect set or another subject suggests nothing', () => {
 test('the pop-up quotes the price checkout charges', () => {
   const popup = readFileSync(new URL('../components/common/WhatsNewDialog.tsx', import.meta.url), 'utf8');
   assert.ok(popup.includes(`₹${COURSE_PRICE_PAISE / 100} each`));
+});
+
+// Regression: the courses page said "Chemistry is coming next" after Chemistry had gone on sale.
+test('the next subject is Geography, and never a course already on sale', () => {
+  for (const c of COURSES) assert.equal(SUBJECTS.find((s) => s.id === c.sku)?.live, true, c.sku);
+  assert.equal(nextSubject()?.title, 'Geography');
+  const hub = readFileSync(new URL('../components/learn/LearnHub.tsx', import.meta.url), 'utf8');
+  assert.match(hub, /nextSubject\(\)/);
+  assert.doesNotMatch(hub, /is coming next/);
 });
