@@ -9,7 +9,7 @@ import {
 } from "lucide-react";
 import { authUrl } from "@/lib/auth-redirect";
 import { trackLearningEvent } from "@/lib/learning-events";
-import { COMBO, courseForId, rupees, type CatalogueCourse } from "@/lib/learn/catalogue";
+import { COMBO, courseEntry, courseForId, rupees, type CatalogueCourse } from "@/lib/learn/catalogue";
 import { buyCourse, checkoutMessage, owns, storePost, type StoreStatus } from "@/app/learn/courses/store-client";
 import TrailerPlayer from "./TrailerPlayer";
 import SubjectRail from "./SubjectRail";
@@ -63,7 +63,7 @@ export default function CourseLanding({ course: c }: { course: CatalogueCourse }
     setMsg("");
     trackLearningEvent("course_enrol_tap", { sku: c.sku, signed_in: true });
     try {
-      if (await buyCourse(c.sku, `${c.title} course`, c.accessDays)) router.push("/learn/courses");
+      if (await buyCourse(c.sku, `${c.title} course`, c.accessDays)) router.push(courseEntry(c.sku));
     } catch (e) {
       setMsg(checkoutMessage(e));
     } finally {
@@ -72,7 +72,7 @@ export default function CourseLanding({ course: c }: { course: CatalogueCourse }
   }
 
   const cta = owned ? (
-    <Link href="/learn/courses" className="inline-flex min-h-12 w-full items-center justify-center gap-2 rounded-xl bg-emerald-600 px-5 text-base font-extrabold text-white hover:bg-emerald-700">Go to course <ArrowRight aria-hidden className="size-4" /></Link>
+    <Link href={courseEntry(c.sku)} className="inline-flex min-h-12 w-full items-center justify-center gap-2 rounded-xl bg-emerald-600 px-5 text-base font-extrabold text-white hover:bg-emerald-700">Open my lessons <ArrowRight aria-hidden className="size-4" /></Link>
   ) : guest ? (
     <Link href={authUrl("/auth/login", next)} onClick={() => trackLearningEvent("course_enrol_tap", { sku: c.sku, signed_in: false })} className="inline-flex min-h-12 w-full items-center justify-center gap-2 rounded-xl bg-brass-soft px-5 text-base font-extrabold text-ink hover:bg-brass">Sign in to enrol · {rupees(c.pricePaise)}</Link>
   ) : (
@@ -127,7 +127,7 @@ export default function CourseLanding({ course: c }: { course: CatalogueCourse }
 
       <div className="mt-6 grid gap-6 px-4 sm:px-0 lg:grid-cols-[1fr_340px] lg:items-start">
         <div className="min-w-0 space-y-6">
-          {freeLesson && (
+          {freeLesson && !owned && (
             <section id="free-lesson" aria-label="Free first lesson" className="scroll-mt-20 rounded-3xl border border-emerald-200 bg-white p-4 shadow-sm sm:p-5">
               <FreeLesson sku={c.sku} fallbackTitle={c.modules[0].lessons[0]} enrol={cta} onDetails={() => document.getElementById("syllabus-title")?.scrollIntoView({ behavior: "smooth" })} />
             </section>
@@ -188,9 +188,11 @@ export default function CourseLanding({ course: c }: { course: CatalogueCourse }
                           return (
                             <li key={l} className="flex items-center gap-3 rounded-xl px-3 py-2.5 text-sm odd:bg-field">
                               {revision ? <BookOpenText aria-hidden className="size-4 shrink-0 text-slate-500" /> : <PlayCircle aria-hidden className="size-4 shrink-0 text-slate-500" />}
-                              <span className="min-w-0 flex-1">
-                                <span className="block text-slate-800">{l}</span>
-                              </span>
+                              {owned ? (
+                                <Link href={courseEntry(c.sku, l)} className="flex min-w-0 flex-1 items-center justify-between gap-3 font-semibold text-ink hover:underline">{l} <ArrowRight aria-hidden className="size-4 shrink-0 text-blue-700" /></Link>
+                              ) : (
+                                <span className="min-w-0 flex-1 text-slate-800">{l}</span>
+                              )}
                               {free && !owned ? (
                                 <button type="button" onClick={() => setFreeLesson(true)} className="rounded-full bg-emerald-50 px-2.5 py-0.5 text-xs font-extrabold text-emerald-700 ring-1 ring-emerald-200">Free</button>
                               ) : !owned ? (
@@ -213,7 +215,7 @@ export default function CourseLanding({ course: c }: { course: CatalogueCourse }
           </section>
 
 
-          <section aria-labelledby="faq-title" className="space-y-3">
+          {!owned && <section aria-labelledby="faq-title" className="space-y-3">
             <h2 id="faq-title" className="text-xl font-black tracking-tight text-ink">Before you enrol</h2>
             <div className="divide-y divide-slate-100 rounded-3xl border border-slate-200 bg-white shadow-sm">
               {[
@@ -230,7 +232,7 @@ export default function CourseLanding({ course: c }: { course: CatalogueCourse }
                 </details>
               ))}
             </div>
-          </section>
+          </section>}
         </div>
 
         {/* Price card: sticky on desktop. */}
@@ -238,7 +240,7 @@ export default function CourseLanding({ course: c }: { course: CatalogueCourse }
           <div className="overflow-hidden rounded-3xl border border-slate-200 bg-white shadow-lg">
             <div className="bg-ink p-5 text-white">
               <p className="font-mono text-[10px] font-bold uppercase tracking-[.2em] text-brass-soft">{owned ? "You’re enrolled" : "One-time payment"}</p>
-              <p className="mt-1 text-4xl font-black"><PriceTag paise={c.pricePaise} light /></p>
+              {!owned && <p className="mt-1 text-4xl font-black"><PriceTag paise={c.pricePaise} light /></p>}
               <p className="text-sm text-slate-300">{c.accessDays} days of full access</p>
             </div>
             <div className="space-y-4 p-5">

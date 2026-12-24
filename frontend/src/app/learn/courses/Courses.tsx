@@ -7,7 +7,7 @@ import {
 } from "lucide-react";
 import { authUrl } from "@/lib/auth-redirect";
 import LearnHub, { pct, type EnrolledCourse } from "@/components/learn/LearnHub";
-import { onePerSubject } from "@/lib/learn/catalogue";
+import { courseForId, findLesson, onePerSubject } from "@/lib/learn/catalogue";
 
 type Course = EnrolledCourse;
 type Kind = "video" | "reading" | "quiz" | "assessment";
@@ -86,7 +86,7 @@ export default function Courses() {
     wait(false);
   }, []);
   const select = useCallback(
-    async (c: Course, resume = false) => {
+    async (c: Course, resume = false, lesson?: string | null) => {
       wait(true);
       error("");
       try {
@@ -97,7 +97,8 @@ export default function Courses() {
         show(undefined);
         if (resume) {
           const target = c.done === 0 ? items[0]?.id : c.resume;
-          const i = items.findIndex((r) => r.id === target);
+          const named = lesson ? findLesson(items, lesson) : -1;
+          const i = named >= 0 ? named : items.findIndex((r) => r.id === target);
           if (i >= 0) {
             show(await api<Content>("open", c.id, items[i].id));
             index(i);
@@ -117,10 +118,16 @@ export default function Courses() {
       .then((all) => {
         if (!live) return;
         const items = onePerSubject(all);
-        setList(items);
-        const c = items.find((x) => x.id === new URLSearchParams(location.search).get("resume"));
-        if (c) void select(c, true);
-        else wait(false);
+        // ?resume takes a stored course id or a subject, so links never depend on which path is kept.
+        const query = new URLSearchParams(location.search), want = query.get("resume");
+        const sku = want && (courseForId(want)?.sku ?? want);
+        const c = items.find((x) => x.id === want) ?? items.find((x) => courseForId(x.id)?.sku === sku);
+        // The list waits until the lesson is open, so the shop never flashes past first.
+        if (c) void select(c, true, query.get("lesson")).then(() => live && setList(items));
+        else {
+          setList(items);
+          wait(false);
+        }
       })
       .catch(failed);
     return () => {
@@ -536,6 +543,7 @@ function Player({ course, row, data, mark }: Pick<Props, "course" | "row" | "dat
     if (v.duration) v.currentTime = Math.max(0, Math.min(v.duration, v.currentTime + d));
   }
   function toggle() {
+    // Never waits for the video's details: some phones only fetch them on the first play.
     const v = ref.current!;
     if (v.paused) void v.play().catch(() => warn("Tap play to try again."));
     else v.pause();
@@ -550,6 +558,7 @@ function Player({ course, row, data, mark }: Pick<Props, "course" | "row" | "dat
           className="pointer-events-none h-full w-full"
           src={data.assets[0]}
           playsInline
+          preload="metadata"
           disablePictureInPicture
           controlsList="nodownload"
           onLoadedMetadata={(e) => {
@@ -566,7 +575,7 @@ function Player({ course, row, data, mark }: Pick<Props, "course" | "row" | "dat
           className="absolute inset-x-0 top-0 bottom-16 touch-manipulation select-none"
           onContextMenu={(e) => e.preventDefault()}
           onPointerUp={(e) => {
-            if (e.button !== 0 || !ready) return;
+            if (e.button !== 0) return;
             const left = e.clientX - e.currentTarget.getBoundingClientRect().left < e.currentTarget.clientWidth / 2;
             if (e.timeStamp - tap.current < 350) {
               clearTimeout(single.current);
@@ -575,7 +584,7 @@ function Player({ course, row, data, mark }: Pick<Props, "course" | "row" | "dat
             tap.current = e.timeStamp;
           }}
         />
-        {!playing && ready && (
+        {!playing && (
           <span aria-hidden className="pointer-events-none absolute left-1/2 top-1/2 grid size-16 -translate-x-1/2 -translate-y-1/2 place-items-center rounded-full bg-white/95 text-ink shadow-xl ring-8 ring-white/20">
             <Play className="ml-1 size-7 fill-current" />
           </span>
@@ -583,7 +592,7 @@ function Player({ course, row, data, mark }: Pick<Props, "course" | "row" | "dat
         <div className="absolute inset-x-0 bottom-0 bg-gradient-to-t from-black/85 to-transparent px-3 pb-2 pt-6 text-white">
           <input className="h-1 w-full cursor-pointer accent-[#e3c766]" type="range" min={0} max={length || 1} value={Math.floor(time)} aria-label="Seek" onChange={(e) => (ref.current!.currentTime = Number(e.target.value))} />
           <div className="mt-1 flex items-center gap-1">
-            <button type="button" aria-label={playing ? "Pause" : "Play"} disabled={!ready} onClick={toggle} className={iconBtn}>{playing ? <Pause className="size-5 fill-current" /> : <Play className="size-5 fill-current" />}</button>
+            <button type="button" aria-label={playing ? "Pause" : "Play"} onClick={toggle} className={iconBtn}>{playing ? <Pause className="size-5 fill-current" /> : <Play className="size-5 fill-current" />}</button>
             <button type="button" aria-label="Back 5 seconds" disabled={!ready} onClick={() => jump(-5)} className={iconBtn}><Rewind className="size-4" /></button>
             <button type="button" aria-label="Forward 5 seconds" disabled={!ready} onClick={() => jump(5)} className={iconBtn}><FastForward className="size-4" /></button>
             <span className="ml-1 font-mono text-xs tabular-nums text-white/85">{mmss(time)} / {mmss(length)}</span>

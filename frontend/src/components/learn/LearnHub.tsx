@@ -87,7 +87,7 @@ export default function LearnHub({
         </div>
         {canCombo && (guest || status) && <ComboOffer status={status} guest={guest} returnTo="/learn/courses#combo" />}
         <div className="grid gap-4 md:grid-cols-2">
-          {COURSES.map((c) => <CourseCard key={c.sku} course={c} owned={owned.has(c.sku)} />)}
+          {COURSES.map((c) => <CourseCard key={c.sku} course={c} mine={list.find((x) => courseForId(x.id)?.sku === c.sku)} onResume={onResume} />)}
           {next && <NextCourseCard id={next.id} title={next.title} />}
         </div>
       </section>
@@ -117,7 +117,7 @@ export default function LearnHub({
   );
 }
 
-function CourseCard({ course: c, owned }: { course: CatalogueCourse; owned: boolean }) {
+function CourseCard({ course: c, mine, onResume }: { course: CatalogueCourse; mine?: EnrolledCourse; onResume: (c: EnrolledCourse) => void }) {
   const page = `/learn/courses/${c.sku}`;
   return (
     <article className="group flex flex-col overflow-hidden rounded-3xl border border-slate-200 bg-white shadow-sm transition hover:-translate-y-0.5 hover:shadow-lg">
@@ -158,12 +158,16 @@ function CourseCard({ course: c, owned }: { course: CatalogueCourse; owned: bool
         </dl>
         <p className="text-sm leading-relaxed text-slate-700">{c.intro}</p>
         <div className="mt-auto flex items-center justify-between gap-3 border-t border-slate-100 pt-4">
-          {owned ? (
+          {mine ? (
             <span className="inline-flex items-center gap-1.5 text-sm font-extrabold text-emerald-700"><CheckCircle2 aria-hidden className="size-4" /> In your courses</span>
           ) : (
             <span><strong className="text-2xl font-black text-ink"><PriceTag paise={c.pricePaise} /></strong> <span className="text-xs text-slate-600">one-time · {c.accessDays} days</span></span>
           )}
-          <Link href={page} className="inline-flex items-center gap-1 rounded-xl bg-ink px-4 py-2.5 text-sm font-extrabold text-white hover:bg-ink-3">View course <ArrowRight aria-hidden className="size-4" /></Link>
+          {mine ? (
+            <button type="button" onClick={() => onResume(mine)} className="inline-flex items-center gap-1 rounded-xl bg-ink px-4 py-2.5 text-sm font-extrabold text-white hover:bg-ink-3">{mine.done ? "Resume" : "Start lesson 1"} <ArrowRight aria-hidden className="size-4" /></button>
+          ) : (
+            <Link href={page} className="inline-flex items-center gap-1 rounded-xl bg-ink px-4 py-2.5 text-sm font-extrabold text-white hover:bg-ink-3">View course <ArrowRight aria-hidden className="size-4" /></Link>
+          )}
         </div>
       </div>
     </article>

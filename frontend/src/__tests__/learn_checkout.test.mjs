@@ -104,3 +104,22 @@ test('owning one course does not pass for owning the combo', async () => {
   browser(() => {}, (a) => a === 'order' ? [403] : mine());
   await assert.rejects(buyCourse('science-combo', 'All three', 180, quick), { message: '403' });
 });
+
+const { COURSES, courseEntry, findLesson } = await import('../lib/learn/catalogue.ts');
+
+test('an owned course opens in the player, at the lesson that was tapped', () => {
+  assert.equal(courseEntry('physics'), '/learn/courses?resume=physics');
+  const link = new URL(courseEntry('physics', 'Newton’s Laws, Friction & Impulse'), 'https://x.test');
+  assert.equal(link.searchParams.get('resume'), 'physics');
+  assert.equal(link.searchParams.get('lesson'), 'Newton’s Laws, Friction & Impulse');
+});
+
+test('syllabus titles find their stored lesson despite small wording differences', () => {
+  const stored = ['Motion Graphs', 'Motion Graphs', 'Eye Instruments and Dispersion', 'Atoms Nuclei and Half Life', 'Digestion And Absorption', 'Module assessment', 'Chemistry course final'].map((lesson) => ({ lesson }));
+  for (const [title, at] of [['Motion Graphs', 0], ['Eye, Instruments and Dispersion', 2], ['Atoms, Nuclei and Half-Life', 3], ['Digestion and Absorption', 4], ['Course final', 6], ['Something else', -1], ['', -1]])
+    assert.equal(findLesson(stored, title), at, title);
+});
+
+test('no syllabus lesson is left without a way into the course', () => {
+  for (const c of COURSES) for (const m of c.modules) for (const l of m.lessons) assert.match(courseEntry(c.sku, l), /&lesson=./);
+});
