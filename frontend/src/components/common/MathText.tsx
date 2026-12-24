@@ -2,6 +2,7 @@
 
 import React, { useMemo } from "react";
 import katex from "katex";
+import { normalizeLineBreaks } from "@/lib/escaped-line-breaks";
 
 interface MathTextProps {
   text: string | null | undefined;
@@ -47,14 +48,8 @@ const MATH_REGEX =
 
 export function cleanMathText(raw: string): string {
   if (!raw) return "";
-  return raw
-    // Clean AI citation artifacts like [cite: 2] or [cite: 2, 3]
-    .replace(/\[cite:\s*[^\]]+\]/gi, "")
-    // Normalize escaped line endings
-    .replace(/\\r\\n/g, "\n")
-    .replace(/\\n/g, "\n")
-    .replace(/\\r/g, "\n")
-    .replace(/\r\n?/g, "\n");
+  // Clean AI citation artifacts like [cite: 2] or [cite: 2, 3]
+  return normalizeLineBreaks(raw.replace(/\[cite:\s*[^\]]+\]/gi, ""));
 }
 
 export function parseMathSegments(rawText: string): Segment[] {

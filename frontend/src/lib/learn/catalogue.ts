@@ -206,3 +206,6 @@ export const SUBJECTS: { id: string; title: string; live: boolean }[] = [
   { id: "maths", title: "Maths", live: false },
   { id: "english", title: "English", live: false },
 ];
+
+/** The next subject in line, read from the list above so "coming next" can never name a course that is already out. */
+export const nextSubject = () => SUBJECTS.find((s) => !s.live) ?? null;
