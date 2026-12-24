@@ -401,8 +401,10 @@ type Props = {
   busy: boolean;
 };
 function ActivityView({ course, row, data, mark, next, previous, revise, first, nextLabel, busy }: Props) {
-  const [answers, pick] = useState<number[]>(() => data.previous?.answers ?? readDraft(course, row.id, data.questions.length)),
-    [result, set] = useState<Result | undefined>(data.previous ?? undefined),
+  // Unsent answers come first: they are a retake that was interrupted.
+  const [draft] = useState(() => readDraft(course, row.id, data.questions.length)),
+    [answers, pick] = useState<number[]>(draft.length ? draft : (data.previous?.answers ?? [])),
+    [result, set] = useState<Result | undefined>(draft.length ? undefined : (data.previous ?? undefined)),
     [waiting, wait] = useState(false),
     [warning, warn] = useState(false),
     // Back to the first question still open, or the last one if all are answered.
@@ -650,45 +652,45 @@ function Player({ course, row, data, mark }: Pick<Props, "course" | "row" | "dat
   return (
     <div ref={box} className={full ? "fixed inset-0 z-[100] flex flex-col justify-center bg-black p-2" : "space-y-2"}>
       <div className={`overflow-hidden bg-black ${full ? "flex min-h-0 flex-1 flex-col" : "rounded-2xl shadow-lg ring-1 ring-slate-900/10"}`}>
-      <div className={`relative ${full ? "min-h-0 flex-1" : "aspect-video"}`}>
-        <video
-          ref={ref}
-          className="pointer-events-none h-full w-full"
-          // The time makes iPhones draw the first picture instead of a black box.
-          src={data.assets[0] + "#t=0.1"}
-          playsInline
-          preload="metadata"
-          disablePictureInPicture
-          controlsList="nodownload"
-          onLoadedMetadata={(e) => {
-            const d = row.duration ?? 0;
-            if (data.position > 0 && data.position < d) e.currentTarget.currentTime = data.position;
-            setLength(Math.ceil(e.currentTarget.duration));
-            enable(true);
-          }}
-          onPlay={() => play(true)}
-          onPause={() => play(false)}
-          onError={() => warn("Video unavailable. Reopen the lesson to refresh access.")}
-        />
-        <div
-          className="absolute inset-0 touch-manipulation select-none"
-          onContextMenu={(e) => e.preventDefault()}
-          onPointerUp={(e) => {
-            if (e.button !== 0) return;
-            const left = e.clientX - e.currentTarget.getBoundingClientRect().left < e.currentTarget.clientWidth / 2;
-            if (e.timeStamp - tap.current < 350) {
-              clearTimeout(single.current);
-              jump(left ? -5 : 5);
-            } else single.current = setTimeout(toggle, 300);
-            tap.current = e.timeStamp;
-          }}
-        />
-        {!playing && (
-          <span aria-hidden className="pointer-events-none absolute left-1/2 top-1/2 grid size-16 -translate-x-1/2 -translate-y-1/2 place-items-center rounded-full bg-white/95 text-ink shadow-xl ring-8 ring-white/20">
-            <Play className="ml-1 size-7 fill-current" />
-          </span>
-        )}
-      </div>
+        <div className={`relative ${full ? "min-h-0 flex-1" : "aspect-video"}`}>
+          <video
+            ref={ref}
+            className="pointer-events-none h-full w-full"
+            // The time makes iPhones draw the first picture instead of a black box.
+            src={data.assets[0] + "#t=0.1"}
+            playsInline
+            preload="metadata"
+            disablePictureInPicture
+            controlsList="nodownload"
+            onLoadedMetadata={(e) => {
+              const d = row.duration ?? 0;
+              if (data.position > 0 && data.position < d) e.currentTarget.currentTime = data.position;
+              setLength(Math.ceil(e.currentTarget.duration));
+              enable(true);
+            }}
+            onPlay={() => play(true)}
+            onPause={() => play(false)}
+            onError={() => warn("Video unavailable. Reopen the lesson to refresh access.")}
+          />
+          <div
+            className="absolute inset-0 touch-manipulation select-none"
+            onContextMenu={(e) => e.preventDefault()}
+            onPointerUp={(e) => {
+              if (e.button !== 0) return;
+              const left = e.clientX - e.currentTarget.getBoundingClientRect().left < e.currentTarget.clientWidth / 2;
+              if (e.timeStamp - tap.current < 350) {
+                clearTimeout(single.current);
+                jump(left ? -5 : 5);
+              } else single.current = setTimeout(toggle, 300);
+              tap.current = e.timeStamp;
+            }}
+          />
+          {!playing && (
+            <span aria-hidden className="pointer-events-none absolute left-1/2 top-1/2 grid size-16 -translate-x-1/2 -translate-y-1/2 place-items-center rounded-full bg-white/95 text-ink shadow-xl ring-8 ring-white/20">
+              <Play className="ml-1 size-7 fill-current" />
+            </span>
+          )}
+        </div>
         {/* Under the picture, never over it: the lessons have their subtitles along the bottom edge. */}
         <div className="shrink-0 bg-ink px-3 pb-1.5 pt-1 text-white">
           <input className="h-1 w-full cursor-pointer accent-[#e3c766]" type="range" min={0} max={length || 1} value={Math.floor(time)} aria-label="Seek" onChange={(e) => (ref.current!.currentTime = Number(e.target.value))} />
