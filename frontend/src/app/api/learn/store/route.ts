@@ -12,6 +12,7 @@ import {
   paymentId,
   type PaymentEvidence,
 } from "@/lib/wallet/razorpay";
+import { checkoutPrefill } from "@/lib/wallet/checkout-prefill";
 import { COURSE_PRICE_PAISE, isCourseSku } from "@/lib/learn/catalogue";
 import { learnGatewayEnv, learnMode, refundedPayment } from "@/lib/learn/mode";
 const send = (data: unknown, status = 200) =>
@@ -168,7 +169,7 @@ export async function POST(req: Request) {
           p_amount: created.amount,
         });
       }
-      return send({ ...o, key: gateway.keyId });
+      return send({ ...o, key: gateway.keyId, prefill: await checkoutPrefill(() => db, user) });
     }
     if (action === "verify" && orderId(b.order) && paymentId(b.payment)) {
       if (!(await rpc("owns_order", { ...args, p_order: b.order })))

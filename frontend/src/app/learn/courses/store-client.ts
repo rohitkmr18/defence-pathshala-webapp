@@ -1,4 +1,6 @@
 "use client";
+import { trackLearningEvent } from "@/lib/learning-events";
+
 /** Client helpers for the DP Learn store: free previews, purchase status and Razorpay checkout. */
 export type StoreStatus = {
   enabled: boolean;
@@ -49,7 +51,7 @@ async function loadRazorpay() {
 /** Opens Razorpay for one course. Resolves true once the payment is verified, false if dismissed. */
 export async function buyCourse(sku: string, title: string, days: number): Promise<boolean> {
   const R = await loadRazorpay();
-  const o = await storePost<{ key: string; order: string; amount: number }>("order", { sku });
+  const o = await storePost<{ key: string; order: string; amount: number; prefill?: { name?: string; email?: string } }>("order", { sku });
   return new Promise<boolean>((resolve, reject) => {
     new R({
       key: o.key,
@@ -59,7 +61,8 @@ export async function buyCourse(sku: string, title: string, days: number): Promi
       name: "Defence Pathshala",
       description: `${title} course · ${days} days access`,
       theme: { color: "#0a1628" },
-      modal: { ondismiss: () => resolve(false) },
+      prefill: { ...(o.prefill?.name && { name: o.prefill.name }), ...(o.prefill?.email && { email: o.prefill.email }) },
+      modal: { ondismiss: () => { trackLearningEvent("course_checkout_dismiss", { sku }); resolve(false); } },
       handler: async (r: Record<string, string>) => {
         try {
           await storePost("verify", {
@@ -68,11 +71,13 @@ export async function buyCourse(sku: string, title: string, days: number): Promi
             payment: r.razorpay_payment_id,
             signature: r.razorpay_signature,
           });
+          trackLearningEvent("course_paid", { sku, value: o.amount / 100, currency: "INR" });
           resolve(true);
         } catch (e) {
           reject(e);
         }
       },
     }).open();
+    trackLearningEvent("course_checkout_open", { sku });
   });
 }
