@@ -1,5 +1,6 @@
 import { NextResponse, type NextRequest } from "next/server";
 import { randomBytes } from "node:crypto";
+import { checkoutPrefill } from "@/lib/wallet/checkout-prefill";
 import { walletEnabled, walletWelcomeClaimEnabled } from "@/lib/wallet/config";
 import { object, orderId, paymentId, razorpay, razorpayCheckoutConfig, razorpayConfig, type PaymentEvidence } from "@/lib/wallet/razorpay";
 import { walletAdmin, walletRPC, walletUser } from "@/lib/wallet/server";
@@ -36,23 +37,6 @@ async function rawBody(request: Request, max: number) {
     } finally { reader.releaseLock(); }
   }
   return Buffer.concat(chunks, length);
-}
-
-/**
- * Razorpay opens on a contact form unless it is prefilled. Send only the signed-in learner's own
- * verified e-mail and profile name, so they reach the payment methods sooner. Display only:
- * Razorpay may still ask for a phone number, and the learner can edit both fields.
- */
-async function checkoutPrefill(user: { id: string; email?: string | null; user_metadata?: Record<string, unknown> }) {
-  const email = typeof user.email === "string" && user.email.length <= 254 && /^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(user.email) ? user.email : undefined;
-  let stored: unknown = null;
-  try {
-    const { data } = await walletAdmin().from("profiles").select("full_name").eq("id", user.id).maybeSingle();
-    stored = data?.full_name;
-  } catch { /* A missing name never blocks checkout. */ }
-  const raw = [stored, user.user_metadata?.full_name, user.user_metadata?.name].find((v) => typeof v === "string" && v.trim());
-  const name = typeof raw === "string" ? raw.replace(/[\u0000-\u001f<>]/g, "").trim().slice(0, 60) : "";
-  return { ...(email ? { email } : {}), ...(name ? { name } : {}) };
 }
 
 /** Attach human titles to the paid products. Titles are display only; ids and prices come from the database. */
@@ -149,7 +133,7 @@ export async function POST(req: NextRequest, context: Context) {
         p_user: user.id, p_plan: body.plan, p_order: created.order, p_amount: created.amount,
       });
       return registered === true
-        ? out(201, { ...created, keyId: gateway.keyId, prefill: await checkoutPrefill(user) })
+        ? out(201, { ...created, keyId: gateway.keyId, prefill: await checkoutPrefill(walletAdmin, user) })
         : out(409, { error: "Could not register order" });
     }
     // verify: the checkout callback. The signature is checked, then the payment is refetched from Razorpay.

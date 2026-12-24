@@ -8,6 +8,7 @@ import {
   Lock, PlayCircle, ListChecks, ShieldCheck, Smartphone,
 } from "lucide-react";
 import { authUrl } from "@/lib/auth-redirect";
+import { trackLearningEvent } from "@/lib/learning-events";
 import { rupees, type CatalogueCourse } from "@/lib/learn/catalogue";
 import { buyCourse, owns, storePost, type StoreStatus } from "@/app/learn/courses/store-client";
 import TrailerPlayer from "./TrailerPlayer";
@@ -35,6 +36,10 @@ export default function CourseLanding({ course: c }: { course: CatalogueCourse }
   const next = `/learn/courses/${c.sku}`;
 
   useEffect(() => {
+    trackLearningEvent("course_view", { sku: c.sku }, c.sku);
+  }, [c.sku]);
+
+  useEffect(() => {
     storePost<StoreStatus>("status")
       .then(setStatus)
       .catch((e: Error) => (e.message === "401" ? setGuest(true) : setStatus({ enabled: false, history: [] })));
@@ -49,6 +54,7 @@ export default function CourseLanding({ course: c }: { course: CatalogueCourse }
     if (busy) return;
     setBusy(true);
     setMsg("");
+    trackLearningEvent("course_enrol_tap", { sku: c.sku, signed_in: true });
     try {
       if (await buyCourse(c.sku, c.title, c.accessDays)) router.push("/learn/courses");
     } catch {
@@ -61,7 +67,7 @@ export default function CourseLanding({ course: c }: { course: CatalogueCourse }
   const cta = owned ? (
     <Link href="/learn/courses" className="inline-flex min-h-12 w-full items-center justify-center gap-2 rounded-xl bg-emerald-600 px-5 text-base font-extrabold text-white hover:bg-emerald-700">Go to course <ArrowRight aria-hidden className="size-4" /></Link>
   ) : guest ? (
-    <Link href={authUrl("/auth/login", next)} className="inline-flex min-h-12 w-full items-center justify-center gap-2 rounded-xl bg-brass-soft px-5 text-base font-extrabold text-ink hover:bg-brass">Sign in to enrol · {rupees(c.pricePaise)}</Link>
+    <Link href={authUrl("/auth/login", next)} onClick={() => trackLearningEvent("course_enrol_tap", { sku: c.sku, signed_in: false })} className="inline-flex min-h-12 w-full items-center justify-center gap-2 rounded-xl bg-brass-soft px-5 text-base font-extrabold text-ink hover:bg-brass">Sign in to enrol · {rupees(c.pricePaise)}</Link>
   ) : (
     <button type="button" onClick={enrol} disabled={busy || !status?.enabled} className="inline-flex min-h-12 w-full items-center justify-center gap-2 rounded-xl bg-brass-soft px-5 text-base font-extrabold text-ink hover:bg-brass disabled:cursor-not-allowed disabled:opacity-60">
       {busy ? "Opening checkout…" : status && !status.enabled ? "Enrolment opens soon" : `Enrol now · ${rupees(c.pricePaise)}`}
@@ -116,7 +122,7 @@ export default function CourseLanding({ course: c }: { course: CatalogueCourse }
         <div className="min-w-0 space-y-6">
           {freeLesson && (
             <section id="free-lesson" aria-label="Free first lesson" className="scroll-mt-20 rounded-3xl border border-emerald-200 bg-white p-4 shadow-sm sm:p-5">
-              <FreeLesson sku={c.sku} fallbackTitle={c.modules[0].lessons[0]} onEnrol={() => document.getElementById("syllabus-title")?.scrollIntoView({ behavior: "smooth" })} />
+              <FreeLesson sku={c.sku} fallbackTitle={c.modules[0].lessons[0]} enrol={cta} onDetails={() => document.getElementById("syllabus-title")?.scrollIntoView({ behavior: "smooth" })} />
             </section>
           )}
 

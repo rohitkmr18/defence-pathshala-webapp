@@ -6,6 +6,7 @@ import { computeAnalysisMetrics } from "@/lib/analysis/computeAnalysisMetrics";
 import { saveCompletedMock } from "@/lib/mockHistory";
 import MockDebriefHero from "./MockDebriefHero";
 import { ContextualSectionalOffer } from "@/components/mock/ContextualMockOffers";
+import CourseNudge from "@/components/learn/CourseNudge";
 import NextBestMoveCard from "./NextBestMoveCard";
 import RecoverableMarksCard from "./RecoverableMarksCard";
 import TopicBreakdownCard from "./TopicBreakdownCard";
@@ -102,6 +103,7 @@ export default function FilteredAttemptDebrief({
 
       {/* 2. Next Best Move */}
       <NextBestMoveCard move={weak} />
+      <CourseNudge questions={questions} answers={answers} />
       {weak && weakQuestion && <ContextualSectionalOffer exam={weakQuestion.exam} subject={weak.subject} topic={weak.topic} />}
 
       {/* 3. Recoverable Marks (if sample threshold met) */}

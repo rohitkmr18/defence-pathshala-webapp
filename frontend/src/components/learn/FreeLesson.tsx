@@ -1,7 +1,8 @@
 "use client";
-import { useEffect, useState } from "react";
+import { useEffect, useState, type ReactNode } from "react";
 import { Check, FileText, ListChecks, Loader2, PlayCircle, RotateCcw, X } from "lucide-react";
 import { storePost } from "@/app/learn/courses/store-client";
+import { trackLearningEvent } from "@/lib/learning-events";
 import TrailerPlayer from "./TrailerPlayer";
 
 type Free = {
@@ -15,8 +16,8 @@ type Free = {
 type Check = { score: number; total: number; review: { correct: number; explanation: string }[] };
 type Step = "video" | "reading" | "quiz";
 
-/** The whole first lesson, free: watch it, revise it, then try its practice quiz. */
-export default function FreeLesson({ sku, fallbackTitle, onEnrol }: { sku: string; fallbackTitle: string; onEnrol: () => void }) {
+/** The whole first lesson, free: watch it, revise it, then try its practice quiz. `enrol` is the page's own buy button. */
+export default function FreeLesson({ sku, fallbackTitle, enrol, onDetails }: { sku: string; fallbackTitle: string; enrol: ReactNode; onDetails: () => void }) {
   const [data, setData] = useState<Free | null>();
   const [step, setStep] = useState<Step>("video");
   const [answers, setAnswers] = useState<number[]>([]);
@@ -36,7 +37,9 @@ export default function FreeLesson({ sku, fallbackTitle, onEnrol }: { sku: strin
   async function submit() {
     setBusy(true);
     try {
-      setResult(await storePost<Check>("free_check", { sku, answers }));
+      const checked = await storePost<Check>("free_check", { sku, answers });
+      setResult(checked);
+      trackLearningEvent("free_lesson_quiz_done", { sku, score: checked.score, total: checked.total }, sku);
     } catch {
       /* stay on the quiz; the learner can retry */
     } finally {
@@ -75,6 +78,7 @@ export default function FreeLesson({ sku, fallbackTitle, onEnrol }: { sku: strin
         <div className="space-y-3">
           <div className="relative overflow-hidden rounded-2xl bg-black shadow">
             <video className="aspect-video w-full" src={data.video} controls playsInline controlsList="nodownload" disablePictureInPicture onContextMenu={(e) => e.preventDefault()}
+              onPlay={() => trackLearningEvent("free_lesson_start", { sku }, sku)}
               onTimeUpdate={(e) => { const v = e.currentTarget; if (v.duration && v.currentTime / v.duration > 0.85) setNearEnd(true); }}
               onEnded={() => setNearEnd(true)} />
             {nearEnd && (
@@ -123,7 +127,10 @@ export default function FreeLesson({ sku, fallbackTitle, onEnrol }: { sku: strin
           </ol>
           <div className="rounded-2xl bg-ink p-4 text-white">
             <p className="font-extrabold">Liked this lesson? The rest of the course works the same way.</p>
-            <button type="button" onClick={onEnrol} className="mt-3 inline-flex min-h-11 items-center rounded-xl bg-brass-soft px-4 text-sm font-extrabold text-ink hover:bg-brass">See what’s included</button>
+            <div className="mt-3 flex flex-wrap items-center gap-x-4 gap-y-1">
+              <div className="w-full sm:w-72">{enrol}</div>
+              <button type="button" onClick={onDetails} className="min-h-11 text-sm font-bold text-slate-200 underline underline-offset-4 hover:text-white">See what’s included</button>
+            </div>
           </div>
         </div>
       ) : question ? (
