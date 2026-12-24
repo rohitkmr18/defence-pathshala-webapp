@@ -15,15 +15,16 @@ const courseTools = [
   { Icon: ClipboardCheck, name: "Lesson quizzes", detail: "Test what you can apply." },
 ] as const;
 
-function coursesAvailable() {
+/** Live site with checkout open for everyone. */
+export function coursesOnSale() {
   if (learnMode() !== "live" || process.env.LEARN_LIVE_CHECKOUT_ENABLED !== "true") return false;
   const gateway = learnGatewayEnv("live");
   return Boolean(gateway?.RAZORPAY_KEY_SECRET && gateway.RAZORPAY_WEBHOOK_SECRET);
 }
 
-function CoursesEntry({ compact = false }: { compact?: boolean }) {
+function CoursesEntry() {
   return (
-    <section aria-labelledby="study-courses-heading" className={compact ? "mb-6" : "mx-auto max-w-7xl px-4 py-10 sm:px-8 sm:py-14"}>
+    <section aria-labelledby="study-courses-heading" className="mb-6">
       <div className="rounded-3xl border border-blue-200 bg-gradient-to-br from-blue-50 via-white to-slate-50 p-5 sm:p-8">
         <p className="text-xs font-bold uppercase tracking-widest text-blue-800">Physics · Chemistry · Biology</p>
         <h2 id="study-courses-heading" className="mt-2 text-2xl font-black tracking-tight text-slate-950 sm:text-3xl">Defence exam science courses</h2>
@@ -48,9 +49,9 @@ function CoursesEntry({ compact = false }: { compact?: boolean }) {
   );
 }
 
-function CapfEvaluationEntry({ compact = false }: { compact?: boolean }) {
+function CapfEvaluationEntry() {
   return (
-    <section aria-labelledby="study-capf-evaluation-heading" className={compact ? "mt-6" : "mx-auto max-w-7xl px-4 py-8 sm:px-8 sm:py-12"}>
+    <section aria-labelledby="study-capf-evaluation-heading" className="mt-6">
       <div className="flex flex-wrap items-center justify-between gap-4 rounded-2xl border border-violet-200 bg-violet-50 p-5 sm:p-6">
         <div className="max-w-xl">
           <BookOpenCheck className="mb-2 h-5 w-5 text-violet-700" aria-hidden="true" />
@@ -63,19 +64,14 @@ function CapfEvaluationEntry({ compact = false }: { compact?: boolean }) {
   );
 }
 
-export function PublicCoursesEntry() {
-  return coursesAvailable() ? <CoursesEntry /> : null;
-}
-
 export function DashboardCoursesEntry() {
-  return coursesAvailable() ? <CoursesEntry compact /> : null;
+  return coursesOnSale() ? <CoursesEntry /> : null;
 }
 
-export function PublicCapfEvaluationEntry() {
-  return capfP2Rollout() === "public" ? <CapfEvaluationEntry /> : null;
-}
+/** CAPF Paper II answer evaluation is open to everyone on this deployment. */
+export const capfEvaluationOpen = () => capfP2Rollout() === "public";
 
 export function DashboardCapfEvaluationEntry({ user }: { user: { id: string; is_anonymous?: boolean } }) {
   const mode = capfP2Rollout();
-  return capfP2Allowed(mode, user) ? <CapfEvaluationEntry compact /> : null;
+  return capfP2Allowed(mode, user) ? <CapfEvaluationEntry /> : null;
 }

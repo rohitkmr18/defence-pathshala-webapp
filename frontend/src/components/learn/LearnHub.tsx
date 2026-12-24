@@ -1,7 +1,7 @@
 "use client";
 import Link from "next/link";
-import { ArrowRight, BookOpen, CheckCircle2, Clock, GraduationCap, ListChecks, Newspaper, PlayCircle, Sparkles } from "lucide-react";
-import { COURSES, COURSE_PRICE_PAISE, courseForId, rupees, type CatalogueCourse } from "@/lib/learn/catalogue";
+import { ArrowRight, BookOpen, CheckCircle2, Clock, Globe2, GraduationCap, ListChecks, Newspaper, PlayCircle } from "lucide-react";
+import { COURSES, COURSE_PRICE_PAISE, courseForId, nextSubject, rupees, type CatalogueCourse } from "@/lib/learn/catalogue";
 import CourseArt from "./CourseArt";
 import PriceTag from "./PriceTag";
 import SubjectRail from "./SubjectRail";
@@ -23,6 +23,7 @@ export default function LearnHub({
 }) {
   // Only catalogue courses: older pilot rows stay out of the learner's view.
   list = list.filter((c) => courseForId(c.id));
+  const next = nextSubject();
   const owned = new Set(list.map((c) => courseForId(c.id)?.sku).filter(Boolean));
   return (
     <div className="space-y-8">
@@ -76,11 +77,7 @@ export default function LearnHub({
         </div>
         <div className="grid gap-4 md:grid-cols-2">
           {COURSES.map((c) => <CourseCard key={c.sku} course={c} owned={owned.has(c.sku)} />)}
-          <article className="flex flex-col justify-center rounded-3xl border border-dashed border-slate-300 bg-white/60 p-6 text-slate-600">
-            <Sparkles aria-hidden className="size-5 text-brass" />
-            <p className="mt-2 font-extrabold text-ink">Chemistry is coming next</p>
-            <p className="mt-1 text-sm">More subjects follow in the same format: watch, revise, practise, prove.</p>
-          </article>
+          {next && <NextCourse id={next.id} title={next.title} />}
         </div>
       </section>
 
@@ -109,6 +106,19 @@ export default function LearnHub({
   );
 }
 
+/** The subject being made now. It fills the grid as a real card and gives the learner something to do today. */
+function NextCourse({ id, title }: { id: string; title: string }) {
+  return (
+    <article className="relative isolate flex min-h-72 flex-col justify-end overflow-hidden rounded-3xl bg-ink p-6 text-white sm:p-7">
+      <Globe2 aria-hidden size={260} absoluteStrokeWidth strokeWidth={1.25} className="absolute -right-16 -top-20 -z-10 text-brass-soft/35 sm:-right-10 sm:-top-10" />
+      <p className="text-sm font-semibold text-brass-soft">In the making</p>
+      <h3 className="mt-1 text-3xl font-black tracking-tight">{title} is coming next</h3>
+      <p className="mt-2 max-w-md text-sm leading-relaxed text-slate-300">The same format: watch, revise, practise, prove. Until then, {title} previous year questions are free to practise.</p>
+      <Link href={`/pyqs/cds/${id}`} className="mt-5 inline-flex min-h-11 w-fit items-center gap-1.5 rounded-xl bg-white/10 px-4 text-sm font-extrabold ring-1 ring-white/25 hover:bg-white/20">Practise {title} PYQs <ArrowRight aria-hidden className="size-4" /></Link>
+    </article>
+  );
+}
+
 function CourseCard({ course: c, owned }: { course: CatalogueCourse; owned: boolean }) {
   const page = `/learn/courses/${c.sku}`;
   return (
@@ -125,7 +135,7 @@ function CourseCard({ course: c, owned }: { course: CatalogueCourse; owned: bool
             <p className="text-sm text-slate-200">{c.tagline}</p>
             <div className="mt-4 grid grid-cols-2 gap-2">
               <Link href={`${page}#trailer`} className="inline-flex min-h-11 items-center justify-center gap-1.5 rounded-xl bg-white px-3 text-sm font-extrabold text-ink shadow hover:bg-brass-soft"><PlayCircle aria-hidden className="size-4" /> Watch trailer</Link>
-              <Link href={`${page}#catalogue`} className="inline-flex min-h-11 items-center justify-center gap-1.5 rounded-xl bg-white/10 px-3 text-sm font-extrabold text-white ring-1 ring-white/30 hover:bg-white/20"><BookOpen aria-hidden className="size-4" /> Course catalogue</Link>
+              <Link href={`${page}#catalogue`} className="inline-flex min-h-11 items-center justify-center gap-1.5 rounded-xl bg-white/10 px-3 text-sm font-extrabold capitalize text-white ring-1 ring-white/30 hover:bg-white/20 sm:normal-case"><BookOpen aria-hidden className="size-4" /> <span><span className="max-sm:sr-only">Course </span>catalogue</span></Link>
             </div>
           </div>
         </div>
@@ -153,9 +163,9 @@ function CourseCard({ course: c, owned }: { course: CatalogueCourse; owned: bool
           {owned ? (
             <span className="inline-flex items-center gap-1.5 text-sm font-extrabold text-emerald-700"><CheckCircle2 aria-hidden className="size-4" /> In your courses</span>
           ) : (
-            <span><strong className="text-2xl font-black text-ink"><PriceTag paise={c.pricePaise} /></strong> <span className="text-xs text-slate-600">one-time · {c.accessDays} days</span></span>
+            <span><strong className="text-2xl font-black text-ink"><PriceTag paise={c.pricePaise} /></strong> <span className="whitespace-nowrap text-xs text-slate-600">{c.accessDays} days</span></span>
           )}
-          <Link href={page} className="inline-flex items-center gap-1 rounded-xl bg-ink px-4 py-2.5 text-sm font-extrabold text-white hover:bg-ink-3">View course <ArrowRight aria-hidden className="size-4" /></Link>
+          <Link href={page} className="inline-flex shrink-0 items-center gap-1 whitespace-nowrap rounded-xl bg-ink px-4 py-2.5 text-sm font-extrabold text-white hover:bg-ink-3">View course <ArrowRight aria-hidden className="size-4" /></Link>
         </div>
       </div>
     </article>

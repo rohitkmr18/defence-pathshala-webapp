@@ -2,10 +2,9 @@
 
 import { useState } from "react";
 import Link from "next/link";
-import { AnimatePresence } from "framer-motion";
-import { ArrowRight, GitCompareArrows, ListFilter, Target } from "lucide-react";
+import { ArrowRight, PenLine } from "lucide-react";
 import { trackLearningEvent } from "@/lib/learning-events";
-import { m, useReducedMotion, Reveal, Eyebrow, EASE_OUT } from "./motion";
+import { BAND, BTN_BRASS, Heading, Lead, RING, WRAP } from "./ui";
 import { sampleAttemptFor, type SampleAttempt } from "./sampleAttempt";
 import { examLinks, useLandingExam } from "./landingExam";
 
@@ -18,10 +17,9 @@ const TABS = [
 type TabId = (typeof TABS)[number]["id"];
 
 function Bar({ pct, className, delay = 0 }: { pct: number; className: string; delay?: number }) {
-  const reduce = useReducedMotion();
   return (
-    <div className="h-2.5 overflow-hidden rounded-full bg-slate-100">
-      <m.div className={`h-full rounded-full ${className}`} initial={reduce ? false : { width: 0 }} animate={{ width: `${Math.max(2, Math.min(100, pct))}%` }} transition={{ duration: 0.7, ease: EASE_OUT, delay }} />
+    <div className="h-2 overflow-hidden rounded-full bg-slate-100">
+      <div className={`dp-grow h-full rounded-full ${className}`} style={{ width: `${Math.max(2, Math.min(100, pct))}%`, animationDelay: `${delay}s` }} />
     </div>
   );
 }
@@ -35,7 +33,7 @@ function Leaks({ a }: { a: SampleAttempt }) {
         <div key={s.subject}>
           <div className="flex items-baseline justify-between gap-3 text-sm">
             <span className="font-bold text-slate-800">{s.subject}</span>
-            <span className="font-mono text-xs tabular-nums text-slate-500">{s.correct}✓ {s.wrong}✗ {s.skipped}– · <strong className={i < 2 ? "text-amber-600" : "text-emerald-600"}>{s.accuracy.toFixed(0)}%</strong> · net {s.net.toFixed(2)}</span>
+            <span className="whitespace-nowrap text-xs tabular-nums text-slate-500">{s.correct}✓ {s.wrong}✗ {s.skipped}– · <strong className={i < 2 ? "text-amber-600" : "text-emerald-600"}>{s.accuracy.toFixed(0)}%</strong> · net {s.net.toFixed(2)}</span>
           </div>
           <div className="mt-1.5"><Bar pct={s.accuracy} delay={i * 0.06} className={tone(i, s.accuracy)} /></div>
         </div>
@@ -58,18 +56,18 @@ function Negatives({ a }: { a: SampleAttempt }) {
         ].map((c, i) => (
           <div key={c.label} className="flex flex-col justify-end">
             <div className="flex h-28 items-end justify-center">
-              <m.div initial={{ height: 0 }} animate={{ height: `${Math.max(8, c.h)}%` }} transition={{ duration: 0.7, ease: EASE_OUT, delay: i * 0.15 }}
-                className={`w-12 rounded-t-lg sm:w-16 ${i === 0 ? "bg-emerald-400" : i === 1 ? "bg-rose-400" : "bg-ink"}`} />
+              <div style={{ height: `${Math.max(8, c.h)}%`, animationDelay: `${i * 0.12}s` }}
+                className={`dp-grow-y w-12 rounded-t-lg sm:w-16 ${i === 0 ? "bg-emerald-400" : i === 1 ? "bg-rose-400" : "bg-ink"}`} />
             </div>
-            <div className={`mt-2 rounded-xl px-2 py-2 ring-1 ${c.cls}`}><p className="text-base font-black tabular-nums sm:text-lg">{c.value}</p><p className="text-[10px] font-semibold uppercase tracking-wide opacity-80">{c.label}</p></div>
+            <div className={`mt-2 rounded-xl px-2 py-2 ring-1 ${c.cls}`}><p className="text-base font-semibold tabular-nums sm:text-lg">{c.value}</p><p className="text-xs opacity-80">{c.label}</p></div>
           </div>
         ))}
       </div>
       <div>
-        <p className="font-mono text-[10px] font-semibold uppercase tracking-[0.18em] text-slate-400">Negatives by subject · {a.wrongLabel} per wrong answer</p>
+        <p className="text-[13px] font-medium text-slate-600">Negatives by subject · {a.wrongLabel} per wrong answer</p>
         <ul className="mt-2 grid gap-1.5 sm:grid-cols-2">
           {bySubject.map((s) => (
-            <li key={s.subject} className="flex items-center justify-between rounded-lg border border-slate-200 px-3 py-2 text-sm"><span className="text-slate-700">{s.subject}</span><span className="font-mono font-bold tabular-nums text-rose-600">−{s.negatives.toFixed(2)}</span></li>
+            <li key={s.subject} className="flex items-center justify-between rounded-lg border border-slate-200 px-3 py-2 text-sm"><span className="text-slate-700">{s.subject}</span><span className="font-semibold tabular-nums text-rose-600">−{s.negatives.toFixed(2)}</span></li>
           ))}
         </ul>
       </div>
@@ -91,7 +89,7 @@ function Time({ a }: { a: SampleAttempt }) {
               <Bar pct={(s.avgSeconds / max) * 100} delay={i * 0.06} className={s.avgSeconds > pace ? "bg-rose-400" : "bg-blue-500"} />
               <span aria-hidden className="absolute -top-1 h-4.5 w-0.5 rounded bg-brass" style={{ left: `${(pace / max) * 100}%` }} />
             </div>
-            <span className={`text-right font-mono text-xs font-bold tabular-nums ${s.avgSeconds > pace ? "text-rose-600" : "text-slate-600"}`}>{s.avgSeconds}s</span>
+            <span className={`text-right text-xs font-semibold tabular-nums ${s.avgSeconds > pace ? "text-rose-600" : "text-slate-600"}`}>{s.avgSeconds}s</span>
           </div>
         ))}
       </div>
@@ -101,16 +99,14 @@ function Time({ a }: { a: SampleAttempt }) {
 }
 
 function QMap({ a }: { a: SampleAttempt }) {
-  const reduce = useReducedMotion();
   return (
     <div>
       <div className="grid grid-cols-10 gap-1.5 sm:grid-cols-[repeat(20,minmax(0,1fr))]">
         {a.map.map((q, i) => (
-          <m.span key={i} title={`Q${i + 1} · ${q.subject} · ${q.outcome}`}
-            initial={reduce ? false : { opacity: 0, scale: 0.5 }} animate={{ opacity: 1, scale: 1 }} transition={{ duration: 0.25, delay: i * 0.004 }}
+          <span key={i} title={`Q${i + 1} · ${q.subject} · ${q.outcome}`}
             className={`flex aspect-square items-center justify-center rounded-md text-[9px] font-bold ${q.outcome === "correct" ? "bg-emerald-100 text-emerald-800" : q.outcome === "wrong" ? "bg-rose-100 text-rose-700" : "bg-slate-100 text-slate-400"}`}>
             {i + 1}
-          </m.span>
+          </span>
         ))}
       </div>
       <div className="mt-4 flex flex-wrap gap-4 text-xs font-semibold text-slate-600">
@@ -123,75 +119,76 @@ function QMap({ a }: { a: SampleAttempt }) {
   );
 }
 
-export default function DebriefSection() {
+export default function DebriefSection({ capfEvaluation }: { capfEvaluation: boolean }) {
   const [exam] = useLandingExam();
-  const reduce = useReducedMotion();
   const [tab, setTab] = useState<TabId>("leaks");
   const a = sampleAttemptFor(exam);
   const links = examLinks(exam);
 
   return (
-    <section id="debrief" aria-labelledby="debrief-title" className="relative scroll-mt-20 overflow-hidden bg-ink py-20 text-white sm:py-28">
-      <div aria-hidden className="dp-blueprint dp-fade-mask absolute inset-0" />
-      <div aria-hidden className="absolute -right-32 top-20 h-96 w-96 rounded-full bg-blue-600/20 blur-[120px]" />
-      <div className="relative mx-auto max-w-6xl px-4 sm:px-6">
-        <div className="max-w-2xl">
-          <Reveal><Eyebrow tone="dark">Debrief · Post-mock analysis</Eyebrow></Reveal>
-          <Reveal delay={0.05}><h2 id="debrief-title" className="mt-4 text-3xl font-black leading-tight tracking-tight sm:text-5xl">Your mock doesn&apos;t end at submit.</h2></Reveal>
-          <Reveal delay={0.1}><p className="dp-description mt-5 text-base leading-relaxed text-slate-300 sm:text-lg">A score tells you how you did. A debrief tells you why, and what to do about it. Every attempt is broken down the moment you submit.</p></Reveal>
+    <section id="debrief" aria-labelledby="debrief-title" className={`relative scroll-mt-20 overflow-hidden bg-ink text-white ${BAND}`}>
+      <div aria-hidden className="absolute inset-0 bg-[radial-gradient(50rem_30rem_at_15%_70%,#14315f_0%,transparent_70%)]" />
+      <div className={`relative ${WRAP} grid gap-10 lg:grid-cols-[1fr_1.35fr] lg:items-center lg:gap-16`}>
+        <div className="min-w-0">
+          <Heading id="debrief-title">Your mock doesn&apos;t end at submit.</Heading>
+          <Lead dark className="mt-5">A score tells you how you did. The debrief tells you why. Every full mock and sectional test is broken down the moment you finish.</Lead>
+          <dl className="mt-7 divide-y divide-white/10 border-y border-white/10">
+            {[
+              ["Real marking", "The exact UPSC scheme, negatives included."],
+              ["Filtered review", "Only what you got wrong, skipped or marked."],
+              ["Attempt history", "Retake a mock and compare it with your last attempt."],
+            ].map(([term, detail]) => (
+              <div key={term} className="grid gap-x-5 py-3.5 min-[420px]:grid-cols-[8.5rem_1fr]">
+                <dt className="text-[15px] font-semibold">{term}</dt><dd className="text-[15px] leading-relaxed text-slate-300">{detail}</dd>
+              </div>
+            ))}
+          </dl>
+          <div className="mt-8 flex flex-col gap-3 sm:items-start">
+            <Link href={links.mocks} onClick={() => trackLearningEvent("landing_cta_click", { section: "debrief", cta: "dp_mock_tests", exam })} className={BTN_BRASS}>
+              {links.nda ? links.mockLabel : "Take your first mock free"}<ArrowRight className="size-4 transition-transform group-hover:translate-x-0.5" aria-hidden />
+            </Link>
+            <p className="text-[13px] leading-relaxed text-slate-400">Sign-up gives you 30 coins, enough for one full mock. Coin packs start at ₹99.</p>
+          </div>
         </div>
 
-        <Reveal delay={0.1}>
-          <div className="mt-12 grid gap-5 lg:grid-cols-[1fr_17rem]">
-            <div className="overflow-hidden rounded-3xl bg-white text-slate-900 shadow-2xl ring-1 ring-white/10">
-              <div className="flex flex-wrap items-center justify-between gap-2 border-b border-slate-100 px-5 py-4">
-                <div className="min-w-0">
-                  <p className="font-mono text-[10px] font-semibold uppercase tracking-[0.2em] text-slate-400">Mock report</p>
-                  <p className="truncate text-sm font-bold text-ink sm:text-base">{a.title}</p>
-                </div>
-                <p className="font-mono text-xs font-bold tabular-nums text-ink">{a.score.toFixed(2)} <span className="text-slate-400">/ {a.maxMarks}</span></p>
-              </div>
-              <div role="tablist" aria-label="Debrief views" className="flex gap-1 overflow-x-auto border-b border-slate-100 px-3 py-2">
-                {TABS.map((t) => (
-                  <button key={t.id} role="tab" type="button" aria-selected={tab === t.id} aria-controls="debrief-panel"
-                    onClick={() => { setTab(t.id); trackLearningEvent("landing_demo_interact", { tab: t.id }); }}
-                    className={`min-h-10 shrink-0 rounded-lg px-3 text-xs font-bold transition sm:text-sm ${tab === t.id ? "bg-ink text-white" : "text-slate-500 hover:bg-slate-100 hover:text-ink"}`}>
-                    {t.label}
-                  </button>
-                ))}
-              </div>
-              <div id="debrief-panel" role="tabpanel" className="min-h-[22rem] p-5 sm:p-6">
-                <AnimatePresence mode="wait" initial={false}>
-                  <m.div key={`${tab}-${exam}`} initial={reduce ? false : { opacity: 0, y: 8 }} animate={{ opacity: 1, y: 0 }} exit={reduce ? undefined : { opacity: 0 }} transition={{ duration: 0.25 }}>
-                    {tab === "leaks" && <Leaks a={a} />}
-                    {tab === "negatives" && <Negatives a={a} />}
-                    {tab === "time" && <Time a={a} />}
-                    {tab === "map" && <QMap a={a} />}
-                  </m.div>
-                </AnimatePresence>
-              </div>
-            </div>
-
-            <div className="grid gap-3 sm:grid-cols-3 lg:grid-cols-1">
-              {[
-                { icon: Target, title: "Recoverable marks", text: "See how many marks sit in the topics you can fix fastest." },
-                { icon: ListFilter, title: "Filtered review", text: "Review only wrong, skipped or marked questions, subject by subject." },
-                { icon: GitCompareArrows, title: "Attempt history", text: "Retake a mock and see it compared with your previous attempt." },
-              ].map(({ icon: Icon, title, text }) => (
-                <div key={title} className="rounded-2xl border border-white/10 bg-white/[0.04] p-4">
-                  <Icon className="h-5 w-5 text-brass-soft" aria-hidden />
-                  <p className="mt-2 font-bold text-white">{title}</p>
-                  <p className="dp-description mt-1 text-sm leading-relaxed text-slate-400">{text}</p>
-                </div>
-              ))}
-              <Link href={links.mocks} onClick={() => trackLearningEvent("landing_cta_click", { section: "debrief", cta: "dp_mock_tests", exam })}
-                  className="group inline-flex min-h-12 items-center justify-center gap-2 rounded-xl bg-brass px-5 py-3 font-bold text-ink transition hover:bg-brass-soft sm:col-span-3 lg:col-span-1">
-                {links.mockLabel} <ArrowRight className="h-4 w-4 transition-transform group-hover:translate-x-0.5" aria-hidden />
-              </Link>
+        <div className="min-w-0 overflow-hidden rounded-3xl bg-white text-slate-900 shadow-[0_50px_100px_-40px_rgba(0,0,0,0.8)]">
+          <div className="flex items-baseline justify-between gap-3 px-5 pt-5 sm:px-7 sm:pt-6">
+            <p className="min-w-0 truncate text-[15px] font-semibold tracking-tight text-ink sm:text-base">{a.title}</p>
+            <p className="shrink-0 text-[15px] font-semibold tabular-nums text-ink">{a.score.toFixed(2)}<span className="font-normal text-slate-500"> / {a.maxMarks}</span></p>
+          </div>
+          <div role="tablist" aria-label="Debrief views" className="mt-3 flex gap-1 overflow-x-auto border-b border-slate-100 px-3 pb-3 [scrollbar-width:none] sm:px-5 [&::-webkit-scrollbar]:hidden">
+            {TABS.map((t) => (
+              <button key={t.id} role="tab" type="button" aria-selected={tab === t.id} aria-controls="debrief-panel"
+                onClick={() => { setTab(t.id); trackLearningEvent("landing_demo_interact", { tab: t.id }); }}
+                className={`min-h-10 shrink-0 rounded-lg px-3 text-[13px] font-semibold transition-colors ${RING} ${tab === t.id ? "bg-ink text-white" : "text-slate-600 hover:bg-slate-100 hover:text-ink"}`}>
+                {t.label}
+              </button>
+            ))}
+          </div>
+          <div id="debrief-panel" role="tabpanel" className="p-5 sm:min-h-[25.5rem] sm:p-7">
+            <div key={`${tab}-${exam}`}>
+              {tab === "leaks" && <Leaks a={a} />}
+              {tab === "negatives" && <Negatives a={a} />}
+              {tab === "time" && <Time a={a} />}
+              {tab === "map" && <QMap a={a} />}
             </div>
           </div>
-        </Reveal>
+        </div>
       </div>
+
+      {capfEvaluation && (
+        <div className={`relative ${WRAP} mt-12 sm:mt-16`}>
+          <Link href="/dashboard/capf-paper-2?tab=evaluate" onClick={() => trackLearningEvent("landing_cta_click", { section: "debrief", cta: "capf_p2_evaluation", exam })}
+            className={`group flex flex-col gap-4 rounded-3xl bg-white/[0.06] p-5 ring-1 ring-white/10 transition-colors hover:bg-white/10 sm:flex-row sm:items-center sm:gap-6 sm:p-7 ${RING}`}>
+            <span className="grid size-12 shrink-0 place-items-center rounded-2xl bg-brass-soft text-ink"><PenLine aria-hidden className="size-5" /></span>
+            <span className="min-w-0 flex-1">
+              <span className="block text-xl font-semibold tracking-[-0.02em]">Writing CAPF Paper II? Get your answer marked.</span>
+              <span className="mt-1 block text-[15px] leading-relaxed text-slate-300">Type it or photograph your handwritten page. See where marks went and what to fix in the next one.</span>
+            </span>
+            <span className="inline-flex shrink-0 items-center gap-2 text-[15px] font-semibold text-brass-soft">Evaluate an answer<ArrowRight aria-hidden className="size-4 transition-transform group-hover:translate-x-0.5" /></span>
+          </Link>
+        </div>
+      )}
     </section>
   );
 }

@@ -39,7 +39,7 @@ export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
     { url: `${base}/learn`, changeFrequency: "weekly", priority: 0.7 },
     { url: `${base}${CAPF_P2_PATH}`, changeFrequency: "yearly", priority: 0.8 },
     ...(learnLive()
-      ? LEARN_COURSE_SKUS.map((sku) => ({ url: `${base}/learn/courses/${sku}`, changeFrequency: "monthly" as const, priority: 0.8 }))
+      ? ["", ...LEARN_COURSE_SKUS.map((sku) => `/${sku}`)].map((path) => ({ url: `${base}/learn/courses${path}`, changeFrequency: "monthly" as const, priority: 0.8 }))
       : []),
     {
       url: `${base}/library`,

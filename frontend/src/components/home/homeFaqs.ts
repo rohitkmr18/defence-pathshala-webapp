@@ -57,3 +57,16 @@ export const HOME_FAQS: FAQItem[] = [
       "Many candidates do. What self-study needs is the right syllabus focus, regular timed practice and honest feedback on mistakes. Defence Pathshala offers free PYQs organised by topic, plus coin-unlocked mock tests with negative marking and analysis that turns each attempt into a revision plan.",
   },
 ];
+
+/** Landing FAQs, plus one on the courses while they are on sale. Every fact comes from the course catalogue. */
+export function homeFaqs(courses: { price: string; accessDays: number } | null): FAQItem[] {
+  if (!courses) return HOME_FAQS;
+  return [
+    ...HOME_FAQS.slice(0, 2),
+    {
+      question: `What do I get in the ${courses.price} science courses?`,
+      answer: `Defence Pathshala has a Physics, a Chemistry and a Biology course for NDA, CDS, CAPF and AFCAT. Each one has short animated video lessons, a revision sheet and exam-style MCQs with explanations. A course costs ${courses.price} once and stays open for ${courses.accessDays} days. The trailer and the whole first lesson are free, with no sign-in, so you can try it before you pay.`,
+    },
+    ...HOME_FAQS.slice(2),
+  ];
+}

@@ -7,6 +7,8 @@ interface PublicExploreLinksProps {
   /** Show the per-subject PYQ links (requires a database read, cached by seo-data). */
   showSubjects?: boolean;
   className?: string;
+  /** Landing page: the same links as quiet text columns, without cards. */
+  compact?: boolean;
 }
 
 async function loadCoverages(): Promise<ExamCoverage[]> {
@@ -30,19 +32,21 @@ export default async function PublicExploreLinks({
   heading = "Explore previous year questions, mocks and current affairs",
   showSubjects = true,
   className = "",
+  compact = false,
 }: PublicExploreLinksProps) {
   const coverages = showSubjects ? await loadCoverages() : [];
+  const card = compact ? "min-w-0" : "rounded-2xl border border-slate-200 bg-white p-5";
 
   return (
     <section aria-labelledby="explore-links-heading" className={className}>
-      <div className="mx-auto max-w-7xl px-4 py-12 sm:px-6 lg:px-8">
-        <h2 id="explore-links-heading" className="text-xl font-black tracking-tight text-slate-900 sm:text-2xl">
+      <div className={compact ? "mx-auto max-w-[76rem] px-5 py-12 sm:px-8" : "mx-auto max-w-7xl px-4 py-12 sm:px-6 lg:px-8"}>
+        <h2 id="explore-links-heading" className={compact ? "text-xl font-semibold tracking-[-0.02em] text-ink" : "text-xl font-black tracking-tight text-slate-900 sm:text-2xl"}>
           {heading}
         </h2>
 
-        <div className="mt-6 grid gap-6 md:grid-cols-2 lg:grid-cols-3">
+        <div className={`mt-6 grid gap-x-8 gap-y-6 ${compact ? "sm:grid-cols-2 lg:grid-cols-4" : "md:grid-cols-2 lg:grid-cols-3"}`}>
           {coverages.map((coverage) => (
-            <div key={coverage.slug} className="rounded-2xl border border-slate-200 bg-white p-5">
+            <div key={coverage.slug} className={card}>
               <h3 className="font-bold text-slate-900">
                 <Link href={`/pyqs/${coverage.slug}`} className="hover:text-blue-700">
                   {coverage.label} previous year questions
@@ -51,12 +55,12 @@ export default async function PublicExploreLinks({
               <p className="mt-1 text-xs text-slate-500">
                 {coverage.totalQuestions.toLocaleString("en-IN")} questions, {coverage.years.length} exam cycles
               </p>
-              <ul className="mt-3 flex flex-wrap gap-2">
+              <ul className={compact ? "mt-2 flex flex-wrap gap-x-3" : "mt-3 flex flex-wrap gap-2"}>
                 {coverage.subjects.map((s) => (
                   <li key={s.slug}>
                     <Link
                       href={`/pyqs/${coverage.slug}/${s.slug}`}
-                      className="inline-flex rounded-full border border-slate-200 bg-slate-50 px-3 py-1 text-xs font-semibold text-slate-700 transition hover:border-blue-300 hover:text-blue-700"
+                      className={compact ? "inline-flex py-1 text-[13px] text-slate-600 hover:text-blue-700 hover:underline" : "inline-flex rounded-full border border-slate-200 bg-slate-50 px-3 py-1 text-xs font-semibold text-slate-700 transition hover:border-blue-300 hover:text-blue-700"}
                     >
                       {coverage.label} {s.subject} PYQs
                     </Link>
@@ -71,7 +75,7 @@ export default async function PublicExploreLinks({
             </div>
           ))}
 
-          <div className="rounded-2xl border border-slate-200 bg-white p-5">
+          <div className={card}>
             <h3 className="font-bold text-slate-900">Mocks and daily practice</h3>
             <ul className="mt-3 space-y-2 text-sm">
               <li><Link href="/mock-tests" className="font-semibold text-blue-700 hover:underline">Defence mock tests</Link></li>

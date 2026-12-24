@@ -1,28 +1,25 @@
 import type { HomeProof } from "@/lib/home-insights";
-import { CountUp } from "./motion";
+import { WRAP } from "./ui";
 
 /** Live numbers from the question bank and mock tables. Hidden entirely if the data is unavailable. */
 export default function ProofStrip({ proof }: { proof: HomeProof | null }) {
   if (!proof) return null;
   const items = [
-    { value: proof.totalPyqs, suffix: "", label: "Previous year questions", sub: "solved, tagged and verified" },
-    { value: proof.lastYear - proof.firstYear + 1, suffix: " yrs", label: `Of UPSC papers`, sub: `${proof.firstYear} to ${proof.lastYear} archive` },
-    { value: proof.topics, suffix: "", label: "Syllabus topics mapped", sub: "every question tagged to one" },
-    ...(proof.dpMocks ? [{ value: proof.dpMocks, suffix: "", label: "Original full mocks", sub: "CDS, CAPF AC and AFCAT" }] : []),
+    { value: proof.totalPyqs.toLocaleString("en-IN"), label: "previous year questions" },
+    { value: `${proof.firstYear}–${String(proof.lastYear).slice(2)}`, label: "UPSC papers, solved" },
+    { value: String(proof.topics), label: "syllabus topics tagged" },
+    ...(proof.dpMocks ? [{ value: String(proof.dpMocks), label: "original full mocks" }] : []),
   ];
   return (
-    <section aria-label="Defence Pathshala in numbers" className="relative border-b border-slate-200 bg-white">
-      <div className="mx-auto grid max-w-6xl grid-cols-2 divide-slate-200 px-4 sm:px-6 lg:grid-cols-4 lg:divide-x">
-        {items.map((item, i) => (
-          <div key={item.label} className={`px-3 py-7 sm:px-6 sm:py-9 ${i % 2 === 1 ? "border-l border-slate-200 lg:border-l-0" : ""} ${i >= 2 ? "border-t border-slate-200 lg:border-t-0" : ""}`}>
-            <p className="text-3xl font-black tabular-nums tracking-tight text-ink sm:text-4xl">
-              <CountUp value={item.value} suffix={item.suffix} />
-            </p>
-            <p className="mt-1.5 text-sm font-bold text-slate-800">{item.label}</p>
-            <p className="mt-0.5 font-mono text-[11px] uppercase tracking-wider text-slate-500">{item.sub}</p>
+    <div role="group" aria-label="Defence Pathshala in numbers" className="border-t border-white/10">
+      <dl className={`${WRAP} grid grid-cols-2 gap-x-6 gap-y-5 py-7 lg:flex lg:justify-between lg:py-8`}>
+        {items.map((item) => (
+          <div key={item.label} className="flex flex-col-reverse gap-0.5 sm:flex-row-reverse sm:items-baseline sm:justify-end sm:gap-2.5">
+            <dt className="text-[13px] text-slate-400 sm:text-sm">{item.label}</dt>
+            <dd className="text-2xl font-semibold tabular-nums tracking-[-0.03em] text-white sm:text-3xl">{item.value}</dd>
           </div>
         ))}
-      </div>
-    </section>
+      </dl>
+    </div>
   );
 }

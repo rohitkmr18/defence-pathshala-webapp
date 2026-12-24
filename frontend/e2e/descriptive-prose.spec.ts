@@ -28,7 +28,7 @@ for (const width of [320, 390, 1440]) {
     expect(wordLines).toBe(1);
     await expect(hero.getByRole("heading", { level: 1 })).not.toHaveCSS("text-align", "justify");
     await expect(hero.getByRole("link", { name: "Attempt PYQs", exact: true })).not.toHaveCSS("text-align", "justify");
-    await expect(page.getByText("Which of the following writs can be issued against a private individual as well as the State?", { exact: true }).first()).not.toHaveCSS("text-align", "justify");
+    await expect(page.getByRole("heading", { name: "UPSC repeats itself. We measured how much." }).or(page.getByRole("heading", { name: "Your mock doesn't end at submit." })).first()).not.toHaveCSS("text-align", "justify");
     expect(await page.evaluate(() => document.documentElement.scrollWidth)).toBeLessThanOrEqual(width);
 
     await page.goto("/about");

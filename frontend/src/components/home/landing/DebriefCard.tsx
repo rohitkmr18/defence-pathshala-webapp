@@ -1,124 +1,71 @@
 "use client";
 
-import { AnimatePresence } from "framer-motion";
-import { ArrowRight, Clock, ListChecks, Target, TrendingDown } from "lucide-react";
-import { m, useReducedMotion, CountUp, EASE_OUT } from "./motion";
+import { ArrowRight } from "lucide-react";
 import { sampleAttemptFor, formatDuration } from "./sampleAttempt";
+
+const R = 52;
+const C = 2 * Math.PI * R;
 
 /** The hero's "live debrief": a coded replica of the real mock report's score panel. */
 export default function DebriefCard({ exam }: { exam: string }) {
   const a = sampleAttemptFor(exam);
-  const reduce = useReducedMotion();
-  const pct = a.score / a.maxMarks;
-  const R = 52;
-  const C = 2 * Math.PI * R;
-  const weakest = [...a.subjects].sort((x, y) => x.accuracy - y.accuracy).slice(0, 3);
-  const strongest = [...a.subjects].sort((x, y) => y.accuracy - x.accuracy)[0];
-  const bars = [strongest, ...weakest.slice(0, 2)];
+  const ranked = [...a.subjects].sort((x, y) => x.accuracy - y.accuracy);
+  const bars = [ranked[ranked.length - 1], ...ranked.slice(0, 2)];
 
   return (
-    <div className="relative mx-auto w-full max-w-[30rem]" aria-label="Example of a Defence Pathshala mock report" role="img">
-      {/* Brass corner ticks: drawing-sheet frame */}
-      <span aria-hidden className="pointer-events-none absolute -left-2 -top-2 h-5 w-5 border-l-2 border-t-2 border-brass/70" />
-      <span aria-hidden className="pointer-events-none absolute -bottom-2 -right-2 h-5 w-5 border-b-2 border-r-2 border-brass/70" />
+    <div role="img" aria-label="Example of a Defence Pathshala mock report" className="relative mx-auto w-full max-w-[31rem] lg:mr-0">
+      {/* Keyed by exam, so the bars and ring draw again when the learner switches exam. */}
+      <div key={exam} className="rounded-3xl bg-white p-5 text-ink shadow-[0_50px_100px_-30px_rgba(0,0,0,0.7)] sm:p-7">
+        <div className="flex items-baseline justify-between gap-3">
+          <p className="truncate text-[15px] font-semibold tracking-tight sm:text-base">{a.title}</p>
+          <p className="shrink-0 text-xs font-medium text-slate-500">Sample report</p>
+        </div>
 
-      <AnimatePresence mode="wait" initial={false}>
-        <m.div
-          key={exam}
-          initial={reduce ? false : { opacity: 0, y: 10 }}
-          animate={{ opacity: 1, y: 0 }}
-          exit={reduce ? undefined : { opacity: 0, y: -6 }}
-          transition={{ duration: 0.35, ease: EASE_OUT }}
-          className="overflow-hidden rounded-2xl border border-white/10 bg-gradient-to-br from-[#0d2140] via-[#0b1d38] to-[#123a6b] shadow-[0_30px_80px_-20px_rgba(3,10,25,0.8)] ring-1 ring-white/5"
-        >
-          {/* Window chrome */}
-          <div className="flex items-center justify-between border-b border-white/10 px-4 py-2.5">
-            <div className="flex gap-1.5" aria-hidden>
-              <span className="h-2.5 w-2.5 rounded-full bg-white/15" /><span className="h-2.5 w-2.5 rounded-full bg-white/15" /><span className="h-2.5 w-2.5 rounded-full bg-white/15" />
+        <div className="mt-5 flex items-center gap-5 sm:gap-7">
+          <div className="relative size-28 shrink-0 sm:size-36">
+            <svg viewBox="0 0 120 120" className="size-full -rotate-90" aria-hidden>
+              <circle cx="60" cy="60" r={R} fill="none" stroke="#e8ecf2" strokeWidth="8" />
+              <circle className="dp-ring" cx="60" cy="60" r={R} fill="none" stroke="#2563eb" strokeWidth="8" strokeLinecap="round" strokeDasharray={C} style={{ strokeDashoffset: C * (1 - a.score / a.maxMarks), ["--dp-ring" as string]: C }} />
+            </svg>
+            <div className="absolute inset-0 flex flex-col items-center justify-center">
+              <span className="text-[1.6rem] font-semibold leading-none tabular-nums tracking-[-0.04em] sm:text-[2rem]">{a.score.toFixed(2)}</span>
+              <span className="mt-1 text-xs text-slate-500">of {a.maxMarks}</span>
             </div>
-            <p className="font-mono text-[10px] uppercase tracking-[0.2em] text-slate-400">Mock report · Submitted</p>
           </div>
-
-          <div className="p-5 sm:p-6">
-            <p className="font-mono text-[10px] uppercase tracking-[0.2em] text-brass-soft">Debrief</p>
-            <p className="mt-1 truncate text-base font-bold text-white sm:text-lg">{a.title}</p>
-
-            <div className="mt-4 flex items-center gap-5">
-              <div className="relative h-32 w-32 shrink-0">
-                <svg viewBox="0 0 120 120" className="h-full w-full -rotate-90" aria-hidden>
-                  <circle cx="60" cy="60" r={R} fill="none" stroke="rgba(255,255,255,0.08)" strokeWidth="9" />
-                  <m.circle
-                    cx="60" cy="60" r={R} fill="none" stroke="url(#dpRing)" strokeWidth="9" strokeLinecap="round"
-                    strokeDasharray={C}
-                    initial={reduce ? false : { strokeDashoffset: C }}
-                    animate={{ strokeDashoffset: C * (1 - pct) }}
-                    transition={{ duration: 1.1, ease: EASE_OUT, delay: 0.25 }}
-                  />
-                  <defs>
-                    <linearGradient id="dpRing" x1="0" y1="0" x2="1" y2="1">
-                      <stop offset="0%" stopColor="#60a5fa" /><stop offset="100%" stopColor="#e3c766" />
-                    </linearGradient>
-                  </defs>
-                </svg>
-                <div className="absolute inset-0 flex flex-col items-center justify-center">
-                  <CountUp value={a.score} decimals={2} className="text-2xl font-black tabular-nums text-white" />
-                  <span className="text-[11px] font-semibold text-slate-400">of {a.maxMarks}</span>
-                </div>
+          <dl className="min-w-0 flex-1 divide-y divide-slate-100 text-sm">
+            {[
+              { label: "Accuracy", value: `${a.accuracy.toFixed(1)}%` },
+              { label: "Attempted", value: `${a.attempted}/${a.totalQuestions}` },
+              { label: "Time used", value: formatDuration(a.timeUsedSeconds) },
+              { label: "Lost to negatives", value: `−${a.negatives.toFixed(2)}`, bad: true },
+            ].map(({ label, value, bad }) => (
+              <div key={label} className="flex items-baseline justify-between gap-2 py-1.5 sm:py-2">
+                <dt className="truncate text-[13px] text-slate-500 sm:text-sm">{label}</dt>
+                <dd className={`font-semibold tabular-nums ${bad ? "text-rose-600" : ""}`}>{value}</dd>
               </div>
+            ))}
+          </dl>
+        </div>
 
-              <dl className="grid flex-1 grid-cols-2 gap-2">
-                {[
-                  { label: "Accuracy", value: `${a.accuracy.toFixed(1)}%`, icon: Target },
-                  { label: "Attempted", value: `${a.attempted}/${a.totalQuestions}`, icon: ListChecks },
-                  { label: "Time used", value: formatDuration(a.timeUsedSeconds), icon: Clock },
-                  { label: "Negatives", value: `−${a.negatives.toFixed(2)}`, icon: TrendingDown, alert: true },
-                ].map(({ label, value, icon: Icon, alert }) => (
-                  <div key={label} className={`rounded-xl px-2.5 py-2 ring-1 ${alert ? "bg-rose-500/10 ring-rose-400/30" : "bg-white/5 ring-white/10"}`}>
-                    <dt className={`flex items-center gap-1 text-[10px] font-semibold uppercase tracking-wider ${alert ? "text-rose-200" : "text-blue-200"}`}><Icon className="h-3 w-3" aria-hidden />{label}</dt>
-                    <dd className={`mt-0.5 text-sm font-black tabular-nums ${alert ? "text-rose-100" : "text-white"}`}>{value}</dd>
-                  </div>
-                ))}
-              </dl>
+        <div className="mt-5 hidden space-y-3 sm:block">
+          {bars.map((s, i) => (
+            <div key={s.subject} className="grid grid-cols-[8.5rem_1fr_2.5rem] items-center gap-3 text-[13px]">
+              <span className="truncate font-medium text-slate-700">{s.subject}</span>
+              <span className="h-1.5 overflow-hidden rounded-full bg-slate-100"><span className={`dp-grow block h-full rounded-full ${i === 0 ? "bg-emerald-500" : "bg-amber-400"}`} style={{ width: `${s.accuracy}%`, animationDelay: `${0.3 + i * 0.1}s` }} /></span>
+              <span className="text-right font-semibold tabular-nums">{s.accuracy.toFixed(0)}%</span>
             </div>
+          ))}
+        </div>
 
-            <div className="mt-5 space-y-2.5">
-              {bars.map((s, i) => {
-                const good = s.accuracy >= 75;
-                return (
-                  <div key={s.subject}>
-                    <div className="flex justify-between text-[11px] font-semibold">
-                      <span className="text-slate-300">{s.subject}</span>
-                      <span className={good ? "text-emerald-300" : "text-amber-300"}>{s.accuracy.toFixed(0)}% · {s.net >= 0 ? "+" : ""}{s.net.toFixed(2)}</span>
-                    </div>
-                    <div className="mt-1 h-1.5 overflow-hidden rounded-full bg-white/10">
-                      <m.div
-                        className={`h-full rounded-full ${good ? "bg-emerald-400" : "bg-amber-400"}`}
-                        initial={reduce ? false : { width: 0 }}
-                        animate={{ width: `${s.accuracy}%` }}
-                        transition={{ duration: 0.8, ease: EASE_OUT, delay: 0.5 + i * 0.12 }}
-                      />
-                    </div>
-                  </div>
-                );
-              })}
-            </div>
-
-            <m.div
-              initial={reduce ? false : { opacity: 0, y: 8 }}
-              animate={{ opacity: 1, y: 0 }}
-              transition={{ duration: 0.5, ease: EASE_OUT, delay: 1.1 }}
-              className="mt-5 flex items-start gap-3 rounded-xl border border-brass/40 bg-brass/10 p-3"
-            >
-              <span className="mt-0.5 flex h-6 w-6 shrink-0 items-center justify-center rounded-full bg-brass text-ink"><ArrowRight className="h-3.5 w-3.5" aria-hidden /></span>
-              <div className="min-w-0">
-                <p className="font-mono text-[10px] uppercase tracking-[0.18em] text-brass-soft">Next action</p>
-                <p className="text-sm font-bold leading-snug text-white">{a.nextTopic}</p>
-                <p className="mt-0.5 text-[11px] text-slate-400">{a.nextReason}</p>
-              </div>
-            </m.div>
+        <div className="mt-5 flex items-start gap-3 rounded-2xl bg-ink p-4 text-white">
+          <span className="mt-0.5 grid size-6 shrink-0 place-items-center rounded-full bg-brass-soft text-ink"><ArrowRight className="size-3.5" aria-hidden /></span>
+          <div className="min-w-0">
+            <p className="text-xs font-medium text-brass-soft">Revise this next</p>
+            <p className="mt-0.5 text-[15px] font-semibold leading-snug">{a.nextTopic}</p>
+            <p className="mt-1 text-xs text-slate-400">{a.nextReason}</p>
           </div>
-        </m.div>
-      </AnimatePresence>
+        </div>
+      </div>
     </div>
   );
 }

@@ -18,7 +18,8 @@ const MENU_LINKS = [
   { href: "/about", label: "About" },
 ];
 
-export default function HomeNavMenu() {
+export default function HomeNavMenu({ dark = false, coursesHref = null }: { dark?: boolean; coursesHref?: string | null }) {
+  const links = coursesHref ? [...MENU_LINKS.slice(0, 2), { href: coursesHref, label: "Science Courses" }, ...MENU_LINKS.slice(2)] : MENU_LINKS;
   const [open, setOpen] = useState(false);
   const wrapRef = useRef<HTMLDivElement>(null);
 
@@ -46,7 +47,7 @@ export default function HomeNavMenu() {
         aria-expanded={open}
         aria-controls="home-nav-menu"
         aria-label={open ? "Close menu" : "Open menu"}
-        className="inline-flex h-11 w-11 items-center justify-center rounded-xl border border-slate-200 bg-white text-slate-700 transition hover:border-blue-300 hover:text-blue-700"
+        className={`inline-flex h-11 w-11 items-center justify-center rounded-xl border transition ${dark ? "border-white/15 text-white hover:bg-white/10" : "border-slate-200 bg-white text-slate-700 hover:border-blue-300 hover:text-blue-700"}`}
       >
         {open ? <X className="h-5 w-5" aria-hidden="true" /> : <Menu className="h-5 w-5" aria-hidden="true" />}
       </button>
@@ -56,7 +57,7 @@ export default function HomeNavMenu() {
           aria-label="Site menu"
           className="absolute right-0 top-full z-50 mt-2 w-64 overflow-hidden rounded-2xl border border-slate-200 bg-white py-2 shadow-xl"
         >
-          {MENU_LINKS.map((l, i) => (
+          {links.map((l, i) => (
             <Link
               key={l.href}
               href={l.href}

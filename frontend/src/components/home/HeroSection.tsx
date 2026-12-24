@@ -1,119 +1,106 @@
 "use client";
 
-import { useEffect, useState } from "react";
+import { useEffect } from "react";
 import Link from "next/link";
-import { ArrowRight, Check, Pause, Play } from "lucide-react";
+import { ArrowRight } from "lucide-react";
 import { trackLearningEvent } from "@/lib/learning-events";
 import { rememberExamMode, rememberPaperChoice } from "@/lib/learner-mode";
 import { FOUNDER } from "@/lib/brand";
+import type { HomeProof } from "@/lib/home-insights";
 import { LANDING_EXAMS, examLabel, examLinks, useLandingExam } from "./landing/landingExam";
 import DebriefCard from "./landing/DebriefCard";
 import ProtectedPortrait from "./landing/ProtectedPortrait";
-import styles from "./HeroSection.module.css";
+import ProofStrip from "./landing/ProofStrip";
+import { BTN, BTN_BLUE, RING, WRAP } from "./landing/ui";
 
-const focusRing = "focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-blue-400";
-
-export default function HeroSection() {
+export default function HeroSection({ proof, courses }: { proof: HomeProof | null; courses: { href: string; price: string } | null }) {
   const [exam, setExam] = useLandingExam();
-  const [motionPaused, setMotionPaused] = useState(false);
   useEffect(() => { trackLearningEvent("landing_view", { surface: "home" }); }, []);
   const links = examLinks(exam);
 
-  function rememberUpscChoice() {
-    rememberExamMode(links.nda ? "nda" : "cds");
-    rememberPaperChoice(links.entryPaper);
-  }
   function intent() {
     if (links.afcat) rememberExamMode("afcat");
-    else rememberUpscChoice();
+    else {
+      rememberExamMode(links.nda ? "nda" : "cds");
+      rememberPaperChoice(links.entryPaper);
+    }
+    const cta = links.afcat ? "afcat_exam_guide" : "decode_pyqs";
     trackLearningEvent("landing_practice_intent", { exam, destination: links.primary });
-    trackLearningEvent("home_tile_click", { tile: links.afcat ? "afcat_exam_guide" : "decode_pyqs", exam });
-    trackLearningEvent("landing_cta_click", { section: "hero", cta: links.afcat ? "afcat_exam_guide" : "decode_pyqs", exam });
+    trackLearningEvent("home_tile_click", { tile: cta, exam });
+    trackLearningEvent("landing_cta_click", { section: "hero", cta, exam });
   }
 
   return (
-    <section aria-label="Exam preparation" data-motion-paused={motionPaused} className="dp-landing-hero relative isolate overflow-hidden bg-ink text-white">
-      <button
-        type="button"
-        aria-label={motionPaused ? "Resume background motion" : "Pause background motion"}
-        onClick={() => setMotionPaused((paused) => !paused)}
-        className={`absolute right-2 top-1 z-10 hidden size-11 place-items-center rounded-full text-slate-300 hover:text-white motion-safe:grid sm:right-4 sm:top-3 ${focusRing}`}
-      >
-        <span className="grid size-7 place-items-center rounded-full border border-white/15 bg-ink/70">
-          {motionPaused ? <Play aria-hidden className="size-3" /> : <Pause aria-hidden className="size-3" />}
-        </span>
-      </button>
-      {/* Backdrop: blueprint grid, contour lines, glow */}
-      <div aria-hidden className="dp-blueprint dp-fade-mask dp-hero-grid absolute -inset-8 -z-10" />
-      <svg aria-hidden className="dp-contour dp-hero-contours absolute -right-40 -top-20 -z-10 h-[720px] w-[1100px] opacity-[0.12]" viewBox="0 0 1100 720" fill="none">
-        {Array.from({ length: 9 }, (_, i) => (
-          <path key={i} d={`M ${-50 + i * 20} ${380 + i * 26} C ${220 + i * 10} ${160 + i * 30}, ${520 - i * 8} ${560 - i * 18}, ${1150} ${220 + i * 34}`} stroke="#e3c766" strokeWidth="1" />
+    <section aria-label="Exam preparation" className="dp-landing-hero relative isolate overflow-hidden bg-ink text-white">
+      {/* Still backdrop: map contours and one soft light. Nothing loops, so nothing needs a pause button. */}
+      <svg aria-hidden className="absolute -right-40 top-0 -z-10 h-[720px] w-[1100px] opacity-[0.13]" viewBox="0 0 1100 720" fill="none">
+        {Array.from({ length: 11 }, (_, i) => (
+          <path key={i} d={`M ${-50 + i * 20} ${360 + i * 26} C ${220 + i * 10} ${140 + i * 30}, ${520 - i * 8} ${540 - i * 18}, 1150 ${200 + i * 34}`} stroke="#e3c766" />
         ))}
       </svg>
-      <div aria-hidden className="absolute left-1/4 top-0 -z-10 h-[420px] w-[620px] -translate-x-1/2 rounded-full bg-blue-600/20 blur-[130px]" />
+      <div aria-hidden className="absolute inset-0 -z-20 bg-[radial-gradient(60rem_34rem_at_78%_30%,#17386b_0%,transparent_70%)]" />
 
-      <div className="mx-auto grid max-w-6xl items-center gap-10 px-4 pb-14 pt-10 sm:px-6 sm:pb-20 sm:pt-16 lg:grid-cols-[1.08fr_1fr] lg:gap-12 lg:pb-24 lg:pt-20">
-        <div className="text-center lg:text-left">
-          <p style={{ animationDelay: "0s" }} className="dp-rise font-mono text-[11px] font-semibold uppercase tracking-[0.24em] text-brass-soft">
-            {LANDING_EXAMS.map((item) => examLabel(item.slug)).join(" · ")}
-          </p>
-          <h1 style={{ animationDelay: "0.06s" }} className="dp-rise mt-4 text-[2.1rem] font-black leading-[1.05] tracking-tight min-[375px]:text-[2.4rem] sm:text-6xl lg:text-[4.1rem]">
+      <div className={`${WRAP} grid items-center gap-10 pb-12 pt-9 sm:pb-16 sm:pt-16 lg:grid-cols-[1.12fr_1fr] lg:gap-16 lg:pt-14`}>
+        <div className="min-w-0">
+          {courses && (
+            <Link href={courses.href} onClick={() => trackLearningEvent("landing_cta_click", { section: "hero", cta: "courses_pill", exam })}
+              className={`dp-rise group mb-6 inline-flex min-h-9 max-w-full items-center gap-2.5 rounded-full border border-brass/40 bg-brass/10 py-1 pl-1.5 pr-3.5 text-[13px] font-medium text-slate-100 transition-colors hover:border-brass-soft/70 hover:bg-brass/20 ${RING}`}>
+              <span className="rounded-full bg-brass-soft px-2 py-0.5 text-[11px] font-semibold text-ink">New</span>
+              <span className="truncate">Science courses, {courses.price}<span className="hidden min-[375px]:inline">. First lesson free</span></span>
+              <ArrowRight aria-hidden className="size-3.5 shrink-0 text-brass-soft transition-transform group-hover:translate-x-0.5" />
+            </Link>
+          )}
+          <h1 style={{ animationDelay: "0.05s" }} className="dp-rise text-[2.55rem] font-semibold leading-[1] tracking-[-0.045em] min-[375px]:text-[2.85rem] sm:text-7xl lg:text-[4.4rem] xl:text-[4.9rem]">
             <span className="block text-white">Every PYQ decoded.</span>
-            <span className="block bg-gradient-to-r from-blue-300 via-blue-400 to-brass-soft bg-clip-text text-transparent">Every mock debriefed.</span>
+            <span className="block text-brass-soft">Every mock debriefed.</span>
           </h1>
-          <p style={{ animationDelay: "0.12s" }} className="dp-description dp-rise mx-auto mt-5 max-w-xl text-[15px] leading-relaxed text-slate-300 sm:text-lg lg:mx-0">
-            Prepare like an officer, analyse like a commander. Free PYQ practice, UPSC-pattern mocks and a debrief after every attempt that shows where your marks leaked and exactly what to revise next.
+          <p style={{ animationDelay: "0.1s" }} className="dp-description dp-rise mt-5 max-w-[33rem] text-base leading-relaxed text-slate-300 sm:mt-6 sm:text-lg">
+            Prepare like an officer, analyse like a commander. Practise real UPSC questions, sit full mocks and know exactly what to revise next.
           </p>
 
-          <fieldset style={{ animationDelay: "0.18s" }} className="dp-rise mt-7">
-            <legend className="mx-auto mb-2.5 font-mono text-[11px] uppercase tracking-[0.2em] text-slate-400 lg:mx-0">Choose your exam</legend>
-            <div className={`mx-auto grid max-w-md gap-1.5 rounded-2xl border border-white/10 bg-white/[0.04] p-1.5 lg:mx-0 ${LANDING_EXAMS.length > 3 ? "grid-cols-2 min-[400px]:grid-cols-4" : "grid-cols-3"}`}>
+          <fieldset style={{ animationDelay: "0.15s" }} className="dp-rise mt-7 sm:mt-8">
+            <legend className="sr-only">Choose your exam</legend>
+            <div className="grid max-w-[29rem] gap-1 rounded-2xl bg-white/[0.07] p-1 ring-1 ring-white/10" style={{ gridTemplateColumns: `repeat(${LANDING_EXAMS.length}, minmax(0, 1fr))` }}>
               {LANDING_EXAMS.map((item) => {
                 const active = exam === item.slug;
                 return (
-                  <button
-                    key={item.slug} type="button" aria-pressed={active}
-                    className={`relative min-h-11 rounded-xl px-2 py-2.5 text-sm font-bold transition-colors ${focusRing} ${active ? "text-ink" : "text-slate-300 hover:bg-white/5 hover:text-white"}`}
-                    onClick={() => { setExam(item.slug); trackLearningEvent("landing_exam_selection", { exam: item.slug }); }}
-                  >
-                    <span aria-hidden className={`absolute inset-0 rounded-xl bg-white shadow-sm transition-all duration-300 ${active ? "scale-100 opacity-100" : "scale-90 opacity-0"}`} />
-                    <span className="relative">{examLabel(item.slug)}</span>
+                  <button key={item.slug} type="button" aria-pressed={active}
+                    className={`min-h-11 whitespace-nowrap rounded-xl px-1 text-[13px] font-semibold transition-colors sm:text-sm ${RING} ${active ? "bg-white text-ink" : "text-slate-300 hover:text-white"}`}
+                    onClick={() => { setExam(item.slug); trackLearningEvent("landing_exam_selection", { exam: item.slug }); }}>
+                    {examLabel(item.slug)}
                   </button>
                 );
               })}
             </div>
           </fieldset>
 
-          <div style={{ animationDelay: "0.24s" }} className="dp-rise mx-auto mt-5 flex max-w-md flex-col gap-2.5 sm:flex-row lg:mx-0">
-            <Link href={links.primary} onClick={intent} className={`group inline-flex min-h-12 flex-1 items-center justify-center gap-2 rounded-xl bg-blue-600 px-5 py-3 font-bold text-white shadow-lg shadow-blue-600/30 transition hover:bg-blue-500 ${focusRing}`}>
-              {links.afcat ? links.primaryLabel : "Attempt PYQs"}<ArrowRight className="h-4 w-4 transition-transform group-hover:translate-x-0.5" aria-hidden />
+          <div style={{ animationDelay: "0.2s" }} className="dp-rise mt-3 flex max-w-[29rem] flex-col gap-2.5 sm:flex-row">
+            <Link href={links.primary} onClick={intent} className={`${BTN_BLUE} flex-1`}>
+              {links.afcat ? links.primaryLabel : "Attempt PYQs"}<ArrowRight className="size-4 transition-transform group-hover:translate-x-0.5" aria-hidden />
             </Link>
             <Link href={links.mocks} onClick={() => {
                 trackLearningEvent("home_tile_click", { tile: "dp_mock_tests", exam });
                 trackLearningEvent("landing_cta_click", { section: "hero", cta: "dp_mock_tests", exam });
-              }} className={`${styles.mockCta} relative isolate inline-flex min-h-12 flex-1 items-center justify-center overflow-hidden rounded-xl border-2 px-5 py-3 font-bold text-white transition-colors ${focusRing}`}>
-              <span className="relative z-10">{links.nda ? links.mockLabel : "Premium Mock Tests"}</span>
+              }} className={`${BTN} flex-1 border-2 border-brass/60 bg-brass/10 text-white hover:border-brass-soft hover:bg-brass/20`}>
+              {links.nda ? links.mockLabel : "Premium Mock Tests"}
             </Link>
           </div>
-          <ul style={{ animationDelay: "0.3s" }} className="dp-rise mx-auto mt-4 flex max-w-md flex-wrap justify-center gap-x-4 gap-y-1 text-xs font-medium text-slate-400 lg:mx-0 lg:justify-start">
-            {["Daily Current Affairs", "Premium Ebooks"].map((t) => (
-              <li key={t} className="inline-flex items-center gap-1.5"><Check className="h-3.5 w-3.5 text-emerald-400" aria-hidden />{t}</li>
-            ))}
-          </ul>
+          <p style={{ animationDelay: "0.25s" }} className="dp-rise mt-3.5 max-w-[29rem] text-[13px] leading-relaxed text-slate-400">
+            PYQs are free, with no sign-up. Your first full mock is free when you sign up.
+          </p>
 
-          <div style={{ animationDelay: "0.36s" }} className="dp-rise mx-auto mt-8 flex max-w-md items-center gap-3 rounded-2xl border border-brass/30 bg-gradient-to-r from-brass/10 to-transparent p-3 text-left lg:mx-0">
-            <ProtectedPortrait className="h-12 w-12 shrink-0 rounded-full ring-2 ring-brass/60" />
-            <p className="text-xs leading-snug text-slate-300 sm:text-[13px]">
-              <span className="block font-bold text-white">Built by {FOUNDER.shortName}</span>
-              <span className="text-brass-soft">CAPF AC AIR 163</span> · <span className="text-brass-soft">IIT Kanpur</span> · CDS ×4
+          <div style={{ animationDelay: "0.3s" }} className="dp-rise mt-7 flex items-center gap-3 sm:mt-9">
+            <ProtectedPortrait src="/images/rohit-kumar-thumb.webp" position="50% 50%" className="size-11 shrink-0 rounded-full ring-2 ring-brass/60" />
+            <p className="text-[13px] leading-snug text-slate-300">
+              <span className="block font-semibold text-white">Built by {FOUNDER.shortName}, a serving officer</span>
+              CAPF AC AIR 163 · IIT Kanpur · CDS ×4
             </p>
           </div>
         </div>
 
-        <div style={{ animationDelay: "0.2s" }} className="dp-rise">
-          <DebriefCard exam={exam} />
-        </div>
+        <div style={{ animationDelay: "0.15s" }} className="dp-rise min-w-0"><DebriefCard exam={exam} /></div>
       </div>
+      <ProofStrip proof={proof} />
     </section>
   );
 }
