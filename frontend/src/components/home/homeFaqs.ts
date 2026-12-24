@@ -19,7 +19,7 @@ export const HOME_FAQS: FAQItem[] = [
   {
     question: "Which exams and previous year papers can I practise?",
     answer:
-      "CDS General Knowledge, English and Elementary Mathematics from 2020 to 2026 (both CDS I and CDS II), CAPF AC Paper I from 2020 to 2026, and NDA Mathematics and General Ability Test from 2024 to 2026 — over 7,000 previous year questions in total, each tagged by subject and topic. AFCAT has its own full-length mock tests.",
+      "CDS General Knowledge, English and Elementary Mathematics from 2020 to 2026 (both CDS I and CDS II), CAPF AC Paper I from 2020 to 2026, and NDA Mathematics and General Ability Test from 2024 to 2026. That is over 7,000 previous year questions in total, each tagged by subject and topic. AFCAT has its own full-length mock tests.",
   },
   {
     question: "Are the CDS mock tests on the actual UPSC pattern?",
@@ -57,3 +57,16 @@ export const HOME_FAQS: FAQItem[] = [
       "Many candidates do. What self-study needs is the right syllabus focus, regular timed practice and honest feedback on mistakes. Defence Pathshala offers free PYQs organised by topic, plus coin-unlocked mock tests with negative marking and analysis that turns each attempt into a revision plan.",
   },
 ];
+
+/** Landing FAQs, plus one on the courses while they are on sale. Every fact comes from the course catalogue. */
+export function homeFaqs(courses: { price: string; accessDays: number; combo: { price: string } } | null): FAQItem[] {
+  if (!courses) return HOME_FAQS;
+  return [
+    ...HOME_FAQS.slice(0, 2),
+    {
+      question: `What do I get in the ${courses.price} science courses?`,
+      answer: `Defence Pathshala has a Physics, a Chemistry and a Biology course for NDA, CDS, CAPF and AFCAT. Each one has short animated video lessons, a revision sheet and exam-style MCQs with explanations. A course costs ${courses.price} once and stays open for ${courses.accessDays} days. All three together cost ${courses.combo.price}. The trailer and the whole first lesson are free, with no sign-in, so you can try it before you pay.`,
+    },
+    ...HOME_FAQS.slice(2),
+  ];
+}

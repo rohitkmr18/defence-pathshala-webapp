@@ -137,7 +137,7 @@ function CourseCard({ course: c, mine, onResume }: { course: CatalogueCourse; mi
             <p className="text-sm text-slate-200">{c.tagline}</p>
             <div className="mt-4 grid grid-cols-2 gap-2">
               <Link href={`${page}#trailer`} className="inline-flex min-h-11 items-center justify-center gap-1.5 rounded-xl bg-white px-3 text-sm font-extrabold text-ink shadow hover:bg-brass-soft"><PlayCircle aria-hidden className="size-4" /> Watch trailer</Link>
-              <Link href={`${page}#catalogue`} className="inline-flex min-h-11 items-center justify-center gap-1.5 rounded-xl bg-white/10 px-3 text-sm font-extrabold text-white ring-1 ring-white/30 hover:bg-white/20"><BookOpen aria-hidden className="size-4" /> Course catalogue</Link>
+              <Link href={`${page}#catalogue`} className="inline-flex min-h-11 items-center justify-center gap-1.5 rounded-xl bg-white/10 px-3 text-sm font-extrabold capitalize text-white ring-1 ring-white/30 hover:bg-white/20 sm:normal-case"><BookOpen aria-hidden className="size-4" /> <span><span className="max-sm:sr-only">Course </span>catalogue</span></Link>
             </div>
           </div>
         </div>
@@ -165,12 +165,12 @@ function CourseCard({ course: c, mine, onResume }: { course: CatalogueCourse; mi
           {mine ? (
             <span className="inline-flex items-center gap-1.5 text-sm font-extrabold text-emerald-700"><CheckCircle2 aria-hidden className="size-4" /> In your courses</span>
           ) : (
-            <span><strong className="text-2xl font-black text-ink"><PriceTag paise={c.pricePaise} /></strong> <span className="text-xs text-slate-600">one-time · {c.accessDays} days</span></span>
+            <span><strong className="text-2xl font-black text-ink"><PriceTag paise={c.pricePaise} /></strong> <span className="whitespace-nowrap text-xs text-slate-600">{c.accessDays} days</span></span>
           )}
           {mine ? (
-            <button type="button" onClick={() => onResume(mine)} className="inline-flex items-center gap-1 rounded-xl bg-ink px-4 py-2.5 text-sm font-extrabold text-white hover:bg-ink-3">{mine.done ? "Resume" : "Start lesson 1"} <ArrowRight aria-hidden className="size-4" /></button>
+            <button type="button" onClick={() => onResume(mine)} className="inline-flex shrink-0 items-center gap-1 whitespace-nowrap rounded-xl bg-ink px-4 py-2.5 text-sm font-extrabold text-white hover:bg-ink-3">{mine.done ? "Resume" : "Start lesson 1"} <ArrowRight aria-hidden className="size-4" /></button>
           ) : (
-            <Link href={page} className="inline-flex items-center gap-1 rounded-xl bg-ink px-4 py-2.5 text-sm font-extrabold text-white hover:bg-ink-3">View course <ArrowRight aria-hidden className="size-4" /></Link>
+            <Link href={page} className="inline-flex shrink-0 items-center gap-1 whitespace-nowrap rounded-xl bg-ink px-4 py-2.5 text-sm font-extrabold text-white hover:bg-ink-3">View course <ArrowRight aria-hidden className="size-4" /></Link>
           )}
         </div>
       </div>

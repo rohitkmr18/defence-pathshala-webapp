@@ -1,0 +1,47 @@
+"use client";
+
+import { useState } from "react";
+import Link from "next/link";
+import { trackLearningEvent } from "@/lib/learning-events";
+import { LANDING_EXAMS, examLabel, mocksHref } from "./landingExam";
+import { sampleAttemptFor } from "./sampleAttempt";
+import { BAND, BTN_BLUE, ExamTabs, Heading, Lead, SPLIT, WRAP } from "./ui";
+
+/** The mock offer beside what it hands back: marks lost per subject, and so what to revise first. */
+export default function MockSection() {
+  const [exam, setExam] = useState(LANDING_EXAMS[0].slug);
+  const a = sampleAttemptFor(exam);
+  const lost = [...a.subjects].sort((x, y) => y.negatives - x.negatives).slice(0, 4);
+  return (
+    <section id="mocks" aria-labelledby="mock-title" className={`scroll-mt-16 dp-studio relative overflow-hidden text-white ${BAND}`}>
+      <div className={`${WRAP} grid gap-y-14 ${SPLIT}`}>
+        <div className="relative flex min-w-0 flex-col items-start">
+          <Heading id="mock-title" className="max-lg:max-w-[6.6em]">Know your score before exam day.</Heading>
+          <Lead className="mt-5 text-slate-300">Sit the real paper’s length, clock and marking. When you submit, you see which subject cost you marks.</Lead>
+          <Link href={mocksHref(exam)} onClick={() => trackLearningEvent("landing_cta_click", { section: "mocks", cta: "free_mock", exam })} className={`${BTN_BLUE} mt-8 max-sm:w-full`}>Take a free {examLabel(exam)} mock</Link>
+          <p className="mt-4 max-w-[26rem] text-[15px] leading-relaxed text-slate-300 sm:text-base">Your first full mock is free, with the 30 coins you get when you sign up.</p>
+          {/* eslint-disable-next-line @next/next/no-img-element -- a small static render */}
+          <img src="/home/watch.webp" alt="" width={655} height={760} loading="lazy" className="pointer-events-none absolute -right-6 -top-10 w-32 min-[375px]:-right-3 sm:right-0 sm:w-52 lg:static lg:mt-12 lg:w-[20.5rem]" />
+        </div>
+        <div className="min-w-0">
+          <ExamTabs dark label="Sample report" exams={LANDING_EXAMS} active={exam} onPick={setExam} />
+          <div key={exam} className="dp-tile mt-4 rounded-3xl p-5 sm:p-9">
+            <p className="text-[15px] text-slate-300 sm:text-[17px]">Sample report: {a.title}</p>
+            <p className="mt-2 text-[4rem] font-semibold leading-none tracking-[-0.055em] tabular-nums sm:text-[5.6rem]">{a.score.toFixed(2)}<span className="ml-3 text-xl font-medium tracking-[-0.01em] text-slate-300 sm:text-2xl">of {a.maxMarks}</span></p>
+            <table className="mt-8 w-full text-left text-[17px] sm:text-xl">
+              <caption className="pb-2 text-left text-[15px] text-slate-300 sm:text-[17px]">Marks lost to wrong answers</caption>
+              <tbody>
+                {lost.map((s, i) => (
+                  <tr key={s.subject} className={i === 0 ? "dp-brass text-ink" : "border-b border-white/10 last:border-0"}>
+                    <th scope="row" className={`py-3 font-[550] ${i === 0 ? "rounded-l-xl px-4" : "pr-4"}`}>{s.subject}{i === 0 && <span className="block text-[15px] font-[650] sm:text-base">Revise this first</span>}</th>
+                    <td className={`py-3 text-right font-[650] tabular-nums ${i === 0 ? "rounded-r-xl px-4" : ""}`}>−{s.negatives.toFixed(2)}</td>
+                  </tr>
+                ))}
+              </tbody>
+            </table>
+          </div>
+        </div>
+      </div>
+    </section>
+  );
+}
