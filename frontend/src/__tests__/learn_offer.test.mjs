@@ -8,7 +8,8 @@ export async function resolve(specifier, context, next) {
   try { return await next(specifier, context); }
   catch (e) { if (specifier.startsWith('.') && !/\\.[cm]?[jt]s$/.test(specifier)) return next(specifier + '.ts', context); throw e; }
 }`));
-const { courseOffer, offerEndLabel, COURSE_PRICE_PAISE, COURSES, SUBJECTS, nextSubject } = await import('../lib/learn/catalogue.ts');
+const { courseOffer, offerEndLabel, COURSE_PRICE_PAISE, COURSES, SUBJECTS, nextSubject, COMBO, COMBO_SEPARATE_PAISE, isCourseSku, isStoreSku, isStoreAmount, storePrice } = await import('../lib/learn/catalogue.ts');
+const { LEARN_AMOUNTS, refundedPayment } = await import('../lib/learn/mode.ts');
 const { pickCourseNudge } = await import('../lib/learn/pyq-nudge.ts');
 
 const at = (iso) => new Date(iso);
@@ -61,4 +62,26 @@ test('the next subject is Geography, and never a course already on sale', () => 
   const hub = readFileSync(new URL('../components/learn/LearnHub.tsx', import.meta.url), 'utf8');
   assert.match(hub, /nextSubject\(\)/);
   assert.doesNotMatch(hub, /is coming next/);
+});
+
+test('the Science combo is one ₹499 purchase of the three live courses', () => {
+  assert.equal(COMBO.pricePaise, 49900);
+  assert.equal(COMBO_SEPARATE_PAISE, 59700);
+  assert.ok(COMBO.pricePaise < COMBO_SEPARATE_PAISE, 'cheaper than buying one by one');
+  assert.deepEqual([...COMBO.courses].sort(), COURSES.map((c) => c.sku).sort());
+  assert.ok(isStoreSku(COMBO.sku) && isStoreSku('physics') && !isStoreSku('geography') && !isStoreSku(null));
+  assert.equal(isCourseSku(COMBO.sku), false, 'the combo has no lesson page or free lesson of its own');
+  assert.deepEqual([storePrice('biology'), storePrice(COMBO.sku)], [19900, 49900]);
+  assert.deepEqual([...LEARN_AMOUNTS], [COURSE_PRICE_PAISE, COMBO.pricePaise], 'refund amounts match the catalogue');
+  assert.ok(isStoreAmount(19900) && isStoreAmount(49900) && !isStoreAmount(39900));
+  const sql = readFileSync(new URL('../../../supabase/pending/learn/combo-499.sql', import.meta.url), 'utf8');
+  assert.ok(sql.includes(`values ('${COMBO.sku}', ${COMBO.pricePaise})`), 'the database charges the same price');
+});
+
+test('refunds of a combo payment are recognised', () => {
+  const entity = { id: 'pay_Combo1', currency: 'INR', amount: 49900, refund_status: 'full', amount_refunded: 49900 };
+  assert.deepEqual(refundedPayment({ event: 'payment.refunded', payload: { payment: { entity } } }), { payment: 'pay_Combo1', receipt: 'full', amount: 49900 });
+  const refund = { id: 'rfnd_1', payment_id: 'pay_Combo1', status: 'processed', amount: 49900 };
+  assert.equal(refundedPayment({ event: 'refund.processed', payload: { refund: { entity: refund } } })?.amount, 49900);
+  assert.equal(refundedPayment({ event: 'refund.processed', payload: { refund: { entity: { ...refund, amount: 49901 } } } }), null);
 });

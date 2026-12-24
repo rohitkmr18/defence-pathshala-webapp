@@ -1,4 +1,5 @@
 "use client";
+import { COMBO, isCourseSku } from "@/lib/learn/catalogue";
 import { trackLearningEvent } from "@/lib/learning-events";
 
 /** Client helpers for the DP Learn store: free previews, purchase status and Razorpay checkout. */
@@ -24,7 +25,7 @@ export async function previewUrl(sku: string, kind: "trailer" | "lesson") {
 }
 
 export function owns(status: StoreStatus | undefined, sku: string) {
-  return !!status?.history.some((p) => p.sku === sku && new Date(p.expires).getTime() > Date.now());
+  return !!status?.history.some((p) => (p.sku === sku || (p.sku === COMBO.sku && isCourseSku(sku))) && new Date(p.expires).getTime() > Date.now());
 }
 
 async function loadRazorpay() {
@@ -48,8 +49,8 @@ async function loadRazorpay() {
   return w.Razorpay;
 }
 
-/** Opens Razorpay for one course. Resolves true once the payment is verified, false if dismissed. */
-export async function buyCourse(sku: string, title: string, days: number): Promise<boolean> {
+/** Opens Razorpay for a course or the combo. `item` is what the buyer sees there. Resolves true once the payment is verified, false if dismissed. */
+export async function buyCourse(sku: string, item: string, days: number): Promise<boolean> {
   const R = await loadRazorpay();
   const o = await storePost<{ key: string; order: string; amount: number; prefill?: { name?: string; email?: string } }>("order", { sku });
   return new Promise<boolean>((resolve, reject) => {
@@ -59,7 +60,7 @@ export async function buyCourse(sku: string, title: string, days: number): Promi
       amount: o.amount,
       currency: "INR",
       name: "Defence Pathshala",
-      description: `${title} course · ${days} days access`,
+      description: `${item} · ${days} days access`,
       theme: { color: "#0a1628" },
       prefill: { ...(o.prefill?.name && { name: o.prefill.name }), ...(o.prefill?.email && { email: o.prefill.email }) },
       modal: { ondismiss: () => { trackLearningEvent("course_checkout_dismiss", { sku }); resolve(false); } },

@@ -13,7 +13,7 @@ import {
   type PaymentEvidence,
 } from "@/lib/wallet/razorpay";
 import { checkoutPrefill } from "@/lib/wallet/checkout-prefill";
-import { COURSE_PRICE_PAISE, isCourseSku } from "@/lib/learn/catalogue";
+import { isCourseSku, isStoreAmount, isStoreSku, storePrice } from "@/lib/learn/catalogue";
 import { learnGatewayEnv, learnMode, refundedPayment } from "@/lib/learn/mode";
 const send = (data: unknown, status = 200) =>
   Response.json(data, {
@@ -47,7 +47,7 @@ export async function GET(req: Request) {
   let confirmed = 0;
   for (const order of (orders ?? []) as string[]) {
     const proof = await s.gateway.capturedForOrder(order).catch(() => null);
-    if (!proof || proof.amount !== COURSE_PRICE_PAISE || proof.currency !== "INR") continue;
+    if (!proof || !isStoreAmount(proof.amount) || proof.currency !== "INR") continue;
     const { error: e } = await s.db.rpc("dp_learn_store", { p_action: "capture", p_user: null, p_order: proof.order, p_payment: proof.payment, p_amount: proof.amount });
     if (!e) confirmed++;
   }
@@ -67,7 +67,8 @@ export async function POST(req: Request) {
     return data;
   }
   async function capture(e: PaymentEvidence, u: string | null) {
-    if (e.amount !== COURSE_PRICE_PAISE || e.currency !== "INR") return fail(400);
+    // The database also refuses an amount that is not this order's own.
+    if (!isStoreAmount(e.amount) || e.currency !== "INR") return fail(400);
     return send(
       await rpc("capture", {
         p_user: u,
@@ -157,12 +158,12 @@ export async function POST(req: Request) {
         history: await rpc("history", { p_user: user.id }),
       });
     if (!gateway || !checkout) return fail(503);
-    if (!isCourseSku(sku)) return fail(400);
+    if (!isStoreSku(sku)) return fail(400);
     const args = { p_user: user.id, p_sku: sku };
     if (action === "order") {
       let o = await rpc("order", args);
       if (!o.order) {
-        const created = await gateway.create(COURSE_PRICE_PAISE, randomUUID());
+        const created = await gateway.create(storePrice(sku), randomUUID());
         o = await rpc("register", {
           ...args,
           p_order: created.order,
