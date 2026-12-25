@@ -1,5 +1,6 @@
 import Link from "next/link";
 import Breadcrumbs from "@/components/public/Breadcrumbs";
+import ScienceCourseLink from "@/components/learn/ScienceCourseLink";
 import { ArrowRight } from "lucide-react";
 
 // AFCAT guide facts: IAF AFCAT 01/2027 notification (released 12 November 2026) as published on the
@@ -147,6 +148,8 @@ export default function AfcatExamGuide() {
           <div className="mt-3 grid gap-3 md:grid-cols-2">{syllabus.map(([name, desc]) => <div key={name} className="rounded-xl border border-slate-200 p-4"><h3 className="font-bold text-slate-900">{name}</h3><p className="dp-description mt-2 text-sm leading-6 text-slate-600">{desc}</p></div>)}</div>
           <p className="dp-description mt-3 text-sm leading-6 text-slate-700">The Air Force does not publish a detailed topic list; these are the areas that recur in AFCAT papers. Question difficulty is roughly graduate level, with the English and reasoning sections tested for speed.</p>
         </section>
+
+        <ScienceCourseLink exam="AFCAT" className="" />
 
         <section id="selection" aria-labelledby="afcat-selection" className="scroll-mt-24">
           <h2 id="afcat-selection" className="text-2xl font-bold text-slate-900">Selection process</h2>
