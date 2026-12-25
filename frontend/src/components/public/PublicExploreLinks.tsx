@@ -8,7 +8,7 @@ interface PublicExploreLinksProps {
   /** Show the per-subject PYQ links (requires a database read, cached by seo-data). */
   showSubjects?: boolean;
   className?: string;
-  /** Landing page: the same links as quiet text columns, folded under their heading. */
+  /** Landing page, on navy: the same links as quiet text columns, folded under their heading. */
   compact?: boolean;
 }
 
@@ -38,7 +38,7 @@ export default async function PublicExploreLinks({
   const coverages = showSubjects ? await loadCoverages() : [];
   const card = compact ? "min-w-0" : "rounded-2xl border border-slate-200 bg-white p-5";
   const links = (
-    <div className={`mt-6 grid gap-x-8 gap-y-8 ${compact ? "[&_a]:decoration-1 [&_a]:underline-offset-4 [&_.text-blue-700]:text-ink [&_h3_a:hover]:text-ink [&_h3_a:hover]:underline [&_.text-slate-500]:text-ink/75 sm:grid-cols-2 lg:grid-cols-4" : "md:grid-cols-2 lg:grid-cols-3"}`}>
+    <div className={`mt-6 grid gap-x-8 gap-y-8 ${compact ? "[&_a]:decoration-1 [&_a]:underline-offset-4 [&_.text-blue-700]:text-current [&_.text-slate-900]:text-white [&_h3_a:hover]:text-current [&_h3_a:hover]:underline [&_.text-slate-500]:text-current sm:grid-cols-2 lg:grid-cols-4" : "md:grid-cols-2 lg:grid-cols-3"}`}>
       {coverages.map((coverage) => (
         <div key={coverage.slug} className={card}>
           <h3 className="font-bold text-slate-900">
@@ -54,7 +54,7 @@ export default async function PublicExploreLinks({
               <li key={s.slug}>
                 <Link
                   href={`/pyqs/${coverage.slug}/${s.slug}`}
-                  className={compact ? "inline-flex py-1 text-sm text-ink/80 hover:text-ink hover:underline" : "inline-flex rounded-full border border-slate-200 bg-slate-50 px-3 py-1 text-xs font-semibold text-slate-700 transition hover:border-blue-300 hover:text-blue-700"}
+                  className={compact ? "inline-flex py-1 text-sm hover:text-white hover:underline" : "inline-flex rounded-full border border-slate-200 bg-slate-50 px-3 py-1 text-xs font-semibold text-slate-700 transition hover:border-blue-300 hover:text-blue-700"}
                 >
                   {coverage.label} {s.subject} PYQs
                 </Link>
@@ -97,12 +97,12 @@ export default async function PublicExploreLinks({
 
   return (
     <section aria-labelledby="explore-links-heading" className={className}>
-      <div className={compact ? "mx-auto max-w-[80rem] px-5 py-10 sm:px-8" : "mx-auto max-w-7xl px-4 py-12 sm:px-6 lg:px-8"}>
+      <div className={compact ? "mx-auto max-w-[80rem] px-5 py-8 sm:px-8" : "mx-auto max-w-7xl px-4 py-12 sm:px-6 lg:px-8"}>
         {/* On the landing page the links fold into one line. They stay in the HTML, so crawlers still follow them. */}
         {compact ? (
           <details className="group">
             <summary className="flex cursor-pointer list-none items-center justify-between gap-5 focus-visible:outline-2 focus-visible:outline-offset-4 [&::-webkit-details-marker]:hidden">
-              <h2 id="explore-links-heading" className="text-xl font-semibold text-ink">{heading}</h2>
+              <h2 id="explore-links-heading" className="text-lg font-semibold text-white">{heading}</h2>
               <Plus aria-hidden className="size-5 shrink-0 group-open:rotate-45" />
             </summary>
             {links}
