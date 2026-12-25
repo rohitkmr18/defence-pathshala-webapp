@@ -173,11 +173,12 @@ export default function Courses({ guest = false, children }: { guest?: boolean; 
           wait(false);
         }
       })
-      .catch(failed);
+      // A signed-out visitor already has the page. Search engines may not call /api, and must not see an error.
+      .catch((e: Error) => { if (!guest) failed(e); });
     return () => {
       live = false;
     };
-  }, [failed, select]);
+  }, [failed, select, guest]);
 
   async function open(i: number, moved = false) {
     if (!course || busy || !rows[i]) return;

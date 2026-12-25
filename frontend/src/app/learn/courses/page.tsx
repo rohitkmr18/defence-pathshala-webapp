@@ -1,10 +1,10 @@
-import { cookies } from "next/headers";
 import { notFound } from "next/navigation";
 import Courses from "./Courses";
 import type { Metadata } from "next";
 import CoursesGuide from "@/components/learn/CoursesGuide";
 import { learnPilotOn } from "@/lib/learn/catalogue";
 import { HUB_TITLE, hubDescription, hubSchema } from "@/lib/learn/course-facts";
+import { signedOut } from "@/lib/learn/guest";
 import { learnMode } from "@/lib/learn/mode";
 import { pageMetadata } from "@/lib/seo-metadata";
 import { serializeJsonLd } from "@/lib/seo-schema";
@@ -22,10 +22,8 @@ export function generateMetadata(): Metadata {
 export const dynamic = "force-dynamic";
 export default async function Page() {
   if (!learnPilotOn()) notFound();
-  // No session cookie means a signed-out visitor, so the shop front can be in the first HTML:
-  // faster for them, and readable by search engines and AI crawlers that run no scripts.
   // A learner with a session still waits for their own list, so the shop never flashes past.
-  const guest = !(await cookies()).getAll().some((c) => /^sb-.+-auth-token(\.\d+)?$/.test(c.name));
+  const guest = await signedOut();
   return (
     <>
       <script type="application/ld+json" dangerouslySetInnerHTML={{ __html: serializeJsonLd(hubSchema()) }} />

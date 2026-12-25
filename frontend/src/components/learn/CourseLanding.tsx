@@ -25,10 +25,11 @@ const STEPS: { icon: typeof Award; title: string; note: string; once?: string }[
   { icon: Award, title: "Prove", note: "A graded test closes every module, so you know where you stand.", once: "A graded test and a course final close the course, so you know where you stand." },
 ];
 
-export default function CourseLanding({ course: c }: { course: CatalogueCourse }) {
+/** `signedOut`: the server saw no session, so the page opens with the sign-in button and the combo in place. */
+export default function CourseLanding({ course: c, signedOut = false }: { course: CatalogueCourse; signedOut?: boolean }) {
   const router = useRouter();
   const [status, setStatus] = useState<StoreStatus>();
-  const [guest, setGuest] = useState(false);
+  const [guest, setGuest] = useState(signedOut);
   const [busy, setBusy] = useState(false);
   const [msg, setMsg] = useState("");
   const [open, setOpen] = useState<number>(0);
@@ -47,7 +48,7 @@ export default function CourseLanding({ course: c }: { course: CatalogueCourse }
 
   useEffect(() => {
     storePost<StoreStatus>("status")
-      .then(setStatus)
+      .then((s) => { setStatus(s); setGuest(false); })
       .catch((e: Error) => (e.message === "401" ? setGuest(true) : setStatus({ enabled: false, history: [] })));
     // Access can also come from a grant, not only a purchase.
     fetch("/api/learn", { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify({ action: "list" }) })

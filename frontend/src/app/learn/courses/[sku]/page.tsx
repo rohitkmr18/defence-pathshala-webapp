@@ -4,6 +4,7 @@ import type { Metadata } from "next";
 import CourseLanding from "@/components/learn/CourseLanding";
 import { courseBySku, learnPilotOn } from "@/lib/learn/catalogue";
 import { courseDescription, courseSchema, courseTitle } from "@/lib/learn/course-facts";
+import { signedOut } from "@/lib/learn/guest";
 import { pageMetadata } from "@/lib/seo-metadata";
 import { serializeJsonLd } from "@/lib/seo-schema";
 
@@ -27,7 +28,7 @@ export default async function Page({ params }: { params: Promise<{ sku: string }
   return (
     <main className="dp-learn mx-auto max-w-6xl p-4 text-slate-900 sm:p-6">
       <script type="application/ld+json" dangerouslySetInnerHTML={{ __html: serializeJsonLd(courseSchema(course)) }} />
-      <CourseLanding course={course} />
+      <CourseLanding course={course} signedOut={await signedOut()} />
     </main>
   );
 }
