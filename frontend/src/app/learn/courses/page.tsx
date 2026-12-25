@@ -1,26 +1,33 @@
 import { notFound } from "next/navigation";
 import Courses from "./Courses";
 import type { Metadata } from "next";
-import { COURSES, COURSE_PRICE_PAISE, learnPilotOn, rupees } from "@/lib/learn/catalogue";
+import CoursesGuide from "@/components/learn/CoursesGuide";
+import { learnPilotOn } from "@/lib/learn/catalogue";
+import { HUB_TITLE, hubDescription, hubSchema } from "@/lib/learn/course-facts";
+import { signedOut } from "@/lib/learn/guest";
 import { learnMode } from "@/lib/learn/mode";
+import { pageMetadata } from "@/lib/seo-metadata";
+import { serializeJsonLd } from "@/lib/seo-schema";
 
 /** Like the course pages: open to search once Learn is live, hidden from it on staging previews. */
 export function generateMetadata(): Metadata {
-  const live = learnMode() === "live";
-  const title = "Physics, Chemistry and Biology courses for NDA, CDS, CAPF and AFCAT";
-  const description = `Short animated video lessons, revision sheets and exam-style MCQs for defence exams. ${COURSES.length} science courses at ${rupees(COURSE_PRICE_PAISE)} each, with the first lesson free.`;
+  const title = HUB_TITLE;
+  const description = hubDescription();
+  if (learnMode() !== "live") return { title, description, robots: { index: false, follow: false } };
   return {
-    title,
-    description,
-    robots: live ? { index: true, follow: true } : { index: false, follow: false },
-    ...(live && {
-      alternates: { canonical: "/learn/courses" },
-      openGraph: { title, description, url: "/learn/courses", images: [{ url: "/learn/learn-hero.jpg", width: 1536, height: 1024 }] },
-    }),
+    ...pageMetadata({ title, description, path: "/learn/courses", image: "/learn/learn-hero.jpg", imageWidth: 1536, imageHeight: 1024 }),
+    robots: { index: true, follow: true },
   };
 }
 export const dynamic = "force-dynamic";
-export default function Page() {
+export default async function Page() {
   if (!learnPilotOn()) notFound();
-  return <Courses />;
+  // A learner with a session still waits for their own list, so the shop never flashes past.
+  const guest = await signedOut();
+  return (
+    <>
+      <script type="application/ld+json" dangerouslySetInnerHTML={{ __html: serializeJsonLd(hubSchema()) }} />
+      <Courses guest={guest}><CoursesGuide /></Courses>
+    </>
+  );
 }

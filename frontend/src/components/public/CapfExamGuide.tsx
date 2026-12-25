@@ -1,5 +1,6 @@
 import Link from "next/link";
 import Breadcrumbs from "@/components/public/Breadcrumbs";
+import ScienceCourseLink from "@/components/learn/ScienceCourseLink";
 import { ArrowRight } from "lucide-react";
 
 const notice = "https://upsc.gov.in/uploads/2026/07/ExamNotifi_CAPF_AC_Exam_2026_Eng_20022026.pdf";
@@ -122,6 +123,8 @@ export default function CapfExamGuide() {
           <h3 className="mt-5 text-lg font-bold text-slate-900">Paper II</h3>
           <p className="dp-description mt-2 text-sm leading-7 text-slate-700"><strong>Part A (80 marks):</strong> Essays on modern Indian history, freedom struggle, geography, polity, economy, security, human rights and analytical issues. <strong>Part B (120 marks):</strong> English comprehension, précis writing, counterarguments, grammar and communication skills. Refer to Appendix I of the notice for the exact syllabus wording.</p>
         </section>
+        <ScienceCourseLink exam="CAPF AC" className="" />
+
         <section id="physical" aria-labelledby="capf-physical" className="scroll-mt-24">
           <h2 id="capf-physical" className="text-2xl font-bold text-slate-900">Physical standards and PET</h2>
           <h3 className="mt-4 font-bold text-slate-900">Minimum physical measurements (2026)</h3>

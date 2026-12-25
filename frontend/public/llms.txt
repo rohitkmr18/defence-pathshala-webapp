@@ -17,6 +17,15 @@ Answers and explanations on Defence Pathshala are prepared and checked by the De
 - [CDS PYQs](https://www.defencepathshala.in/pyqs/cds): CDS General Knowledge by year and subject, plus English and Elementary Mathematics practice
 - [CAPF AC PYQs](https://www.defencepathshala.in/pyqs/capf): CAPF AC Paper I questions by year and subject
 
+## Science courses
+
+Paid concept and revision courses for NDA, CDS, CAPF AC and AFCAT. Each costs ₹199 once for 180 days of access, or ₹499 for all three. In every course the trailer and the whole first lesson are free, with no sign-in.
+
+- [All science courses](https://www.defencepathshala.in/learn/courses): compares the three courses and shows how many Physics, Chemistry and Biology questions NDA, CDS and CAPF papers have asked
+- [Physics course](https://www.defencepathshala.in/learn/courses/physics): 31 video lessons (54 minutes), 31 revision sheets, a revision eBook and 495+ MCQs, from mechanics to semiconductors
+- [Chemistry course](https://www.defencepathshala.in/learn/courses/chemistry): 28 video lessons (87 minutes), 28 revision sheets and 224 MCQs, from states of matter to fuels and fertilisers
+- [Biology course](https://www.defencepathshala.in/learn/courses/biology): 29 video lessons (51 minutes), 30 revision sheets and 449 MCQs, from cells to ecology and biotechnology
+
 ## Practice and current affairs
 
 - [All defence mock tests](https://www.defencepathshala.in/mock-tests): free full-length CDS, CAPF Paper I and AFCAT mocks with post-test analysis

@@ -11,6 +11,7 @@ import {
   examToSlug,
 } from "@/lib/seo-data";
 import Breadcrumbs from "@/components/public/Breadcrumbs";
+import ScienceCourseLink from "@/components/learn/ScienceCourseLink";
 import CapfExamGuide from "@/components/public/CapfExamGuide";
 import NdaExamGuide from "@/components/public/NdaExamGuide";
 import { CDS_GUIDE_SNIPPET, NDA_GUIDE_SNIPPET } from "@/lib/exam-guide-snippets";
@@ -353,6 +354,7 @@ export default async function ExamPublicPage({ params }: PageProps) {
             </div>
             <p className="dp-description mt-3 text-sm text-slate-600">The detailed UPSC Mathematics subtopics are in Appendix I of the official notification. OTA candidates do not take the Mathematics written paper.</p>
           </section>
+          <ScienceCourseLink exam="CDS" className="" />
           <section id="selection" aria-labelledby="cds-selection-title" className="scroll-mt-24">
             <h2 id="cds-selection-title" className="text-2xl font-bold text-slate-900">Selection process</h2>
             <ol className="mt-4 grid gap-3 sm:grid-cols-2 lg:grid-cols-4">{["Apply to UPSC and satisfy academy eligibility","Clear the objective written examination","Attend SSB intelligence and personality assessment","Meet medical standards and final merit / vacancy requirements"].map((s,i)=><li key={s} className="rounded-xl border border-slate-200 p-4 text-sm leading-6 text-slate-700"><span className="mb-2 block text-lg font-extrabold text-blue-700">{String(i+1).padStart(2,"0")}</span>{s}</li>)}</ol>

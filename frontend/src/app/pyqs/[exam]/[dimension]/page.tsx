@@ -10,8 +10,10 @@ import {
   getSubjectArchive,
   MIN_INDEXABLE_TOPIC_QUESTIONS,
   topicToSlug,
+  examPublicLabel,
 } from "@/lib/seo-data";
 import Breadcrumbs from "@/components/public/Breadcrumbs";
+import ScienceCourseLink from "@/components/learn/ScienceCourseLink";
 import PyqPracticeStarter from "@/components/public/PyqPracticeStarter";
 import { PYQ_HISTORY_ORIGIN, PYQ_HISTORY_PATH } from "@/lib/pyq-practice-pilot";
 import CapfPaper2Archive from "@/components/public/CapfPaper2Archive";
@@ -488,6 +490,8 @@ async function SubjectPageView({
           </Link>
         </div>
       </div>
+
+      {archive.subjectSlug === "science-technology" && <ScienceCourseLink exam={examPublicLabel(archive.examSlug)} />}
 
       {isHistoryPilot && (
         <PyqPracticeStarter exam={archive.exam} subject={archive.subject} paper="gs"

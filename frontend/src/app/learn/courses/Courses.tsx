@@ -1,7 +1,7 @@
 "use client";
 import Link from "next/link";
 import { useSearchParams } from "next/navigation";
-import { useState, useRef, useEffect, useCallback } from "react";
+import { useState, useRef, useEffect, useCallback, type ReactNode } from "react";
 import {
   ArrowLeft, ArrowRight, Award, Check, ChevronDown, FileText, FastForward, ListChecks, Maximize2, Minimize2,
   Pause, PlayCircle, Play, RotateCcw, Rewind, X, PanelLeft, Trophy,
@@ -91,14 +91,15 @@ export function ResumeCard() {
   );
 }
 
-export default function Courses() {
+/** `guest`: the server saw no session, so the shop front is drawn at once. `children` follows it for guests only. */
+export default function Courses({ guest = false, children }: { guest?: boolean; children?: ReactNode }) {
   const [list, setList] = useState<Course[]>([]),
     [course, setCourse] = useState<Course>(),
     [rows, setRows] = useState<Activity[]>([]),
     [idx, index] = useState(-1),
     [content, show] = useState<Content>(),
-    [busy, wait] = useState(true),
-    [err, error] = useState(""),
+    [busy, wait] = useState(!guest),
+    [err, error] = useState(guest ? "login" : ""),
     [drawer, toggle] = useState(false);
   const current = rows[idx];
   const params = useSearchParams();
@@ -168,14 +169,16 @@ export default function Courses() {
         if (c) void select(c, !here, query.get("lesson"), query.get("at"), true).then(() => live && setList(items));
         else {
           setList(items);
+          error("");
           wait(false);
         }
       })
-      .catch(failed);
+      // A signed-out visitor already has the page. Search engines may not call /api, and must not see an error.
+      .catch((e: Error) => { if (!guest) failed(e); });
     return () => {
       live = false;
     };
-  }, [failed, select]);
+  }, [failed, select, guest]);
 
   async function open(i: number, moved = false) {
     if (!course || busy || !rows[i]) return;
@@ -306,7 +309,7 @@ export default function Courses() {
       {busy && !course && !list.length && <div role="status" className="h-1 w-full animate-pulse rounded-full bg-slate-200" aria-label="Loading" />}
       {err && err !== "login" && <p role="alert" className="rounded-2xl border border-amber-200 bg-amber-50 p-4 text-sm text-amber-950">{err}</p>}
       {!course ? (
-        (!busy || list.length > 0) && <LearnHub list={list} guest={err === "login"} onResume={(c) => select(c, true)} />
+        (!busy || list.length > 0) && <LearnHub list={list} guest={err === "login"} onResume={(c) => select(c, true)}>{err === "login" && children}</LearnHub>
       ) : (
         <>
           <div className="flex flex-wrap items-center justify-between gap-3">
