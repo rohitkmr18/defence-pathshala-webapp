@@ -5,7 +5,9 @@ import {
   ArrowRight, CheckCircle2, ClipboardCheck, Flame, Lock, Radar, Target, Vault,
 } from "lucide-react";
 import { authUrl } from "@/lib/auth-redirect";
+import GuestScienceLesson from "@/components/learn/GuestScienceLesson";
 import { getHomeInsights } from "@/lib/home-insights";
+import { homeCourses } from "@/lib/learn/home";
 
 const SIGNUP = authUrl("/auth/signup", "/dashboard");
 const LOGIN = authUrl("/auth/login", "/dashboard");
@@ -21,12 +23,14 @@ const unlocks = [
 export default async function LoggedOutDashboard() {
   // Same published-PYQ figure as the landing page.
   const pyqCount = await getHomeInsights().then((insights) => insights.proof?.totalPyqs ?? null).catch(() => null);
+  const courses = homeCourses();
   const pyqs = pyqCount ? `${pyqCount.toLocaleString("en-IN")} official PYQs` : "Official PYQs";
 
   return (
     <main className="min-h-screen bg-field">
       <div className="mx-auto max-w-7xl px-4 pt-6 sm:px-6 lg:px-10">
         <DecodePyqTabs dashboard showSubjects={false} />
+        {courses && <GuestScienceLesson base={courses.base} courses={courses.list.map(({ sku, title }) => ({ sku, title }))} />}
       </div>
       <section className="relative isolate overflow-hidden bg-ink text-white">
         <div aria-hidden className="dp-blueprint dp-fade-mask absolute inset-0 -z-10" />

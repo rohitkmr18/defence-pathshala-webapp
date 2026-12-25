@@ -25,7 +25,8 @@ import {
 import TopicHeatmap from "@/components/charts/TopicHeatmap";
 import DifficultyVisualizer from "@/components/charts/DifficultyVisualizer";
 import QuestionPatternMatrix from "@/components/charts/QuestionPatternMatrix";
-import { buildExploreUrl, buildPracticeUrl, parseFiltersFromSearchParams, type QuestionSetFilters } from "@/lib/question-filters";
+import { buildExploreUrl, buildPracticeUrl, decodeExams, parseFiltersFromSearchParams, type QuestionSetFilters } from "@/lib/question-filters";
+import { rememberScienceInterest } from "@/lib/learn/science-interest";
 import { trackLearningEvent } from "@/lib/learning-events";
 import { parseSeparatePaperTab } from "@/lib/exam-registry";
 
@@ -40,12 +41,7 @@ export default function QuestionBankExplorer({ meta }: Props) {
   const context = useMemo(() => parseFiltersFromSearchParams(searchParams), [searchParams]);
   const paperParam = searchParams.get("paper");
   const paper = parseSeparatePaperTab(paperParam);
-  // Decode never opens empty: with no exam in the URL it shows every paper of the current mode
-  // (on a separate paper tab the exam is implied anyway).
-  const selectedExams = useMemo(
-    () => (context.exams.length === 0 ? meta.exams.map((e) => e.value) : context.exams),
-    [context.exams, meta.exams],
-  );
+  const selectedExams = useMemo(() => decodeExams(context.exams, meta.exams.map((e) => e.value)), [context.exams, meta.exams]);
   const selectedYears = context.years;
   const selectedCycles = context.cycles;
   const selectedSubject = context.subjects[0] || null;
@@ -69,6 +65,7 @@ export default function QuestionBankExplorer({ meta }: Props) {
     changeContext({ cycles: typeof value === "function" ? value(selectedCycles) : value });
   }
   function setSelectedSubject(value: string | null) {
+    if (value) rememberScienceInterest({ subjects: [value], topics: [] });
     changeContext({ subjects: value ? [value] : [], topics: [], subtopics: [] });
   }
 

@@ -17,6 +17,7 @@ import PracticeMockCta from "@/components/mock/PracticeMockCta";
 import { createClient } from "@/lib/supabase/client";
 import { fullPaperDestination } from "@/lib/full-paper-intent";
 import { safeLearningReturn } from "@/lib/learning-navigation";
+import { rememberScienceInterest } from "@/lib/learn/science-interest";
 import { trackLearningEvent } from "@/lib/learning-events";
 
 import SignInRequiredDialog from "@/components/auth/SignInRequiredDialog";
@@ -219,6 +220,7 @@ export default function PracticePageClient() {
         returnTo: returnTo || undefined,
       }
     );
+    rememberScienceInterest({ subjects: activeFilters.subjects, topics: activeFilters.topics });
     trackLearningEvent("practice_launch", { mode: sessionStyle, origin: searchParams.get("origin") || "practice" });
     router.push(sessionUrl);
   }

@@ -47,7 +47,7 @@ export default function LearnHub({
         <p className="font-mono text-[10px] font-bold uppercase tracking-[.22em] text-brass-soft">Defence Pathshala · Learn</p>
         <h1 className="mt-2 max-w-2xl text-3xl font-black tracking-tight sm:text-4xl">Learn the concept. Revise it. Prove it with exam questions.</h1>
         <p className="mt-2 max-w-2xl text-sm leading-relaxed text-slate-300 sm:text-base">
-          Short video lessons, one-page revision sheets and graded practice after every lesson, built around what UPSC asks in NDA, CDS, CAPF and AFCAT.
+          Short video lessons, concise revision sheets and graded practice after every lesson, built around what NDA, CDS, CAPF and AFCAT ask.
         </p>
       </header>}
       {list.length === 0 && <SubjectRail />}
