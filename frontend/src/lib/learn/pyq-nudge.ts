@@ -8,6 +8,9 @@ const COURSE_BY_TOPIC: Record<string, { sku: CourseSku; title: string }> = {
   "Biology/Life Sciences": { sku: "biology", title: "Biology" },
 };
 
+/** The course that teaches a PYQ topic, if there is one. */
+export const courseForTopic = (topic: string) => (Object.hasOwn(COURSE_BY_TOPIC, topic) ? COURSE_BY_TOPIC[topic] : undefined);
+
 /** Fewer misses than this is not a pattern worth interrupting a result page for. */
 export const MIN_WRONG = 2;
 
@@ -17,8 +20,8 @@ export type CourseNudgePick = { sku: CourseSku; title: string; wrong: number; an
 export function pickCourseNudge(answered: { topic: string; correct: boolean }[]): CourseNudgePick | null {
   const bySku = new Map<CourseSku, CourseNudgePick>();
   for (const { topic, correct } of answered) {
-    if (!Object.hasOwn(COURSE_BY_TOPIC, topic)) continue;
-    const course = COURSE_BY_TOPIC[topic];
+    const course = courseForTopic(topic);
+    if (!course) continue;
     const row = bySku.get(course.sku) ?? { ...course, wrong: 0, answered: 0 };
     row.answered++;
     if (!correct) row.wrong++;

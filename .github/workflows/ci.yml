@@ -98,6 +98,9 @@ jobs:
           scripts/test-auth-components.cjs scripts/test-auth-middleware.cjs
           scripts/test-email-otp.cjs scripts/test-otp-routing.cjs
 
+      - name: Verify Decode exam selection, course copy and free lesson offer
+        run: node --experimental-strip-types --test frontend/src/__tests__/audit_fixes.test.mjs
+
       - name: Verify R1A role and capability boundaries
         run: |
           node --test scripts/test-r1a-authorization.cjs

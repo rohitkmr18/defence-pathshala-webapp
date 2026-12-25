@@ -203,6 +203,18 @@ export function serializeFiltersToSearchParams(
 }
 
 /**
+ * The exams a Decode view shows. The URL holds the one selection every panel follows; with none
+ * in it (or none this paper has), Decode shows every exam rather than opening empty.
+ */
+export function decodeExams(selected: readonly string[], available: readonly string[]): string[] {
+  // Older links say CAPF where the question bank says CAPF-AC.
+  const key = (exam: string) => exam.trim().toUpperCase().replace(/[-\s]AC$/, "");
+  const wanted = selected.map(key);
+  const known = available.filter((exam) => wanted.includes(key(exam)));
+  return known.length ? known : [...available];
+}
+
+/**
  * Canonical URL builder for Practice launcher.
  */
 export function buildPracticeUrl(
