@@ -15,7 +15,8 @@ export async function generateMetadata({ params }: { params: Promise<{ sku: stri
   const title = c ? courseTitle(c) : "Course";
   const description = c && courseDescription(c);
   // Course pages are indexed only once Learn is live; staging previews stay out of search.
-  if (!c || !description || learnMode() !== "live") return { title, description, robots: { index: false, follow: false } };
+  const live = learnMode() === "live";
+  if (!c || !description || !live) return { title, description, robots: { index: false, follow: false } };
   return {
     ...pageMetadata({ title, description, path: `/learn/courses/${c.sku}`, image: "/learn/learn-hero.jpg", imageWidth: 1536, imageHeight: 1024 }),
     robots: { index: true, follow: true },
