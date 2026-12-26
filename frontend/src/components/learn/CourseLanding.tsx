@@ -10,6 +10,7 @@ import {
 import { authUrl } from "@/lib/auth-redirect";
 import { trackLearningEvent } from "@/lib/learning-events";
 import { COMBO, courseEntry, moduleTest, courseForId, sheetsLine, rupees, type CatalogueCourse } from "@/lib/learn/catalogue";
+import { EXAMS_TEXT, courseFacts, courseFaqs, freePractice } from "@/lib/learn/course-facts";
 import { accessUntil, buyCourse, checkoutMessage, owns, storePost, type StoreStatus } from "@/app/learn/courses/store-client";
 import TrailerPlayer from "./TrailerPlayer";
 import SubjectRail from "./SubjectRail";
@@ -18,16 +19,17 @@ import CatalogueViewer from "./CatalogueViewer";
 import ComboOffer from "./ComboOffer";
 
 const STEPS: { icon: typeof Award; title: string; note: string; once?: string }[] = [
-  { icon: PlayCircle, title: "Watch", note: "A 2–3 minute lesson on one idea, with speed control and resume." },
+  { icon: PlayCircle, title: "Watch", note: "A short lesson on one idea, with speed control and resume." },
   { icon: FileText, title: "Revise", note: "A revision sheet with the formulas, diagrams and traps to remember." },
   { icon: ListChecks, title: "Practise", note: "Exam-style MCQs right after the lesson, each with an explanation." },
   { icon: Award, title: "Prove", note: "A graded test closes every module, so you know where you stand.", once: "A graded test and a course final close the course, so you know where you stand." },
 ];
 
-export default function CourseLanding({ course: c }: { course: CatalogueCourse }) {
+/** `signedOut`: the server saw no session, so the page opens with the sign-in button and the combo in place. */
+export default function CourseLanding({ course: c, signedOut = false }: { course: CatalogueCourse; signedOut?: boolean }) {
   const router = useRouter();
   const [status, setStatus] = useState<StoreStatus>();
-  const [guest, setGuest] = useState(false);
+  const [guest, setGuest] = useState(signedOut);
   const [busy, setBusy] = useState(false);
   const [msg, setMsg] = useState("");
   const [open, setOpen] = useState<number>(0);
@@ -46,7 +48,7 @@ export default function CourseLanding({ course: c }: { course: CatalogueCourse }
 
   useEffect(() => {
     storePost<StoreStatus>("status")
-      .then(setStatus)
+      .then((s) => { setStatus(s); setGuest(false); })
       .catch((e: Error) => (e.message === "401" ? setGuest(true) : setStatus({ enabled: false, history: [] })));
     // Access can also come from a grant, not only a purchase.
     fetch("/api/learn", { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify({ action: "list" }) })
@@ -104,11 +106,10 @@ export default function CourseLanding({ course: c }: { course: CatalogueCourse }
           </div>
           <div>
             <Link href="/learn/courses" className="inline-flex items-center gap-1 text-xs font-bold text-slate-300 hover:text-white"><ArrowLeft aria-hidden className="size-3.5" /> All courses</Link>
-            <div className="mt-3 flex flex-wrap gap-1.5">
-              {c.exams.map((e) => <span key={e} className="rounded-full bg-white/10 px-2.5 py-0.5 font-mono text-[10px] font-bold tracking-wider ring-1 ring-white/15">{e}</span>)}
-            </div>
-            <h1 className="mt-3 text-4xl font-black tracking-tight sm:text-5xl">{c.title}</h1>
-            <p className="mt-1 text-base font-semibold text-brass-soft">{c.tagline}</p>
+            <h1 className="mt-3">
+              <span className="block text-4xl font-black tracking-tight sm:text-5xl">{c.title} course</span>{" "}
+              <span className="mt-1.5 block text-base font-semibold text-brass-soft sm:text-lg">for {EXAMS_TEXT}</span>
+            </h1>
             <p className="mt-3 max-w-xl text-sm leading-relaxed text-slate-300 sm:text-base">{c.intro}</p>
             <dl className="mt-5 grid max-w-lg grid-cols-4 gap-2">
               {[
@@ -189,55 +190,62 @@ export default function CourseLanding({ course: c }: { course: CatalogueCourse }
                       </span>
                       <ChevronDown aria-hidden className={`size-5 shrink-0 text-slate-500 transition-transform ${isOpen ? "rotate-180" : ""}`} />
                     </button>
-                    {isOpen && (
-                      <ul className="space-y-1 px-4 pb-5 sm:pl-[4.75rem] sm:pr-6">
-                        {m.lessons.map((l, j) => {
-                          const free = i === 0 && j === 0;
-                          const revision = m.minutes === 0 || /revision|final/i.test(l);
-                          return (
-                            <li key={l} className="flex items-center gap-3 rounded-xl px-3 py-2.5 text-sm odd:bg-field">
-                              {revision ? <BookOpenText aria-hidden className="size-4 shrink-0 text-slate-500" /> : <PlayCircle aria-hidden className="size-4 shrink-0 text-slate-500" />}
-                              {owned ? (
-                                <Link href={courseEntry(c.sku, l)} className="flex min-w-0 flex-1 items-center justify-between gap-3 font-semibold text-ink hover:underline">{l} <ArrowRight aria-hidden className="size-4 shrink-0 text-blue-700" /></Link>
-                              ) : (
-                                <span className="min-w-0 flex-1 text-slate-800">{l}</span>
-                              )}
-                              {free && !owned ? (
-                                <button type="button" onClick={() => setFreeLesson(true)} className="rounded-full bg-emerald-50 px-2.5 py-0.5 text-xs font-extrabold text-emerald-700 ring-1 ring-emerald-200">Free</button>
-                              ) : !owned ? (
-                                <Lock aria-label="Included with the course" className="size-3.5 shrink-0 text-slate-400" />
-                              ) : null}
-                            </li>
-                          );
-                        })}
-                        {m.minutes > 0 && !c.oneTest && (
-                          <li className="flex items-center gap-3 rounded-xl px-3 py-2.5 text-sm font-semibold text-ink">
-                            <Award aria-hidden className="size-4 shrink-0 text-brass" />
+                    {/* Closed modules stay in the HTML, so the full syllabus can be searched. */}
+                    <ul hidden={!isOpen} className="space-y-1 px-4 pb-5 sm:pl-[4.75rem] sm:pr-6">
+                      {m.lessons.map((l, j) => {
+                        const free = i === 0 && j === 0;
+                        const revision = m.minutes === 0 || /revision|final/i.test(l);
+                        return (
+                          <li key={l} className="flex items-center gap-3 rounded-xl px-3 py-2.5 text-sm odd:bg-field">
+                            {revision ? <BookOpenText aria-hidden className="size-4 shrink-0 text-slate-500" /> : <PlayCircle aria-hidden className="size-4 shrink-0 text-slate-500" />}
                             {owned ? (
-                              <Link href={courseEntry(c.sku, moduleTest(i + 1))} className="flex min-w-0 flex-1 items-center justify-between gap-3 hover:underline">Module test · graded <ArrowRight aria-hidden className="size-4 shrink-0 text-blue-700" /></Link>
-                            ) : "Module test · graded"}
+                              <Link href={courseEntry(c.sku, l)} className="flex min-w-0 flex-1 items-center justify-between gap-3 font-semibold text-ink hover:underline">{l} <ArrowRight aria-hidden className="size-4 shrink-0 text-blue-700" /></Link>
+                            ) : (
+                              <span className="min-w-0 flex-1 text-slate-800">{l}</span>
+                            )}
+                            {free && !owned ? (
+                              <button type="button" onClick={() => setFreeLesson(true)} className="rounded-full bg-emerald-50 px-2.5 py-0.5 text-xs font-extrabold text-emerald-700 ring-1 ring-emerald-200">Free</button>
+                            ) : !owned ? (
+                              <Lock aria-label="Included with the course" className="size-3.5 shrink-0 text-slate-400" />
+                            ) : null}
                           </li>
-                        )}
-                      </ul>
-                    )}
+                        );
+                      })}
+                      {m.minutes > 0 && !c.oneTest && (
+                        <li className="flex items-center gap-3 rounded-xl px-3 py-2.5 text-sm font-semibold text-ink">
+                          <Award aria-hidden className="size-4 shrink-0 text-brass" />
+                          {owned ? (
+                            <Link href={courseEntry(c.sku, moduleTest(i + 1))} className="flex min-w-0 flex-1 items-center justify-between gap-3 hover:underline">Module test · graded <ArrowRight aria-hidden className="size-4 shrink-0 text-blue-700" /></Link>
+                          ) : "Module test · graded"}
+                        </li>
+                      )}
+                    </ul>
                   </li>
                 );
               })}
             </ol>
           </section>
 
+          {!owned && <section aria-labelledby="facts-title" className="rounded-3xl border border-slate-200 bg-white p-5 shadow-sm sm:p-6">
+            <h2 id="facts-title" className="text-xl font-black tracking-tight text-ink">{c.title} course at a glance</h2>
+            <dl className="mt-3 divide-y divide-slate-100 text-sm">
+              {courseFacts(c).map(([k, v]) => <div key={k} className="grid grid-cols-[7.5rem_1fr] gap-3 py-2.5 sm:grid-cols-[10rem_1fr]"><dt className="text-slate-600">{k}</dt><dd className="font-semibold text-ink">{v}</dd></div>)}
+              <div className="grid grid-cols-[7.5rem_1fr] gap-3 py-2.5 sm:grid-cols-[10rem_1fr]"><dt className="text-slate-600">Made by</dt><dd className="font-semibold text-ink"><Link href="/about" className="text-blue-700 underline underline-offset-4">Defence Pathshala</Link>, co-founded by Rohit Kumar (IIT Kanpur, AIR 163 in UPSC CAPF AC)</dd></div>
+            </dl>
+          </section>}
+
+          {!owned && <section aria-labelledby="practice-title" className="rounded-3xl border border-slate-200 bg-white p-5 shadow-sm sm:p-6">
+            <h2 id="practice-title" className="text-xl font-black tracking-tight text-ink">Free {c.title} practice</h2>
+            <p className="mt-1 text-sm leading-relaxed text-slate-600">Previous year questions and a revision eBook, open to everyone.</p>
+            <ul className="mt-2 flex flex-wrap gap-x-6">
+              {freePractice(c).map((l) => <li key={l.href}><Link prefetch={false} href={l.href} className="inline-flex min-h-11 items-center text-sm font-bold text-blue-700 underline underline-offset-4 hover:text-blue-900">{l.label}</Link></li>)}
+            </ul>
+          </section>}
 
           {!owned && <section aria-labelledby="faq-title" className="space-y-3">
             <h2 id="faq-title" className="text-xl font-black tracking-tight text-ink">Before you enrol</h2>
             <div className="divide-y divide-slate-100 rounded-3xl border border-slate-200 bg-white shadow-sm">
-              {[
-                ["How long do I keep access?", `${c.accessDays} days from the day you pay. Your progress is saved on your account.`],
-                ["Can I try it first?", "Yes. The trailer and the whole first lesson are free: its video, revision sheet and practice quiz. No sign-in needed."],
-                ["Is there a separate course for NDA and CDS?", "No. One course covers NDA, CDS, CAPF and AFCAT, so you buy it once."],
-                ["Is this a complete textbook course?", "It is a concept and revision course: short lessons on what the exams ask, then lots of practice. Use it alongside PYQ Drill and the full mocks."],
-                ["How do I pay?", "UPI, card or net banking through Razorpay. The course opens as soon as the payment is confirmed."],
-                ["What is your refund policy?", "Once you have access to the course, we don’t offer refunds if you change your mind. If you were charged twice or paid but didn’t get access, contact support so we can review it. This does not affect your rights under applicable law."],
-              ].map(([q, a]) => (
+              {courseFaqs(c).map(({ q, a }) => (
                 <details key={q} className="group p-4 sm:p-5">
                   <summary className="flex cursor-pointer list-none items-center justify-between gap-3 font-extrabold text-ink">{q}<ChevronDown aria-hidden className="size-4 shrink-0 text-slate-500 transition-transform group-open:rotate-180" /></summary>
                   <p className="mt-2 text-sm leading-relaxed text-slate-600">{a}</p>

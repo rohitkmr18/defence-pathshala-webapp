@@ -4,10 +4,12 @@ import Link from "next/link";
 import { notFound } from "next/navigation";
 import { ArrowRight, BookOpen, ClipboardCheck } from "lucide-react";
 import Breadcrumbs from "@/components/public/Breadcrumbs";
+import ScienceCourseLink from "@/components/learn/ScienceCourseLink";
 import ContentHero from "@/components/content/ContentHero";
 import EbookPageReader from "@/components/library/EbookPageReader";
 import LibraryQuiz from "@/components/library/LibraryQuiz";
 import { LIBRARY_BOOKS, LIBRARY_QUIZ_ANCHOR, getLibraryBook, libraryOgSrc, libraryPageBase } from "@/lib/library/books";
+import { COURSES } from "@/lib/learn/catalogue";
 import { LIBRARY_HOTSPOTS } from "@/lib/library/hotspots";
 import { getLibraryQuiz } from "@/lib/library/quizzes";
 import { SITE_URL, pageMetadata } from "@/lib/seo-metadata";
@@ -39,6 +41,7 @@ export default async function LibraryBookPage({ params }: { params: Promise<{ sl
   const book = getLibraryBook(slug);
   const quiz = getLibraryQuiz(slug);
   if (!book) notFound();
+  const course = COURSES.find((c) => `${c.sku}-decoded` === book.slug);
   const hasQuiz = quiz !== null && book.mcqCount > 0;
 
   const jsonLd = {
@@ -137,6 +140,8 @@ export default async function LibraryBookPage({ params }: { params: Promise<{ sl
             anchorId={LIBRARY_QUIZ_ANCHOR}
           />
         )}
+
+        {course && <ScienceCourseLink course={course} className="mx-auto mt-10 max-w-3xl" />}
 
         <nav aria-label="Keep practising" className="mx-auto mt-10 max-w-3xl rounded-3xl border border-slate-200 bg-white p-5 shadow-sm sm:p-6">
           <h2 className="text-base font-bold text-slate-950">Keep practising {book.subject}</h2>

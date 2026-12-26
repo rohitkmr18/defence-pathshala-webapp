@@ -1,8 +1,9 @@
 "use client";
 import Link from "next/link";
-import { useEffect, useState } from "react";
+import { useEffect, useState, type ReactNode } from "react";
 import { ArrowRight, BookOpen, CheckCircle2, Clock, GraduationCap, ListChecks, Newspaper, PlayCircle } from "lucide-react";
 import { COMBO, COURSES, COURSE_PRICE_PAISE, courseForId, nextSubject, rupees, type CatalogueCourse } from "@/lib/learn/catalogue";
+import { HUB_TITLE } from "@/lib/learn/course-facts";
 import { accessUntil, owns, storePost, type StoreStatus } from "@/app/learn/courses/store-client";
 import ComboOffer from "./ComboOffer";
 import CourseArt from "./CourseArt";
@@ -20,10 +21,12 @@ export default function LearnHub({
   list,
   guest,
   onResume,
+  children,
 }: {
   list: EnrolledCourse[];
   guest: boolean;
   onResume: (c: EnrolledCourse) => void;
+  children?: ReactNode;
 }) {
   // Only catalogue courses: older pilot rows stay out of the learner's view.
   list = list.filter((c) => courseForId(c.id));
@@ -44,8 +47,10 @@ export default function LearnHub({
         <img src="/learn/learn-hero.jpg" alt="" aria-hidden width={1536} height={1024} className="absolute inset-0 -z-20 h-full w-full object-cover object-[78%_center]" />
         <div aria-hidden className="absolute inset-0 -z-10" style={{ background: "linear-gradient(180deg, rgba(11,31,58,0) 0%, rgba(11,31,58,.35) 35%, rgba(11,31,58,.95) 72%)" }} />
         <div aria-hidden className="absolute inset-0 -z-10 hidden sm:block" style={{ background: "linear-gradient(90deg, rgba(11,31,58,.97) 0%, rgba(11,31,58,.85) 40%, rgba(11,31,58,.1) 75%)" }} />
-        <p className="font-mono text-[10px] font-bold uppercase tracking-[.22em] text-brass-soft">Defence Pathshala · Learn</p>
-        <h1 className="mt-2 max-w-2xl text-3xl font-black tracking-tight sm:text-4xl">Learn the concept. Revise it. Prove it with exam questions.</h1>
+        <h1 className="max-w-2xl">
+          <span className="block text-sm font-bold text-brass-soft">{HUB_TITLE}</span>{" "}
+          <span className="mt-2 block text-3xl font-black tracking-tight sm:text-4xl">Learn the concept. Revise it. Prove it with exam questions.</span>
+        </h1>
         <p className="mt-2 max-w-2xl text-sm leading-relaxed text-slate-300 sm:text-base">
           Short video lessons, concise revision sheets and graded practice after every lesson, built around what NDA, CDS, CAPF and AFCAT ask.
         </p>
@@ -95,6 +100,8 @@ export default function LearnHub({
           {next && <NextCourseCard id={next.id} title={next.title} />}
         </div>
       </section>
+
+      {children}
 
       <section aria-labelledby="free-title" className="space-y-3">
         <div>
