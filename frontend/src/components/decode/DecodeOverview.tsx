@@ -2,15 +2,14 @@
 
 import { useState } from "react";
 import Link from "next/link";
+import { useSearchParams } from "next/navigation";
 import PracticeMockCta from "@/components/mock/PracticeMockCta";
 import { ArrowRight, Check, Crosshair } from "lucide-react";
 import type { DecodeExam } from "@/lib/decode-insights";
-import { buildPracticeUrl } from "@/lib/question-filters";
+import { buildExploreUrl, buildPracticeUrl, decodeExams, parseFiltersFromSearchParams } from "@/lib/question-filters";
 import type { SeparatePaperTabId } from "@/lib/exam-registry";
 
 type TopicFilter = "all" | "recurring" | "every";
-
-const RETURN = "/dashboard/question-bank";
 
 /** Combines several exams into one view: years are the union, counts and topics are summed. */
 function mergeExams(list: DecodeExam[]): DecodeExam {
@@ -50,24 +49,30 @@ function mergeExams(list: DecodeExam[]): DecodeExam {
   };
 }
 
-/** Decode landing panel: year × subject heatmap and recurring topics, every cell and row one click from a Drill. */
+/**
+ * Decode landing panel: year × subject heatmap and recurring topics, every cell and row one click from a Drill.
+ * The exams live in the URL, so this panel, the filters below it and the drill the learner came from always agree.
+ */
 export default function DecodeOverview({ exams, paper, paperLabel }: { exams: DecodeExam[]; paper: SeparatePaperTabId | null; paperLabel: string }) {
-  const [selected, setSelected] = useState<string[]>(exams[0] ? [exams[0].exam] : []);
+  const context = parseFiltersFromSearchParams(useSearchParams());
   const [filter, setFilter] = useState<TopicFilter>("all");
   const [showAll, setShowAll] = useState(false);
-  const chosen = exams.filter((e) => selected.includes(e.exam));
   if (!exams.length) return null;
-  const data = mergeExams(chosen.length ? chosen : [exams[0]]);
-  const examIds = chosen.length ? chosen.map((e) => e.exam) : [exams[0].exam];
+  const examIds = decodeExams(context.exams, exams.map((e) => e.exam));
+  const data = mergeExams(exams.filter((e) => examIds.includes(e.exam)));
   // Newest year first, as the papers are usually read.
   const columns = data.years.map((year, i) => ({ year, i })).reverse();
   const toggleExam = (id: string) => {
     setShowAll(false);
-    setSelected((cur) => (cur.includes(id) ? (cur.length > 1 ? cur.filter((x) => x !== id) : cur) : [...cur, id]));
+    const next = examIds.includes(id) ? examIds.filter((x) => x !== id) : [...examIds, id];
+    if (!next.length) return;
+    // Only CDS papers have cycles, as in the filters below.
+    const cycles = next.includes("CDS") ? context.cycles : [];
+    window.history.pushState(null, "", buildExploreUrl({ ...context, exams: next, cycles, origin: "explore" }));
   };
 
   const drill = (extra: { subjects?: string[]; topics?: string[]; years?: number[] }) =>
-    buildPracticeUrl({ exams: examIds, ...extra, paper: paper ?? undefined, origin: "decode", returnTo: RETURN });
+    buildPracticeUrl({ exams: examIds, ...extra, paper: paper ?? undefined, origin: "decode", returnTo: buildExploreUrl({ exams: examIds, paper: paper ?? undefined }) });
 
   const span = data.years.length;
   const half = Math.ceil(span / 2);
@@ -90,7 +95,7 @@ export default function DecodeOverview({ exams, paper, paperLabel }: { exams: De
             <p className="text-[11px] font-semibold uppercase tracking-wider text-slate-400">Exams · pick one or more</p>
             <div className="mt-2 flex flex-wrap gap-2">
               {exams.map((e) => {
-                const on = selected.includes(e.exam);
+                const on = examIds.includes(e.exam);
                 return (
                   <button key={e.exam} type="button" aria-pressed={on} onClick={() => toggleExam(e.exam)}
                     className={`inline-flex min-h-9 items-center gap-1.5 rounded-full border px-3.5 py-1.5 text-xs font-bold transition ${on ? "border-brass bg-brass text-ink" : "border-white/15 bg-white/5 text-slate-200 hover:bg-white/10"}`}>

@@ -3,6 +3,7 @@ import { useEffect, useState, type ReactNode } from "react";
 import { Check, FileText, ListChecks, Loader2, PlayCircle, RotateCcw, X } from "lucide-react";
 import { storePost } from "@/app/learn/courses/store-client";
 import { trackLearningEvent } from "@/lib/learning-events";
+import SheetReader from "./SheetReader";
 import TrailerPlayer from "./TrailerPlayer";
 
 type Free = {
@@ -95,11 +96,7 @@ export default function FreeLesson({ sku, fallbackTitle, enrol, onDetails }: { s
 
       {step === "reading" && (
         <div className="space-y-3">
-          {data.reading.map((src, i) => (
-            <figure key={src} className="overflow-hidden rounded-2xl border border-slate-200 bg-white">
-              <img className="w-full" src={src} alt={`${data.lesson} revision sheet, page ${i + 1}`} loading={i ? "lazy" : "eager"} />
-            </figure>
-          ))}
+          <SheetReader pages={data.reading} title={data.lesson} />
           <div className="sticky bottom-[calc(9rem+env(safe-area-inset-bottom))] z-10 flex justify-center lg:bottom-4">
             <button type="button" onClick={() => go("quiz")} className="inline-flex min-h-12 items-center gap-1.5 rounded-xl bg-ink px-5 text-sm font-extrabold text-white shadow-xl"><ListChecks aria-hidden className="size-4" /> Start the practice quiz</button>
           </div>

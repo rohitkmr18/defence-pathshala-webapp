@@ -103,7 +103,7 @@ export const COURSES: CatalogueCourse[] = [
     title: "Physics",
     tagline: "Concept lessons, revision and exam-style practice",
     intro:
-      "Read motion graphs, trace light through lenses and solve circuits the way UPSC asks them. Short video lessons, one-page revision sheets and graded practice after every lesson.",
+      "Read motion graphs, trace light through lenses and solve circuits the way defence exams ask them. Short video lessons, concise revision sheets and graded practice after every lesson.",
     exams: ["NDA", "CDS", "CAPF", "AFCAT"],
     pricePaise: COURSE_PRICE_PAISE,
     accessDays: 180,

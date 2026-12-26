@@ -10,12 +10,14 @@ type Show = "all" | "q1" | "q2";
 interface Props {
   years: CapfP2Year[];
   themes: CapfP2Theme[];
+  /** Answer evaluation is open to this visitor. While it is not, no topic may promise it. */
+  canEvaluate: boolean;
 }
 
 const CHIP = "rounded-full border px-3 py-1.5 text-xs font-semibold transition-colors";
 const chipClass = (on: boolean) => `${CHIP} ${on ? "border-blue-600 bg-blue-600 text-white" : "border-slate-200 bg-white text-slate-700 hover:bg-slate-50"}`;
 
-export default function CapfPaper2Browser({ years, themes }: Props) {
+export default function CapfPaper2Browser({ years, themes, canEvaluate }: Props) {
   const [show, setShow] = useState<Show>("all");
   const [theme, setTheme] = useState<CapfP2Theme | "">("");
   const [hindi, setHindi] = useState(false);
@@ -67,6 +69,13 @@ export default function CapfPaper2Browser({ years, themes }: Props) {
         </div>
       </div>
 
+      {!canEvaluate && (
+        <p className="mb-6 flex items-start gap-2 rounded-2xl bg-slate-50 px-4 py-3 text-sm leading-6 text-slate-700">
+          <PenLine aria-hidden="true" className="mt-1 h-4 w-4 shrink-0 text-slate-500" />
+          Pick a topic and write it on paper against the clock. Answer evaluation is coming soon.
+        </p>
+      )}
+
       {filtered.length === 0 && (
         <p className="rounded-2xl border border-dashed border-slate-300 p-8 text-center text-sm text-slate-600">No questions match these filters.</p>
       )}
@@ -98,10 +107,12 @@ export default function CapfPaper2Browser({ years, themes }: Props) {
                             {hindi && item.hi && <p className="mt-1 text-sm leading-6 text-slate-600" lang="hi">{item.hi}</p>}
                             <div className="mt-1.5 flex flex-wrap items-center justify-between gap-2">
                               <p className="text-[11px] font-semibold uppercase tracking-wide text-slate-400">{item.theme}</p>
-                              <Link href={`/dashboard/capf-paper-2?y=${y.year}&q=${q.number}&p=${item.part}`}
-                                className="inline-flex items-center gap-1 rounded-lg px-2 py-1 text-xs font-bold text-blue-700 hover:bg-blue-50">
-                                <PenLine className="h-3.5 w-3.5" /> Write &amp; get it evaluated
-                              </Link>
+                              {canEvaluate && (
+                                <Link href={`/dashboard/capf-paper-2?tab=evaluate&y=${y.year}&q=${q.number}&p=${item.part}`}
+                                  className="inline-flex items-center gap-1 rounded-lg px-2 py-1 text-xs font-bold text-blue-700 hover:bg-blue-50">
+                                  <PenLine className="h-3.5 w-3.5" /> Write &amp; get it evaluated
+                                </Link>
+                              )}
                             </div>
                           </div>
                         </div>
