@@ -8,6 +8,8 @@ import { ArrowRight, Check, CheckCircle2, Compass, GraduationCap, Shield, Sparkl
 import type { Profile } from "@/lib/profile/types";
 import { authUrl, safeAuthNext } from "@/lib/auth-redirect";
 import { createSetupSaver } from "@/lib/onboarding-save";
+import { recordWelcomeCoins } from "@/lib/mock/paid-growth-events";
+import { WELCOME_NOTICE_KEY, welcomeCoinsFrom } from "@/lib/wallet/welcome-notice";
 import DPLogo from "@/components/common/DPLogo";
 
 const EXAMS = [
@@ -41,11 +43,17 @@ export default function OnboardingForm({ profile, next }: { profile: Profile; ne
     setSaving(true);
     setError(null);
     try {
-      await save.current({
+      const saved = await save.current({
         full_name: fullName,
         target_year: targetYear,
         target_exams: selectedExams,
       });
+      // Setup now grants the welcome coins; the next calm page tells the learner once.
+      const welcomeCoins = welcomeCoinsFrom(saved);
+      if (welcomeCoins !== null) {
+        recordWelcomeCoins("claimed");
+        try { window.sessionStorage.setItem(WELCOME_NOTICE_KEY, String(welcomeCoins)); } catch { /* No notice, coins still granted. */ }
+      }
       // Request fresh server state instead of following a prefetched redirect.
       const destination = safeAuthNext(next);
       const target = new URL(destination, "https://dp.invalid");

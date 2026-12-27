@@ -6,6 +6,7 @@ const request = (body = valid) => ({ json: async () => body });
 
 function setup(options = {}) {
   const operations = [];
+  const welcomeCalls = [];
   let profile = options.missing ? null : { id: 'current-user', full_name: null, target_year: null, onboarding_completed: !!options.completed };
   let exams = options.exams || [];
   const user = { id: 'current-user', user_metadata: {} };
@@ -41,10 +42,11 @@ function setup(options = {}) {
   const load = createLoader({
     'next/server': { NextResponse: { json: (body, init = {}) => ({ status: init.status || 200, body }) } },
     '@/lib/supabase/server': { createClient: async () => db },
+    '@/lib/wallet/welcome-grant': { grantWelcomeCoins: async (id) => { welcomeCalls.push(id); return options.welcome ?? null; } },
   });
   return { post: load('frontend/src/app/api/onboarding/route.ts').POST,
     patch: load('frontend/src/app/api/profile/route.ts').PATCH,
-    get: load('frontend/src/app/api/profile/route.ts').GET, operations,
+    get: load('frontend/src/app/api/profile/route.ts').GET, operations, welcomeCalls,
     profile: () => profile };
 }
 
@@ -155,4 +157,22 @@ test('NDA cannot be combined with other targets in setup or profile edits', asyn
     assert.equal(response.status, 400);
     assert.equal(h.operations.length, 0);
   }
+});
+
+test('first setup grants the welcome coins and says so; profile edits never do', async () => {
+  const granted = setup({ missing: true, welcome: { coins: 30 } });
+  const res = await granted.post(request());
+  assert.equal(res.status, 200);
+  assert.equal(res.body.welcome_coins, 30);
+  assert.deepEqual(granted.welcomeCalls, ['current-user']);
+  const none = setup({ missing: true });
+  const plain = await none.post(request());
+  assert.equal(plain.status, 200);
+  assert.equal('welcome_coins' in plain.body, false, 'no grant this time means no notice');
+  const edit = setup({ completed: true, welcome: { coins: 30 } });
+  assert.equal((await edit.patch(request())).status, 200);
+  assert.deepEqual(edit.welcomeCalls, []);
+  const failed = setup({ missing: true, rpcFailure: true, welcome: { coins: 30 } });
+  assert.equal((await failed.post(request())).status, 503);
+  assert.deepEqual(failed.welcomeCalls, [], 'coins only after setup is saved and verified');
 });

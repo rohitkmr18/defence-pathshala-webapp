@@ -5,6 +5,7 @@ import { CDS_DIAGNOSTIC_HREF, isCdsDiagnosticPreset } from "@/lib/mock/cds-diagn
 import { ArrowLeft, ChevronDown, Coins, Mail } from "lucide-react";
 import { CONTACT_EMAIL } from "@/lib/contact";
 import { recordRechargeCheckout, recordRechargeStage, recordWelcomeCoins } from "@/lib/mock/paid-growth-events";
+import { failedPaymentNotice, failureCodes } from "@/lib/wallet/checkout-event";
 import { useCallback, useEffect, useRef, useState, type ReactNode } from "react";
 import { useSearchParams } from "next/navigation";
 import { welcomeCoinMocksHref } from "@/lib/auth-redirect";
@@ -18,7 +19,7 @@ type State = Awaited<ReturnType<typeof read>>;
 type Product = WalletProduct;
 type Plan = State["plans"][number];
 type CheckoutResponse = { razorpay_order_id: string; razorpay_payment_id: string; razorpay_signature: string };
-type RazorpayCtor = new (o: Record<string, unknown>) => { open(): void; on(e: string, cb: () => void): void };
+type RazorpayCtor = new (o: Record<string, unknown>) => { open(): void; on(e: string, cb: (response?: unknown) => void): void };
 
 const KIND: Record<string, string> = {
   signup: "Welcome bonus", recharge: "Recharge", purchase: "Mock unlocked", refund: "Refund",
@@ -50,6 +51,15 @@ async function post(action: string, body: unknown) {
     method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify(body),
   });
   return { status: response.status, data: await response.json().catch(() => ({})) };
+}
+/** Best effort: tell the server how a checkout ended without a payment. Never blocks the learner. */
+function recordCheckoutEnd(order: string, stage: "dismissed" | "payment_failed", response?: unknown) {
+  try {
+    void fetch("/api/wallet/checkout_end", {
+      method: "POST", headers: { "Content-Type": "application/json" }, keepalive: true,
+      body: JSON.stringify({ order, stage, ...(stage === "payment_failed" ? failureCodes(response) : {}) }),
+    }).catch(() => undefined);
+  } catch { /* Telemetry only. */ }
 }
 function loadCheckout(): Promise<RazorpayCtor> {
   const w = window as unknown as { Razorpay?: RazorpayCtor };
@@ -180,14 +190,16 @@ export default function WalletClient({ attemptHistory }: { attemptHistory?: Reac
         modal: { ondismiss: () => {
           if (verificationStarted) return;
           measure("dismissed");
+          recordCheckoutEnd(created.data.order, "dismissed");
           setNotice(intent ? "Checkout closed. Your mock selection is saved." : "Checkout closed. Check your wallet history before trying again.");
           resolve();
         } },
       });
-      rzp.on("payment.failed", () => {
+      rzp.on("payment.failed", (response) => {
         if (verificationStarted) return;
         measure("payment_failed");
-        setNotice("Checkout didn’t complete. Check your wallet history before trying again.");
+        recordCheckoutEnd(created.data.order, "payment_failed", response);
+        setNotice(failedPaymentNotice(response));
       });
       rzp.open();
       recordRechargeCheckout(created.data.amount, created.data.order);
