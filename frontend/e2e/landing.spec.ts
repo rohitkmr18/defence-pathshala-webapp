@@ -6,21 +6,33 @@ for (const width of [320, 390, 820, 1440]) {
     await page.emulateMedia({ reducedMotion: 'reduce' });
     await page.goto('/');
     const hero = page.getByRole('region', { name: 'Exam preparation' });
-    await expect(page.getByRole('heading', { level: 1 })).toHaveText('UPSC asked this in CDS 2025. Would you get it right?');
-    await expect(hero.getByText(/mocks and courses for CDS, CAPF AC/)).toBeVisible();
-    // The question leads. Under it, one free lesson and one way to practise for anyone who would rather not answer.
+    await expect(page.getByRole('heading', { level: 1 })).toHaveText('Your exam repeats itself. Be ready when it does.');
+    await expect(hero.getByText('CDS · CAPF AC · NDA · AFCAT')).toBeVisible();
+    // The builder is named on the first screen, with a small photo that has no image element to save.
+    await expect(hero.getByRole('link', { name: /Built by Rohit/ })).toHaveAttribute('href', '/about');
+    const photo = hero.getByRole('img', { name: /Rohit Kumar/ });
+    await expect(photo).toHaveCount(1);
+    expect(await photo.evaluate((node) => node.tagName + node.querySelectorAll('img').length)).toBe('DIV0');
+    expect(await photo.evaluate((node) => node.dispatchEvent(new MouseEvent('contextmenu', { bubbles: true, cancelable: true })))).toBe(false);
+    // Beside the question: past papers, the free mock and one free lesson, for anyone who would rather not answer.
     const choices = hero.getByRole('group', { name: 'An X-ray can be deflected:' }).getByRole('button');
     await expect(choices).toHaveCount(4);
     // Courses show only where they are on sale, or on a preview (run with VERCEL_ENV=preview to cover them).
     const courses = page.locator('#courses');
     const onSale = (await courses.count()) > 0;
-    await expect(hero.getByRole('link')).toHaveCount(onSale ? 2 : 1);
-    const lesson = hero.getByRole('link', { name: /^Free Physics lesson/ });
+    const lesson = hero.getByRole('link', { name: 'Free Physics lesson' });
     if (onSale) await expect(lesson).toHaveAttribute('href', /\/learn\/courses\/physics#free-lesson$/);
-    await expect(hero.getByRole('link', { name: 'Or practise past questions free' })).toHaveAttribute('href', '/dashboard/practice');
-    // On a phone the lesson is on the first screen, above the browser's own bar.
-    if (onSale && width === 390) expect((await lesson.boundingBox())!.y + (await lesson.boundingBox())!.height).toBeLessThan(664);
-    await expect(page.getByRole('img', { name: /Rohit Kumar/ })).toHaveCount(0);
+    await expect(hero.getByRole('link', { name: 'Start PYQs free' })).toHaveAttribute('href', '/dashboard/practice');
+    await expect(hero.getByRole('link', { name: 'Take a free mock' })).toHaveAttribute('href', '/mock-tests');
+    await expect(hero.getByRole('link', { name: /First mock free/ }).filter({ visible: true })).toHaveAttribute('href', '/mock-tests?exam=CDS&paper=cds-gk');
+    // On a phone both main buttons and the builder are above the browser's own bar.
+    if (width === 390) for (const name of ['Start PYQs free', 'Take a free mock', /Built by Rohit/]) {
+      const box = (await hero.getByRole('link', { name }).boundingBox())!;
+      expect(box.y + box.height).toBeLessThan(664);
+    }
+    // The next step waits until the first screen has gone.
+    const dock = page.locator('[data-dock]');
+    await expect(dock.getByRole('link')).toHaveCount(0);
     const closing = page.locator('#final-cta');
     await expect(closing.getByRole('heading', { level: 2 })).toHaveText('Got 10 minutes? Do 10 questions.');
 
@@ -34,15 +46,31 @@ for (const width of [320, 390, 820, 1440]) {
     await expect(exams.getByRole('link', { name: 'CAPF AC', exact: true })).toHaveAttribute('href', '/dashboard/practice?origin=home&paper=gs&exam=CAPF-AC');
     await expect(exams.getByRole('link', { name: 'AFCAT', exact: true })).toHaveAttribute('href', '/afcat/sample-questions');
     await expect(hero.getByRole('link', { name: 'Or take your first full mock free' })).toHaveAttribute('href', '/mock-tests');
-    if (onSale) await expect(lesson).toBeVisible();
     // The close knows one question is already done.
     await expect(closing.getByRole('heading', { level: 2 })).toHaveText(/^One down\./);
 
-    // The free mock joins the menu bar only once the opening question has scrolled away.
+    // The menu bar keeps the free mock where there is room, and its menu holds every tool and exam.
     const bar = page.getByRole('navigation', { name: 'Primary' });
-    await expect(bar.getByRole('link', { name: 'Free mock' })).toHaveCount(0);
-    await page.locator('#mocks').scrollIntoViewIfNeeded();
-    await expect(bar.getByRole('link', { name: 'Free mock' })).toHaveAttribute('href', '/mock-tests');
+    await expect(bar.getByRole('link', { name: 'Free mock' })).toBeVisible({ visible: width >= 640 });
+    await bar.getByRole('button', { name: 'Open menu' }).click();
+    const menu = page.getByRole('navigation', { name: 'Site menu' });
+    for (const [name, href] of [['CDS PYQs', '/pyqs/cds'], ['NDA Exam', '/exams/nda'], ['About', '/about']]) await expect(menu.getByRole('link', { name })).toHaveAttribute('href', href);
+    expect(await page.evaluate(() => document.documentElement.scrollWidth <= innerWidth)).toBe(true);
+    await page.keyboard.press('Escape');
+    await expect(menu).toHaveCount(0);
+    await expect(bar.getByRole('button', { name: 'Open menu' })).toBeFocused();
+
+    // Below the first screen one button stays, and it changes to suit the section. Nothing shows through it.
+    let read = 0;
+    for (const [id, name, href] of [...(onSale ? [['courses', 'Watch free lesson', /physics#free-lesson$/]] : []), ['tools', 'Create free account', /^\/auth\/signup/], ['mocks', 'Take free mock', '/mock-tests'], ['daily', 'Read today’s current affairs', '/current-affairs']] as [string, string, string | RegExp][]) {
+      await page.locator(`#${id}`).evaluate((node) => window.scrollTo({ top: node.getBoundingClientRect().top + scrollY - 60, behavior: 'instant' }));
+      await expect(dock.getByRole('link')).toHaveText(name);
+      await expect(dock.getByRole('link')).toHaveAttribute('href', href);
+      const [height, now] = await page.evaluate(() => [document.querySelector('[data-dock] > div')!.getBoundingClientRect().height, document.querySelector('[data-read]')!.getBoundingClientRect().width]);
+      expect(height).toBeLessThanOrEqual(64);
+      expect(now).toBeGreaterThan(read);
+      read = now;
+    }
 
     // All three courses are named and priced at once, and each opens on its own question and free lesson.
     for (const title of onSale ? ['Physics', 'Chemistry', 'Biology'] : []) {
@@ -74,7 +102,8 @@ for (const width of [320, 390, 820, 1440]) {
       await mocks.getByRole('tab', { name: exam, exact: true }).click();
       await expect(mocks.getByRole('link', { name: `Take a free ${exam} mock`, exact: true })).toBeVisible();
       const lost = (await mocks.getByRole('cell').allInnerTexts()).map((t) => Number(t.replace('−', '')));
-      expect(lost.length).toBeGreaterThan(3);
+      // A phone shows the two costliest subjects, a wider screen shows them all.
+      expect(lost.length).toBeGreaterThan(width < 640 ? 1 : 3);
       expect(lost).toEqual([...lost].sort((a, b) => b - a));
       await expect(mocks.getByRole('row').first()).toContainText('Revise this first');
     }
@@ -91,7 +120,7 @@ for (const width of [320, 390, 820, 1440]) {
     await expect(page.getByRole('region', { name: 'Defence exam preparation FAQs' }).getByRole('group')).toHaveCount(5);
 
     // The page stays short: the old one ran to 21,800px on a phone and 15,000px on a desktop.
-    expect(await page.evaluate(() => document.documentElement.scrollHeight)).toBeLessThan(onSale ? 13000 : 11500);
+    expect(await page.evaluate(() => document.documentElement.scrollHeight)).toBeLessThan(onSale ? 11500 : 10500);
     expect(await page.evaluate(() => document.documentElement.scrollWidth <= innerWidth)).toBe(true);
     expect(await page.locator('script[src*="googletagmanager"]').count()).toBe(0);
     await page.screenshot({ path: `../test-results/landing-refined-${width}.png`, fullPage: true });

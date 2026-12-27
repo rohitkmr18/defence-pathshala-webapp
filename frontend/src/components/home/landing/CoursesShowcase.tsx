@@ -1,10 +1,11 @@
 "use client";
 
-import { useEffect, useRef, useState } from "react";
+import { useEffect, useRef, useState, type ReactNode } from "react";
 import Link from "next/link";
 import type { HomeCourses } from "@/lib/learn/home";
 import { trackLearningEvent } from "@/lib/learning-events";
-import { BAND, BTN_BLUE, Heading, Lead, LINK, RING, WRAP } from "./ui";
+import { ArrowRight, ClipboardCheck, FileText, PlayCircle } from "lucide-react";
+import { Accent, BAND, Blueprint, BTN_BRASS, Eyebrow, Heading, Lead, LINK, RING, Window, WRAP } from "./ui";
 import css from "./home.module.css";
 import { CirculationScene, MotionGraphScene, RedoxScene } from "./TrapScenes";
 
@@ -15,14 +16,18 @@ const TRAPS: { sku: HomeCourses["list"][number]["sku"]; ask: string; options: st
   { sku: "biology", ask: "True or false? Every artery carries oxygen-rich blood.", options: ["True", "False"], answer: 1, why: "Arteries carry blood away from the heart. The pulmonary artery carries oxygen-poor blood to the lungs.", Scene: CirculationScene },
 ];
 
-const FRAME = "relative grid lg:min-h-[37rem] lg:grid-cols-[1fr_1.35fr] lg:items-center";
-const PICTURE = "relative aspect-[4/3] max-lg:-mx-5 max-lg:max-h-[24rem] max-lg:w-[calc(100%+2.5rem)] sm:max-lg:mx-0 sm:max-lg:w-full lg:absolute lg:inset-y-0 lg:right-0 lg:h-full lg:w-[64%] lg:aspect-auto";
-
-/** A picture lit on navy that melts into the page: above the words on a phone, beside them on a desktop. */
-function Picture({ sku, faded = false }: { sku: string; faded?: boolean }) {
-  // eslint-disable-next-line @next/next/no-img-element -- small static renders
-  return <img src={`/home/${sku}.webp`} alt="" width={1200} height={900} loading="lazy" className={`${css.stage} absolute inset-0 size-full object-cover transition-opacity duration-500 ${faded ? "opacity-10" : ""}`} />;
+/** A picture lit on navy that melts into the window: above the words on a phone, beside them on a desktop. */
+function Picture({ sku, faded = false, children }: { sku: string; faded?: boolean; children?: ReactNode }) {
+  return (
+    <div className="relative h-52 overflow-hidden sm:absolute sm:inset-y-0 sm:right-0 sm:h-auto sm:w-[58%]">
+      {/* eslint-disable-next-line @next/next/no-img-element -- small static renders */}
+      <img src={`/home/${sku}.webp`} alt="" width={1200} height={900} loading="lazy" className={`${css.stage} absolute inset-0 size-full object-cover transition-opacity duration-500 ${faded ? "opacity-10" : ""}`} />
+      {children}
+    </div>
+  );
 }
+const WORDS = "relative flex flex-col justify-center p-5 max-sm:pt-2 sm:min-h-[25rem] sm:w-[52%] sm:p-8 sm:pr-0";
+const ASK = "text-pretty text-xl font-black leading-snug tracking-tight sm:text-[1.65rem] sm:leading-[1.2]";
 
 function Trap({ trap, course, base }: { trap: (typeof TRAPS)[number]; course: HomeCourses["list"][number]; base: string }) {
   const [picked, setPicked] = useState<number | null>(null);
@@ -34,74 +39,88 @@ function Trap({ trap, course, base }: { trap: (typeof TRAPS)[number]; course: Ho
   useEffect(() => { if (solved) reason.current?.focus({ preventScroll: true }); }, [solved]);
   const track = (cta: string) => trackLearningEvent("landing_cta_click", { section: "courses", cta, course: course.sku });
   return (
-    <div className={FRAME}>
+    <>
       {/* The scene sets the question; the diagram that settles it takes its place once answered. */}
-      <div className={PICTURE}>
-        <Picture sku={trap.sku} faded={solved} />
-        <div className={`absolute inset-0 px-5 py-6 transition-opacity duration-500 sm:px-10 lg:inset-y-16 lg:left-[24%] lg:px-4 ${solved ? "" : "opacity-0"}`}><trap.Scene solved={solved} /></div>
-      </div>
-      <div className="relative max-lg:-mt-6 lg:max-w-[29rem] lg:py-14">
-        <p id={`trap-${trap.sku}`} className="text-pretty text-[1.6rem] font-[560] leading-[1.15] tracking-[-0.03em] sm:text-[2.1rem]">{trap.ask}</p>
+      <Picture sku={trap.sku} faded={solved}>
+        <div className={`absolute inset-0 px-6 py-5 transition-opacity duration-500 sm:py-16 sm:pl-14 ${solved ? "" : "opacity-0"}`}><trap.Scene solved={solved} /></div>
+      </Picture>
+      <div className={WORDS}>
+        <p id={`trap-${trap.sku}`} className={ASK}>{trap.ask}</p>
         {/* The reason takes the place of the choices, so the panel keeps its height. */}
-        <div className="mt-5 min-h-[6rem]">
+        <div className="mt-5 min-h-[6.5rem]">
           {solved ? (
-            <p ref={reason} tabIndex={-1} className="text-[17px] leading-[1.45] outline-none sm:text-xl sm:leading-[1.45]"><strong className="font-[650] text-brass-soft">{right ? `Correct, ${trap.options[trap.answer]}.` : `It’s ${trap.options[trap.answer]}, not ${trap.options[picked]}.`}</strong> {trap.why}</p>
+            <p ref={reason} tabIndex={-1} className="text-[15px] leading-relaxed text-slate-200 outline-none sm:text-base sm:leading-relaxed"><strong className="text-brass-soft">{right ? `Correct, ${trap.options[trap.answer]}.` : `It’s ${trap.options[trap.answer]}, not ${trap.options[picked]}.`}</strong> {trap.why}</p>
           ) : (
             <div role="group" aria-labelledby={`trap-${trap.sku}`} className="grid gap-2" style={{ gridTemplateColumns: `repeat(${trap.options.length}, minmax(0, 1fr))` }}>
               {trap.options.map((option, i) => (
                 <button key={option} type="button" onClick={() => { setPicked(i); trackLearningEvent("landing_course_trap", { course: trap.sku, correct: i === trap.answer }); }}
-                  className={`${css.pane} min-h-14 cursor-pointer rounded-xl text-lg font-semibold backdrop-blur-sm transition-colors hover:bg-white/10 ${RING}`}>{option}</button>
+                  className={`${css.pane} min-h-12 cursor-pointer rounded-xl font-bold backdrop-blur-sm transition-colors hover:bg-white/12 ${RING}`}>{option}</button>
               ))}
             </div>
           )}
         </div>
-        <p className="mt-2 text-[17px] text-slate-300 lg:mt-6">{course.videos} short videos, {course.minutes} minutes in total. {course.readings} revision sheets and {course.mcqs} MCQs.</p>
-        <div className="mt-4 flex flex-wrap items-center gap-x-6 gap-y-1">
-          <Link href={`${page}#free-lesson`} onClick={() => track("free_lesson")} className={`${BTN_BLUE} max-sm:w-full`}>Start lesson 1 free</Link>
+        <div className="flex flex-col items-start gap-1">
+          <Link href={`${page}#free-lesson`} onClick={() => track("free_lesson")} className={`${BTN_BRASS} max-sm:w-full`}>Start lesson 1 free<ArrowRight aria-hidden className="size-4" /></Link>
           <Link href={page} onClick={() => track("view_course")} className={`${LINK} max-sm:mx-auto`}>See the {course.title} course</Link>
         </div>
       </div>
-    </div>
+    </>
   );
 }
 
 /** Three courses and the next one, all named and priced at once. The chosen one opens on a question it settles. */
-export default function CoursesShowcase({ base, price, next, list }: HomeCourses) {
+export default function CoursesShowcase({ base, price, next, list, combo }: HomeCourses) {
   const shown = TRAPS.flatMap((trap) => { const course = list.find((c) => c.sku === trap.sku); return course ? [{ trap, course }] : []; });
   const tabs = [...shown.map(({ course }) => ({ id: course.sku as string, title: course.title, note: price })), ...(next ? [{ id: "next", title: next, note: "Coming next" }] : [])];
   const [open, setOpen] = useState(tabs[0]?.id);
+  const course = list.find((c) => c.sku === open);
+  const parts = [
+    { Icon: PlayCircle, name: "Animated lessons", short: course ? `${course.videos} videos` : "Videos", note: course ? `${course.videos} short videos, ${course.minutes} minutes in total.` : "See the concept moving, then keep it." },
+    { Icon: FileText, name: "Revision sheets", short: course ? `${course.readings} sheets` : "Sheets", note: course ? `${course.readings} sheets to read before you practise.` : "One to read after each lesson." },
+    { Icon: ClipboardCheck, name: "Lesson quizzes", short: course ? `${course.mcqs} MCQs` : "Quizzes", note: course ? `${course.mcqs} MCQs to check what stayed with you.` : "Check what stayed with you." },
+  ];
   return (
-    <section id="courses" aria-labelledby="courses-title" className={`${css.night} scroll-mt-16 text-white ${BAND}`}>
-      <div className={WRAP}>
-        <div className="grid gap-x-16 gap-y-5 lg:grid-cols-[1.35fr_1fr] lg:items-end">
-          <Heading id="courses-title" className="max-w-[10.5em]">Weak in Science? Fix it for {price} a subject.</Heading>
-          <Lead className="text-slate-300">Short animated lessons for NDA, CDS, CAPF and AFCAT, with a revision sheet and a quiz after each one. The first lesson is free, with no sign-in.</Lead>
-        </div>
-        <div role="tablist" aria-label="Science courses" className="mt-10 flex justify-between gap-3 border-t border-white/20 sm:grid lg:mt-16" style={{ gridTemplateColumns: `repeat(${tabs.length}, minmax(0, 1fr))` }}>
-          {tabs.map((t) => (
-            <button key={t.id} id={`course-tab-${t.id}`} role="tab" type="button" aria-selected={t.id === open} aria-controls={`course-${t.id}`} onClick={() => { setOpen(t.id); trackLearningEvent("landing_cta_click", { section: "courses", cta: `open_${t.id}` }); }}
-              className={`relative cursor-pointer pb-3 pt-3.5 text-left transition-colors sm:pt-5 ${RING} ${t.id === open ? "" : "text-slate-300 hover:text-white"}`}>
-              {t.id === open && <span aria-hidden className={`${css.rule} absolute inset-x-0 -top-px h-[3px]`} />}
-              <span className="block text-[13.5px] font-semibold tracking-[-0.03em] min-[375px]:text-[16.5px] sm:text-2xl">{t.title}</span>
-              <span className={`mt-0.5 block text-[12px] leading-tight min-[375px]:text-[13px] sm:text-lg ${t.id === open ? "text-brass-soft" : ""}`}>{t.note}</span>
-            </button>
-          ))}
-        </div>
-        {shown.map(({ trap, course }) => (
-          <div key={course.sku} id={`course-${course.sku}`} role="tabpanel" aria-labelledby={`course-tab-${course.sku}`} hidden={open !== course.sku} className={css.arrive}><Trap trap={trap} course={course} base={base} /></div>
-        ))}
-        {next && (
-          <div id="course-next" role="tabpanel" aria-labelledby="course-tab-next" hidden={open !== "next"} className={css.arrive}>
-            <div className={FRAME}>
-              <div className={PICTURE}><Picture sku="next-course" /></div>
-              <div className="relative max-lg:-mt-6 max-lg:min-h-[17rem] lg:max-w-[27rem] lg:py-14">
-                <p className="text-balance text-[1.6rem] font-[560] leading-[1.15] tracking-[-0.03em] sm:text-[2.1rem]">{next} is coming next.</p>
-                <p className="mt-4 text-[17px] leading-relaxed text-slate-300 sm:text-xl sm:leading-relaxed">Same format: animated lessons, a revision sheet and a quiz after each one. The past questions are free to practise now.</p>
-                <Link href={`/pyqs/cds/${next.toLowerCase()}`} onClick={() => trackLearningEvent("landing_cta_click", { section: "courses", cta: "next_practise" })} className={`${LINK} mt-4`}>Practise {next} questions</Link>
-              </div>
+    <section id="courses" aria-labelledby="courses-title" className={`relative scroll-mt-14 sm:scroll-mt-16 overflow-hidden bg-ink text-white ${BAND}`}>
+      <Blueprint />
+      <div className={`${WRAP} relative`}>
+        <Eyebrow dark>{shown.map(({ course }) => course.title).join(" · ")}</Eyebrow>
+        <Heading id="courses-title" className="max-w-3xl">Weak in Science? <Accent dark>Fix it for {price} a subject.</Accent></Heading>
+        <Lead className="text-slate-300">Short animated lessons for NDA, CDS, CAPF and AFCAT, with a revision sheet and a quiz after each one. The first lesson is free, with no sign-in.</Lead>
+        <div className="mt-10 grid gap-5 lg:grid-cols-[1fr_17rem]">
+          <Window title="Try one">
+            <div role="tablist" aria-label="Science courses" className="grid gap-1 border-b border-white/10 p-1.5 sm:p-2" style={{ gridTemplateColumns: `repeat(${tabs.length}, minmax(0, 1fr))` }}>
+              {tabs.map((t) => (
+                <button key={t.id} id={`course-tab-${t.id}`} role="tab" type="button" aria-selected={t.id === open} aria-controls={`course-${t.id}`} onClick={() => { setOpen(t.id); trackLearningEvent("landing_cta_click", { section: "courses", cta: `open_${t.id}` }); }}
+                  className={`min-h-12 cursor-pointer rounded-xl px-1 py-2 text-center transition-colors ${RING} ${t.id === open ? "bg-white text-ink" : "text-slate-200 hover:bg-white/5"}`}>
+                  <span className="block text-[12.5px] font-bold leading-tight min-[375px]:text-sm sm:text-base">{t.title}</span>
+                  <span className={`mt-0.5 block text-[11px] font-semibold leading-tight sm:text-xs ${t.id === open ? "text-slate-600" : "text-brass-soft"}`}>{t.note}</span>
+                </button>
+              ))}
             </div>
+            {shown.map(({ trap, course }) => (
+              <div key={course.sku} id={`course-${course.sku}`} role="tabpanel" aria-labelledby={`course-tab-${course.sku}`} hidden={open !== course.sku} className={`relative flex-1 ${css.arrive}`}><Trap trap={trap} course={course} base={base} /></div>
+            ))}
+            {next && (
+              <div id="course-next" role="tabpanel" aria-labelledby="course-tab-next" hidden={open !== "next"} className={`relative flex-1 ${css.arrive}`}>
+                <Picture sku="next-course" />
+                <div className={WORDS}>
+                  <p className={ASK}>{next} is coming next.</p>
+                  <p className="mt-3 leading-relaxed text-slate-300">Same format: animated lessons, a revision sheet and a quiz after each one. The past questions are free to practise now.</p>
+                  <Link href={`/pyqs/cds/${next.toLowerCase()}`} onClick={() => trackLearningEvent("landing_cta_click", { section: "courses", cta: "next_practise" })} className={`${LINK} mt-3 self-start text-brass-soft`}>Practise {next} questions</Link>
+                </div>
+              </div>
+            )}
+          </Window>
+          <div className="grid gap-2.5 max-lg:mt-1 max-lg:grid-cols-3 sm:gap-3">
+            {parts.map(({ Icon, name, short, note }) => (
+              <div key={name} className={`${css.pane} rounded-2xl p-3 max-sm:text-center sm:p-5`}>
+                <Icon aria-hidden className="size-5 text-brass-soft max-sm:mx-auto" />
+                <p className="mt-2 text-sm font-bold sm:mt-3 sm:text-base"><span className="sm:hidden">{short}</span><span className="max-sm:hidden">{name}</span></p><p className="mt-1 text-sm leading-relaxed text-slate-300 max-sm:hidden">{note}</p>
+              </div>
+            ))}
+            <Link href={`${base}/learn/courses#combo`} onClick={() => trackLearningEvent("landing_cta_click", { section: "courses", cta: "combo" })} className={`${BTN_BRASS} max-lg:col-span-3`}>All three for {combo.price}<ArrowRight aria-hidden className="size-4" /></Link>
           </div>
-        )}
+        </div>
       </div>
     </section>
   );

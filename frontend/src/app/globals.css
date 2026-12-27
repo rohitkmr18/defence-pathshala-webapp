@@ -156,6 +156,11 @@ section,
   --color-brass: #c9a227;
   --color-brass-soft: #e3c766;
   --color-field: #f7f8fa;
+  /* Homepage night surfaces, darkest first, and the bright edge of the gold. Named by role, so a light theme can remap them. */
+  --color-night: #040916;
+  --color-night-2: #0a1530;
+  --color-night-3: #10203f;
+  --color-gold-edge: #ffe7a6;
 }
 
 /* Blueprint grid: engineering drawing on dark bands. */

@@ -2,58 +2,68 @@
 
 import { useState } from "react";
 import Link from "next/link";
+import { ArrowRight } from "lucide-react";
 import type { HeatmapData } from "@/lib/home-insights";
 import { trackLearningEvent } from "@/lib/learning-events";
 import { examLabel, questionsHref, rememberIntent } from "./landingExam";
-import { BAND, BTN_BLUE, ExamTabs, LINK, SPLIT, WRAP } from "./ui";
 import css from "./home.module.css";
+import { Accent, BAND, BTN_INK, Eyebrow, ExamTabs, Heading, Lead, LINK, MONO, WRAP } from "./ui";
 
-/** One block for each question in a hundred. The step is the block picture's own scale: 420 px across, standing on (210, 267). */
-const SIDE = 10, DX = 106.07, DY = 53.2, SIZE = 420;
-const CELLS = Array.from({ length: SIDE * SIDE }, (_, n) => ({ n, i: Math.floor(n / SIDE), j: n % SIDE })).sort((a, b) => a.i + a.j - (b.i + b.j) || a.i - b.i);
-
-function Hundred({ share }: { share: number }) {
-  return (
-    <svg aria-hidden viewBox="-1085 -190 2230 1290" className="h-auto w-full overflow-visible">
-      {CELLS.map(({ n, i, j }) => (
-        <image key={n} href={n < share ? "/home/block-brass.webp" : "/home/block-plain.webp"} width={SIZE} height={SIZE} x={(i - j) * DX - 210} y={(i + j) * DY - 267} className={css.block} style={{ animationDelay: `${(i + j) * 22}ms` }} />
-      ))}
-    </svg>
-  );
-}
 const COUNT = ["", "One", "Two", "Three", "Four", "All five"];
 
-/** The archive in one figure you can count, then the topics behind it. */
+/** The archive as a map of years and subjects, then the topics to start with. */
 export default function PyqIntelSection({ heatmaps, courses }: { heatmaps: HeatmapData[]; courses: boolean }) {
   const [exam, setExam] = useState(heatmaps[0]?.exam ?? "");
   const data = heatmaps.find((h) => h.exam === exam) ?? heatmaps[0];
   if (!data) return null;
   const science = data.topTopics.filter((t) => /science/i.test(t.subject)).length;
   return (
-    <section id="pyqs" aria-labelledby="pyq-title" className={`scroll-mt-16 overflow-hidden bg-white text-ink ${BAND}`}>
-      <div className={WRAP}>
-        <div className={`grid gap-y-8 lg:items-center ${SPLIT}`}>
+    <section id="pyqs" aria-labelledby="pyq-title" className={`relative scroll-mt-14 sm:scroll-mt-16 overflow-hidden bg-field text-ink ${BAND}`}>
+      <div aria-hidden className="dp-blueprint-light absolute inset-0" />
+      <div className={`${WRAP} relative`}>
+        <div className="grid gap-10 lg:grid-cols-[minmax(0,0.9fr)_minmax(0,1.1fr)] lg:items-center lg:gap-12">
           <div>
-            <ExamTabs label="Exam archive" exams={heatmaps.map((h) => ({ slug: h.exam, label: examLabel(h.exam) }))} active={data.exam} onPick={setExam} />
-            <h2 id="pyq-title" className="mt-8 lg:mt-12">
-              <span className="-ml-[0.05em] block text-[8rem] font-[560] leading-[0.8] tracking-[-0.075em] sm:text-[12rem] xl:text-[14rem]">{data.top10Share}%</span>{" "}
-              <span className="mt-7 block max-w-[17em] text-balance text-[1.65rem] font-[560] leading-[1.15] tracking-[-0.03em] sm:text-[2.2rem]">of {data.label} questions come from just 10 topics. Study these first.</span>
-            </h2>
-            <Link href={questionsHref(data.exam)} onClick={() => { rememberIntent(data.exam); trackLearningEvent("landing_cta_click", { section: "pyq_intel", cta: "practise", exam: data.exam }); }} className={`${BTN_BLUE} mt-8 max-sm:w-full`}>Practise {data.label} free</Link>
+            <Eyebrow>What UPSC repeats</Eyebrow>
+            <Heading id="pyq-title">{data.top10Share}% of {data.label} questions come from just 10 topics. <Accent>Study these first.</Accent></Heading>
+            <Lead className="text-slate-600">Every past question here is tagged by subject, topic and year, so you can see what the paper keeps asking.</Lead>
+            <Link href={questionsHref(data.exam)} onClick={() => { rememberIntent(data.exam); trackLearningEvent("landing_cta_click", { section: "pyq_intel", cta: "practise", exam: data.exam }); }} className={`${BTN_INK} mt-7 max-sm:w-full`}>Practise {data.label} free<ArrowRight aria-hidden className="size-4" /></Link>
           </div>
-          <div className="-mx-2 sm:mx-auto sm:w-[34rem] lg:mx-0 lg:w-[108%]"><Hundred key={data.exam} share={data.top10Share} /></div>
+          <figure className="relative min-w-0 rounded-3xl border border-slate-200 bg-white p-4 shadow-[0_24px_60px_-30px_rgba(10,22,40,0.35)] sm:p-6">
+            <div className="flex flex-wrap items-center justify-between gap-3">
+              <figcaption className={`${MONO} text-[11px] tracking-[0.16em] text-slate-600`}>Questions per subject, per year</figcaption>
+              <ExamTabs label="Exam archive" exams={heatmaps.map((h) => ({ slug: h.exam, label: examLabel(h.exam) }))} active={data.exam} onPick={setExam} />
+            </div>
+            <table className="mt-4 w-full table-fixed border-separate sm:mt-5" style={{ borderSpacing: 3 }}>
+              <caption className="sr-only">{data.label} previous year questions by subject and year</caption>
+              <thead><tr>
+                <th scope="col" className="w-[5.6rem] sm:w-[8.5rem]"><span className="sr-only">Subject</span></th>
+                {data.years.map((y) => <th key={y} scope="col" className="pb-1 text-center font-mono text-[11px] font-semibold text-slate-500">{`’${String(y).slice(2)}`}</th>)}
+              </tr></thead>
+              <tbody>
+                {data.subjects.map((s) => (
+                  <tr key={s.subject}>
+                    <th scope="row" className="pr-1 text-left text-xs font-semibold leading-tight text-slate-700 sm:text-[13px]">{s.subject}</th>
+                    {s.counts.map((v, i) => {
+                      const t = Math.min(1, v / data.max);
+                      return <td key={i} className="p-0"><span className={`${css.light} flex h-8 items-center justify-center rounded-md text-[11px] font-bold tabular-nums sm:h-9`} style={{ background: v ? `rgba(37, 99, 235, ${0.12 + t * 0.78})` : "rgba(15,23,42,0.04)", color: t > 0.55 ? "#fff" : "#1e293b", boxShadow: v === data.max ? "inset 0 0 0 2px var(--color-brass)" : undefined }}>{v || ""}</span></td>;
+                    })}
+                  </tr>
+                ))}
+              </tbody>
+            </table>
+          </figure>
         </div>
-        <ol aria-label={`Most asked ${data.label} topics since ${data.years[0]}`} className="mt-8 grid border-ink/15 max-lg:border-t lg:mt-16 lg:grid-cols-5 lg:gap-6">
+        <ol aria-label={`Most asked ${data.label} topics since ${data.years[0]}`} className="mt-6 grid max-sm:hidden sm:mt-10 sm:grid-cols-5 sm:gap-3">
           {data.topTopics.map((t) => (
-            <li key={t.topic} className="flex items-baseline justify-between gap-4 border-ink/15 py-2.5 max-lg:border-b lg:flex-col lg:justify-start lg:gap-2 lg:border-t lg:pt-5">
-              <span className="text-lg font-medium leading-tight tracking-[-0.02em] sm:text-xl lg:order-2">{t.topic}</span>
-              <span className="text-xl font-[560] tracking-[-0.04em] sm:text-2xl lg:text-[3.4rem] lg:leading-none">{t.count}</span>
+            <li key={t.topic} className="flex items-center gap-3 py-2.5 sm:flex-col sm:items-start sm:gap-1 sm:rounded-2xl sm:border sm:border-slate-200 sm:bg-white sm:p-5 sm:shadow-sm">
+              <span className="w-14 text-2xl font-black tabular-nums tracking-tight sm:w-auto sm:text-4xl">{t.count}</span>
+              <span className="text-sm font-bold leading-snug text-slate-700">{t.topic}</span>
             </li>
           ))}
         </ol>
-        <div className="mt-5 flex flex-wrap items-center gap-x-8 gap-y-1 text-[17px] text-ink/80 lg:mt-8">
+        <div className="mt-4 flex flex-wrap items-center gap-x-6 gap-y-1 text-sm text-slate-600">
           <p>Times asked in UPSC papers, {data.years[0]} to {data.years[data.years.length - 1]}.</p>
-          {courses && science > 1 && <Link href="#courses" onClick={() => trackLearningEvent("landing_cta_click", { section: "pyq_intel", cta: "science", exam: data.exam })} className={`${LINK} text-ink`}>{COUNT[science]} of these {science === 5 ? "" : "five "}are Science. Start free</Link>}
+          {courses && science > 1 && <Link href="#courses" onClick={() => trackLearningEvent("landing_cta_click", { section: "pyq_intel", cta: "science", exam: data.exam })} className={`${LINK} text-blue-700 max-sm:hidden`}>{COUNT[science]} of these {science === 5 ? "" : "five "}are Science. Start free</Link>}
         </div>
       </div>
     </section>
