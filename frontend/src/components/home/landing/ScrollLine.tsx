@@ -21,7 +21,7 @@ export default function ScrollLine() {
   }, []);
   return (
     <span aria-hidden className="absolute inset-x-0 bottom-0 h-[3px] bg-white/14">
-      <span ref={line} className={`${css.progress} relative block h-full w-0 rounded-r-full`}><span className="absolute -right-1 top-1/2 size-[7px] -translate-y-1/2 rounded-full bg-[#fff0c0] shadow-[0_0_12px_3px_rgb(240_200_100/0.8)]" /></span>
+      <span ref={line} data-read className={`${css.progress} relative block h-full w-0 rounded-r-full`}><span className="absolute -right-1 top-1/2 size-[7px] -translate-y-1/2 rounded-full bg-[#fff0c0] shadow-[0_0_12px_3px_rgb(240_200_100/0.8)]" /></span>
     </span>
   );
 }
