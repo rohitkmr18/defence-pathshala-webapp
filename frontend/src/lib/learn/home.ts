@@ -1,5 +1,5 @@
 import { coursesOnSale } from "@/components/common/StudyReleaseLinks";
-import { COMBO, COMBO_SEPARATE_PAISE, COURSES, COURSE_PRICE_PAISE, nextSubject, rupees, type CourseSku } from "./catalogue";
+import { COMBO, COMBO_SEPARATE_PAISE, COURSES, COURSE_PRICE_PAISE, nextSubject, sheetCount, rupees, type CourseSku } from "./catalogue";
 import { learnPagesOn } from "./mode";
 
 /** The few course facts the landing page needs, so the full syllabus never ships to the browser. */
@@ -24,6 +24,6 @@ export function homeCourses(): HomeCourses | null {
     accessDays: COURSES[0].accessDays,
     next: nextSubject()?.title ?? null,
     combo: { price: rupees(COMBO.pricePaise), separate: rupees(COMBO_SEPARATE_PAISE) },
-    list: COURSES.map((c) => ({ sku: c.sku, title: c.title, videos: c.stats.videos, minutes: c.stats.minutes, readings: c.stats.readings, mcqs: c.stats.mcqs })),
+    list: COURSES.map((c) => ({ sku: c.sku, title: c.title, videos: c.stats.videos, minutes: c.stats.minutes, readings: sheetCount(c), mcqs: c.stats.mcqs })),
   };
 }

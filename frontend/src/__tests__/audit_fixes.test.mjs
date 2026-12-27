@@ -11,6 +11,7 @@ export async function resolve(specifier, context, next) {
 const { decodeExams, buildExploreUrl, parseFiltersFromSearchParams } = await import('../lib/question-filters.ts');
 const { scienceInterest } = await import('../lib/learn/science-interest.ts');
 const { COURSES, sheetCount } = await import('../lib/learn/catalogue.ts');
+const { parseQuestion, separateClosingQuestion } = await import('../lib/quiz-statements.ts');
 const source = (path) => readFileSync(new URL(`../${path}`, import.meta.url), 'utf8');
 
 // Regression: after a CAPF drill, the Decode overview showed CDS figures above CAPF filters.
@@ -65,4 +66,34 @@ test('course cards show modules, video time, revision sheets and MCQs, in that o
   const labels = [...card.matchAll(/, "(modules|total video|revision sheets|practice MCQs|video lessons)"\]/g)].map((m) => m[1]);
   assert.deepEqual(labels, ['modules', 'total video', 'revision sheets', 'practice MCQs']);
   assert.deepEqual(COURSES.map(sheetCount), [31, 30, 28], 'the Physics ebook is not counted as a sheet');
+});
+
+test('the homepage and the course page count the same revision sheets as the cards', () => {
+  assert.match(source('lib/learn/home.ts'), /readings: sheetCount\(c\)/);
+  assert.match(source('components/learn/CourseLanding.tsx'), /\$\{sheetCount\(c\)\}`, "revision sheets"/);
+});
+
+test('CAPF Paper II is its own page, not a view of Drill and Decode', () => {
+  assert.doesNotMatch(source('components/layout/DecodePyqTabs.tsx'), /capf-paper-2/);
+  assert.doesNotMatch(source('app/dashboard/capf-paper-2/page.tsx'), /PyqViewSwitch/);
+  assert.doesNotMatch(source('components/layout/DashboardShell.tsx'), /current === "capf2"/, 'the phone bar does not mark PYQs for it');
+  assert.match(source('components/layout/DashboardSidebar.tsx'), /key: "capf2", name: "CAPF Paper II"/, 'it stays in the sidebar');
+});
+
+// Regression: 23 December quiz, question 3. "2002." was taken for a statement number.
+test('a year that ends a quiz statement does not split it', () => {
+  const q = parseQuestion('With reference to the CCI, consider the following statements:\n1. It is established under the Competition Act, 2002.\n2. Section 4 deals with abuse of dominant position.\n3. The Act prohibits a dominant position.\nWhich of the statements given above are correct?');
+  assert.deepEqual(q.statements, ['It is established under the Competition Act, 2002.', 'Section 4 deals with abuse of dominant position.', 'The Act prohibits a dominant position.']);
+  assert.equal(q.prompt, 'Which of the statements given above are correct?');
+  const oneLine = parseQuestion('Consider the following countries: 1. India 2. Japan 3. Germany 4. China. Which of the above are members of the G20?');
+  assert.deepEqual(oneLine.statements, ['India', 'Japan', 'Germany', 'China.']);
+  const otherWords = parseQuestion('Consider the following groupings:\n\n1. G7\n2. NATO\n\nIndia and Canada are both members of which of the above?');
+  assert.deepEqual([otherWords.statements, otherWords.prompt], [['G7', 'NATO'], 'India and Canada are both members of which of the above?']);
+  assert.deepEqual(parseQuestion('Which river is longest?'), { intro: null, statements: [], prompt: 'Which river is longest?' });
+});
+
+test('the closing question of a daily quiz is not swallowed by the last statement', () => {
+  const tight = 'Consider the following statements:\n1. First.\n2. Second.\nWhich of the statements given above is/are correct?';
+  assert.equal(separateClosingQuestion(tight), 'Consider the following statements:\n1. First.\n2. Second.\n\nWhich of the statements given above is/are correct?');
+  for (const same of ['A plain question?', '1. One\n2. Two', 'Intro:\n\n1. One\n2. Two\n\nSelect the answer:']) assert.equal(separateClosingQuestion(same), same);
 });

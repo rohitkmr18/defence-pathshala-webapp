@@ -138,7 +138,7 @@ const PILOT_TABS = [
 ] as const;
 const tabActive = (tab: string, current: string | null) =>
   tab === current ||
-  (tab === "pyqs" && (current === "decode" || current === "drill" || current === "capf2")) ||
+  (tab === "pyqs" && (current === "decode" || current === "drill")) ||
   (tab === "learn" && (current === "courses" || current === "ca" || current === "library"));
 
 function MobileTabBar() {

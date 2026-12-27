@@ -15,6 +15,7 @@ import SignInRequiredDialog from "@/components/auth/SignInRequiredDialog";
 import { useMockAttempts, type MockAttempt } from "@/lib/mock/attempts";
 import { DEFAULT_MOCK_PAPER, MOCK_PAPER_COPY, MOCK_PAPER_IDS, mockCatalogueHref, mockSessionHref, type MockPaperId } from "@/lib/mock/papers";
 import { hasMockAccess, throwIfWalletRequired, useWalletSnapshot, startWithWallet } from "@/lib/wallet/client";
+import { aboutRupees, cheapestPack } from "@/lib/wallet/rupee-hint";
 
 type Test = PublicMockCatalogueTest;
 
@@ -202,6 +203,7 @@ export default function MockCatalogue({ embedded = false, paper = DEFAULT_MOCK_P
           if (testId && t.id !== testId) return null;
           const languageBadge = mockLanguageBadge(t.code);
           const price = coinPrices?.[t.id];
+          const rupees = price ? aboutRupees(price, cheapestPack(wallet?.plans)) : null;
           const access = wallet?.products.find((p) => p.engine === "mock" && p.test_id === t.id)?.access;
           const mine = byTest.get(t.id) ?? [];
           const live = mine.find((a) => a.status === "IN_PROGRESS" && !a.expired);
@@ -218,7 +220,7 @@ export default function MockCatalogue({ embedded = false, paper = DEFAULT_MOCK_P
                     {price === 0 && <span className="rounded-full bg-emerald-50 px-3 py-1 text-xs font-bold text-emerald-800">Free</span>}
                     {typeof price === "number" && price > 0 && (hasMockAccess(access)
                       ? <span className="rounded-full bg-emerald-50 px-3 py-1 text-xs font-bold text-emerald-800">{access === "grandfathered" ? "Free retakes" : "Access included"}</span>
-                      : <span className="rounded-full bg-amber-50 px-3 py-1 text-xs font-bold text-amber-800">{price} coins to unlock</span>)}
+                      : <span className="rounded-full bg-amber-50 px-3 py-1 text-xs font-bold text-amber-800">{price} coins to unlock{rupees ? `, ${rupees}` : ""}</span>)}
                     {finished.length > 0 && <span className="rounded-full bg-slate-100 px-3 py-1 text-xs font-bold text-slate-700">Attempted {finished.length}×</span>}
                   </div>
                   <div>

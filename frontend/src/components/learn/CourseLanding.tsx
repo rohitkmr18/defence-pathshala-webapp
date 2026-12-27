@@ -9,7 +9,7 @@ import {
 } from "lucide-react";
 import { authUrl } from "@/lib/auth-redirect";
 import { trackLearningEvent } from "@/lib/learning-events";
-import { COMBO, courseEntry, moduleTest, courseForId, sheetsLine, rupees, type CatalogueCourse } from "@/lib/learn/catalogue";
+import { COMBO, courseEntry, moduleTest, courseForId, sheetCount, sheetsLine, rupees, type CatalogueCourse } from "@/lib/learn/catalogue";
 import { EXAMS_TEXT, courseFacts, courseFaqs, freePractice } from "@/lib/learn/course-facts";
 import { accessUntil, buyCourse, checkoutMessage, owns, storePost, type StoreStatus } from "@/app/learn/courses/store-client";
 import TrailerPlayer from "./TrailerPlayer";
@@ -115,7 +115,7 @@ export default function CourseLanding({ course: c, signedOut = false }: { course
               {[
                 [`${c.stats.videos}`, "video lessons"],
                 [`${c.stats.minutes} min`, "of video"],
-                [`${c.stats.readings}`, "revision sheets"],
+                [`${sheetCount(c)}`, "revision sheets"],
                 [c.stats.mcqs, "MCQs"],
               ].map(([v, l]) => (
                 <div key={l} className="rounded-xl bg-white/[.06] p-2.5 ring-1 ring-white/10">
