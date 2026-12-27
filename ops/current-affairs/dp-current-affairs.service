@@ -1,0 +1,17 @@
+[Unit]
+Description=Generate private Current Affairs founder review
+Wants=network-online.target
+After=network-online.target
+
+[Service]
+Type=oneshot
+User=dp-editorial
+WorkingDirectory=/srv/defence-pathshala-webapp
+EnvironmentFile=/srv/defence-pathshala-private/runner.env
+ExecStart=/srv/defence-pathshala-webapp/scripts/schedule-current-affairs-editorial.sh /srv/defence-pathshala-private/adapters.json
+UMask=0077
+NoNewPrivileges=true
+PrivateTmp=true
+ProtectHome=true
+ProtectSystem=strict
+TimeoutStartSec=45min
