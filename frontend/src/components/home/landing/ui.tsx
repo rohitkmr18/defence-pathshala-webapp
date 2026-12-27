@@ -57,7 +57,7 @@ export function Window({ title, children, className = "" }: { title: string; chi
 /** Brass icon on a navy square, the mark every tool and check carries. */
 export const Badge = ({ children, className = "size-11" }: { children: ReactNode; className?: string }) => <span aria-hidden className={`flex shrink-0 items-center justify-center rounded-xl bg-ink text-brass-soft ${className}`}>{children}</span>;
 
-/** Small exam switch for one section. It changes what that section shows and nothing else. */
+/** Small exam switch for one section. */
 export function ExamTabs({ label, exams, active, onPick, dark = false }: { label: string; exams: { slug: string; label: string }[]; active: string; onPick: (slug: string) => void; dark?: boolean }) {
   return (
     <div role="tablist" aria-label={label} className={`inline-flex max-w-full gap-1 rounded-xl p-1 ${dark ? css.pane : "bg-slate-100"}`}>

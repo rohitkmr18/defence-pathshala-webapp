@@ -6,6 +6,7 @@ import "katex/dist/katex.min.css";
 import { learnMode } from "@/lib/learn/mode";
 import { capfP2Rollout } from "@/lib/capf-p2-rollout";
 import { SOCIAL_CHANNELS } from "@/lib/social-links";
+import { founderSchema } from "@/lib/founders";
 import WhatsNewDialog from "@/components/common/WhatsNewDialog";
 import WelcomeCoinsNotice from "@/components/wallet/WelcomeCoinsNotice";
 
@@ -142,9 +143,10 @@ export default function RootLayout({
               logo: "https://www.defencepathshala.in/logo.png",
               image: "https://www.defencepathshala.in/og-image.png",
               description:
-                "Preparation platform for Indian defence exams: official CDS, NDA and CAPF previous year questions, AFCAT mocks and daily current affairs.",
+                "Online preparation platform for Indian defence exams: CDS, NDA and CAPF AC previous year questions, mock tests for CDS, NDA, CAPF AC and AFCAT, science courses and daily current affairs.",
               slogan: "Learn | Prepare | Serve",
               sameAs: SOCIAL_CHANNELS.map((channel) => channel.href),
+              founder: founderSchema(),
               knowsAbout: [
                 "CDS Preparation",
                 "NDA Preparation",

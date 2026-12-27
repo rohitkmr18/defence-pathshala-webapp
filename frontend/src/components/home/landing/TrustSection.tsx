@@ -1,3 +1,4 @@
+import type { ReactNode } from "react";
 import Link from "next/link";
 import { Award, BadgeCheck, Cpu, FileCheck2, GitMerge, GraduationCap, Plus, ShieldAlert, Target } from "lucide-react";
 import { FOUNDER } from "@/lib/brand";
@@ -14,7 +15,7 @@ const CHECKS = [
 const CREDENTIAL_ICONS = [GraduationCap, Award, Target];
 
 /** Questions shown at once. The rest open from one line, and stay in the HTML. */
-const SHOWN = 4;
+const SHOWN = 3;
 
 function Faq({ faq }: { faq: FAQItem }) {
   return (
@@ -28,7 +29,7 @@ function Faq({ faq }: { faq: FAQItem }) {
 }
 
 /** How answers are checked, who settles the disagreements, and the questions people ask before they start. */
-export default function TrustSection({ faqs }: { faqs: FAQItem[] }) {
+export default function TrustSection({ faqs, children }: { faqs: FAQItem[]; children?: ReactNode }) {
   return (
     <div className={`border-t border-slate-200 bg-field text-ink ${BAND}`}>
       <div className={WRAP}>
@@ -60,6 +61,7 @@ export default function TrustSection({ faqs }: { faqs: FAQItem[] }) {
             </dl>
           </div>
         </section>
+        {children}
         {/* Native disclosure rows: closed answers stay in the HTML, so crawlers and AI answer engines can read them. */}
         <section aria-labelledby="faq-title" className="mt-12 grid gap-x-16 gap-y-5 lg:mt-24 lg:grid-cols-[0.8fr_1.2fr]">
           <div><Eyebrow>Questions</Eyebrow><h2 id="faq-title" className="mt-4 text-balance text-3xl font-black leading-tight tracking-tight sm:text-4xl">Defence exam preparation FAQs</h2></div>

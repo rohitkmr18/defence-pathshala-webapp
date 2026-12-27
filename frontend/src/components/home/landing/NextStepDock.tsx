@@ -4,6 +4,8 @@ import Link from "next/link";
 import { ArrowRight, ClipboardCheck, Crosshair, FlaskConical, Newspaper, Play, Radar, UserPlus, type LucideIcon } from "lucide-react";
 import { authUrl } from "@/lib/auth-redirect";
 import { trackLearningEvent } from "@/lib/learning-events";
+import { decodeHref, examLabel, mocksHref } from "./landingExam";
+import { usePickedExam } from "./pickedExam";
 import { BTN_BRASS } from "./ui";
 import { useSection } from "./useSection";
 import css from "./home.module.css";
@@ -12,12 +14,12 @@ interface Step { Icon: LucideIcon; say: string; note: string; cta: string; href:
 interface Courses { base: string; combo: string; separate: string }
 
 /** One next step for each section, in the words of that section. */
-function steps(courses: Courses | null): Record<string, Step> {
-  const mock: Step = { Icon: ClipboardCheck, id: "free_mock", say: "First full mock, free", note: "Real clock, real marking", cta: "Take free mock", href: "/mock-tests" };
+function steps(courses: Courses | null, exam: string | null): Record<string, Step> {
+  const mock: Step = { Icon: ClipboardCheck, id: "free_mock", say: "First full mock, free", note: "Real clock, real marking", cta: "Take free mock", href: exam ? mocksHref(exam) : "/mock-tests" };
   const drill: Step = { Icon: Crosshair, id: "practise", say: "Real past questions", note: "Free, no sign-in", cta: "Start PYQs free", href: "/dashboard/practice" };
   return {
     loop: drill,
-    pyqs: { Icon: Radar, id: "decode", say: "See every topic", note: "Counted year by year", cta: "Open Decode free", href: "/dashboard/question-bank" },
+    pyqs: { Icon: Radar, id: "decode", say: exam ? `Every ${examLabel(exam)} topic` : "See every topic", note: "Counted year by year", cta: "Open Decode free", href: decodeHref(exam) },
     ...(courses ? { courses: { Icon: Play, id: "free_lesson", say: "Lesson 1 is free", note: "Video, sheet and quiz", cta: "Watch free lesson", href: `${courses.base}/learn/courses/physics#free-lesson` } } : {}),
     tools: { Icon: UserPlus, id: "free_account", say: "One free account", note: "Email code, no password", cta: "Create free account", href: authUrl("/auth/signup", "/dashboard") },
     mocks: mock,
@@ -30,7 +32,7 @@ function steps(courses: Courses | null): Record<string, Step> {
 
 /** Stays at the bottom once the first screen has gone, and always offers the step that fits the section in view. */
 export default function NextStepDock({ courses }: { courses: Courses | null }) {
-  const all = steps(courses);
+  const all = steps(courses, usePickedExam());
   const at = useSection(Object.keys(all).join());
   const step = at ? all[at] : null;
   return (
