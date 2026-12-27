@@ -10,6 +10,7 @@ export async function resolve(specifier, context, next) {
 }`));
 const { decodeExams, buildExploreUrl, parseFiltersFromSearchParams } = await import('../lib/question-filters.ts');
 const { scienceInterest } = await import('../lib/learn/science-interest.ts');
+const { COURSES, sheetCount } = await import('../lib/learn/catalogue.ts');
 const source = (path) => readFileSync(new URL(`../${path}`, import.meta.url), 'utf8');
 
 // Regression: after a CAPF drill, the Decode overview showed CDS figures above CAPF filters.
@@ -57,4 +58,11 @@ test('every course card says how many minutes of video it holds', () => {
   assert.match(source('components/learn/CourseLanding.tsx'), /\$\{c\.stats\.minutes\} minutes in total/);
   assert.match(source('lib/learn/home.ts'), /minutes: c\.stats\.minutes/);
   assert.match(source('components/home/landing/CoursesShowcase.tsx'), /\{course\.minutes\} minutes in total/);
+});
+
+test('course cards show modules, video time, revision sheets and MCQs, in that order', () => {
+  const card = source('components/learn/LearnHub.tsx').split('function CourseCard')[1];
+  const labels = [...card.matchAll(/, "(modules|total video|revision sheets|practice MCQs|video lessons)"\]/g)].map((m) => m[1]);
+  assert.deepEqual(labels, ['modules', 'total video', 'revision sheets', 'practice MCQs']);
+  assert.deepEqual(COURSES.map(sheetCount), [31, 30, 28], 'the Physics ebook is not counted as a sheet');
 });
