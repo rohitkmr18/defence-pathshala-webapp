@@ -254,6 +254,8 @@ export async function getDailyCurrentAffairsList(): Promise<CurrentAffairsPost[]
 }
 
 export async function getCurrentAffairsByDate(date: string): Promise<CurrentAffairsPost | null> {
+  // Bots request paths like /current-affairs/sitemap_index.xml; avoid a Postgres date-syntax error.
+  if (!/^\d{4}-\d{2}-\d{2}$/.test(date)) return null;
   const supabase = await createClient();
   const { data, error } = await supabase
     .from("current_affairs_posts")
