@@ -7,20 +7,25 @@ for (const width of [320, 390, 820, 1440]) {
     await page.goto('/');
     const hero = page.getByRole('region', { name: 'Exam preparation' });
     await expect(page.getByRole('heading', { level: 1 })).toHaveText('UPSC asked this in CDS 2025. Would you get it right?');
-    await expect(hero.getByText(/mocks and courses for CDS, CAPF AC/)).toBeVisible();
-    // The question leads. Under it, one free lesson and one way to practise for anyone who would rather not answer.
+    await expect(hero.getByText('CDS · CAPF AC · NDA · AFCAT')).toBeVisible();
+    // The builder is named on the first screen, with a small photo that has no image element to save.
+    await expect(hero.getByRole('link', { name: /Built by Rohit/ })).toHaveAttribute('href', '/about');
+    const photo = hero.getByRole('img', { name: /Rohit Kumar/ });
+    await expect(photo).toHaveCount(1);
+    expect(await photo.evaluate((node) => node.tagName + node.querySelectorAll('img').length)).toBe('DIV0');
+    expect(await photo.evaluate((node) => node.dispatchEvent(new MouseEvent('contextmenu', { bubbles: true, cancelable: true })))).toBe(false);
+    // Beside the question, one free lesson and one way to practise for anyone who would rather not answer.
     const choices = hero.getByRole('group', { name: 'An X-ray can be deflected:' }).getByRole('button');
     await expect(choices).toHaveCount(4);
     // Courses show only where they are on sale, or on a preview (run with VERCEL_ENV=preview to cover them).
     const courses = page.locator('#courses');
     const onSale = (await courses.count()) > 0;
-    await expect(hero.getByRole('link')).toHaveCount(onSale ? 2 : 1);
-    const lesson = hero.getByRole('link', { name: /^Free Physics lesson/ });
+    await expect(hero.getByRole('link')).toHaveCount(onSale ? 3 : 2);
+    const lesson = hero.getByRole('link', { name: 'Free Physics lesson' });
     if (onSale) await expect(lesson).toHaveAttribute('href', /\/learn\/courses\/physics#free-lesson$/);
-    await expect(hero.getByRole('link', { name: 'Or practise past questions free' })).toHaveAttribute('href', '/dashboard/practice');
+    await expect(hero.getByRole('link', { name: 'Attempt PYQs free' })).toHaveAttribute('href', '/dashboard/practice');
     // On a phone the lesson is on the first screen, above the browser's own bar.
     if (onSale && width === 390) expect((await lesson.boundingBox())!.y + (await lesson.boundingBox())!.height).toBeLessThan(664);
-    await expect(page.getByRole('img', { name: /Rohit Kumar/ })).toHaveCount(0);
     const closing = page.locator('#final-cta');
     await expect(closing.getByRole('heading', { level: 2 })).toHaveText('Got 10 minutes? Do 10 questions.');
 
@@ -38,9 +43,9 @@ for (const width of [320, 390, 820, 1440]) {
     // The close knows one question is already done.
     await expect(closing.getByRole('heading', { level: 2 })).toHaveText(/^One down\./);
 
-    // The free mock joins the menu bar only once the opening question has scrolled away.
+    // On a phone the free mock joins the menu bar only once the opening question has scrolled away.
     const bar = page.getByRole('navigation', { name: 'Primary' });
-    await expect(bar.getByRole('link', { name: 'Free mock' })).toHaveCount(0);
+    if (width < 640) await expect(bar.getByRole('link', { name: 'Free mock' })).toBeHidden();
     await page.locator('#mocks').scrollIntoViewIfNeeded();
     await expect(bar.getByRole('link', { name: 'Free mock' })).toHaveAttribute('href', '/mock-tests');
 

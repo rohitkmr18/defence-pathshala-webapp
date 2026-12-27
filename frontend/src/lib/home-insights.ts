@@ -1,5 +1,6 @@
 import { unstable_cache } from "next/cache";
 import { getCachedQuestionsMeta, getCdsPaperAvailability, getTotalPyqCount } from "@/lib/seo-data";
+import { computerShift, type TopicShift } from "@/lib/topic-shift";
 import { loadAfcatPublicMocks, loadCapfPublicMocks, loadCdsPublicMocks } from "@/lib/public-mock-inventory";
 
 /**
@@ -36,6 +37,7 @@ export interface HeatmapData {
 export interface HomeInsights {
   proof: HomeProof | null;
   heatmaps: HeatmapData[];
+  shift: TopicShift | null;
 }
 
 const MIN_TOTAL_PYQS = 500;
@@ -106,7 +108,7 @@ export async function getHomeInsights(): Promise<HomeInsights> {
     countMocks().catch(() => null),
     getTotalPyqCount().catch(() => null),
   ]);
-  if (!rows || rows.length === 0) return { proof: null, heatmaps: [] };
+  if (!rows || rows.length === 0) return { proof: null, heatmaps: [], shift: null };
 
   const years = rows.map((r) => r.year);
   const topics = new Set(rows.filter((r) => r.topic).map((r) => `${r.exam}::${r.subject}::${r.topic}`));
@@ -121,5 +123,5 @@ export async function getHomeInsights(): Promise<HomeInsights> {
   // Guards: only show pattern claims backed by a meaningful archive, never a thin or partial read.
   const heatmaps = EXAMS.map((exam) => buildHeatmap(rows, exam))
     .filter((h): h is HeatmapData => h !== null && h.years.length >= MIN_YEARS && h.totalQuestions >= MIN_EXAM_QUESTIONS);
-  return { proof: proof.totalPyqs >= MIN_TOTAL_PYQS ? proof : null, heatmaps };
+  return { proof: proof.totalPyqs >= MIN_TOTAL_PYQS ? proof : null, heatmaps, shift: computerShift(rows) };
 }

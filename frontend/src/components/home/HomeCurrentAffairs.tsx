@@ -1,57 +1,55 @@
 import Link from "next/link";
-import { ArrowUpRight } from "lucide-react";
+import { ArrowUpRight, BookOpen, CalendarDays, ListChecks, Newspaper } from "lucide-react";
 import { getDailyCurrentAffairsList, type CurrentAffairsPost } from "@/lib/current-affairs";
 import { latestMonthlyCapsule } from "@/lib/monthly-capsules";
 import { LIBRARY_BOOKS, libraryPageSrc } from "@/lib/library/books";
-import { BAND, BTN_BLUE, Heading, WRAP } from "./landing/ui";
+import { Accent, Badge, BAND, BTN_BRASS, CARD, Eyebrow, Heading, MONO, RING, WRAP } from "./landing/ui";
 
-/** An edition's title only repeats its name and date, so the section shows the date itself. */
-const dateParts = (iso: string) => { const d = new Date(`${iso}T00:00:00Z`); const f = (o: Intl.DateTimeFormatOptions) => d.toLocaleDateString("en-GB", { ...o, timeZone: "UTC" }); return { day: f({ day: "numeric" }), month: f({ month: "long" }), weekday: f({ weekday: "long" }) }; };
+const TILE = `${CARD} group relative flex min-h-40 flex-col p-4 sm:p-5 transition-colors hover:border-slate-400 ${RING}`;
 
 export function CurrentAffairsEntries({ edition, quizHref }: { edition?: CurrentAffairsPost; quizHref?: string }) {
   const capsule = latestMonthlyCapsule();
   const covers = LIBRARY_BOOKS.slice(0, 3);
   const priorities = edition?.stories.slice(0, 3) ?? [];
-  const date = edition && dateParts(edition.date);
   return (
-    <section aria-labelledby="home-current-affairs" className={`bg-white text-ink ${BAND}`}>
+    <section id="daily" aria-labelledby="home-current-affairs" className={`scroll-mt-14 sm:scroll-mt-16 bg-white text-ink ${BAND}`}>
       <div className={WRAP}>
-        <Heading id="home-current-affairs" className="max-w-[11em]">Today’s news, turned into exam questions.</Heading>
-        <div className="mt-10 grid gap-x-14 gap-y-8 border-t border-ink pt-6 lg:mt-16 lg:grid-cols-[15rem_1fr] lg:pt-8">
-          <div className="max-lg:flex max-lg:items-end max-lg:gap-4">
-            {date ? <>
-              <p className="-ml-[0.04em] text-[6rem] font-[560] leading-[0.8] tracking-[-0.07em] sm:text-[8rem] lg:text-[10.5rem]">{date.day}</p>
-              <div><h3 className="text-2xl font-[560] leading-tight tracking-[-0.03em] lg:mt-7 lg:text-[2rem]">{date.month}</h3><p className="mt-1 text-[17px] text-ink/75">{date.weekday}{edition.storyCount ? `, ${edition.storyCount} stories` : ""}</p></div>
-            </> : <h3 className="text-[2rem] font-[560] leading-tight tracking-[-0.035em]">Daily Current Affairs</h3>}
-          </div>
-          <div className="min-w-0">
-            {priorities.length > 0 ? <ol aria-label="Inside the edition" className="-mt-2 divide-y divide-ink/15">
-              {priorities.map((story) => <li key={story.id} className="grid gap-x-8 gap-y-1 py-4 first:pt-0 max-lg:[&:nth-child(3)]:hidden lg:py-5 lg:grid-cols-[12rem_1fr] lg:first:pt-2">
-                <p className="text-[15px] leading-snug text-ink/75 lg:pt-1.5 lg:text-[17px]">{story.subject || story.category}</p><p className="text-balance text-[1.35rem] font-[560] leading-snug tracking-[-0.025em] sm:text-[1.7rem] sm:leading-[1.25]">{story.headline}</p>
+        <Eyebrow>The daily briefing</Eyebrow>
+        <Heading id="home-current-affairs" className="max-w-3xl">Today’s news, <Accent>turned into exam questions.</Accent></Heading>
+        <div className="mt-7 grid gap-3 sm:gap-4 lg:mt-10 lg:grid-cols-12">
+          <div className="relative isolate overflow-hidden rounded-3xl bg-ink p-5 text-white shadow-lg sm:p-8 lg:col-span-7">
+            <div aria-hidden className="dp-blueprint dp-fade-mask absolute inset-0 -z-10" />
+            <p className={`${MONO} inline-flex items-center gap-2 text-[11px] tracking-[0.18em] text-brass-soft`}><Newspaper className="size-4" aria-hidden />{edition ? "Latest edition" : "Daily edition"}</p>
+            {/* An edition's title only repeats its name and date, so the card shows the date itself. */}
+            <h3 className="mt-3 text-3xl font-black leading-tight tracking-tight sm:text-4xl">{edition?.formattedDate ?? "Daily Current Affairs"}</h3>
+            <p className="mt-1.5 text-[15px] text-slate-300">{edition ? (edition.storyCount ? `${edition.storyCount} stories with exam context` : "") : "Curated news, with the exam context that makes it worth reading."}</p>
+            {priorities.length > 0 && <ol aria-label="Inside the edition" className="mt-5 divide-y divide-white/10 border-y border-white/10">
+              {priorities.map((story, i) => <li key={story.id} className="grid grid-cols-[2rem_1fr] gap-2 py-3.5">
+                <span aria-hidden className="mt-0.5 font-mono text-xs font-bold text-brass-soft">0{i + 1}</span>
+                <div><p className="text-xs font-semibold text-slate-300">{story.subject || story.category}</p><p className="mt-0.5 text-pretty font-bold leading-snug">{story.headline}</p></div>
               </li>)}
-            </ol> : <p className="max-w-[34rem] text-xl leading-relaxed text-ink/80">Curated news, with the exam context that makes it worth reading.</p>}
-            <Link href={edition ? `/current-affairs/${edition.date}` : "/current-affairs"} className={`${BTN_BLUE} mt-6 w-full sm:w-auto`}>{edition ? "Read the latest brief" : "Explore current affairs"}</Link>
+            </ol>}
+            <Link href={edition ? `/current-affairs/${edition.date}` : "/current-affairs"} className={`${BTN_BRASS} mt-6 max-sm:w-full`}>{edition ? "Read the latest brief" : "Explore current affairs"}<ArrowUpRight className="size-4" aria-hidden /></Link>
           </div>
-        </div>
-        <div className="mt-12 grid gap-x-8 border-t border-ink/20 lg:mt-20 lg:grid-cols-3 lg:border-t-0">
-          {[
-            { title: "Daily CA Quiz", copy: "Check what stayed with you.", href: quizHref },
-            { title: "Monthly CA Capsule", copy: `The whole month, ready to revise.${capsule?.unlock ? ` The first ${capsule.unlock.freePages} pages are free.` : ""}`, href: capsule ? `/current-affairs/monthly/${capsule.edition}` : undefined },
-          ].map(({ title, copy, href }) => {
-            const row = "group relative block border-ink/20 py-6 max-lg:border-b lg:border-t";
-            const body = <><h3 className="pr-10 text-[1.5rem] font-[560] leading-tight tracking-[-0.035em] group-[a]:group-hover:text-blue-700">{title}</h3><p className="mt-1.5 max-w-[22rem] pr-6 text-[17px] leading-relaxed text-ink/80">{copy}</p>{href ? <ArrowUpRight className="absolute right-0 top-6 size-6" aria-hidden /> : <p className="mt-2 text-sm text-ink/75">Check back for a published edition.</p>}</>;
-            return href ? <Link key={title} href={href} className={row}>{body}</Link> : <div key={title} className={row}>{body}</div>;
-          })}
-          <Link href="/library" aria-label="Browse the free eBook library" className="group relative block overflow-hidden border-ink/20 py-6 lg:border-t">
-            <span className="block max-w-[46%]"><span className="block text-[1.5rem] font-[560] leading-tight tracking-[-0.035em] group-hover:text-blue-700">Free eBook library</span><span className="mt-1.5 block text-[17px] leading-relaxed text-ink/80">With MCQs and scorecards.</span></span>
-            <span data-ebook-cover-stack aria-hidden className="absolute -bottom-10 right-0 top-6 flex w-[46%] justify-end pr-2">
-              {covers.map((book, index) => (
-                // eslint-disable-next-line @next/next/no-img-element -- existing static library cover assets
-                <img key={book.slug} src={libraryPageSrc(book.slug, 1)} alt="" width={120} height={170} loading="lazy" draggable={false}
-                  className="-ml-12 h-fit w-[5.4rem] rounded shadow-[0_14px_24px_-10px_rgb(10_22_40/0.6)] transition-transform duration-500 first:ml-0 group-hover:-translate-y-1" style={{ rotate: `${[-7, 0, 7][index]}deg`, marginTop: [12, 3, 0][index] }} />
-              ))}
-            </span>
-          </Link>
+          <div className="grid grid-cols-2 gap-3 sm:gap-4 lg:col-span-5">
+            {[
+              { title: "Daily CA Quiz", copy: "Check what stayed with you.", href: quizHref, Icon: ListChecks },
+              { title: "Monthly CA Capsule", copy: `The whole month, ready to revise.${capsule?.unlock ? ` The first ${capsule.unlock.freePages} pages are free.` : ""}`, href: capsule ? `/current-affairs/monthly/${capsule.edition}` : undefined, Icon: CalendarDays },
+            ].map(({ title, copy, href, Icon }) => {
+              const body = <><Badge className="size-10"><Icon className="size-5" /></Badge><h3 className="mt-4 text-lg font-extrabold leading-tight">{title}</h3><p className="mt-1.5 text-sm leading-relaxed text-slate-600">{copy}</p>{href ? <ArrowUpRight className="absolute right-4 top-4 size-4 text-slate-500 group-hover:text-ink" aria-hidden /> : <p className="mt-2 text-xs font-semibold text-slate-600">Check back for a published edition.</p>}</>;
+              return href ? <Link key={title} href={href} className={TILE}>{body}</Link> : <div key={title} className={TILE}>{body}</div>;
+            })}
+            <Link href="/library" aria-label="Browse the free eBook library" className={`${TILE} justify-center overflow-hidden col-span-2`}>
+              <span className="block max-w-[52%]"><Badge className="size-10"><BookOpen className="size-5" /></Badge><span className="mt-4 block text-lg font-extrabold leading-tight">Free eBook library</span><span className="mt-1.5 block text-sm leading-relaxed text-slate-600">With MCQs and scorecards.</span></span>
+              <span data-ebook-cover-stack aria-hidden className="absolute -bottom-6 right-1 top-6 flex w-[46%] justify-end pr-2">
+                {covers.map((book, index) => (
+                  // eslint-disable-next-line @next/next/no-img-element -- existing static library cover assets
+                  <img key={book.slug} src={libraryPageSrc(book.slug, 1)} alt="" width={120} height={170} loading="lazy" draggable={false}
+                    className="-ml-12 h-fit w-[5.8rem] rounded shadow-[0_14px_24px_-10px_rgb(10_22_40/0.6)] first:ml-0" style={{ rotate: `${[-7, 0, 7][index]}deg`, marginTop: [12, 3, 0][index] }} />
+                ))}
+              </span>
+            </Link>
+          </div>
         </div>
       </div>
     </section>

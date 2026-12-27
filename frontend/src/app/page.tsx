@@ -16,6 +16,8 @@ import PublicExploreLinks from "@/components/public/PublicExploreLinks";
 import SocialLinks from "@/components/public/SocialLinks";
 import LandingNav from "@/components/home/landing/LandingNav";
 import CoursesShowcase from "@/components/home/landing/CoursesShowcase";
+import LoopSection from "@/components/home/landing/LoopSection";
+import NextStepDock from "@/components/home/landing/NextStepDock";
 import MockSection from "@/components/home/landing/MockSection";
 import PriceSection from "@/components/home/landing/PriceSection";
 import ProblemPicker from "@/components/home/landing/ProblemPicker";
@@ -66,7 +68,9 @@ export default async function HomePage() {
   return (
     <main className="min-h-screen bg-field text-ink [--focus-ring:currentColor]" style={{ overflowX: "clip" }}>
       <LandingNav coursesHref={coursesHref} />
-      <FirstQuestion total={total} lessonHref={courses && `${courses.base}/learn/courses/physics#free-lesson`} />
+      <NextStepDock courses={courses && { base: courses.base, combo: courses.combo.price, separate: courses.combo.separate }} />
+      <FirstQuestion total={total} shift={insights.shift} lessonHref={courses && `${courses.base}/learn/courses/physics#free-lesson`} />
+      {insights.heatmaps[0] && <LoopSection data={insights.heatmaps[0]} />}
       <PyqIntelSection heatmaps={insights.heatmaps} courses={!!courses} />
       {courses && <CoursesShowcase {...courses} />}
       <ProblemPicker total={total} courses={courses && { base: courses.base, price: courses.price }}
@@ -85,13 +89,13 @@ export default async function HomePage() {
       {/* Crawlable public hubs: exam, subject, mock and current-affairs links */}
       <PublicExploreLinks compact className="border-t border-white/15 bg-ink text-slate-300" />
 
-      <footer className="border-t border-white/15 bg-ink py-14 text-slate-300">
+      <footer className="border-t border-white/15 bg-ink pb-32 pt-14 text-slate-300">
         <div className={WRAP}>
           <div className="grid gap-10 xl:grid-cols-[1fr_2.4fr]">
             <div>
               <div className="flex items-center gap-2.5">
-                <span className="rounded-lg bg-white p-1"><DPLogo className="h-7 w-auto" /></span>
-                <span className="font-semibold text-white">Defence Pathshala</span>
+                <DPLogo lit className="h-8 w-auto" />
+                <span className="font-bold text-white">Defence Pathshala</span>
               </div>
               <p className="mt-4 max-w-xs text-sm leading-relaxed">Free PYQ practice, UPSC-pattern mocks and post-mock analysis for CDS, CAPF AC, NDA and AFCAT.</p>
               <p className="mt-3 max-w-xs text-sm leading-relaxed">Built by {FOUNDER.name}. {FOUNDER.line}</p>
@@ -99,7 +103,7 @@ export default async function HomePage() {
             <div className="grid grid-cols-2 gap-x-6 gap-y-8 sm:grid-cols-3 lg:grid-cols-5">
               {footer.map((col) => (
                 <div key={col.title}>
-                  <p className="text-sm font-semibold text-white">{col.title}</p>
+                  <p className="font-mono text-[11px] font-semibold uppercase tracking-[0.18em] text-brass-soft">{col.title}</p>
                   <ul className="mt-2">
                     {col.links.map((l) => <li key={l.href}><Link href={l.href} className="inline-block py-1 text-sm transition-colors hover:text-white">{l.label}</Link></li>)}
                   </ul>
