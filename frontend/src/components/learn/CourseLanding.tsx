@@ -267,7 +267,7 @@ export default function CourseLanding({ course: c, signedOut = false }: { course
               <div className="[&>*]:bg-ink [&>*]:text-white [&>*:hover]:bg-ink-3">{cta}</div>
               <ul className="space-y-2.5 text-sm text-slate-700">
                 {[
-                  [PlayCircle, `${c.stats.videos} short video lessons`],
+                  [PlayCircle, `${c.stats.videos} short video lessons, ${c.stats.minutes} minutes in total`],
                   [FileText, sheetsLine(c)],
                   [ListChecks, `${c.stats.mcqs} MCQs with explanations`],
                   [Award, c.oneTest ? "A graded test and a course final" : "Graded module tests and a course final"],
