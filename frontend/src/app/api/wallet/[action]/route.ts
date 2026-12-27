@@ -1,9 +1,11 @@
 import { NextResponse, type NextRequest } from "next/server";
 import { randomBytes } from "node:crypto";
+import { checkoutPrefill } from "@/lib/wallet/checkout-prefill";
 import { walletEnabled, walletWelcomeClaimEnabled } from "@/lib/wallet/config";
 import { object, orderId, paymentId, razorpay, razorpayCheckoutConfig, razorpayConfig, type PaymentEvidence } from "@/lib/wallet/razorpay";
 import { walletAdmin, walletRPC, walletUser } from "@/lib/wallet/server";
 import { isEngine, isUuid, type Engine } from "@/lib/wallet/validate";
+import { readCheckoutEnd } from "@/lib/wallet/checkout-event";
 
 export const runtime = "nodejs";
 export const dynamic = "force-dynamic";
@@ -57,8 +59,10 @@ export async function GET(req: NextRequest, context: Context) {
   try {
     const user = await walletUser();
     if (!user) return out(401, { error: "Sign in required" });
-    const snapshot = await walletRPC<Snapshot | null>("dp_wallet_snapshot", { p_user: user.id });
-    if (!snapshot) return notFound(); // The database switch is still off.
+    const raw = await walletRPC<Snapshot | null>("dp_wallet_snapshot", { p_user: user.id });
+    if (!raw) return notFound(); // The database switch is still off.
+    // Capsule products have their own routes; the mock wallet UI only ever sees mock and AFCAT products.
+    const snapshot: Snapshot = { ...raw, products: raw.products?.filter((p) => (p.engine as string) !== "capsule") };
     const params=new URL(req.url).searchParams;
     const select=params.get("product");
     const [engine,test]=select?.split(":")??[];
@@ -80,7 +84,7 @@ export async function GET(req: NextRequest, context: Context) {
 export async function POST(req: NextRequest, context: Context) {
   if (!walletEnabled()) return notFound();
   const { action } = await context.params;
-  if (!["claim", "unlock", "order", "verify", "webhook"].includes(action)) return notFound();
+  if (!["claim", "unlock", "order", "verify", "webhook", "checkout_end"].includes(action)) return notFound();
   try {
     if (action === "webhook") {
       // Server-to-server from Razorpay: authenticated by the signature over the raw body only.
@@ -118,6 +122,15 @@ export async function POST(req: NextRequest, context: Context) {
       return out(result === "insufficient" ? 409 : 200, { result });
     }
 
+    if (action === "checkout_end") {
+      // One log line per checkout that ended without a payment, for the learner's own order only.
+      const end = readCheckoutEnd(body, orderId);
+      if (!end) return out(400, { error: "Invalid checkout event" });
+      if ((await walletRPC<boolean>("dp_wallet_owns_order", { p_user: user.id, p_order: end.order })) !== true) return notFound();
+      console.info(JSON.stringify({ event: "wallet_checkout_end", ...end }));
+      return out(200, { result: "recorded" });
+    }
+
     const cfg = action === "order" ? razorpayCheckoutConfig(user.id) : razorpayConfig();
     if (!cfg) return out(503, { error: "Payments unavailable" });
     const gateway = razorpay(cfg);
@@ -129,7 +142,9 @@ export async function POST(req: NextRequest, context: Context) {
       const registered = await walletRPC<boolean>("dp_wallet_register_order", {
         p_user: user.id, p_plan: body.plan, p_order: created.order, p_amount: created.amount,
       });
-      return registered === true ? out(201, { ...created, keyId: gateway.keyId }) : out(409, { error: "Could not register order" });
+      return registered === true
+        ? out(201, { ...created, keyId: gateway.keyId, prefill: await checkoutPrefill(walletAdmin, user) })
+        : out(409, { error: "Could not register order" });
     }
     // verify: the checkout callback. The signature is checked, then the payment is refetched from Razorpay.
     if (!orderId(body.order) || !paymentId(body.payment)) return out(400, { error: "Invalid checkout identifiers" });

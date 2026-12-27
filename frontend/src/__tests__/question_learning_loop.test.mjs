@@ -15,7 +15,17 @@ import {
 // Test 2: Canonical Question Intelligence Normalization
 import { normalizeQuestion } from "../lib/question-intelligence.ts";
 import { classifyAttempt, getPaceTargetSeconds } from "../lib/attempt-intelligence.ts";
-import { renderOptionText } from "../components/practice/player/renderers/renderQuestionText.ts";
+import { normalizeLineBreaks } from "../lib/escaped-line-breaks.ts";
+import { register } from "node:module";
+
+// These two import the line-break helper without a file extension, as the app does.
+register("data:text/javascript," + encodeURIComponent(`
+export async function resolve(specifier, context, next) {
+  try { return await next(specifier, context); }
+  catch (e) { if (specifier.startsWith(".") && !/\\.[cm]?[jt]s$/.test(specifier)) return next(specifier + ".ts", context); throw e; }
+}`));
+const { default: renderQuestionText, renderOptionText } = await import("../components/practice/player/renderers/renderQuestionText.ts");
+const { splitMatchingStem } = await import("../lib/sectional-matching.ts");
 
 test("parseListParam splits and trims comma-separated values and arrays", () => {
   assert.deepEqual(parseListParam("CDS, CAPF-AC"), ["CDS", "CAPF-AC"]);
@@ -364,3 +374,28 @@ test("Filter Equivalence Combination 7: multi-exam + multi-year combination", ()
   assert.deepEqual(reconstructed.difficulties, ["Moderate", "Hard"]);
 });
 
+// Regression: "\right)" was shown as "ight)" because its first two characters were read as a line break.
+test("LaTeX commands that start with \\n or \\r survive line-break clean-up", () => {
+  for (const tex of [
+    String.raw`$T\approx T_0\left(1+\frac{\theta_0^2}{16}\right)$`,
+    String.raw`$p\ne q\ne r$, $x\ne0$, $a\ne\frac12$, $a\neq0$, $x \notin A$, $m\nmid n$, $1\not<0$, $A\ni0,1$`,
+    String.raw`$\rho_1=\rho$, $\langle a,b\rangle$, $\lfloor x\rfloor+1$, $x \rightarrow 0$, $\nu\lambda=c$`,
+  ]) {
+    assert.equal(normalizeLineBreaks(tex), tex);
+    assert.equal(renderQuestionText(tex), tex);
+  }
+});
+
+test("a LaTeX row break followed by n or r stays a row break", () => {
+  const matrix = String.raw`$\begin{vmatrix}1&1&1\\q&r&p\\r&p&q\\n&20&30\end{vmatrix}$`;
+  assert.equal(normalizeLineBreaks(matrix), matrix);
+});
+
+test("typed line breaks still become real ones, whatever word follows", () => {
+  assert.equal(normalizeLineBreaks(String.raw`a:\n1. x\nSelect\nnew\nobservations\non\nnext\note\rthen\r\nend`),
+    "a:\n1. x\nSelect\nnew\nobservations\non\nnext\note\nthen\nend");
+  assert.equal(normalizeLineBreaks(String.raw`list\ni. one\ni) two\ne.g. three`), "list\ni. one\ni) two\ne.g. three");
+  assert.equal(normalizeLineBreaks("one\r\ntwo\rthree"), "one\ntwo\nthree");
+  const match = splitMatchingStem(String.raw`Match List-I with List-II and select the correct answer using the code given below the Lists :\nList-I (Harappan Site)\nA. Nageshwar\nB. Alamgirpur\nC. Kalibangan\nD. Rakhigarhi\nList-II (Location)\n1. Uttar Pradesh\n2. Rajasthan\n3. Saurashtra\n4. Haryana\nSelect the answer`);
+  assert.deepEqual(match?.columns.map((c) => c.entries.length), [4, 4]);
+});

@@ -1,9 +1,7 @@
+import { normalizeLineBreaks } from "../../../../lib/escaped-line-breaks";
+
 export default function renderQuestionText(value: string): string {
-  return value
-    .replace(/\\r\\n/g, "\n")
-    .replace(/\\n/g, "\n")
-    .replace(/\\r/g, "\n")
-    .replace(/\r\n?/g, "\n")
+  return normalizeLineBreaks(value)
     .split("\n")
     .map((line) => line.trim())
     .join("\n")

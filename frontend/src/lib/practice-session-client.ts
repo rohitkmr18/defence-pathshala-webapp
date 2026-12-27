@@ -38,6 +38,13 @@ const LOCAL_ACTIVE_SESSION_KEY = "dp_active_practice_session_v1";
 export const LOCAL_SESSION_PREFIX = "dp_practice_session_v1:";
 export const PRACTICE_SESSION_UPDATED_EVENT = "dp_practice_session_updated";
 const progressWrites = new Map<string, Promise<void>>();
+// Both elapsed-time and per-question clocks share one cloud write budget.
+// The device continues to checkpoint every five seconds; meaningful answer,
+// navigation and finalization writes are never throttled.
+export const PRACTICE_TIMING_SYNC_MS = 30_000;
+let lastProgressSync: { id: string; at: number } | undefined;
+let dirtyTimingId: string | undefined;
+
 const creations = new Map<string, Promise<string | null>>();
 const failedSessions = new Set<string>();
 const completionWrites = new Map<string, Promise<void>>();
@@ -245,6 +252,34 @@ function acknowledgeAttempt(params: Parameters<typeof recordQuestionAttempt>[0])
     saved_attempts: { ...latest.saved_attempts, [params.question.id]: params.selectedOption } });
 }
 
+/** Save clock-only progress locally, sharing a conservative cloud checkpoint cadence.
+ *  Flush on leaving the page; do not change the revision of a pending answer write.
+ */
+export function persistPracticeTiming(
+  sessionId: string,
+  update: Pick<Partial<ActivePracticeSession>, "time_spent_seconds" | "question_times">,
+  flush = false,
+): void {
+  const current = getLocalSession();
+  if (!current || current.id !== sessionId || current.is_completed ||
+      current.submission_pending || finalizingSessions.has(sessionId)) return;
+
+  const changed = (update.time_spent_seconds !== undefined &&
+    update.time_spent_seconds !== current.time_spent_seconds) ||
+    (update.question_times !== undefined &&
+      Object.entries(update.question_times).some(([id, seconds]) => seconds !== current.question_times?.[id]));
+  if (changed) {
+    saveLocalSession({ ...current, ...update, updated_at: new Date().toISOString() });
+    dirtyTimingId = sessionId;
+  }
+  if (dirtyTimingId !== sessionId || current.cloud_status === "local") return;
+  if (flush || lastProgressSync?.id !== sessionId ||
+      Date.now() - lastProgressSync.at >= PRACTICE_TIMING_SYNC_MS) {
+    // This sends a full current snapshot, including both clocks and any answers.
+    updateSessionProgress(sessionId, {});
+  }
+}
+
 /**
  * Updates session progress locally and asynchronously to the server.
  */
@@ -280,6 +315,8 @@ export function updateSessionProgress(
     // Wait for background creation before using a local-only ID on the server.
     if (current.cloud_status === "local" || (!current.server_id && sessionId.startsWith("sess_"))) return;
     const serverId = current.server_id || sessionId;
+    lastProgressSync = { id: sessionId, at: Date.now() };
+    if (dirtyTimingId === sessionId) dirtyTimingId = undefined;
     const payload = {
       session_id: serverId,
       current_index: updated.current_index,

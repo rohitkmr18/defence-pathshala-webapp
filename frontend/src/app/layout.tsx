@@ -3,7 +3,12 @@ import { GoogleAnalytics } from "@next/third-parties/google";
 import { Geist, Geist_Mono } from "next/font/google";
 import "./globals.css";
 import "katex/dist/katex.min.css";
+import { learnMode } from "@/lib/learn/mode";
+import { capfP2Rollout } from "@/lib/capf-p2-rollout";
 import { SOCIAL_CHANNELS } from "@/lib/social-links";
+import { founderSchema } from "@/lib/founders";
+import WhatsNewDialog from "@/components/common/WhatsNewDialog";
+import WelcomeCoinsNotice from "@/components/wallet/WelcomeCoinsNotice";
 
 const geistSans = Geist({
   variable: "--font-geist-sans",
@@ -138,9 +143,10 @@ export default function RootLayout({
               logo: "https://www.defencepathshala.in/logo.png",
               image: "https://www.defencepathshala.in/og-image.png",
               description:
-                "Preparation platform for Indian defence exams: official CDS, NDA and CAPF previous year questions, AFCAT mocks and daily current affairs.",
+                "Online preparation platform for Indian defence exams: CDS, NDA and CAPF AC previous year questions, mock tests for CDS, NDA, CAPF AC and AFCAT, science courses and daily current affairs.",
               slogan: "Learn | Prepare | Serve",
               sameAs: SOCIAL_CHANNELS.map((channel) => channel.href),
+              founder: founderSchema(),
               knowsAbout: [
                 "CDS Preparation",
                 "NDA Preparation",
@@ -166,6 +172,8 @@ export default function RootLayout({
           }}
         />
         {children}
+        <WelcomeCoinsNotice />
+        {learnMode() === "live" && process.env.LEARN_LIVE_CHECKOUT_ENABLED === "true" && capfP2Rollout() === "public" && <WhatsNewDialog />}
         {process.env.VERCEL_ENV === "production" && <GoogleAnalytics gaId="G-22KSG5GLDT" />}
       </body>
     </html>

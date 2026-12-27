@@ -2,7 +2,7 @@ import test, { beforeEach, afterEach } from 'node:test';
 import assert from 'node:assert/strict';
 import {
   loadResumeSession, latestSessionSnapshot, restoreQuestionOrder, initializeSession,
-  updateSessionProgress, getLocalSession, saveLocalSession, recordQuestionAttempt, completePracticeSession, retryPracticePersistence,
+  updateSessionProgress, persistPracticeTiming, PRACTICE_TIMING_SYNC_MS, getLocalSession, saveLocalSession, recordQuestionAttempt, completePracticeSession, retryPracticePersistence,
 } from '../lib/practice-session-client.ts';
 
 const originalFetch = globalThis.fetch;
@@ -363,4 +363,107 @@ test('timed practice review flags survive cloud restore and subsequent progress 
   assert.deepEqual(getLocalSession().marked_for_review_ids, ['q2']);
   assert.deepEqual(writes.at(-1).filters.progress.marked_for_review_ids, ['q2']);
   assert.equal(getLocalSession().time_spent_seconds, 75);
+});
+
+test('both timing clocks share one cloud checkpoint while each local checkpoint is retained', async () => {
+  const saved = session({ id: 'timing-throttle', server_id: 'timing-cloud', cloud_status: 'saved' });
+  saveLocalSession(saved);
+  const writes = [];
+  globalThis.fetch = async (_url, options) => {
+    const body = JSON.parse(options.body); writes.push(body);
+    return { ok: true, json: async () => ({ success: true, session: { id: body.session_id } }) };
+  };
+  const realNow = Date.now;
+  let now = 100_000;
+  Date.now = () => now;
+  try {
+    persistPracticeTiming(saved.id, { time_spent_seconds: 5 });
+    await tick();
+    for (let seconds = 10; seconds < 35; seconds += 5) {
+      now += 5000;
+      persistPracticeTiming(saved.id, { time_spent_seconds: seconds });
+      persistPracticeTiming(saved.id, { question_times: { q4: seconds } });
+      await tick();
+    }
+    assert.equal(writes.length, 1);
+    assert.equal(getLocalSession().time_spent_seconds, 30);
+    assert.equal(getLocalSession().question_times.q4, 30);
+    now = 100_000 + PRACTICE_TIMING_SYNC_MS;
+    persistPracticeTiming(saved.id, { time_spent_seconds: 35 });
+    await tick();
+    assert.equal(writes.length, 2);
+    assert.equal(writes[1].time_spent_seconds, 35);
+    assert.equal(writes[1].filters.progress.question_times.q4, 30);
+    persistPracticeTiming(saved.id, { question_times: { q4: 35 } }, true);
+    await tick();
+    assert.equal(writes.length, 3);
+    assert.equal(writes[2].filters.progress.question_times.q4, 35);
+    persistPracticeTiming(saved.id, { question_times: { q4: 35 } }, true);
+    await tick();
+    assert.equal(writes.length, 3, 'unchanged exit does not duplicate the flush');
+  } finally { Date.now = realNow; }
+});
+
+test('local clock checkpoints do not invalidate a queued answer snapshot or throttle answer writes', async () => {
+  const saved = session({ id: 'timing-answer', server_id: 'timing-answer-cloud', cloud_status: 'saved' });
+  saveLocalSession(saved);
+  const writes = [];
+  globalThis.fetch = async (_url, options) => {
+    const body = JSON.parse(options.body); writes.push(body);
+    return { ok: true, json: async () => ({ success: true, session: { id: body.session_id } }) };
+  };
+  updateSessionProgress(saved.id, { answers: { q4: 'C' } });
+  const revision = getLocalSession().revision;
+  persistPracticeTiming(saved.id, { time_spent_seconds: 5 });
+  assert.equal(getLocalSession().revision, revision);
+  await tick();
+  assert.equal(writes.length, 1);
+  assert.equal(writes[0].answers.q4, 'C');
+  updateSessionProgress(saved.id, { current_index: 3, answers: { q4: 'C', q1: 'D' } });
+  await tick();
+  assert.equal(writes.length, 2);
+  assert.equal(writes[1].answers.q1, 'D');
+  assert.equal(writes[1].time_spent_seconds, 5);
+});
+
+test('guest, completed and pending-submission clocks never send a cloud timing write', async () => {
+  globalThis.fetch = async () => { throw new Error('unexpected timing request'); };
+  const guest = session({ id: 'timing-guest', cloud_status: 'local' });
+  saveLocalSession(guest);
+  persistPracticeTiming(guest.id, { time_spent_seconds: 5 }, true);
+  assert.equal(getLocalSession().time_spent_seconds, 5);
+  for (const changes of [{ is_completed: true }, { submission_pending: true }]) {
+    const saved = session({ id: 'timing-final', server_id: 'timing-final-cloud', cloud_status: 'saved', ...changes });
+    saveLocalSession(saved);
+    persistPracticeTiming(saved.id, { time_spent_seconds: 20 }, true);
+    assert.equal(getLocalSession().time_spent_seconds, 0);
+  }
+  await tick();
+});
+
+test('a 30-minute idle-on-question session creates at most 61 timing PATCH requests, not 720', async () => {
+  const saved = session({ id: 'timing-load', server_id: 'timing-load-cloud', cloud_status: 'saved' });
+  saveLocalSession(saved);
+  let writes = 0;
+  globalThis.fetch = async (_url, options) => {
+    writes++;
+    const body = JSON.parse(options.body);
+    return { ok: true, json: async () => ({ success: true, session: { id: body.session_id } }) };
+  };
+  const realNow = Date.now;
+  let now = 200_000;
+  Date.now = () => now;
+  try {
+    for (let seconds = 5; seconds <= 1800; seconds += 5) {
+      now += 5000;
+      persistPracticeTiming(saved.id, { time_spent_seconds: seconds });
+      persistPracticeTiming(saved.id, { question_times: { q4: seconds } });
+      await tick();
+    }
+    persistPracticeTiming(saved.id, {}, true);
+    await tick();
+    assert.equal(getLocalSession().time_spent_seconds, 1800);
+    assert.equal(getLocalSession().question_times.q4, 1800);
+    assert.ok(writes <= 61, String(writes));
+  } finally { Date.now = realNow; }
 });

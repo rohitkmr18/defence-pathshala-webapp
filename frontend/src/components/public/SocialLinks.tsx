@@ -48,7 +48,7 @@ export default function SocialLinks({
   const dark = theme === "dark";
 
   return (
-    <div aria-label="Defence Pathshala social channels" className="flex flex-nowrap items-center gap-1.5 sm:gap-2">
+    <div aria-label="Defence Pathshala social channels" className="flex flex-wrap items-center gap-1.5 sm:gap-2">
       {SOCIAL_CHANNELS.map((channel, index) => {
         const Logo = LOGOS[index];
         return (

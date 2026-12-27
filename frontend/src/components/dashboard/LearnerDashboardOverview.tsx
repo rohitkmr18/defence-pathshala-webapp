@@ -1,5 +1,6 @@
 "use client";
 
+import { ResumeCard } from "@/app/learn/courses/Courses";
 import CurrentAffairsArchiveCard from "@/components/dashboard/CurrentAffairsArchiveCard";
 import { useEffect, useState } from "react";
 import Link from "next/link";
@@ -14,6 +15,7 @@ import PremiumMockActivity from "./PremiumMockActivity";
 import { dashboardMockContext, dashboardMockHref } from "@/lib/mock/dashboard-practice";
 import MockPerformanceHub from "./MockPerformanceHub";
 import { paperTabInfo, parseSeparatePaperTab, tabMode } from "@/lib/exam-registry";
+import { LEARN_ON } from "@/lib/learn/mode";
 
 interface Props {
   firstName: string;
@@ -342,6 +344,7 @@ export default function LearnerDashboardOverview({ firstName, targetExams, showS
       </section>
 
       {/* ── Mocks: claims only once there is enough evidence ─────────────────────────── */}
+      {LEARN_ON && <ResumeCard />}
       {data.premiumMocks ? <PremiumMockActivity activity={data.premiumMocks} offerResume showSectionals={showSectionals} /> : showLegacyMockCard && <DpMockTestsCard />}
       {coach.mocksCompleted >= MOCK_EVIDENCE ? (
         <section id="performance-coach" className="scroll-mt-20">

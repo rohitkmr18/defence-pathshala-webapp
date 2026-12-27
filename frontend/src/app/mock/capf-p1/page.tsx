@@ -39,6 +39,11 @@ export default async function CapfPaperOneMockCatalogue({ searchParams }: { sear
       <script type="application/ld+json" dangerouslySetInnerHTML={{ __html: serializeJsonLd(JSON_LD) }} />
       <PublicNavbar />
       <MockCatalogue paper="capf-p1" initialTests={tests} testId={typeof testId === "string" ? testId : undefined} sample={<MockAnalysisDemo paper="capf-p1" />} />
+      {tests?.some(({ code }) => code === "CAPF-P1-M02-V1") && (
+        <p className="mx-auto max-w-6xl px-4 pt-3 text-sm text-slate-700 sm:px-6 lg:px-8">
+          CAPF Paper I Mock 02 is available in English and Hindi. Switch question language at any point during the attempt.
+        </p>
+      )}
       <PublicMockSummary paper="capf-p1" />
     </>
   );

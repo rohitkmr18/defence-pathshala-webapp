@@ -1,6 +1,7 @@
 import { NextRequest, NextResponse } from "next/server";
 import { createClient } from "@/lib/supabase/server";
 import { readProfile } from "@/lib/profile-store";
+import { grantWelcomeCoins } from "@/lib/wallet/welcome-grant";
 
 export async function savePreparation(request: NextRequest, setup: boolean) {
   try {
@@ -55,7 +56,10 @@ export async function savePreparation(request: NextRequest, setup: boolean) {
         persisted.target_exams.some((exam) => !result.target_exams.includes(exam))) {
       throw new Error("Unverified setup");
     }
-    return NextResponse.json(persisted);
+    if (!setup) return NextResponse.json(persisted);
+    // First setup only: the welcome coins arrive now, not behind a claim button in Wallet.
+    const welcome = await grantWelcomeCoins(user.id);
+    return NextResponse.json(welcome ? { ...persisted, welcome_coins: welcome.coins } : persisted);
   } catch {
     return NextResponse.json({ error: "Your setup could not be verified. Please retry. Your inputs are kept." }, { status: 503 });
   }

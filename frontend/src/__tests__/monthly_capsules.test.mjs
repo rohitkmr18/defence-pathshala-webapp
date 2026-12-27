@@ -10,13 +10,21 @@ import {
 const publicDir = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '../../public');
 
 test('every capsule page image exists and nothing extra is shipped', () => {
+  const privateDir = path.resolve(publicDir, '../private');
   for (const c of MONTHLY_CAPSULES) {
-    for (let p = 1; p <= c.pageCount; p++) {
+    // A coin-gated capsule publishes only its free pages; the rest live outside /public and are streamed after unlock.
+    const freePages = c.unlock ? c.unlock.freePages : c.pageCount;
+    for (let p = 1; p <= freePages; p++) {
       assert.ok(existsSync(path.join(publicDir, capsulePageSrc(c.edition, p))), `missing page ${p} of ${c.edition}`);
     }
     const files = readdirSync(path.join(publicDir, 'monthly-capsule', c.edition));
-    assert.equal(files.length, c.pageCount, 'unexpected files in capsule folder');
+    assert.equal(files.length, freePages, 'unexpected files in capsule folder');
     assert.ok(files.every((f) => f.endsWith('.webp')), 'only page images may be published (no PDF)');
+    if (c.unlock) {
+      const locked = readdirSync(path.join(privateDir, 'monthly-capsule', c.edition));
+      assert.equal(locked.length, c.pageCount - freePages, 'private pages must be exactly the locked ones');
+      assert.ok(locked.every((f) => /^page-\d{2}\.webp$/.test(f) && Number(f.slice(5, 7)) > freePages));
+    }
   }
 });
 

@@ -40,7 +40,7 @@ const mocks = () => ({
   '@/lib/wallet/server': {
     walletUser: async () => s.user,
     walletRPC: async (name, args) => { s.calls.push([name, args]); return s.rpc(name, args); },
-    walletAdmin: () => ({ from: () => { const q = { select: () => q, in: async () => ({ data: s.titles }), eq: () => q, order: async () => ({ data: s.titles }) }; return q; } }),
+    walletAdmin: () => ({ from: () => { const q = { select: () => q, in: async () => ({ data: s.titles }), eq: () => q, order: async () => ({ data: s.titles }), maybeSingle: async () => ({ data: s.profile ?? null }) }; return q; } }),
   },
   '@/lib/admin': { checkIsAdmin: async () => s.admin, hasSameOrigin: (r) => r.headers.get('origin') === new URL(r.url).origin },
 });
@@ -230,6 +230,37 @@ test('order creation takes the amount from the stored plan, never from the reque
   const noPay = walletRoute({ ...BASE_ENV, RAZORPAY_KEY_ID: undefined });
   s.rpc = async () => snapshot();
   assert.equal((await noPay.POST(post('order', { plan: 'STARTER' }), ctx('order'))).status, 503);
+});
+
+test('order prefills only the learner\'s own verified e-mail and a clean profile name', async () => {
+  s.rpc = async (name) => (name === 'dp_wallet_snapshot' ? snapshot() : true);
+  s.user = { id: U, email: 'learner@example.com', user_metadata: { full_name: 'Meta Name' } };
+  s.profile = { full_name: '  Asha <b>Rao\u0007  ' };
+  const R = walletRoute();
+  const res = await R.POST(post('order', { plan: 'STARTER', prefill: { email: 'attacker@example.com' } }), ctx('order'));
+  assert.equal(res.status, 201);
+  same(res.body.prefill, { email: 'learner@example.com', name: 'Asha bRao' }, 'request body never sets prefill');
+  s.profile = null;
+  same((await R.POST(post('order', { plan: 'STARTER' }), ctx('order'))).body.prefill, { email: 'learner@example.com', name: 'Meta Name' });
+  s.user = { id: U, email: 'not-an-email', user_metadata: {} };
+  same((await R.POST(post('order', { plan: 'STARTER' }), ctx('order'))).body.prefill, {}, 'nothing usable, nothing sent');
+});
+
+test('rupee hints use the cheapest valid pack and never charge', () => {
+  const { cheapestPack, aboutRupees } = loader()('frontend/src/lib/wallet/rupee-hint.ts');
+  const plans = [
+    { amount_paise: 29900, purchased: 299, promotional: 51 },
+    { amount_paise: 9900, purchased: 99, promotional: 11 },
+    { amount_paise: 0, purchased: 10, promotional: 0 },
+  ];
+  const rate = cheapestPack(plans);
+  same(rate, { amountPaise: 9900, coins: 110 });
+  assert.equal(aboutRupees(30, rate), 'about ₹27');
+  assert.equal(aboutRupees(10, rate), 'about ₹9');
+  assert.equal(aboutRupees(15, rate), 'about ₹14');
+  assert.equal(aboutRupees(0, rate), null);
+  assert.equal(aboutRupees(30, null), null);
+  assert.equal(cheapestPack([]), null);
 });
 
 test('checkout callback credits only a verified payment for the caller\'s own order', async () => {
@@ -500,4 +531,58 @@ test('wallet default, summary, prior access and focused checkout never disclose 
   assert.equal(one.status,200);assert.equal(one.body.products.length,1);assert.equal(one.body.products[0].test_id,T1);
   for (const other of [extra, owned, grandfathered, admin]) assert.doesNotMatch(JSON.stringify(one.body), new RegExp(other));
   assert.equal((await get('?product=invalid')).status,400);
+});
+
+// ---- 27 Dec: welcome coins at setup, and a log line for checkouts that end without a payment ----
+
+test('welcome grant: claims once at setup through the existing RPC, reports the coins, never throws', async () => {
+  const { grantWelcomeCoins } = loader()('frontend/src/lib/wallet/welcome-grant.ts');
+  const rpc = async (name, args) => { s.calls.push([name, args]); return s.rpc(name, args); };
+  s.rpc = async (name) => (name === 'dp_wallet_claim_signup' ? 'claimed' : { signup_bonus_coins: 30 });
+  same(await grantWelcomeCoins(U, rpc, BASE_ENV), { coins: 30 });
+  same(s.calls.map(([n, a]) => [n, a.p_user]), [['dp_wallet_claim_signup', U], ['dp_wallet_snapshot', U]]);
+  for (const result of ['already_claimed', 'duplicate_identity', 'not_eligible', 'disabled']) {
+    s.rpc = async () => result;
+    assert.equal(await grantWelcomeCoins(U, rpc, BASE_ENV), null, result + ' grants nothing new');
+  }
+  s.rpc = async () => { throw Error('db down'); };
+  assert.equal(await grantWelcomeCoins(U, rpc, BASE_ENV), null, 'a wallet failure never fails setup');
+  s.rpc = async (name) => { if (name === 'dp_wallet_snapshot') throw Error('read failed'); return 'claimed'; };
+  same(await grantWelcomeCoins(U, rpc, BASE_ENV), { coins: 0 }, 'granted even when the amount cannot be read');
+  s.calls = []; s.rpc = async () => 'claimed';
+  assert.equal(await grantWelcomeCoins(U, rpc, { ...BASE_ENV, DP_WALLET_ENABLED: 'false' }), null);
+  assert.equal(await grantWelcomeCoins(U, rpc, { ...BASE_ENV, DP_WALLET_WELCOME_CLAIMS_DISABLED: 'true' }), null);
+  assert.equal(s.calls.length, 0, 'no RPC while the wallet or the welcome grant is switched off');
+});
+
+test('checkout_end: logs the learner\'s own ended checkout with Razorpay codes only', async () => {
+  const lines = [];
+  const R = createLoader(mocks(), { process: { env: BASE_ENV }, Buffer, AbortSignal, fetch: fakeFetch, setTimeout,
+    console: { ...console, info: (l) => lines.push(JSON.parse(l)) } })('frontend/src/app/api/wallet/[action]/route.ts');
+  s.rpc = async (name) => (name === 'dp_wallet_snapshot' ? snapshot() : name === 'dp_wallet_owns_order' ? true : null);
+  let res = await R.POST(post('checkout_end', { order: 'order_abc123', stage: 'dismissed' }), ctx('checkout_end'));
+  assert.equal(res.status, 200);
+  res = await R.POST(post('checkout_end', { order: 'order_abc123', stage: 'payment_failed', code: 'BAD_REQUEST_ERROR',
+    reason: 'payment_failed', source: 'bank', step: 'payment_authorization', description: 'Card ending 4242 declined', email: 'x@y.z' }), ctx('checkout_end'));
+  assert.equal(res.status, 200);
+  same(lines, [
+    { event: 'wallet_checkout_end', order: 'order_abc123', stage: 'dismissed' },
+    { event: 'wallet_checkout_end', order: 'order_abc123', stage: 'payment_failed', code: 'BAD_REQUEST_ERROR', reason: 'payment_failed', source: 'bank', step: 'payment_authorization' },
+  ], 'descriptions and anything personal are dropped');
+  assert.equal((await R.POST(post('checkout_end', { order: 'nope', stage: 'dismissed' }), ctx('checkout_end'))).status, 400);
+  assert.equal((await R.POST(post('checkout_end', { order: 'order_abc123', stage: 'paid' }), ctx('checkout_end'))).status, 400);
+  assert.equal((await R.POST(post('checkout_end', { order: 'order_abc123', stage: 'dismissed' }, { origin: 'https://evil.example' }), ctx('checkout_end'))).status, 403);
+  s.rpc = async (name) => (name === 'dp_wallet_snapshot' ? snapshot() : false);
+  assert.equal((await R.POST(post('checkout_end', { order: 'order_other', stage: 'dismissed' }), ctx('checkout_end'))).status, 404, 'another learner\'s order');
+  s.user = null;
+  assert.equal((await R.POST(post('checkout_end', { order: 'order_abc123', stage: 'dismissed' }), ctx('checkout_end'))).status, 401);
+  assert.equal(lines.length, 2, 'refused requests log nothing');
+});
+
+test('failed payment notice shows Razorpay\'s plain description and a way forward', () => {
+  const { failedPaymentNotice, failureCodes } = loader()('frontend/src/lib/wallet/checkout-event.ts');
+  assert.match(failedPaymentNotice({ error: { description: 'Your payment was declined by the bank.' } }), /^The payment didn’t go through: Your payment was declined by the bank\. You can try again/);
+  assert.equal(failedPaymentNotice({ error: { description: '<script>alert(1)</script>' } }).includes('<'), false);
+  assert.match(failedPaymentNotice(undefined), /^The payment didn’t go through\. You can try again/);
+  same(failureCodes({ error: { code: 'GATEWAY_ERROR', step: 'payment authorization', metadata: { payment_id: 'pay_1' } } }), { code: 'GATEWAY_ERROR' });
 });

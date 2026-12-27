@@ -2,6 +2,8 @@ import Link from "next/link";
 import { walletEnabled } from "@/lib/wallet/config";
 import { loadAfcatPublicMocks } from "@/lib/public-mock-inventory";
 import { sectionalRuntime } from "@/lib/mock/sectional-runtime";
+import { firstFullMockFree, freeMockSentence } from "@/lib/wallet/free-offer";
+import { AFCAT_SAMPLE_COUNT } from "@/lib/mock/afcat-sample-questions";
 
 export const dynamic = "force-dynamic";
 import type { Metadata } from "next";
@@ -15,29 +17,37 @@ import { ArrowRight, BarChart3, BookOpenCheck, CheckCircle2, Clock3, ShieldCheck
 
 const seoTitle = "AFCAT Mock Test 2027: Timed Online Practice";
 const seoDescription = "Practise for AFCAT 2027 with a timed 100-question mock or shorter sectional tests. See your score, accuracy by section and what to revise next.";
+// Used only while a new learner's welcome coins cover a full mock (see firstFullMockFree).
+const freeTitle = "AFCAT Mock Test 2027: First Full Mock Free";
+const freeDescription = `Take your first AFCAT 2027 full mock free: 100 questions, 120 minutes, 300 marks and section-wise analysis. Plus ${AFCAT_SAMPLE_COUNT} free sample questions with answers.`;
 const fullMockHref = "/mock-tests?exam=AFCAT";
 const sectionalHref = "/mock-tests?mode=sectional&exam=AFCAT";
 
-export const metadata: Metadata = {
-  title: seoTitle,
-  description: seoDescription,
-  alternates: { canonical: "/afcat" },
-  robots: { index: process.env.VERCEL_ENV !== "preview", follow: true },
-  openGraph: {
-    type: "website",
-    url: "https://www.defencepathshala.in/afcat",
-    siteName: "Defence Pathshala",
-    title: `${seoTitle} | Defence Pathshala`,
-    description: seoDescription,
-    images: [{ url: "/og/afcat-full-mock-01.png", width: 1200, height: 630, alt: "Defence Pathshala AFCAT mock test preparation" }],
-  },
-  twitter: {
-    card: "summary_large_image",
-    title: seoTitle,
-    description: seoDescription,
-    images: ["/og/afcat-full-mock-01.png"],
-  },
-};
+export async function generateMetadata(): Promise<Metadata> {
+  const free = firstFullMockFree();
+  const title = free ? freeTitle : seoTitle;
+  const description = free ? freeDescription : seoDescription;
+  return {
+    title,
+    description,
+    alternates: { canonical: "/afcat" },
+    robots: { index: process.env.VERCEL_ENV !== "preview", follow: true },
+    openGraph: {
+      type: "website",
+      url: "https://www.defencepathshala.in/afcat",
+      siteName: "Defence Pathshala",
+      title: `${title} | Defence Pathshala`,
+      description,
+      images: [{ url: "/og/afcat-full-mock-01.png", width: 1200, height: 630, alt: "Defence Pathshala AFCAT mock test preparation" }],
+    },
+    twitter: {
+      card: "summary_large_image",
+      title,
+      description,
+      images: ["/og/afcat-full-mock-01.png"],
+    },
+  };
+}
 
 const benefits = [
   { icon: Target, title: "Attempt a realistic mock", description: "Practice with full-length AFCAT-pattern questions and a server-controlled exam timer." },
@@ -55,7 +65,9 @@ const sections = [
 export default async function AfcatPage() {
   const paid = walletEnabled();
   const hasSectionals = Boolean(sectionalRuntime());
-  const publishedMocks = paid ? undefined : await loadAfcatPublicMocks();
+  const free = firstFullMockFree();
+  // Load the published list for guests in both modes, so the page names the papers it offers.
+  const publishedMocks = await loadAfcatPublicMocks();
   return (
     <main className="min-h-screen overflow-x-clip bg-slate-50 text-slate-900">
       <AfcatLandingTracker />
@@ -84,7 +96,7 @@ export default async function AfcatPage() {
             AFCAT Mock Test 2027. <span className="text-blue-300">Find where you’re losing marks.</span>
           </h1>
           <p className="mt-5 max-w-2xl text-base leading-7 text-slate-200 sm:text-lg">
-            Take a timed AFCAT full mock: 100 questions, 120 minutes and 300 marks. After you submit, see where negative marking cost you, how accurate you were in each section and what to revise next.
+            Take a timed AFCAT full mock: 100 questions, 120 minutes and 300 marks. After you submit, see where negative marking cost you, how accurate you were in each section and what to revise next.{freeMockSentence()}
           </p>
           <div className="mt-8 flex flex-col gap-3 sm:flex-row sm:items-center">
             <AfcatCtaLink href={paid ? fullMockHref : "#available-mocks"} placement={paid ? "hero_full_mock" : "hero_catalogue"}
@@ -94,6 +106,9 @@ export default async function AfcatPage() {
             {hasSectionals && <AfcatCtaLink href={sectionalHref} placement="hero_sectional" className="inline-flex min-h-12 items-center justify-center rounded-2xl border border-white/20 px-5 py-3 text-sm font-bold text-white hover:bg-white/10 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-white">
               Try AFCAT sectional practice
             </AfcatCtaLink>}
+            <Link href="/afcat/sample-questions" className="inline-flex min-h-12 items-center justify-center px-2 py-3 text-sm font-bold text-blue-200 underline underline-offset-4 hover:text-white focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-white">
+              Or try {AFCAT_SAMPLE_COUNT} free sample questions
+            </Link>
           </div>
           <p className="mt-6 flex max-w-xl items-start gap-2 text-xs leading-5 text-slate-300">
             <ShieldCheck className="mt-0.5 h-4 w-4 shrink-0" aria-hidden="true" />
@@ -118,6 +133,20 @@ export default async function AfcatPage() {
               <AfcatCtaLink href={sectionalHref} placement="practice_sectional" className="mt-3 inline-flex min-h-11 items-center font-bold text-blue-700 underline">Choose an AFCAT section</AfcatCtaLink>
             </div>}
           </div>
+          {publishedMocks && publishedMocks.length > 0 && (
+            <div className="mt-6">
+              <h3 className="font-black">AFCAT full mocks available now</h3>
+              <ul className="mt-3 grid gap-3 sm:grid-cols-2">
+                {publishedMocks.map((m) => (
+                  <li key={m.id} className="rounded-2xl border border-slate-200 bg-white p-4">
+                    <p className="font-bold">{m.title}</p>
+                    <p className="mt-1 text-sm text-slate-600">{m.expected_questions} questions · {Math.round(m.duration_seconds / 60)} minutes · {m.max_marks} marks</p>
+                  </li>
+                ))}
+              </ul>
+              <p className="mt-3 text-sm text-slate-600">{free ? "Your first full mock is covered by the welcome coins you get when you sign up. " : ""}Sign in to see the coin price of each mock before you unlock it.</p>
+            </div>
+          )}
         </section>}
 
         <section aria-labelledby="afcat-method-heading">
@@ -164,6 +193,7 @@ export default async function AfcatPage() {
           <h2 id="afcat-faq-heading" className="text-2xl font-black">AFCAT mock test FAQs</h2>
           <dl className="mt-5 space-y-5">
             <div><dt className="font-bold">Where can I attempt an AFCAT mock test online?</dt><dd className="mt-1 text-sm leading-6 text-slate-700">Sign in to see your next available AFCAT mock or resume a previous attempt. {paid && "Full mocks that you have not unlocked yet show their coin price before you start."}</dd></div>
+            <div><dt className="font-bold">Is the AFCAT mock test free?</dt><dd className="mt-1 text-sm leading-6 text-slate-700">{paid ? (free ? "Your first full mock is free: the welcome coins you get when you sign up cover it. Later full mocks and sectional tests cost coins, and each one shows its price before you unlock it." : "Each full mock and sectional test shows its coin price before you unlock it.") : "Yes. The AFCAT full mocks are currently free. Sign in to start, resume or review an attempt."} You can also practise <Link href="/afcat/sample-questions" className="font-semibold text-blue-700 underline">{AFCAT_SAMPLE_COUNT} free AFCAT sample questions with answers</Link> without signing in.</dd></div>
             <div><dt className="font-bold">What is the AFCAT written exam pattern?</dt><dd className="mt-1 text-sm leading-6 text-slate-700">The standard AFCAT written paper has 100 questions, 300 marks and two hours, with +3 for correct answers, −1 for incorrect answers and zero for unanswered questions. Refer to the applicable <a href="https://afcat.edcil.co.in/" className="font-semibold text-blue-700 underline">official AFCAT notification</a> for current rules.</dd></div>
             <div><dt className="font-bold">Can I analyse my performance after an AFCAT mock?</dt><dd className="mt-1 text-sm leading-6 text-slate-700">Yes. Review your score, section accuracy, answers, question timing and topic-level results after submitting.</dd></div>
             <div><dt className="font-bold">Are these official AFCAT papers?</dt><dd className="mt-1 text-sm leading-6 text-slate-700">No. They are independent AFCAT-pattern practice mocks, not official papers or predicted exam results.</dd></div>

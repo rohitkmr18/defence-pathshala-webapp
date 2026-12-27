@@ -14,7 +14,7 @@ import { getCorrectKey, getOptions } from "@/lib/practice-types";
 import ProgressHeader from "./ProgressHeader";
 import QuestionCard from "./QuestionCard";
 import AnswerReveal from "./AnswerReveal";
-import { getLocalSession, recordQuestionAttempt, updateSessionProgress } from "@/lib/practice-session-client";
+import { getLocalSession, recordQuestionAttempt, updateSessionProgress, persistPracticeTiming } from "@/lib/practice-session-client";
 import { trackLearningEvent } from "@/lib/learning-events";
 
 // ─── Props ───────────────────────────────────────────────────────────────────
@@ -78,15 +78,24 @@ export default function QuestionPlayer({
     const questionId = questions[currentIndex]?.id;
     const base = getLocalSession()?.question_times?.[questionId] || 0;
     questionBaseTimeRef.current = base;
-    const persist = () => {
+    const persist = (flush = false) => {
       if (!sessionId || !questionId || getLocalSession()?.id !== sessionId) return;
       const latest = getLocalSession()!;
-      updateSessionProgress(sessionId, { question_times: { ...latest.question_times,
-        [questionId]: base + Math.round((Date.now() - questionStartTimeRef.current) / 1000) } });
+      persistPracticeTiming(sessionId, { question_times: { ...latest.question_times,
+        [questionId]: base + Math.round((Date.now() - questionStartTimeRef.current) / 1000) } }, flush);
     };
-    const timer = window.setInterval(persist, 5000);
-    window.addEventListener("pagehide", persist);
-    return () => { window.clearInterval(timer); window.removeEventListener("pagehide", persist); persist(); };
+    const flush = () => persist(true);
+    const onVisibilityChange = () => { if (document.visibilityState === "hidden") flush(); };
+    const timer = window.setInterval(() => persist(), 5000);
+    window.addEventListener("pagehide", flush);
+    document.addEventListener("visibilitychange", onVisibilityChange);
+    return () => {
+      window.clearInterval(timer);
+      window.removeEventListener("pagehide", flush);
+      document.removeEventListener("visibilitychange", onVisibilityChange);
+      // Question changes are not page exits; persist locally without forcing a write.
+      persist();
+    };
   }, [currentIndex, questions, sessionId, disabled]);
 
   // ── Derived state ───────────────────────────────────────────────────────────

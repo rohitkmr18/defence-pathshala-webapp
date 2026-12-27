@@ -102,9 +102,11 @@ export function slugToTopic(slug: string, availableTopics: string[]): string | n
 
 // ─── Cached Raw Metadata Access ───────────────────────────────────────────────
 
-interface QuestionMetaRow {
+export interface QuestionMetaRow {
   exam: string;
   year: number;
+  /** The sitting, "I" or "II". Null where the archive has one paper a year. */
+  cycle?: string | null;
   subject: string;
   topic: string | null;
   /** Practice tab for separate-tab archives (NDA: nda-maths / nda-gat); null for GS archives. */
@@ -135,7 +137,7 @@ export const getCachedQuestionsMeta = unstable_cache(
       while (true) {
         let query = client
           .from("v_dp_question_intelligence_v2")
-          .select("exam,year,subject,topic,paper").eq("content_eligible", true).in("paper", pass.exam === "NDA" ? NDA_SEO_TABS.flatMap((tab) => paperTabDbValues(tab)) : paperTabDbValues(null));
+          .select("exam,year,cycle,subject,topic,paper").eq("content_eligible", true).in("paper", pass.exam === "NDA" ? NDA_SEO_TABS.flatMap((tab) => paperTabDbValues(tab)) : paperTabDbValues(null));
         if (pass.exam) query = query.eq("exam", pass.exam);
         const { data, error } = await query
           .order("id", { ascending: true }).range(start, start + pageSize - 1);
@@ -153,6 +155,7 @@ export const getCachedQuestionsMeta = unstable_cache(
             rows.push({
               exam,
               year: Number(row.year),
+              cycle: row.cycle ? String(row.cycle).trim() : null,
               subject: String(row.subject).trim(),
               topic: row.topic ? String(row.topic).trim() : null,
               paperTab: pass.exam === "NDA" ? ndaTabForPaper(row.paper ? String(row.paper) : null) : null,
@@ -167,7 +170,7 @@ export const getCachedQuestionsMeta = unstable_cache(
 
     return rows;
   },
-  ["seo-questions-metadata-v2"],
+  ["seo-questions-metadata-v3"],
   { revalidate: 3600 }
 );
 

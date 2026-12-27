@@ -6,6 +6,7 @@ import { computeAnalysisMetrics } from "@/lib/analysis/computeAnalysisMetrics";
 import { saveCompletedMock } from "@/lib/mockHistory";
 import MockDebriefHero from "./MockDebriefHero";
 import { ContextualSectionalOffer } from "@/components/mock/ContextualMockOffers";
+import CourseNudge from "@/components/learn/CourseNudge";
 import NextBestMoveCard from "./NextBestMoveCard";
 import RecoverableMarksCard from "./RecoverableMarksCard";
 import TopicBreakdownCard from "./TopicBreakdownCard";
@@ -26,6 +27,7 @@ interface FilteredAttemptDebriefProps {
   questionTimes?: Record<string, number>;
   onRetake?: () => void;
   guestSaveHref?: string | null;
+  resultId?: string;
 }
 
 export default function FilteredAttemptDebrief({
@@ -36,6 +38,7 @@ export default function FilteredAttemptDebrief({
   questionTimes = {},
   onRetake,
   guestSaveHref,
+  resultId,
 }: FilteredAttemptDebriefProps) {
   // "Go to Home" returns to the dashboard of the paper this session belongs to.
   const homeLink = withPaper("/dashboard", useActivePaper());
@@ -91,6 +94,11 @@ export default function FilteredAttemptDebrief({
         isFiltered={true}
       />
 
+      {/* Put the targeted action beside the recommended next move, before secondary nudges. */}
+      <NextBestMoveCard move={weak} action={weak && weakQuestion ? (
+        <ContextualSectionalOffer exam={weakQuestion.exam} subject={weak.subject} topic={weak.topic} resultId={resultId} compact />
+      ) : undefined} />
+
       {guestSaveHref && (
         <section aria-label="Save this practice set" className="flex flex-wrap items-center justify-between gap-3 rounded-2xl border border-blue-200 bg-blue-50 p-4 sm:px-6">
           <p className="max-w-md text-sm text-slate-700">Your results are on this device. Sign in if you want this set in your dashboard.</p>
@@ -100,9 +108,7 @@ export default function FilteredAttemptDebrief({
         </section>
       )}
 
-      {/* 2. Next Best Move */}
-      <NextBestMoveCard move={weak} />
-      {weak && weakQuestion && <ContextualSectionalOffer exam={weakQuestion.exam} subject={weak.subject} topic={weak.topic} />}
+      <CourseNudge questions={questions} answers={answers} />
 
       {/* 3. Recoverable Marks (if sample threshold met) */}
       <RecoverableMarksCard

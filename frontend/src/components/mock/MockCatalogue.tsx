@@ -1,5 +1,6 @@
 "use client";
 
+import { mockLanguageBadge, mockLanguageCoverage } from "@/lib/mock/mock-languages";
 import { mockCatalogueOrdinal } from "@/lib/mock/cds-mock-order";
 import { useEffect, useMemo, useRef, useState, type ReactNode } from "react";
 import type { PublicMockCatalogueTest } from "@/lib/public-mock-inventory";
@@ -14,6 +15,7 @@ import SignInRequiredDialog from "@/components/auth/SignInRequiredDialog";
 import { useMockAttempts, type MockAttempt } from "@/lib/mock/attempts";
 import { DEFAULT_MOCK_PAPER, MOCK_PAPER_COPY, MOCK_PAPER_IDS, mockCatalogueHref, mockSessionHref, type MockPaperId } from "@/lib/mock/papers";
 import { hasMockAccess, throwIfWalletRequired, useWalletSnapshot, startWithWallet } from "@/lib/wallet/client";
+import { aboutRupees, cheapestPack } from "@/lib/wallet/rupee-hint";
 
 type Test = PublicMockCatalogueTest;
 
@@ -199,7 +201,9 @@ export default function MockCatalogue({ embedded = false, paper = DEFAULT_MOCK_P
         {/* Mock cards */}
         {tests.map((t, i) => {
           if (testId && t.id !== testId) return null;
+          const languageBadge = mockLanguageBadge(t.code);
           const price = coinPrices?.[t.id];
+          const rupees = price ? aboutRupees(price, cheapestPack(wallet?.plans)) : null;
           const access = wallet?.products.find((p) => p.engine === "mock" && p.test_id === t.id)?.access;
           const mine = byTest.get(t.id) ?? [];
           const live = mine.find((a) => a.status === "IN_PROGRESS" && !a.expired);
@@ -212,10 +216,11 @@ export default function MockCatalogue({ embedded = false, paper = DEFAULT_MOCK_P
                 <div className="space-y-5">
                   <div className="flex flex-wrap items-center gap-2">
                     <span className="rounded-full bg-blue-50 px-3 py-1 text-xs font-bold text-blue-800">Mock {String(mockCatalogueOrdinal(t,i + 1)).padStart(2, "0")}</span>
+                    {languageBadge && <span className="rounded-full bg-indigo-50 px-3 py-1 text-xs font-bold text-indigo-800">{languageBadge}</span>}
                     {price === 0 && <span className="rounded-full bg-emerald-50 px-3 py-1 text-xs font-bold text-emerald-800">Free</span>}
                     {typeof price === "number" && price > 0 && (hasMockAccess(access)
                       ? <span className="rounded-full bg-emerald-50 px-3 py-1 text-xs font-bold text-emerald-800">{access === "grandfathered" ? "Free retakes" : "Access included"}</span>
-                      : <span className="rounded-full bg-amber-50 px-3 py-1 text-xs font-bold text-amber-800">{price} coins to unlock</span>)}
+                      : <span className="rounded-full bg-amber-50 px-3 py-1 text-xs font-bold text-amber-800">{price} coins to unlock{rupees ? `, ${rupees}` : ""}</span>)}
                     {finished.length > 0 && <span className="rounded-full bg-slate-100 px-3 py-1 text-xs font-bold text-slate-700">Attempted {finished.length}×</span>}
                   </div>
                   <div>
@@ -330,8 +335,9 @@ export default function MockCatalogue({ embedded = false, paper = DEFAULT_MOCK_P
             <div className="space-y-4 px-6 py-5 text-sm leading-6 text-slate-700">
               <ul className="list-disc space-y-1.5 pl-5">
                 <li>{briefing.expected_questions} questions, {Math.round(briefing.duration_seconds / 60)} minutes, {Number(briefing.max_marks).toFixed(0)} marks. Each question has one correct answer.</li>
-                {paper === "nda-gat" ? <>
-                  <li>Part A: 50 English questions (200 marks). Part B: 100 General Knowledge questions (400 marks), available in English and Hindi.</li>
+                {mockLanguageCoverage(briefing.code) === "full" && <li><strong>Available in English and Hindi.</strong> Questions open in English. Switch language during the paper without losing your answers or restarting the timer.</li>}
+                {active === "nda-gat" ? <>
+                  <li>Part A: 50 English questions (200 marks). Part B: 100 General Knowledge questions (400 marks), available in English and Hindi. You can switch the GK question language during the paper; Part A stays in English.</li>
                   <li>Marking: +4 correct, −4/3 wrong, zero if skipped.</li>
                 </> : <li>Marking: {markingLabel(briefing)} per question. Skipped questions score zero.</li>}
                 <li>The timer starts as soon as you begin and keeps running if you close the page. The test auto-submits at zero.</li>

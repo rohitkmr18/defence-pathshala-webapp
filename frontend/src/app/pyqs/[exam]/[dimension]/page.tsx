@@ -10,10 +10,15 @@ import {
   getSubjectArchive,
   MIN_INDEXABLE_TOPIC_QUESTIONS,
   topicToSlug,
+  examPublicLabel,
 } from "@/lib/seo-data";
 import Breadcrumbs from "@/components/public/Breadcrumbs";
+import ScienceCourseLink from "@/components/learn/ScienceCourseLink";
 import PyqPracticeStarter from "@/components/public/PyqPracticeStarter";
 import { PYQ_HISTORY_ORIGIN, PYQ_HISTORY_PATH } from "@/lib/pyq-practice-pilot";
+import CapfPaper2Archive from "@/components/public/CapfPaper2Archive";
+import { CAPF_P2_PATH, capfP2Stats } from "@/lib/capf-paper2-pyqs";
+import { pageMetadata } from "@/lib/seo-metadata";
 import {
   Calendar,
   ChevronRight,
@@ -32,8 +37,24 @@ interface PageProps {
 
 // ─── Metadata Generation ──────────────────────────────────────────────────────
 
+/** CAPF Paper II (descriptive) has its own static archive, separate from the MCQ question bank. */
+function isCapfPaper2(exam: string, dimension: string): boolean {
+  return exam.toLowerCase().trim() === "capf" && dimension.toLowerCase().trim() === "paper-2";
+}
+
 export async function generateMetadata({ params }: PageProps): Promise<Metadata> {
   const { exam, dimension } = await params;
+  if (isCapfPaper2(exam, dimension)) {
+    const s = capfP2Stats();
+    return {
+      ...pageMetadata({
+        title: `CAPF AC Paper II Essay Topics & Arguments PYQs (${s.firstYear}–${s.lastYear})`,
+        description: `All ${s.essays} essay topics (Q1) and ${s.arguments} for-and-against statements (Q2) from UPSC CAPF AC Paper II, ${s.firstYear}–${s.lastYear}, as printed in the official papers, with Hindi essay topics and theme-wise trends.`,
+        path: CAPF_P2_PATH,
+      }),
+      robots: { index: true, follow: true },
+    };
+  }
   const examDb = slugToExam(exam);
   if (!examDb) return {};
 
@@ -135,6 +156,9 @@ export async function generateMetadata({ params }: PageProps): Promise<Metadata>
 
 export default async function DimensionPyqPage({ params }: PageProps) {
   const { exam, dimension } = await params;
+  if (isCapfPaper2(exam, dimension)) {
+    return <CapfPaper2Archive />;
+  }
   const examDb = slugToExam(exam);
   if (!examDb) {
     notFound();
@@ -246,7 +270,7 @@ async function YearPageView({
 
         <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-5">
           {yearCoverage.subjects.map((sub) => (
-            <Link
+            <Link prefetch={false}
               key={sub.slug}
               href={`/pyqs/${examCoverage.slug}/${yearNum}/${sub.slug}`}
               className="group flex flex-col justify-between rounded-xl border border-slate-200 bg-white p-5 shadow-sm transition hover:border-blue-500 hover:shadow-md"
@@ -282,7 +306,7 @@ async function YearPageView({
           </h3>
           <div className="flex flex-wrap gap-2.5">
             {otherYears.map((otherYear) => (
-              <Link
+              <Link prefetch={false}
                 key={otherYear}
                 href={`/pyqs/${examCoverage.slug}/${otherYear}`}
                 className="rounded-lg border border-slate-200 bg-slate-50 px-3.5 py-2 text-sm font-medium text-slate-700 hover:border-blue-500 hover:bg-blue-50 hover:text-blue-700 transition"
@@ -467,6 +491,8 @@ async function SubjectPageView({
         </div>
       </div>
 
+      {archive.subjectSlug === "science-technology" && <ScienceCourseLink exam={examPublicLabel(archive.examSlug)} />}
+
       {isHistoryPilot && (
         <PyqPracticeStarter exam={archive.exam} subject={archive.subject} paper="gs"
           origin={PYQ_HISTORY_ORIGIN} returnTo={PYQ_HISTORY_PATH} questions={archive.questions} />
@@ -486,7 +512,7 @@ async function SubjectPageView({
 
         <div className="grid grid-cols-2 sm:grid-cols-3 md:grid-cols-5 gap-4">
           {archive.years.map((y) => (
-            <Link
+            <Link prefetch={false}
               key={y.year}
               href={`/pyqs/${archive.examSlug}/${y.year}/${archive.subjectSlug}`}
               className="group rounded-xl border border-slate-200 bg-white p-5 shadow-sm transition hover:border-blue-500 hover:shadow-md flex flex-col justify-between"
@@ -536,7 +562,7 @@ async function SubjectPageView({
               );
 
               return eligible ? (
-                <Link
+                <Link prefetch={false}
                   key={t.topic}
                   href={`/pyqs/${archive.examSlug}/${archive.subjectSlug}/${topicToSlug(t.topic)}`}
                   className="flex items-center justify-between rounded-lg border border-slate-100 bg-slate-50/70 p-3 transition hover:border-blue-400 hover:bg-blue-50/50"
@@ -566,7 +592,7 @@ async function SubjectPageView({
           <h2 id="history-preparation-heading" className="text-xl font-bold text-slate-900">How to prepare History for CDS GK using PYQs</h2>
           <p className="dp-description mt-3 text-sm leading-6 text-slate-700">Start with the topic groups above to identify gaps in your preparation. Attempt questions before revealing their answers, review explanations where available, then revisit missed concepts. Use the year-wise sets to practise across examination years. Topic counts describe the available archive, not predicted exam weightage.</p>
           <Link href="#subject-questions" className="mt-4 inline-flex text-sm font-semibold text-blue-700 hover:underline">Browse History questions and recorded answers</Link>
-          <Link href={`/pyqs/${archive.examSlug}`} className="ml-4 mt-4 inline-flex text-sm font-semibold text-blue-700 hover:underline">Explore all CDS PYQs</Link>
+          <Link prefetch={false} href={`/pyqs/${archive.examSlug}`} className="ml-4 mt-4 inline-flex text-sm font-semibold text-blue-700 hover:underline">Explore all CDS PYQs</Link>
         </section>
       )}
 
@@ -585,7 +611,7 @@ async function SubjectPageView({
         </section>
       )}
       {(archive.examSlug === "cds" || archive.examSlug === "capf") && !isHistoryPilot && (
-        <p className="dp-description mb-8 text-sm text-slate-700">Continue with the full <Link href={`/pyqs/${archive.examSlug}`} className="font-semibold text-blue-700 underline">{archive.examSlug === "cds" ? "CDS PYQ archive" : "CAPF AC PYQ archive"}</Link> to browse other subjects and examination years.</p>
+        <p className="dp-description mb-8 text-sm text-slate-700">Continue with the full <Link prefetch={false} href={`/pyqs/${archive.examSlug}`} className="font-semibold text-blue-700 underline">{archive.examSlug === "cds" ? "CDS PYQ archive" : "CAPF AC PYQ archive"}</Link> to browse other subjects and examination years.</p>
       )}
       <section id="subject-evidence-answers" aria-labelledby="subject-evidence-heading" className="mb-10 rounded-2xl border border-slate-200 bg-white p-5 sm:p-7">
         <h2 id="subject-evidence-heading" className="text-xl font-bold text-slate-900">
@@ -759,7 +785,7 @@ async function SubjectPageView({
 
           <div className="grid grid-cols-1 sm:grid-cols-2 md:grid-cols-3 lg:grid-cols-4 gap-3">
             {otherSubjects.map((otherSub) => (
-              <Link
+              <Link prefetch={false}
                 key={otherSub.slug}
                 href={`/pyqs/${archive.examSlug}/${otherSub.slug}`}
                 className="group flex items-center justify-between rounded-xl border border-slate-200 bg-white p-3.5 hover:border-blue-500 hover:bg-blue-50/30 transition"

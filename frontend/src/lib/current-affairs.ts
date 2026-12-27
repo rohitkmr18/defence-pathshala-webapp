@@ -209,7 +209,8 @@ function normalizePost(row: RawPost): CurrentAffairsPost {
     id: row.id,
     date: row.date,
     formattedDate: formatDisplayDate(row.date),
-    title: approved?.title ?? row.title,
+    // Every page title already ends with the site's name; older editions also stored it in front.
+    title: (approved?.title ?? row.title).replace(/^Defence Pathshala\s*\|\s*/, ""),
     summary: approved?.summary ?? row.summary,
     storyCount: row.total_stories ?? stories.length,
     quizCount: stories.reduce((sum, story) => sum + story.mcqs.length, 0),
@@ -254,6 +255,8 @@ export async function getDailyCurrentAffairsList(): Promise<CurrentAffairsPost[]
 }
 
 export async function getCurrentAffairsByDate(date: string): Promise<CurrentAffairsPost | null> {
+  // Bots request paths like /current-affairs/sitemap_index.xml; avoid a Postgres date-syntax error.
+  if (!/^\d{4}-\d{2}-\d{2}$/.test(date) || Number.isNaN(Date.parse(date))) return null;
   const supabase = await createClient();
   const { data, error } = await supabase
     .from("current_affairs_posts")

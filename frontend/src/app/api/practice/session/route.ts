@@ -137,7 +137,7 @@ export async function POST(request: NextRequest) {
     }
 
     const { data: canonicalQuestions, error: contentError } = await supabase
-      .from("v_dp_question_intelligence_v2").select("*").in("id", question_ids);
+      .from("v_dp_question_intelligence_v2").select("id,content_eligible,content_status,question,opt_a,opt_b,opt_c,opt_d,final_opt,exam,year,cycle,paper,q_num").in("id", question_ids);
     if (contentError) return NextResponse.json({ error: "Question validation unavailable" }, { status: 503 });
     if (!canonicalQuestions || new Set(question_ids).size !== question_ids.length ||
         canonicalQuestions.length !== question_ids.length || !canonicalQuestions.every(isContentEligible)) {
@@ -215,7 +215,7 @@ export async function PATCH(request: NextRequest) {
       if (sessionError) return NextResponse.json({ error: "Saved session unavailable" }, { status: 503 });
       if (!ownedSession) return NextResponse.json({ error: "Session not found" }, { status: 404 });
       const { data: canonicalQuestions, error: contentError } = await supabase.from("v_dp_question_intelligence_v2")
-        .select("*").in("id", ownedSession.question_ids);
+        .select("id,content_eligible,content_status,question,opt_a,opt_b,opt_c,opt_d,final_opt,exam,year,cycle,paper,q_num").in("id", ownedSession.question_ids);
       if (contentError) return NextResponse.json({ error: "Question validation unavailable" }, { status: 503 });
       if (!canonicalQuestions || canonicalQuestions.length !== ownedSession.question_ids.length || !canonicalQuestions.every(isContentEligible)) {
         return NextResponse.json({ error: CONTENT_UNAVAILABLE_MESSAGE, code: "CONTENT_WITHHELD" }, { status: 409 });
@@ -284,3 +284,4 @@ export async function DELETE(request: NextRequest) {
     return NextResponse.json({ error: errorMessage(err, "Internal Server Error") }, { status: 500 });
   }
 }
+

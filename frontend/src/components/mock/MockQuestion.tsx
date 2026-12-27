@@ -6,12 +6,12 @@ import { parseMatchStem, type MatchList } from "@/lib/mock/match-list";
 
 function MatchColumn({ list }: { list: MatchList }) {
   return (
-    <div className="min-w-0 rounded-lg border border-slate-200 bg-white p-3">
+    <div className="min-w-0 rounded-lg border border-slate-200 bg-white p-2 sm:p-3">
       <h4 className="mb-2 text-xs font-bold uppercase tracking-wide text-slate-500">{list.title}</h4>
       <ul className="space-y-2">
         {list.items.map((it) => (
-          <li key={it.label} className="flex gap-2 text-[15px] leading-6 sm:text-base">
-            <span className="w-5 shrink-0 font-bold text-slate-500">{it.label}.</span>
+          <li key={it.label} className="flex gap-1 text-sm leading-6 sm:gap-2 sm:text-base">
+            <span className="w-4 shrink-0 font-bold sm:w-5 text-slate-500">{it.label}.</span>
             <MathText text={it.text} className="min-w-0 break-words" />
           </li>
         ))}
@@ -51,7 +51,7 @@ export default function MockQuestion({
         {match ? (
           <>
             <MathText text={match.intro} className="block whitespace-pre-line break-words" />
-            <div className="grid grid-cols-1 gap-3 rounded-xl bg-slate-50 p-2 sm:grid-cols-2 sm:gap-4 sm:p-3" role="group" aria-label="Lists to match">
+            <div className="grid grid-cols-[repeat(2,minmax(0,1fr))] gap-2 rounded-xl bg-slate-50 p-1.5 sm:gap-4 sm:p-3" role="group" aria-label="Lists to match">
               <MatchColumn list={match.left} />
               <MatchColumn list={match.right} />
             </div>

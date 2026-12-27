@@ -29,6 +29,7 @@ export default function MonthlyCapsuleCard({ capsule }: { capsule: MonthlyCapsul
         <span className="mt-4 inline-flex min-h-11 items-center gap-2 rounded-xl bg-blue-600 px-4 text-sm font-bold text-white transition group-hover:bg-blue-500">
           Read online <ArrowRight className="h-4 w-4" aria-hidden="true" />
         </span>
+        {capsule.unlock && <p className="mt-2 text-xs font-medium text-slate-400">First {capsule.unlock.freePages} pages free · full capsule {capsule.unlock.coins} coins</p>}
       </div>
     </Link>
   );

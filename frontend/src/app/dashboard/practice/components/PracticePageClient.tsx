@@ -17,6 +17,7 @@ import PracticeMockCta from "@/components/mock/PracticeMockCta";
 import { createClient } from "@/lib/supabase/client";
 import { fullPaperDestination } from "@/lib/full-paper-intent";
 import { safeLearningReturn } from "@/lib/learning-navigation";
+import { rememberScienceInterest } from "@/lib/learn/science-interest";
 import { trackLearningEvent } from "@/lib/learning-events";
 
 import SignInRequiredDialog from "@/components/auth/SignInRequiredDialog";
@@ -83,10 +84,9 @@ export default function PracticePageClient() {
     };
   });
 
-  const [questionCount, setQuestionCount] = useState<number | null>(null);
+  const [countResult, setCountResult] = useState<{ key: string; count: number } | null>(null);
   // How many matching questions one session loads; the player never silently loads a different number.
   const [setSize, setSetSize] = useState<number>(25);
-  const [countLoading, setCountLoading] = useState(false);
 
   // Accordion for question distribution chart
   const [showDistribution, setShowDistribution] = useState(false);
@@ -103,61 +103,44 @@ export default function PracticePageClient() {
     });
   }, []);
 
-  // ── Fetch live question count whenever filters change ──────────────────────
+  // Only query the canonical filter set after the student has paused changing it.
+  // Using a serialized key also avoids refetches when a filter object is recreated.
+  const countKey = activeFilters.exams.length === 0 ? "" : serializeFiltersToSearchParams({
+    exams: activeFilters.exams,
+    years: activeFilters.years,
+    cycles: activeFilters.cycles,
+    subjects: activeFilters.subjects,
+    topics: activeFilters.topics,
+    subtopics: activeFilters.subtopics,
+    difficulties: [],
+    paper: paperTabParam ?? undefined,
+  }).toString();
+  // A result for another filter key must never enable the session CTA.
+  const questionCount = countKey && countResult?.key === countKey ? countResult.count : null;
+  const countLoading = Boolean(countKey && questionCount === null);
   useEffect(() => {
+    if (!countKey) return;
+
     let cancelled = false;
-
-    async function fetchCount() {
-      if (activeFilters.exams.length === 0) {
-        setQuestionCount(null);
-        setCountLoading(false);
-        return;
-      }
-
-      setCountLoading(true);
-
+    const controller = new AbortController();
+    const timer = window.setTimeout(async () => {
       try {
-        const params = serializeFiltersToSearchParams({
-          exams: activeFilters.exams,
-          years: activeFilters.years,
-          cycles: activeFilters.cycles,
-          subjects: activeFilters.subjects,
-          topics: activeFilters.topics,
-          subtopics: activeFilters.subtopics,
-          difficulties: [],
-          paper: paperTabParam ?? undefined,
+        const res = await fetch(`/api/practice/count?${countKey}`, {
+          cache: "no-store",
+          signal: controller.signal,
         });
-
-        const res = await fetch(
-          `/api/practice/count?${params.toString()}`,
-          { cache: "no-store" }
-        );
-
-        if (!cancelled) {
-          if (res.ok) {
-            const data = (await res.json()) as { count: number };
-            setQuestionCount(data.count);
-          } else {
-            setQuestionCount(0);
-          }
-        }
+        const data = res.ok ? await res.json() as { count: number } : null;
+        if (!cancelled) setCountResult({ key: countKey, count: data?.count ?? 0 });
       } catch {
-        if (!cancelled) {
-          setQuestionCount(0);
-        }
-      } finally {
-        if (!cancelled) {
-          setCountLoading(false);
-        }
+        if (!cancelled) setCountResult({ key: countKey, count: 0 });
       }
-    }
-
-    void fetchCount();
-
+    }, 250);
     return () => {
       cancelled = true;
+      window.clearTimeout(timer);
+      controller.abort();
     };
-  }, [activeFilters, paperTabParam]);
+  }, [countKey]);
 
   // ── External filter override (from chart bar clicks) ───────────────────────
   const [filterOverride, setFilterOverride] = useState<FilterOverride | null>(null);
@@ -199,7 +182,7 @@ export default function PracticePageClient() {
     });
     setShowAuthGate(false);
     preserveIntentRef.current(filters);
-  }, []);
+  }, [setShowAuthGate]);
 
   // ── Auth-gated Full Paper Navigation ───────────────────────────────────────
   function requireAuth(navigateTo: string) {
@@ -237,6 +220,7 @@ export default function PracticePageClient() {
         returnTo: returnTo || undefined,
       }
     );
+    rememberScienceInterest({ subjects: activeFilters.subjects, topics: activeFilters.topics });
     trackLearningEvent("practice_launch", { mode: sessionStyle, origin: searchParams.get("origin") || "practice" });
     router.push(sessionUrl);
   }

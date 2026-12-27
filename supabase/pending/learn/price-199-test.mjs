@@ -1,0 +1,18 @@
+import { PGlite } from "@electric-sql/pglite";
+import assert from "node:assert/strict";
+import { readFileSync } from "node:fs";
+const db = new PGlite();
+const sql = (f) => readFileSync(new URL(f, import.meta.url), "utf8");
+const u = "11111111-1111-4111-8111-111111111111";
+await db.exec("create schema auth;create table auth.users(id uuid primary key);create table public.profiles(id uuid primary key,role text);create role anon;create role authenticated;create role service_role;");
+await db.exec(sql("pilot.sql"));
+await db.exec(`insert into auth.users values('${u}');insert into dp_learn.course values('physics-review-common','C'),('physics-review-nda','N'),('biology-review','B');insert into dp_learn.module values('m','m');insert into dp_learn.curriculum select id,'m',1 from dp_learn.course;insert into dp_learn.activity values('a','m',1,'L','video',60,'{v.mp4}');`);
+await db.exec(sql("store.sql"));
+await db.exec(sql("price-199.sql"));
+const call = (a, amt, order='order_A', pay='pay_A') => db.query("select public.dp_learn_store($1,$2,'physics',$3,$4,$5) v", [a, u, order, pay, amt]);
+await assert.rejects(call("register", 29900));
+const r = (await call("register", 19900)).rows[0].v; assert.equal(r.amount, 19900);
+await assert.rejects(call("capture", 29900));
+await call("capture", 19900);
+const l = (await db.query("select public.dp_pilot($1,'list') v",[u])).rows[0].v; assert.equal(l.length, 2);
+console.log("price ok");

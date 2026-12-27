@@ -5,6 +5,7 @@ import PurchasesCard from "@/components/dashboard/PurchasesCard";
 import LoggedOutDashboard from "@/components/dashboard/LoggedOutDashboard";
 import { sectionalRuntime } from "@/lib/mock/sectional-runtime";
 import { getSafeProfile } from "@/lib/profile-server";
+import { DashboardCoursesEntry, DashboardCapfEvaluationEntry } from "@/components/common/StudyReleaseLinks";
 
 export const metadata = {
   title: "Dashboard – Defence Pathshala",
@@ -29,6 +30,7 @@ export default async function DashboardPage() {
     <main className="min-h-screen bg-field">
       <div className="mx-auto max-w-7xl px-4 py-6 sm:px-6 sm:py-8 lg:px-10">
         <DecodePyqTabs dashboard />
+        <DashboardCoursesEntry />
         <Suspense fallback={<div className="h-52 animate-pulse rounded-3xl border border-slate-200 bg-slate-50" />}>
           <LearnerDashboardOverview
             firstName={firstName}
@@ -36,6 +38,7 @@ export default async function DashboardPage() {
             showSectionals={Boolean(sectionalRuntime())}
           />
         </Suspense>
+        <DashboardCapfEvaluationEntry user={user} />
         <div className="mt-6"><PurchasesCard /></div>
       </div>
     </main>

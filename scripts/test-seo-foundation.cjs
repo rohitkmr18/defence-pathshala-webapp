@@ -40,7 +40,7 @@ test('subject archive cannot publish a partial successful page',async()=>{
   await assert.rejects(setup({rows:Array.from({length:1000},()=>row()),failAt:1}).getSubjectArchive('CDS','History'),/query failed/);
 });
 test('sitemap propagates PYQ failure instead of publishing static-only success',async()=>{
- const load=createLoader({'@/lib/seo-data':{getAllEligibleSeoRoutes:async()=>{throw Error('unavailable')}},'@/lib/knowledge-hub':{getPublishedKnowledgeInventory:async()=>[]},'@/lib/current-affairs-sitemap':{getPublishedCurrentAffairsEditions:async()=>[],toLastModified:()=>undefined}});
+ const load=createLoader({'@/lib/mock/project-guard':{ndaMathsAvailable:()=>true,ndaGatAvailable:()=>true},'@/lib/seo-data':{getAllEligibleSeoRoutes:async()=>{throw Error('unavailable')}},'@/lib/knowledge-hub':{getPublishedKnowledgeInventory:async()=>[]},'@/lib/current-affairs-sitemap':{getPublishedCurrentAffairsEditions:async()=>[],toLastModified:()=>undefined}});
  await assert.rejects(load('frontend/src/app/sitemap.ts').default(),/unavailable/);
 });
 test('page metadata gives matching canonical and social identity',()=>{
@@ -79,18 +79,18 @@ test('ebook schema uses catalogue facts without inventing personal authorship',(
  assert.equal(schema.author,undefined);assert.equal(schema.isAccessibleForFree,true);
 });
 test('Current Affairs source failure cannot publish a truncated sitemap',async()=>{
- const load=createLoader({'@/lib/seo-data':{getAllEligibleSeoRoutes:async()=>[]},'@/lib/knowledge-hub':{getPublishedKnowledgeInventory:async()=>[]},'@/lib/current-affairs-sitemap':{getPublishedCurrentAffairsEditions:async()=>{throw Error('CA unavailable')},toLastModified:()=>undefined}});
+ const load=createLoader({'@/lib/mock/project-guard':{ndaMathsAvailable:()=>true,ndaGatAvailable:()=>true},'@/lib/seo-data':{getAllEligibleSeoRoutes:async()=>[]},'@/lib/knowledge-hub':{getPublishedKnowledgeInventory:async()=>[]},'@/lib/current-affairs-sitemap':{getPublishedCurrentAffairsEditions:async()=>{throw Error('CA unavailable')},toLastModified:()=>undefined}});
  await assert.rejects(load('frontend/src/app/sitemap.ts').default(),/CA unavailable/);
 });
 
 test('Knowledge Hub public listing is included in sitemap only with published inventory',async()=>{
- const load=createLoader({'@/lib/seo-data':{getAllEligibleSeoRoutes:async()=>[]},'@/lib/knowledge-hub':{getPublishedKnowledgeInventory:async()=>[{slug:'cds-strategy',published_at:'2026-11-17T00:00:00Z',updated_at:null}]},'@/lib/current-affairs-sitemap':{getPublishedCurrentAffairsEditions:async()=>[],toLastModified:value=>value?new Date(value):undefined}});
+ const load=createLoader({'@/lib/mock/project-guard':{ndaMathsAvailable:()=>true,ndaGatAvailable:()=>true},'@/lib/seo-data':{getAllEligibleSeoRoutes:async()=>[]},'@/lib/knowledge-hub':{getPublishedKnowledgeInventory:async()=>[{slug:'cds-strategy',published_at:'2026-11-17T00:00:00Z',updated_at:null}]},'@/lib/current-affairs-sitemap':{getPublishedCurrentAffairsEditions:async()=>[],toLastModified:value=>value?new Date(value):undefined}});
  const entries=await load('frontend/src/app/sitemap.ts').default();
  assert.ok(entries.some(row=>row.url==='https://www.defencepathshala.in/learn'));
  assert.ok(entries.some(row=>row.url==='https://www.defencepathshala.in/learn/cds-strategy'));
 });
 test('Knowledge Hub outage fails sitemap closed',async()=>{
- const load=createLoader({'@/lib/seo-data':{getAllEligibleSeoRoutes:async()=>[]},'@/lib/knowledge-hub':{getPublishedKnowledgeInventory:async()=>{throw Error('knowledge upstream unavailable')}},'@/lib/current-affairs-sitemap':{getPublishedCurrentAffairsEditions:async()=>[],toLastModified:()=>undefined}});
+ const load=createLoader({'@/lib/mock/project-guard':{ndaMathsAvailable:()=>true,ndaGatAvailable:()=>true},'@/lib/seo-data':{getAllEligibleSeoRoutes:async()=>[]},'@/lib/knowledge-hub':{getPublishedKnowledgeInventory:async()=>{throw Error('knowledge upstream unavailable')}},'@/lib/current-affairs-sitemap':{getPublishedCurrentAffairsEditions:async()=>[],toLastModified:()=>undefined}});
  await assert.rejects(load('frontend/src/app/sitemap.ts').default(),/knowledge upstream unavailable/);
 });
 
@@ -119,4 +119,51 @@ test('official NDA exam guide stays available without NDA practice inventory', a
   const partial = await route.default({ params });
   assert.equal(partial.props.mathsAvailable, false);
   assert.equal(partial.props.gatAvailable, true);
+});
+
+test('NDA paper landings and sample pages are in the sitemap only while the paper is live',async()=>{
+ const base={'@/lib/seo-data':{getAllEligibleSeoRoutes:async()=>[]},'@/lib/knowledge-hub':{getPublishedKnowledgeInventory:async()=>[]},'@/lib/current-affairs-sitemap':{getPublishedCurrentAffairsEditions:async()=>[],toLastModified:()=>undefined}};
+ const urls=async(live)=>(await createLoader({...base,'@/lib/mock/project-guard':{ndaMathsAvailable:()=>live,ndaGatAvailable:()=>live}})('frontend/src/app/sitemap.ts').default()).map(e=>e.url);
+ const on=await urls(true), off=await urls(false);
+ for (const path of ['/afcat/sample-questions','/mock-tests/nda/sample-questions']) { assert.ok(on.includes(`https://www.defencepathshala.in${path}`)); assert.ok(off.includes(`https://www.defencepathshala.in${path}`)); }
+ for (const path of ['/mock/nda-maths','/mock/nda-gat']) { assert.ok(on.includes(`https://www.defencepathshala.in${path}`)); assert.ok(!off.includes(`https://www.defencepathshala.in${path}`)); }
+});
+
+test('course facts, FAQs and structured data come from one place and agree with the catalogue',()=>{
+ const load=createLoader({}, {process:{env:{}}});
+ const {COURSES,rupees}=load('frontend/src/lib/learn/catalogue.ts');
+ const f=load('frontend/src/lib/learn/course-facts.ts');
+ for(const c of COURSES){
+  const url=`https://www.defencepathshala.in/learn/courses/${c.sku}`;
+  const graph=f.courseSchema(c)['@graph'];
+  const node=graph.find(n=>n['@type']==='Course'), faq=graph.find(n=>n['@type']==='FAQPage'), crumbs=graph.find(n=>n['@type']==='BreadcrumbList');
+  assert.equal(node.url,url);assert.equal(node.offers.price*100,c.pricePaise);assert.equal(node.offers.priceCurrency,'INR');
+  assert.equal(node.hasCourseInstance.courseWorkload,`PT${c.stats.minutes}M`);
+  assert.equal(node.syllabusSections.length,c.modules.length);
+  assert.equal(node.aggregateRating,undefined);assert.equal(node.review,undefined); // Never without real ones.
+  assert.equal(crumbs.itemListElement.at(-1).item,url);
+  assert.deepEqual(faq.mainEntity.map(q=>[q.name,q.acceptedAnswer.text]),f.courseFaqs(c).map(x=>[x.q,x.a]));
+  const facts=Object.fromEntries(f.courseFacts(c));
+  assert.ok(facts.Price.includes(rupees(c.pricePaise)));assert.ok(facts['Video lessons'].startsWith(`${c.stats.videos},`));
+  assert.ok(f.courseDescription(c).length<=160,f.courseDescription(c));assert.ok(f.courseTitle(c).length<=60);
+  assert.equal(f.freePractice(c).length,4);
+ }
+ const list=f.hubSchema()['@graph'].find(n=>n['@type']==='ItemList');
+ assert.ok(list.numberOfItems>=3); // Google's minimum for a course list.
+ assert.deepEqual(list.itemListElement.map(x=>x.url),COURSES.map(c=>`https://www.defencepathshala.in/learn/courses/${c.sku}`));
+ assert.ok(f.hubDescription().length<=160);
+});
+test('science question counts read as counted',()=>{
+ const f=createLoader({}, {process:{env:{}}})('frontend/src/lib/learn/course-facts.ts');
+ assert.deepEqual(JSON.parse(JSON.stringify(f.weightageRows().map(r=>[r.label,...r.cells]))),[['Physics','24.3','9.6','9.4'],['Biology','10.1','9.6','9.4'],['Chemistry','15.0','9.6','9.0'],['All three','49.4','28.9','27.9'],['Marks','about 198 of 600','about 24 of 100','about 56 of 250']]);
+ assert.equal(f.courseForTopic('biology-life-sciences').sku,'biology');assert.equal(f.courseForTopic('ict-computing'),undefined);
+});
+test('llms.txt lists every course with the catalogue numbers',()=>{
+ const {COURSES}=createLoader({}, {process:{env:{}}})('frontend/src/lib/learn/catalogue.ts');
+ const text=require('node:fs').readFileSync('frontend/public/llms.txt','utf8');
+ for(const c of COURSES){
+  const line=text.split('\n').find(l=>l.includes(`/learn/courses/${c.sku})`));
+  assert.ok(line,c.sku);
+  assert.ok(line.includes(`${c.stats.videos} video lessons (${c.stats.minutes} minutes)`)&&line.includes(`${c.stats.mcqs} MCQs`),line);
+ }
 });

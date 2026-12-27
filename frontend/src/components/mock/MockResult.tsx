@@ -2,6 +2,7 @@
 
 import { useEffect, useMemo, useRef, useState } from "react";
 import ResultHero, { resultActionClass } from "@/components/results/ResultHero";
+import NextMockPackCard from "@/components/results/NextMockPackCard";
 import Link from "next/link";
 import {
   ArrowDownRight, ArrowUpRight, Clock, House, ListChecks, RotateCcw, Target, TrendingDown,
@@ -24,6 +25,12 @@ import { isMockPaperId, MOCK_PRACTICE_PAPER } from "@/lib/mock/papers";
 import { completedAttempts, DP_MOCKS_HREF, useMockAttempts } from "@/lib/mock/attempts";
 import type { MockLearnerQuestion } from "@/lib/mock/serialize";
 import type { MockBucket, MockOutcome } from "@/lib/mock/results";
+
+/** "CDS", "NDA" or "CAPF (AC)" from a paper id such as "cds-gk"; empty when unknown. */
+function examLabelFor(paperId: string | undefined) {
+  const prefix = (paperId ?? "").split("-")[0];
+  return prefix === "cds" ? "CDS" : prefix === "nda" ? "NDA" : prefix === "capf" ? "CAPF (AC)" : "";
+}
 
 export type MockResultReport = {
   paperId?: string;
@@ -148,6 +155,8 @@ export default function MockResult({ report, sessionId }: { report: MockResultRe
         outcome={{ correct: s.correct_count, incorrect: s.incorrect_count, skipped: s.unanswered_count }}
         recoverable={metrics.totalRecoverableMarks}
       />
+
+      <NextMockPackCard examLabel={examLabelFor(report.paperId)} />
 
       <DebriefNav items={sections} />
 

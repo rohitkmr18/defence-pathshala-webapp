@@ -1,22 +1,34 @@
+import { learnMode } from "@/lib/learn/mode";
 import { MetadataRoute } from "next";
 import { getAllEligibleSeoRoutes } from "@/lib/seo-data";
 import { getPublishedCurrentAffairsEditions, toLastModified } from "@/lib/current-affairs-sitemap";
 import { summariseMonths } from "@/lib/current-affairs-calendar";
 import { MONTHLY_CAPSULES } from "@/lib/monthly-capsules";
 import { LIBRARY_BOOKS } from "@/lib/library/books";
+import { CAPF_P2_PATH } from "@/lib/capf-paper2-pyqs";
 import { getPublishedKnowledgeInventory } from "@/lib/knowledge-hub";
+import { ndaGatAvailable, ndaMathsAvailable } from "@/lib/mock/project-guard";
 
 export const dynamic = "force-dynamic";
 
 const base = "https://www.defencepathshala.in";
 
+/** Learn course pages join the sitemap only once Learn is live. Keep in step with COURSES in lib/learn/catalogue.ts. */
+const LEARN_COURSE_SKUS = ["physics", "biology", "chemistry"] as const;
+const learnLive = () => typeof process !== "undefined" && learnMode() === "live";
+
 export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
   const staticEntries: MetadataRoute.Sitemap = [
     { url: `${base}/`, changeFrequency: "weekly", priority: 1 },
     { url: `${base}/afcat`, changeFrequency: "weekly", priority: 0.9 },
+    { url: `${base}/afcat/sample-questions`, changeFrequency: "monthly", priority: 0.8 },
     { url: `${base}/exams/afcat`, changeFrequency: "monthly", priority: 0.9 },
     { url: `${base}/mock-tests`, changeFrequency: "weekly", priority: 0.8 },
     { url: `${base}/mock-tests/nda`, changeFrequency: "weekly", priority: 0.8 },
+    { url: `${base}/mock-tests/nda/sample-questions`, changeFrequency: "monthly", priority: 0.8 },
+    // NDA paper landings 404 while their paper is guarded off, so list them only when live.
+    ...(ndaMathsAvailable() ? [{ url: `${base}/mock/nda-maths`, changeFrequency: "weekly" as const, priority: 0.8 }] : []),
+    ...(ndaGatAvailable() ? [{ url: `${base}/mock/nda-gat`, changeFrequency: "weekly" as const, priority: 0.8 }] : []),
     { url: `${base}/mock-tests/cds`, changeFrequency: "weekly", priority: 0.9 },
     { url: `${base}/mock-tests/cds/sample-questions`, changeFrequency: "monthly", priority: 0.8 },
     { url: `${base}/mock/cds-gk`, changeFrequency: "weekly", priority: 0.8 },
@@ -25,6 +37,10 @@ export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
     { url: `${base}/current-affairs`, changeFrequency: "daily", priority: 0.9 },
     { url: `${base}/about`, changeFrequency: "monthly", priority: 0.6 },
     { url: `${base}/learn`, changeFrequency: "weekly", priority: 0.7 },
+    { url: `${base}${CAPF_P2_PATH}`, changeFrequency: "yearly", priority: 0.8 },
+    ...(learnLive()
+      ? ["", ...LEARN_COURSE_SKUS.map((sku) => `/${sku}`)].map((path) => ({ url: `${base}/learn/courses${path}`, changeFrequency: "monthly" as const, priority: 0.8 }))
+      : []),
     {
       url: `${base}/library`,
       lastModified: new Date(`${LIBRARY_BOOKS.map((b) => b.publishedOn).sort().at(-1)}T00:00:00Z`),

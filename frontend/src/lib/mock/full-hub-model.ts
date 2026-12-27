@@ -1,3 +1,4 @@
+import { mockLanguageBadge } from "@/lib/mock/mock-languages";
 import { mockCatalogueHref, type MockPaperId } from "@/lib/mock/papers";
 
 import { cdsMockPublicNumber, cdsMockTitle, compareMockPresentation } from "@/lib/mock/cds-mock-order";
@@ -37,7 +38,7 @@ export function fullMockOffer(mocks:readonly HubMock[], askedExam:unknown, asked
     .sort((a,b)=>compareMockPresentation(a,b,publishedCodes)) : [];
   const upNext=selection.find(m=>progress.get(m.id)?.resume) ?? selection.find(m=>!progress.get(m.id)?.attempted);
   const attempted=selection.filter(m=>progress.get(m.id)?.attempted).length;
-  const next=upNext ? (()=>{const p=progress.get(upNext.id); return {id:upNext.id, href:p?.resume??startsAt(upNext),
+  const next=upNext ? (()=>{const p=progress.get(upNext.id); return {id:upNext.id, languageBadge:mockLanguageBadge(upNext.code), href:p?.resume??startsAt(upNext),
     resume:!!p?.resume, order:cdsMockPublicNumber(upNext.code,publishedCodes) ?? attempted+(p?.attempted?0:1), questions:upNext.questions, durationSeconds:upNext.durationSeconds,
     maxMarks:upNext.maxMarks, coinPrice:!p?.resume&&!retained(access.get(upNext.id))&&access.get(upNext.id)!=="admin"?upNext.coinPrice:undefined};})() : null;
   const library=mocks.filter(m=>!m.draftHref&&(retained(access.get(m.id))||!!progress.get(m.id)?.review))

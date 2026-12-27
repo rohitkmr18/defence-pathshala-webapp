@@ -36,7 +36,7 @@ export default function PyqEvidenceMatrix({ coverage, years }: Props) {
               <th scope="col" className="whitespace-nowrap px-4 py-3 font-semibold">Subject</th>
               {years.map((year) => (
                 <th key={year.year} scope="col" className="px-3 py-3 text-right font-semibold">
-                  <Link href={`/pyqs/${coverage.slug}/${year.year}`} className="text-blue-700 hover:underline">
+                  <Link prefetch={false} href={`/pyqs/${coverage.slug}/${year.year}`} className="text-blue-700 hover:underline">
                     {year.year}
                   </Link>
                 </th>
@@ -48,7 +48,7 @@ export default function PyqEvidenceMatrix({ coverage, years }: Props) {
             {leadingSubjects.map((subject) => (
               <tr key={subject.slug}>
                 <th scope="row" className="whitespace-nowrap px-4 py-3 font-medium text-slate-800">
-                  <Link href={`/pyqs/${coverage.slug}/${subject.slug}`} className="text-blue-700 hover:underline">
+                  <Link prefetch={false} href={`/pyqs/${coverage.slug}/${subject.slug}`} className="text-blue-700 hover:underline">
                     {subject.subject}
                   </Link>
                 </th>

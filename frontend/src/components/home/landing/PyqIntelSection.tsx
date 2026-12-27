@@ -1,144 +1,78 @@
 "use client";
 
-import { useState } from "react";
 import Link from "next/link";
-import { ArrowRight, Repeat, Layers, Crosshair } from "lucide-react";
+import { ArrowRight } from "lucide-react";
 import type { HeatmapData } from "@/lib/home-insights";
 import { trackLearningEvent } from "@/lib/learning-events";
-import { m, useReducedMotion, Reveal, Eyebrow, CountUp } from "./motion";
-import { examLinks, useLandingExam } from "./landingExam";
+import { examLabel, questionsHref, rememberIntent } from "./landingExam";
+import { pickExam, usePickedExam } from "./pickedExam";
+import css from "./home.module.css";
+import { Accent, BAND, BTN_INK, Eyebrow, ExamTabs, Heading, Lead, LINK, MONO, WRAP } from "./ui";
 
-function cellColor(v: number, max: number) {
-  if (v === 0) return "rgba(15,23,42,0.04)";
-  const t = Math.min(1, v / max);
-  // signal blue ramp; the hottest cells pick up a brass edge
-  return `rgba(37, 99, 235, ${0.12 + t * 0.78})`;
+const COUNT = ["", "One", "Two", "Three", "Four", "All five"];
+
+/** One exam's questions, subject by year. A lone peak is ringed. */
+function YearTable({ data, hidden }: { data: HeatmapData; hidden: boolean }) {
+  const lone = data.subjects.flatMap((s) => s.counts).filter((v) => v === data.max).length === 1;
+  return (
+    <table hidden={hidden} className="mt-4 w-full table-fixed border-separate sm:mt-5" style={{ borderSpacing: 3 }}>
+      <caption className="sr-only">{data.label} previous year questions by subject and year</caption>
+      <thead><tr>
+        <th scope="col" className="w-[5.6rem] sm:w-[8.5rem]"><span className="sr-only">Subject</span></th>
+        {data.years.map((y) => <th key={y} scope="col" className="pb-1 text-center font-mono text-[11px] font-semibold text-slate-500">{`’${String(y).slice(2)}`}</th>)}
+      </tr></thead>
+      <tbody>
+        {data.subjects.map((s) => (
+          <tr key={s.subject}>
+            <th scope="row" className="pr-1 text-left text-xs font-semibold leading-tight text-slate-700 sm:text-[13px]">{s.subject}</th>
+            {s.counts.map((v, i) => {
+              const t = Math.min(1, v / data.scale);
+              return <td key={i} className="p-0"><span className={`${css.light} flex h-8 items-center justify-center rounded-md text-[11px] font-bold tabular-nums sm:h-9`} style={{ background: v ? `rgba(37, 99, 235, ${0.12 + t * 0.78})` : "rgba(15,23,42,0.04)", color: t > 0.55 ? "#fff" : "#1e293b", boxShadow: lone && v === data.max ? "inset 0 0 0 2px var(--color-brass)" : undefined }}>{v || ""}</span></td>;
+            })}
+          </tr>
+        ))}
+      </tbody>
+    </table>
+  );
 }
 
-export default function PyqIntelSection({ heatmaps }: { heatmaps: HeatmapData[] }) {
-  const [landingExam] = useLandingExam();
-  const reduce = useReducedMotion();
-  // A manual tab pick holds until the hero's exam changes; then the heatmap follows the hero again.
-  const [picked, setPicked] = useState<{ exam: string; forExam: string } | null>(null);
-  if (heatmaps.length === 0) return null;
-  const followed = heatmaps.some((h) => h.exam === landingExam) ? landingExam : heatmaps[0].exam;
-  const active = picked && picked.forExam === landingExam ? picked.exam : followed;
-  const setActive = (exam: string) => setPicked({ exam, forExam: landingExam });
-  const data = heatmaps.find((h) => h.exam === active) ?? heatmaps[0];
-  const links = examLinks(data.exam);
-
+/** The archive as a map of years and subjects, then the topics to start with. */
+export default function PyqIntelSection({ heatmaps, courses }: { heatmaps: HeatmapData[]; courses: boolean }) {
+  const exam = usePickedExam();
+  const data = heatmaps.find((h) => h.exam === exam) ?? heatmaps[0];
+  if (!data) return null;
+  const science = data.topTopics.filter((t) => /science/i.test(t.subject)).length;
   return (
-    <section id="pyqs" aria-labelledby="pyq-intel-title" className="relative scroll-mt-20 overflow-hidden bg-field py-20 sm:py-28">
+    <section id="pyqs" aria-labelledby="pyq-title" className={`relative scroll-mt-14 sm:scroll-mt-16 overflow-hidden bg-field text-ink ${BAND}`}>
       <div aria-hidden className="dp-blueprint-light absolute inset-0" />
-      <div className="relative mx-auto max-w-6xl px-4 sm:px-6">
-        <div className="grid min-w-0 grid-cols-[minmax(0,1fr)] gap-12 lg:grid-cols-[minmax(0,0.9fr)_minmax(0,1.1fr)] lg:items-center">
-          <div className="min-w-0">
-            <Reveal><Eyebrow>Intel · The role of PYQs</Eyebrow></Reveal>
-            <Reveal delay={0.05}>
-              <h2 id="pyq-intel-title" className="mt-4 text-3xl font-black leading-tight tracking-tight text-ink sm:text-5xl">UPSC repeats itself.<br /><span className="text-blue-700">We measured how much.</span></h2>
-            </Reveal>
-            <Reveal delay={0.1}>
-              <p className="dp-description mt-5 max-w-lg text-base leading-relaxed text-slate-600 sm:text-lg">
-                Previous year questions are the closest thing to UPSC&apos;s answer key for <em>what</em> to study. Every PYQ here is tagged by subject, topic and year, so the pattern stops being a feeling and becomes a number.
-              </p>
-            </Reveal>
-
-            <ul className="mt-8 space-y-3">
-              {[
-                { icon: Crosshair, value: data.top10Share, suffix: "%", text: <>of {data.label} questions come from just <strong className="text-ink">10 topics</strong>.</> },
-                { icon: Repeat, value: data.recurringTopics, suffix: "", text: <>{data.recurringTopics === 1 ? "topic is" : "topics are"} asked in <strong className="text-ink">at least half</strong> of all papers since {data.years[0]}.</> },
-                { icon: Layers, value: data.everyYearTopics, suffix: "", text: <>{data.everyYearTopics === 1 ? "topic appears" : "topics appear"} in <strong className="text-ink">every single year</strong> of the archive.</> },
-              ].map(({ icon: Icon, value, suffix, text }, i) => (
-                <Reveal key={i} delay={0.12 + i * 0.06} as="li">
-                  <div className="flex items-center gap-4 rounded-2xl border border-slate-200 bg-white p-4 shadow-sm">
-                    <span className="flex h-11 w-11 shrink-0 items-center justify-center rounded-xl bg-ink text-brass-soft"><Icon className="h-5 w-5" aria-hidden /></span>
-                    <p className="text-sm leading-snug text-slate-600 sm:text-[15px]">
-                      <span className="mr-1.5 text-2xl font-black tabular-nums text-ink"><CountUp key={`${data.exam}-${i}`} value={value} suffix={suffix} /></span>{text}
-                    </p>
-                  </div>
-                </Reveal>
-              ))}
-            </ul>
-
-            <Reveal delay={0.3}>
-              <div className="mt-8 grid grid-cols-3 gap-2 text-center">
-                {["Learn the pattern", "Practise by topic", "Test under time"].map((step, i) => (
-                  <div key={step} className="relative rounded-xl border border-slate-200 bg-white px-2 py-3">
-                    <p className="font-mono text-[10px] font-semibold text-brass">0{i + 1}</p>
-                    <p className="mt-0.5 text-xs font-bold text-slate-800 sm:text-sm">{step}</p>
-                  </div>
-                ))}
-              </div>
-              {links.pyqs && (
-                <Link href={links.pyqs} onClick={() => trackLearningEvent("landing_cta_click", { section: "pyq_intel", cta: "decode_pyqs", exam: data.exam })}
-                  className="group mt-6 inline-flex min-h-12 items-center gap-2 rounded-xl bg-ink px-5 py-3 font-bold text-white transition hover:bg-ink-3">
-                  Decode {data.label} PYQs <ArrowRight className="h-4 w-4 transition-transform group-hover:translate-x-0.5" aria-hidden />
-                </Link>
-              )}
-            </Reveal>
+      <div className={`${WRAP} relative`}>
+        <div className="grid gap-10 lg:grid-cols-[minmax(0,0.9fr)_minmax(0,1.1fr)] lg:items-center lg:gap-12">
+          <div>
+            <Eyebrow>What UPSC repeats</Eyebrow>
+            <Heading id="pyq-title">{data.top10Share}% of {data.label} previous year questions come from just 10 topics. <Accent>Study these first.</Accent></Heading>
+            <Lead className="text-slate-600">Every past question here is tagged by subject, topic and year, so you can see what the paper keeps asking.</Lead>
+            <Link href={questionsHref(data.exam)} onClick={() => { rememberIntent(data.exam); trackLearningEvent("landing_cta_click", { section: "pyq_intel", cta: "practise", exam: data.exam }); }} className={`${BTN_INK} mt-7 max-sm:w-full`}>Practise {data.label} free<ArrowRight aria-hidden className="size-4" /></Link>
           </div>
-
-          <Reveal delay={0.1} className="min-w-0">
-            <figure className="w-full min-w-0 overflow-hidden rounded-3xl border border-slate-200 bg-white p-4 shadow-[0_24px_60px_-30px_rgba(10,22,40,0.35)] sm:p-6">
-              <div className="flex flex-wrap items-center justify-between gap-3">
-                <figcaption className="font-mono text-[11px] font-semibold uppercase tracking-[0.18em] text-slate-500">Questions per subject · per year</figcaption>
-                <div role="tablist" aria-label="Exam archive" className="flex max-w-full flex-wrap gap-1 rounded-xl bg-slate-100 p-1">
-                  {heatmaps.map((h) => (
-                    <button key={h.exam} role="tab" type="button" aria-selected={h.exam === data.exam} onClick={() => setActive(h.exam)}
-                      className={`min-h-9 rounded-lg px-2 text-xs font-bold transition sm:px-3 ${h.exam === data.exam ? "bg-white text-ink shadow-sm" : "text-slate-500 hover:text-ink"}`}>
-                      {h.exam === "capf" ? "CAPF AC" : h.exam.toUpperCase()}
-                    </button>
-                  ))}
-                </div>
-              </div>
-
-              <p className="mt-4 text-xs font-semibold text-slate-500 sm:hidden">Swipe the table to see more years.</p>
-              <div role="region" aria-label="Scrollable questions by subject and year" tabIndex={0} className="mt-2 w-full min-w-0 max-w-full overflow-x-auto overscroll-x-contain rounded-xl outline-offset-2 focus-visible:outline-2 focus-visible:outline-blue-700 sm:mt-5">
-                <table className="w-full min-w-[360px] border-separate" style={{ borderSpacing: 4 }}>
-                  <caption className="sr-only">{data.label} previous year questions by subject and year</caption>
-                  <thead>
-                    <tr>
-                      <th scope="col" className="sr-only">Subject</th>
-                      {data.years.map((y) => <th key={y} scope="col" className="pb-1 text-center font-mono text-[10px] font-semibold text-slate-400">{`'${String(y).slice(2)}`}</th>)}
-                    </tr>
-                  </thead>
-                  <tbody>
-                    {data.subjects.map((s, row) => (
-                      <tr key={`${data.exam}-${s.subject}`}>
-                        <th scope="row" className="max-w-[7.5rem] whitespace-normal break-words pr-2 text-left text-xs font-semibold text-slate-700 sm:text-[13px]">{s.subject}</th>
-                        {s.counts.map((v, col) => (
-                          <td key={col} className="p-0">
-                            <m.div
-                              title={`${s.subject} · ${data.years[col]} · ${v} questions`}
-                              initial={reduce ? false : { opacity: 0, scale: 0.6 }}
-                              whileInView={{ opacity: 1, scale: 1 }}
-                              viewport={{ once: true }}
-                              transition={{ duration: 0.35, delay: col * 0.05 + row * 0.02 }}
-                              className="flex h-8 items-center justify-center rounded-md text-[10px] font-bold tabular-nums sm:h-9"
-                              style={{ background: cellColor(v, data.max), color: v / data.max > 0.55 ? "#fff" : "#334155", boxShadow: v === data.max ? "inset 0 0 0 1.5px #c9a227" : undefined }}
-                            >
-                              {v || ""}
-                            </m.div>
-                          </td>
-                        ))}
-                      </tr>
-                    ))}
-                  </tbody>
-                </table>
-              </div>
-
-              <div className="mt-5 border-t border-slate-100 pt-4">
-                <p className="font-mono text-[10px] font-semibold uppercase tracking-[0.18em] text-slate-400">Most-asked topics</p>
-                <ul className="mt-2 flex flex-wrap gap-1.5">
-                  {data.topTopics.map((t) => (
-                    <li key={t.topic} className="rounded-full border border-slate-200 bg-slate-50 px-2.5 py-1 text-xs font-semibold text-slate-700">
-                      {t.topic} <span className="text-slate-400">· {t.count}</span>
-                    </li>
-                  ))}
-                </ul>
-              </div>
-            </figure>
-          </Reveal>
+          <figure className="relative min-w-0 rounded-3xl border border-slate-200 bg-white p-4 shadow-[0_24px_60px_-30px_rgba(10,22,40,0.35)] sm:p-6">
+            <div className="flex flex-wrap items-center justify-between gap-3">
+              <figcaption className={`${MONO} text-[11px] tracking-[0.16em] text-slate-600`}>Questions per subject, per year</figcaption>
+              <ExamTabs label="Exam archive" exams={heatmaps.map((h) => ({ slug: h.exam, label: examLabel(h.exam) }))} active={data.exam} onPick={pickExam} />
+            </div>
+            {/* All the tables are in the HTML, so the figures can be read without a tap. */}
+            {heatmaps.map((h) => <YearTable key={h.exam} data={h} hidden={h !== data} />)}
+          </figure>
+        </div>
+        <ol aria-label={`Most asked ${data.label} topics since ${data.years[0]}`} className="mt-6 grid max-sm:hidden sm:mt-10 sm:grid-cols-5 sm:gap-3">
+          {data.topTopics.map((t) => (
+            <li key={t.topic} className="flex items-center gap-3 py-2.5 sm:flex-col sm:items-start sm:gap-1 sm:rounded-2xl sm:border sm:border-slate-200 sm:bg-white sm:p-5 sm:shadow-sm">
+              <span className="w-14 text-2xl font-black tabular-nums tracking-tight sm:w-auto sm:text-4xl">{t.count}</span>
+              <span className="text-sm font-bold leading-snug text-slate-700">{t.topic}</span>
+            </li>
+          ))}
+        </ol>
+        <div className="mt-4 flex flex-wrap items-center gap-x-6 gap-y-1 text-sm text-slate-600">
+          <p>Times asked in UPSC papers, {data.years[0]} to {data.years[data.years.length - 1]}.</p>
+          {courses && science > 1 && <Link href="#courses" onClick={() => trackLearningEvent("landing_cta_click", { section: "pyq_intel", cta: "science", exam: data.exam })} className={`${LINK} text-blue-700 max-sm:hidden`}>{COUNT[science]} of these {science === 5 ? "" : "five "}are Science. Start free</Link>}
         </div>
       </div>
     </section>

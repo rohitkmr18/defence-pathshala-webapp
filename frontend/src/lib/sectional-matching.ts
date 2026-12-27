@@ -1,3 +1,5 @@
+import { normalizeLineBreaks } from "./escaped-line-breaks";
+
 type MatchingEntry = { label: string; text: string };
 type MatchingList = { heading: string; entries: MatchingEntry[] };
 type MatchingStem = { lead: string; columns: [MatchingList, MatchingList]; closing: string };
@@ -14,7 +16,7 @@ function family(label: string) {
 
 /** Only reflow explicit matching stems. Unexpected source layouts keep their original text. */
 export function splitMatchingStem(text: string): MatchingStem | null {
-  const raw = text.replace(/\\r\\n|\\n|\\r|\r\n?/g, "\n").trim();
+  const raw = normalizeLineBreaks(text).trim();
   if (!/^match\b/i.test(raw)) return null;
 
   const cooked = raw
