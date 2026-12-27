@@ -5,6 +5,7 @@ import { walletEnabled, walletWelcomeClaimEnabled } from "@/lib/wallet/config";
 import { object, orderId, paymentId, razorpay, razorpayCheckoutConfig, razorpayConfig, type PaymentEvidence } from "@/lib/wallet/razorpay";
 import { walletAdmin, walletRPC, walletUser } from "@/lib/wallet/server";
 import { isEngine, isUuid, type Engine } from "@/lib/wallet/validate";
+import { readCheckoutEnd } from "@/lib/wallet/checkout-event";
 
 export const runtime = "nodejs";
 export const dynamic = "force-dynamic";
@@ -83,7 +84,7 @@ export async function GET(req: NextRequest, context: Context) {
 export async function POST(req: NextRequest, context: Context) {
   if (!walletEnabled()) return notFound();
   const { action } = await context.params;
-  if (!["claim", "unlock", "order", "verify", "webhook"].includes(action)) return notFound();
+  if (!["claim", "unlock", "order", "verify", "webhook", "checkout_end"].includes(action)) return notFound();
   try {
     if (action === "webhook") {
       // Server-to-server from Razorpay: authenticated by the signature over the raw body only.
@@ -119,6 +120,15 @@ export async function POST(req: NextRequest, context: Context) {
       const result = await walletRPC<string>("dp_wallet_mock_access", { p_user: user.id, p_engine: body.engine, p_test: body.testId, p_buy: true });
       if (result === "free") return notFound(); // Not a paid product: nothing to buy.
       return out(result === "insufficient" ? 409 : 200, { result });
+    }
+
+    if (action === "checkout_end") {
+      // One log line per checkout that ended without a payment, for the learner's own order only.
+      const end = readCheckoutEnd(body, orderId);
+      if (!end) return out(400, { error: "Invalid checkout event" });
+      if ((await walletRPC<boolean>("dp_wallet_owns_order", { p_user: user.id, p_order: end.order })) !== true) return notFound();
+      console.info(JSON.stringify({ event: "wallet_checkout_end", ...end }));
+      return out(200, { result: "recorded" });
     }
 
     const cfg = action === "order" ? razorpayCheckoutConfig(user.id) : razorpayConfig();

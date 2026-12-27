@@ -7,6 +7,7 @@ import { learnMode } from "@/lib/learn/mode";
 import { capfP2Rollout } from "@/lib/capf-p2-rollout";
 import { SOCIAL_CHANNELS } from "@/lib/social-links";
 import WhatsNewDialog from "@/components/common/WhatsNewDialog";
+import WelcomeCoinsNotice from "@/components/wallet/WelcomeCoinsNotice";
 
 const geistSans = Geist({
   variable: "--font-geist-sans",
@@ -169,6 +170,7 @@ export default function RootLayout({
           }}
         />
         {children}
+        <WelcomeCoinsNotice />
         {learnMode() === "live" && process.env.LEARN_LIVE_CHECKOUT_ENABLED === "true" && capfP2Rollout() === "public" && <WhatsNewDialog />}
         {process.env.VERCEL_ENV === "production" && <GoogleAnalytics gaId="G-22KSG5GLDT" />}
       </body>
