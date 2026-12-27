@@ -31,7 +31,8 @@ export type RazorpayConfig = { origin: string; keyId: string; keySecret: string;
  * RAZORPAY_ALLOW_LIVE=true for live keys. RAZORPAY_API_ORIGIN is for a loopback fixture under `next dev`.
  */
 export function razorpayConfig(env: Env = process.env): RazorpayConfig | null {
-  const keyId = env.RAZORPAY_KEY_ID, keySecret = env.RAZORPAY_KEY_SECRET, webhookSecret = env.RAZORPAY_WEBHOOK_SECRET;
+  // Stray white space in the stored secret would make every checkout signature fail.
+  const keyId = env.RAZORPAY_KEY_ID, keySecret = env.RAZORPAY_KEY_SECRET?.trim(), webhookSecret = env.RAZORPAY_WEBHOOK_SECRET;
   if (!keyId || !keySecret || !webhookSecret || !/^rzp_(test|live)_[A-Za-z0-9]{6,40}$/.test(keyId)) return null;
   if (keyId.startsWith("rzp_live_") && (env.VERCEL_ENV === "preview" || env.RAZORPAY_ALLOW_LIVE !== "true")) return null;
   const origin = env.RAZORPAY_API_ORIGIN ? loopbackDevOrigin(env.RAZORPAY_API_ORIGIN, env) : "https://api.razorpay.com";

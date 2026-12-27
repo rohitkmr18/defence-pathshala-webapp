@@ -17,7 +17,7 @@ const sections = [
 
 const dates = [
   ["Online application opens", "12 November 2026"],
-  ["Last date to apply", "11 December 2026"],
+  ["Last date to apply (extended, now closed)", "18 December 2026"],
   ["AFCAT 01/2027 written exam", "31 January 2027 (Sunday)"],
   ["Course commencement", "January 2028"],
   ["Final-year students: proof of final-exam completion", "By 30 November 2027"],
@@ -44,7 +44,7 @@ const faqs = [
   { q: "What is the AFCAT exam pattern?", a: "The AFCAT written test is an online, objective exam of 100 questions for 300 marks in 2 hours, in English only. It covers General Awareness, Verbal Ability in English, Numerical Ability, and Reasoning and Military Aptitude." },
   { q: "Is there negative marking in AFCAT?", a: "Yes. Each correct answer earns 3 marks and each wrong answer loses 1 mark. Unattempted questions carry no penalty." },
   { q: "What is the AFCAT age limit?", a: "For AFCAT 01/2027, age is counted as on 1 January 2028: 20 to 24 years for the Flying branch (up to 26 with a DGCA Commercial Pilot Licence) and 20 to 26 years for Ground Duty branches." },
-  { q: "When is the AFCAT 1 2027 exam?", a: "The AFCAT 01/2027 written exam is scheduled for 31 January 2027. Applications open from 12 November 2026 to 11 December 2026." },
+  { q: "When is the AFCAT 1 2027 exam?", a: "The AFCAT 01/2027 written exam is scheduled for 31 January 2027. Applications opened on 12 November 2026 and closed on 18 December 2026, after the last date was extended from 11 December." },
   { q: "Can final-year graduates apply for AFCAT?", a: "Yes. Final-year students can apply but must show proof that they completed their final exams by the date given in the notification (30 November 2027 for the 01/2027 cycle)." },
   { q: "Is Physics and Mathematics compulsory for AFCAT?", a: "Physics and Mathematics at Class 12 are required for the Flying branch, Ground Duty Technical and Weapon Systems. Several Ground Duty Non-Technical branches, such as Administration and Logistics, do not require them." },
   { q: "What happens after the AFCAT written exam?", a: "Qualified candidates are called to the Air Force Selection Board (AFSB) for a multi-day test and interview, followed by a medical examination. Flying branch candidates also take the Pilot Aptitude Battery Test (PABT). The final merit list depends on written and AFSB performance, medical fitness and vacancies." },
@@ -61,7 +61,7 @@ const schema = {
       description: "Indian Air Force AFCAT guide covering AFCAT 01/2027 dates, eligibility, age limit, exam pattern, negative marking, syllabus and AFSB selection.",
       citation: [portal, careers],
       about: { "@type": "Thing", name: "Air Force Common Admission Test (AFCAT)" },
-      dateModified: "2026-12-05",
+      dateModified: "2026-12-27",
     },
     { "@type": "BreadcrumbList", itemListElement: [
       { "@type": "ListItem", position: 1, name: "Home", item: `${base}/` },
