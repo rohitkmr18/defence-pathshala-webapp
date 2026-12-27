@@ -6,6 +6,7 @@ import { encodePaidMockIntent, mockIntentHref, normalizeSectionalTopic, optional
 import { authUrl } from "@/lib/auth-redirect";
 import { useRouter } from "next/navigation";
 import { recordSectionalStage } from "@/lib/mock/paid-growth-events";
+import { clearSectionalRecommendation, recordSectionalRecommendationPreview, recordSectionalRecommendationStarted } from "@/lib/mock/sectional-recommendation-events";
 import SectionalAttemptHistory, { type SectionalHistoryEntry } from "./SectionalAttemptHistory";
 import MathText from "@/components/common/MathText";
 import SectionalQuestionText from "./SectionalQuestionText";
@@ -110,6 +111,10 @@ export default function SectionalPreview({ learnerPreview = false, cdsDiagnostic
   const selectedHref = selectedIntent ? mockIntentHref(selectedIntent) : null;
   const walletHref = selectedIntent ? walletIntentHref(selectedIntent, "recharge") : "/dashboard/wallet";
   useEffect(() => {
+    // The preselected destination has rendered; the marker must match the original tap.
+    if (initialIntent) recordSectionalRecommendationPreview(initialIntent);
+  }, [initialIntent]);
+  useEffect(() => {
     // Next supports a shallow native history update; retain the selection for the welcome banner,
     // refresh and share. This changes neither the selected set nor the server start action.
     const url = new URL(window.location.href);
@@ -135,7 +140,7 @@ export default function SectionalPreview({ learnerPreview = false, cdsDiagnostic
   const selectableArea = category ? (topic || category) : "";
   const modeLabel = pool?.mixed && !topic ? "Mixed topics" : "Topic practice";
   const currentQuestion = reviewSet?.questions[reviewPosition - 1];
-  function clearPurchase() { setPreviewConfirmed(false); setChoice(null); setNotice(""); setRecharge(false); setReviewId(""); setReviewSet(null); setReviewBusy(false); reviewRequest.current++; }
+  function clearPurchase(preserveRecommendation = false) { if (!preserveRecommendation) clearSectionalRecommendation(); setPreviewConfirmed(false); setChoice(null); setNotice(""); setRecharge(false); setReviewId(""); setReviewSet(null); setReviewBusy(false); reviewRequest.current++; }
   async function openReview() {
     const id = reviewId || batchIds[0];
     if (!canReview || !id || reviewBusy) return;
@@ -166,6 +171,7 @@ export default function SectionalPreview({ learnerPreview = false, cdsDiagnostic
       if (response.ok && typeof data.attemptId === "string") {
         if (response.status === 201 && data.status === "started") {
           recordSectionalStage("start", { exam: stock.exam, count: choice, attemptId: data.attemptId, charged: data.charged });
+          if (selectedIntent) recordSectionalRecommendationStarted(selectedIntent, data.charged);
         }
         sessionStorage.removeItem(key);
         router.push("/mock-tests/sectional/" + encodeURIComponent(data.attemptId));
@@ -261,7 +267,7 @@ export default function SectionalPreview({ learnerPreview = false, cdsDiagnostic
               const available = !!guest || (stock?.available ?? 0) >= questions / 25;
               const selected = choice===questions;
               return <button key={questions} type="button" disabled={!available || (!canStart && !learnerPreview && !guest)} aria-pressed={selected}
-                onClick={()=>{clearPurchase();setChoice(questions);}}
+                onClick={()=>{clearPurchase(choice === questions);setChoice(questions);}}
                 className={`relative min-w-0 rounded-2xl border p-4 text-left outline-offset-2 focus-visible:outline-2 focus-visible:outline-blue-700 motion-safe:transition-colors sm:p-5 ${selected ? "border-ink bg-ink text-white shadow-md" : available ? "border-slate-200 bg-slate-50 text-ink hover:border-slate-500" : "cursor-not-allowed border-slate-200 bg-slate-50 text-slate-600"}`}>
                 <span className="flex flex-wrap items-baseline justify-between gap-2">
                   <span className="text-lg font-black tracking-tight">{questions} questions</span>

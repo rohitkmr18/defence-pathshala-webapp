@@ -37,3 +37,37 @@ accounts are excluded. For an all-user or traffic-source conversion report, use
 a separate acquisition/cohort definition; historical GA4 practice completion
 events do not capture exam and cannot be joined reliably to credits. No event
 backfill, tracking changes, or deployment is required to run this diagnostic.
+
+## Contextual drill recommendation instrumentation
+
+The result-screen offer is grouped with DP Coach's Next Best Move, before the
+guest save and course nudges. It still requires a recoverable wrong answer,
+a mapped sectional candidate, and verified availability; no extra tests,
+coin prices, wallet rules or start confirmation change.
+
+After the release, inspect these GA4 event names:
+
+- `sectional_recommendation_eligible`: one mapped weak-topic opportunity
+  per drill result, before fetching inventory. This is not an impression.
+- `sectional_recommendation_shown`: at least half the actionable link in the
+  viewport of a visible document, or a genuine activation of that link.
+- `sectional_recommendation_clicked`: same-tab activation.
+- `sectional_recommendation_preview`: the exact preselected sectional
+  destination renders after the matching click.
+- `sectional_recommendation_started`: the matching preview leads to a server
+  confirmed new, correctly charged sectional start, not an admin/free,
+  duplicate, rejected, or resumed attempt.
+
+The client-local attribution marker expires after 30 minutes; changes to the
+selection invalidate it. It may survive a same-tab login but is deliberately
+not cross-device or cross-tab, and is not an authentication or authorization
+mechanism. No learner ID, result ID, attempt ID, answer, or topic is sent to
+GA4: payload has exam, paper index, question count and fixed origin. Existing
+`sectional_start` and other wallet analytics remain unchanged.
+
+Read these as prospective evidence, not historical reconstruction. Count the
+five stages separately; compare the later stages with the actual observed
+recommendations and matching clicks, not every saved drill completion. Privacy
+suppression still applies to cohort reporting. Validate actual GA4 ingestion
+after the bundled release, then observe a mature cohort before further
+changes to UI, copy or pricing.

@@ -537,6 +537,7 @@ export default function SessionPageClient({
           totalTimeSpentSeconds={timeSpentSeconds}
           questionTimes={getLocalSession()?.question_times || {}}
           guestSaveHref={claimError ? null : guestSaveHref}
+          resultId={sessionId}
           onRetake={() => {
             if (sessionId) {
               clearLocalSession();
