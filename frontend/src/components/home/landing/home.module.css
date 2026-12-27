@@ -75,10 +75,12 @@
 @keyframes ring { from { stroke-dashoffset: 327; } }
 @keyframes grow { from { scale: 1 0; } }
 @keyframes draw { from { stroke-dashoffset: 1; } to { stroke-dashoffset: 0; } }
-@keyframes pop { from { opacity: 0; translate: 0 34px; scale: 0.94; } }
-@keyframes lift { from { opacity: 0; translate: 0 46px; } }
-@keyframes light { from { opacity: 0; scale: 0.6; } }
-@keyframes sheen { 0% { left: -30%; } 38%, 100% { left: 130%; } }
+/* Nothing starts fully clear: the first words count as painted at once, and no text waits for a scroll to be seen. */
+@keyframes pop { from { opacity: 0.3; translate: 0 26px; scale: 0.96; } }
+@keyframes lift { from { opacity: 0.4; translate: 0 46px; } }
+@keyframes light { from { opacity: 0.4; scale: 0.6; } }
+/* Moved with translate, so the browser never has to lay the page out again for it. */
+@keyframes sheen { 38%, 100% { translate: 730% 0; } }
 @keyframes swap { from { opacity: 0; translate: 0 10px; } }
 @keyframes breathe { 50% { opacity: 0.55; } }
 .bar { transform-origin: bottom; }

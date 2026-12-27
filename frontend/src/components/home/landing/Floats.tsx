@@ -23,7 +23,7 @@ export function FreeMockCard({ className = "" }: { className?: string }) {
         <span aria-hidden className="my-4 w-px border-l-2 border-dashed border-[#5c430f]/45" />
       </span>
       {/* eslint-disable-next-line @next/next/no-img-element -- small static render */}
-      <img src="/home/coins.webp" alt="" className="absolute -right-7 bottom-1 w-[9.4rem] transition-transform duration-300 group-hover:-translate-y-1" />
+      <img src="/home/coins.webp" alt="" loading="lazy" className="absolute -right-7 bottom-1 w-[9.4rem] transition-transform duration-300 group-hover:-translate-y-1" />
     </Link>
   );
 }
@@ -34,7 +34,7 @@ export function FreeMockChip({ className = "" }: { className?: string }) {
     <Link href={FREE_MOCK} className={`block drop-shadow-[0_6px_8px_rgb(0_3_12/0.45)] ${className}`}>
       <span className="dp-brass flex min-h-11 items-center gap-1.5 rounded-full py-1 pl-1.5 pr-4 text-[14px] font-black text-ink">
         {/* eslint-disable-next-line @next/next/no-img-element -- small static render */}
-        <img src="/home/coins.webp" alt="" className="-my-3 w-14" />First mock free
+        <img src="/home/coins-small.webp" alt="" width={180} height={105} loading="lazy" className="-my-3 w-14" />First mock free
       </span>
     </Link>
   );

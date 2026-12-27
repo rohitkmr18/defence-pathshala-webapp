@@ -97,7 +97,7 @@ for (const width of [320, 390, 820, 1440]) {
     await expect(prices.getByRole('link', { name: 'Create a free account' })).toHaveAttribute('href', /^\/auth\/signup/);
 
     // The sample report ranks by marks lost, so the row to revise first is always the costliest one.
-    const mocks = page.getByRole('region', { name: 'Know your score before exam day.' });
+    const mocks = page.getByRole('region', { name: 'Take a full mock test. Know your score before exam day.' });
     for (const exam of await mocks.getByRole('tab').allInnerTexts()) {
       await mocks.getByRole('tab', { name: exam, exact: true }).click();
       await expect(mocks.getByRole('link', { name: `Take a free ${exam} mock`, exact: true })).toBeVisible();
@@ -108,6 +108,11 @@ for (const width of [320, 390, 820, 1440]) {
       await expect(mocks.getByRole('row').first()).toContainText('Revise this first');
     }
 
+    // The plain facts and every exam's own pages, for readers, search engines and AI answers alike.
+    const facts = page.getByRole('region', { name: /^CDS, NDA, CAPF and AFCAT preparation/ });
+    await expect(facts.getByRole('listitem')).toHaveCount(4);
+    for (const href of ['/exams/cds', '/pyqs/nda', '/mock/capf-p1', '/afcat', '/about', '/library']) await expect(facts.locator(`a[href="${href}"]`)).toHaveCount(1);
+
     const ca = page.getByRole('region', { name: 'Today’s news, turned into exam questions.' });
     // The editorial brief, quiz, capsule and library are four distinct links.
     await expect(ca.getByRole('link')).toHaveCount(4);
@@ -116,8 +121,8 @@ for (const width of [320, 390, 820, 1440]) {
     await expect(ca.locator('[data-ebook-cover-stack] img')).toHaveCount(3);
     await expect(ca.getByRole('link', { name: /Daily CA Quiz/ })).toHaveAttribute('href', /current-affairs\/2030-01-01#quiz/);
     await expect(ca.getByRole('link', { name: /Monthly CA Capsule/ })).toHaveAttribute('href', /current-affairs\/monthly\//);
-    // Four answers and the line that opens the rest.
-    await expect(page.getByRole('region', { name: 'Defence exam preparation FAQs' }).getByRole('group')).toHaveCount(5);
+    // Three answers and the line that opens the rest.
+    await expect(page.getByRole('region', { name: 'Defence exam preparation FAQs' }).getByRole('group')).toHaveCount(4);
 
     // The page stays short: the old one ran to 21,800px on a phone and 15,000px on a desktop.
     expect(await page.evaluate(() => document.documentElement.scrollHeight)).toBeLessThan(onSale ? 11500 : 10500);
@@ -146,3 +151,46 @@ test('daily quiz entry targets the rendered edition quiz', async ({ page }) => {
   await expect(page).toHaveURL(/current-affairs\/2030-01-01#quiz/);
   await expect(page.locator('#quiz')).toBeVisible();
 });
+
+test('the first HTML carries every figure, link and answer, before any script', async ({ request }) => {
+  const html = await (await request.get('/')).text();
+  const [title] = html.match(/<title>(.*?)<\/title>/)!.slice(1);
+  expect(title).toBe('Defence Pathshala: CDS, NDA, CAPF, AFCAT Mock Tests &amp; PYQs');
+  expect(html.match(/<h1/g)).toHaveLength(1);
+  expect(html).toContain('previous year question papers');
+  const faq = [...html.matchAll(/<script type="application\/ld\+json"[^>]*>(.*?)<\/script>/g)].map((m) => JSON.parse(m[1]));
+  // Structured data only repeats what the page shows.
+  const text = html.replace(/<script[\s\S]*?<\/script>/g, '').replace(/&#x27;/g, "'").replace(/&amp;/g, '&');
+  for (const q of faq.find((s) => s['@type'] === 'FAQPage').mainEntity) { expect(text).toContain(q.name); expect(text).toContain(q.acceptedAnswer.text); }
+  const org = faq.find((s) => s['@type'] === 'EducationalOrganization');
+  expect(org.founder.map((p: { name: string }) => p.name)).toEqual(['Rohit Kumar', 'Muskan Kaim']);
+  for (const url of org.sameAs) expect(text).toContain(url);
+});
+
+for (const width of [320, 390, 820, 1440]) {
+  test(`about at ${width}px`, async ({ page }) => {
+    await page.setViewportSize({ width, height: 844 });
+    await page.emulateMedia({ reducedMotion: 'reduce' });
+    await page.goto('/about');
+    await expect(page.getByRole('heading', { level: 1 })).toHaveText('One built the method. One built the mission. Both built it for you.');
+    // Both founders, small, and all three channels are on the first screen.
+    for (const name of ['Rohit Kumar', 'Muskan Kaim']) {
+      const photo = page.getByRole('img', { name: `${name}, Co-founder, Defence Pathshala` });
+      const box = (await photo.boundingBox())!;
+      expect(box.width).toBeLessThan(100);
+      expect(box.y + box.height).toBeLessThan(844);
+      expect(await photo.evaluate((node) => node.querySelectorAll('img').length)).toBe(0);
+    }
+    const follow = page.getByRole('region', { name: 'Follow and message us' });
+    for (const [name, href] of [['Instagram: @defencepathshala.in', 'https://www.instagram.com/defencepathshala.in'], ['YouTube: @defencepathshala18', 'https://www.youtube.com/@defencepathshala18'], ['WhatsApp Channel', 'https://whatsapp.com/channel/']]) {
+      const link = follow.getByRole('link', { name: new RegExp(`^${name}`) });
+      await expect(link).toHaveAttribute('href', new RegExp(`^${href}`));
+      if (width >= 390) expect((await link.boundingBox())!.y).toBeLessThan(844);
+    }
+    await expect(page.getByRole('link', { name: 'Start PYQs free' }).first()).toHaveAttribute('href', '/dashboard/practice');
+    await expect(page.getByRole('link', { name: 'Take a free mock' }).first()).toHaveAttribute('href', '/mock-tests');
+    // The header works from here: its section links lead back to the homepage.
+    if (width >= 1024) await expect(page.getByRole('navigation', { name: 'Primary' }).getByRole('link', { name: 'Pricing' })).toHaveAttribute('href', '/#pricing');
+    expect(await page.evaluate(() => document.documentElement.scrollWidth <= innerWidth)).toBe(true);
+  });
+}

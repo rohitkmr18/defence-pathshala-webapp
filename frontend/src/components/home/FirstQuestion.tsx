@@ -70,14 +70,14 @@ export default function FirstQuestion({ total, lessonHref, shift }: { total: num
             Your exam repeats itself. <span className={css.metal}>Be ready when it does.</span>
           </h1>
           <p className={`${css.enter} mx-auto mt-4 max-w-lg text-pretty text-[15px] leading-relaxed text-slate-300 sm:mt-6 sm:text-lg lg:mx-0`} style={{ animationDelay: "120ms" }}>
-            We tag every past paper, so you see what repeats, what is new and what to fix next.
+            CDS, NDA and CAPF AC previous year question papers, tagged by topic. Mock tests for all three and AFCAT. See what repeats and what to fix next.
           </p>
           <div className={`${css.enter} mx-auto mt-5 grid max-w-md grid-cols-2 gap-2.5 sm:mt-8 lg:mx-0`} style={{ animationDelay: "180ms" }}>
             <Link href="/dashboard/practice" onClick={() => trackLearningEvent("landing_cta_click", { section: "first_question", cta: "practise" })} className={`${BTN_BRASS} ${BUTTON}`}>Start PYQs free<ArrowRight aria-hidden className="size-4 max-sm:hidden" /></Link>
             <Link href="/mock-tests" onClick={() => trackLearningEvent("landing_cta_click", { section: "first_question", cta: "free_mock" })} className={`${BTN_EDGE} ${BUTTON}`}>Take a free mock</Link>
           </div>
           <Link href="/about" className={`${css.enter} mx-auto mt-5 inline-flex max-w-md items-center gap-3 rounded-full border border-white/12 bg-white/5 p-1.5 pr-5 text-left transition-colors hover:border-brass/60 sm:mt-8 lg:mx-0 ${RING}`} style={{ animationDelay: "240ms" }}>
-            <ProtectedPortrait className="size-11 shrink-0 rounded-full ring-2 ring-brass/70" />
+            <ProtectedPortrait src="/images/rohit-kumar-pill.webp" position="center" className="size-11 shrink-0 rounded-full ring-2 ring-brass/70" />
             <span className="text-xs leading-snug text-slate-300 sm:text-[13px]">
               <span className="block text-sm font-bold text-white">Built by {FOUNDER.shortName}</span>
               CAPF AC AIR 163 · IIT Kanpur · CDS ×4

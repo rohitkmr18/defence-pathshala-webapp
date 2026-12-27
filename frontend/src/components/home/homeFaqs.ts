@@ -3,9 +3,19 @@ export interface FAQItem {
   answer: string;
 }
 
+/** Live figures the answers quote. Read from the same data as the rest of the page, never typed in. */
+export interface HomeFacts {
+  total: number | null;
+  /** Cheapest coin pack, as a rupee label. */
+  pack: string | null;
+  /** First and last year in the bank, by exam slug. */
+  years: Record<string, [number, number]>;
+}
+export const span = (years?: [number, number]) => (years ? ` from ${years[0]} to ${years[1]}` : "");
+
 // Each answer is self-contained (no "see above") so search snippets and AI answers can quote it as is.
-// Keep these facts in step with the product: coverage counts come from the live question bank.
-export const HOME_FAQS: FAQItem[] = [
+// Keep these facts in step with the product.
+const HOME_FAQS = ({ total, pack, years }: HomeFacts): FAQItem[] => [
   {
     question: "What is Defence Pathshala?",
     answer:
@@ -14,12 +24,12 @@ export const HOME_FAQS: FAQItem[] = [
   {
     question: "Is Defence Pathshala free to use?",
     answer:
-      "PYQ practice and past papers are free, and so is your first full mock. Topic-wise PYQ practice opens without an account, and full-length past papers are also free. Original DP full mocks and sectional tests unlock with coins: every new account gets 30 welcome coins, enough for one full mock, and coin packs start at ₹99. Sign in to save your attempts and open them on another device.",
+      `PYQ practice and past papers are free, and so is your first full mock. Topic-wise PYQ practice opens without an account, and full-length past papers are also free. Original DP full mocks and sectional tests unlock with coins: every new account gets 30 welcome coins, enough for one full mock, and coin packs start at ${pack ?? "₹99"}. Sign in to save your attempts and open them on another device.`,
   },
   {
     question: "Which exams and previous year papers can I practise?",
     answer:
-      "CDS General Knowledge, English and Elementary Mathematics from 2020 to 2026 (both CDS I and CDS II), CAPF AC Paper I from 2020 to 2026, and NDA Mathematics and General Ability Test from 2024 to 2026. That is over 7,000 previous year questions in total, each tagged by subject and topic. AFCAT has its own full-length mock tests.",
+      `CDS General Knowledge, English and Elementary Mathematics${span(years.cds)} (both CDS I and CDS II), CAPF AC Paper I${span(years.capf)}, and NDA Mathematics and General Ability Test${span(years.nda)}. ${total ? `That is ${total.toLocaleString("en-IN")} previous year questions in total, each` : "Each question is"} tagged by subject and topic. AFCAT has its own full-length mock tests.`,
   },
   {
     question: "Are the CDS mock tests on the actual UPSC pattern?",
@@ -44,7 +54,7 @@ export const HOME_FAQS: FAQItem[] = [
   {
     question: "Who built Defence Pathshala?",
     answer:
-      "Defence Pathshala was founded by Rohit Kumar, an IIT Kanpur graduate who secured AIR 163 in UPSC CAPF AC. He cleared the CDS written exam four times, and the platform is built around how he prepared for these exams.",
+      "Defence Pathshala was built by its co-founders, Rohit Kumar and Muskan Kaim. Rohit is an IIT Kanpur graduate who secured AIR 163 in UPSC CAPF AC and cleared the CDS written exam four times. The platform is built around how he prepared for these exams. Muskan runs it day to day.",
   },
   {
     question: "How should I use PYQs and mock tests to prepare for CDS?",
@@ -59,14 +69,15 @@ export const HOME_FAQS: FAQItem[] = [
 ];
 
 /** Landing FAQs, plus one on the courses while they are on sale. Every fact comes from the course catalogue. */
-export function homeFaqs(courses: { price: string; accessDays: number; combo: { price: string } } | null): FAQItem[] {
-  if (!courses) return HOME_FAQS;
+export function homeFaqs(courses: { price: string; accessDays: number; combo: { price: string } } | null, facts: HomeFacts): FAQItem[] {
+  const all = HOME_FAQS(facts);
+  if (!courses) return all;
   return [
-    ...HOME_FAQS.slice(0, 2),
+    ...all.slice(0, 2),
     {
       question: `What do I get in the ${courses.price} science courses?`,
       answer: `Defence Pathshala has a Physics, a Chemistry and a Biology course for NDA, CDS, CAPF and AFCAT. Each one has short animated video lessons, a revision sheet and exam-style MCQs with explanations. A course costs ${courses.price} once and stays open for ${courses.accessDays} days. All three together cost ${courses.combo.price}. The trailer and the whole first lesson are free, with no sign-in, so you can try it before you pay.`,
     },
-    ...HOME_FAQS.slice(2),
+    ...all.slice(2),
   ];
 }

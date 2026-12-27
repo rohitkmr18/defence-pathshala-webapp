@@ -10,15 +10,15 @@ import { useSection } from "./useSection";
 import { BTN_BRASS, RING } from "./ui";
 import css from "./home.module.css";
 
-/** One solid bar that rides over the page. The tab for the section in view is lit, and the reading line runs along its foot. */
-export default function LandingNav({ coursesHref }: { coursesHref: string | null }) {
+/** One solid bar, shared by the homepage and the About page. It rides over the page. The tab for the section in view is lit, and the reading line runs along its foot. */
+export default function LandingNav({ coursesHref, home = true }: { coursesHref: string | null; home?: boolean }) {
   const at = useSection("loop,pyqs,courses,tools,mocks,pricing,daily,trust,final-cta");
   const links = [
-    { href: "#tools", label: "What you get", section: "tools" },
+    { href: `${home ? "" : "/"}#tools`, label: "What you get", section: "tools" },
     { href: "/mock-tests", label: "Mock tests", section: "mocks" },
     ...(coursesHref ? [{ href: coursesHref, label: "Courses", section: "courses" }] : []),
     { href: "/current-affairs", label: "Current affairs", section: "daily" },
-    { href: "#pricing", label: "Pricing", section: "pricing" },
+    { href: `${home ? "" : "/"}#pricing`, label: "Pricing", section: "pricing" },
   ];
   return (
     <nav aria-label="Primary" className="pointer-events-none sticky top-0 z-50 -mb-[3.75rem] text-white sm:-mb-[5.25rem] sm:px-3 sm:pt-3">

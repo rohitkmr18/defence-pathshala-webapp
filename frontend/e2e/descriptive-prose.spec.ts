@@ -4,14 +4,16 @@ for (const width of [320, 390, 1440]) {
   test(`descriptions justify without restyling headings or controls at ${width}px`, async ({ page }) => {
     await page.setViewportSize({ width, height: 900 });
     await page.emulateMedia({ reducedMotion: "reduce" });
-    // The homepage sets short left-aligned lines, so nothing on it is justified.
-    await page.goto("/");
-    await expect(page.getByRole("heading", { level: 1 })).toBeVisible();
-    expect(await page.evaluate(() => [...document.querySelectorAll("main *")].filter((n) => getComputedStyle(n).textAlign === "justify").length)).toBe(0);
-    expect(await page.evaluate(() => document.documentElement.scrollWidth)).toBeLessThanOrEqual(width);
+    // The homepage and the About page set short left-aligned lines, so nothing on them is justified.
+    for (const path of ["/", "/about"]) {
+      await page.goto(path);
+      await expect(page.getByRole("heading", { level: 1 })).toBeVisible();
+      expect(await page.evaluate(() => [...document.querySelectorAll("main *")].filter((n) => getComputedStyle(n).textAlign === "justify").length)).toBe(0);
+      expect(await page.evaluate(() => document.documentElement.scrollWidth)).toBeLessThanOrEqual(width);
+    }
 
-    await page.goto("/about");
-    const description = page.getByText(/turns years of previous-year papers into practice/);
+    await page.goto("/exams/nda");
+    const description = page.locator("main p.dp-description").first();
     await expect(description).toHaveCSS("text-align", "justify");
     await expect(description).toHaveCSS("text-align-last", "start");
     await expect(description).toHaveCSS("hyphens", "none");

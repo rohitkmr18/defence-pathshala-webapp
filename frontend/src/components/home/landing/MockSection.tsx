@@ -5,6 +5,7 @@ import Link from "next/link";
 import { ArrowRight, Check, Target } from "lucide-react";
 import { trackLearningEvent } from "@/lib/learning-events";
 import { LANDING_EXAMS, examLabel, mocksHref } from "./landingExam";
+import { usePickedExam } from "./pickedExam";
 import { sampleAttemptFor } from "./sampleAttempt";
 import { Accent, BAND, Blueprint, BTN_BRASS, Eyebrow, ExamTabs, Heading, Lead, Window, WRAP } from "./ui";
 import Tilt from "./Tilt";
@@ -14,7 +15,9 @@ const R = 52, ROUND = 2 * Math.PI * R;
 
 /** The mock offer beside the report it hands back: the score, then marks lost per subject and so what to revise first. */
 export default function MockSection() {
-  const [exam, setExam] = useState(LANDING_EXAMS[0].slug);
+  const picked = usePickedExam();
+  const [own, setExam] = useState<string | null>(null);
+  const exam = own ?? picked ?? LANDING_EXAMS[0].slug;
   const a = sampleAttemptFor(exam);
   const sum = (f: (s: (typeof a.subjects)[number]) => number) => a.subjects.reduce((n, s) => n + f(s), 0);
   const correct = sum((s) => s.correct), tried = correct + sum((s) => s.wrong);
@@ -24,8 +27,8 @@ export default function MockSection() {
       <Blueprint glow="-left-32 bottom-0" />
       <div className={`${WRAP} relative grid gap-10 lg:grid-cols-[1fr_32rem] lg:items-center lg:gap-14`}>
         <div className="min-w-0">
-          <Eyebrow dark>Full mocks and sectional tests</Eyebrow>
-          <Heading id="mock-title">Know your score <Accent dark>before exam day.</Accent></Heading>
+          <Eyebrow dark>CDS, NDA, CAPF AC and AFCAT mock tests</Eyebrow>
+          <Heading id="mock-title">Take a full mock test. Know your score <Accent dark>before exam day.</Accent></Heading>
           <Lead className="text-slate-300">Sit the real paper’s length, clock and marking. When you submit, you see which subject cost you marks.</Lead>
           <Link href={mocksHref(exam)} onClick={() => trackLearningEvent("landing_cta_click", { section: "mocks", cta: "free_mock", exam })} className={`${BTN_BRASS} mt-7 max-sm:w-full`}>Take a free {examLabel(exam)} mock<ArrowRight aria-hidden className="size-4" /></Link>
           <p className="mt-4 flex max-w-md items-start gap-2 text-sm leading-relaxed text-slate-300"><Check aria-hidden className="mt-0.5 size-4 shrink-0 text-emerald-400" />Your first full mock is free, with the 30 coins you get when you sign up.</p>
