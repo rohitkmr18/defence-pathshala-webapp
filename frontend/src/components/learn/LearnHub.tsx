@@ -1,8 +1,8 @@
 "use client";
 import Link from "next/link";
 import { useEffect, useState, type ReactNode } from "react";
-import { ArrowRight, BookOpen, CheckCircle2, Clock, GraduationCap, Layers, ListChecks, Newspaper, PlayCircle } from "lucide-react";
-import { COMBO, COURSES, COURSE_PRICE_PAISE, courseForId, nextSubject, rupees, type CatalogueCourse } from "@/lib/learn/catalogue";
+import { ArrowRight, BookOpen, CheckCircle2, Clock, FileText, GraduationCap, Layers, ListChecks, Newspaper, PlayCircle } from "lucide-react";
+import { COMBO, COURSES, COURSE_PRICE_PAISE, courseForId, nextSubject, rupees, sheetCount, type CatalogueCourse } from "@/lib/learn/catalogue";
 import { HUB_TITLE } from "@/lib/learn/course-facts";
 import { accessUntil, owns, storePost, type StoreStatus } from "@/app/learn/courses/store-client";
 import ComboOffer from "./ComboOffer";
@@ -152,10 +152,10 @@ function CourseCard({ course: c, mine, onResume }: { course: CatalogueCourse; mi
       <div className="flex flex-1 flex-col gap-4 p-5">
         <dl className="grid grid-cols-4 gap-1.5 text-center sm:gap-2">
           {[
-            [PlayCircle, `${c.stats.videos}`, "video lessons"],
-            [Clock, `${c.stats.minutes} min`, "total video"],
-            [ListChecks, c.stats.mcqs, "practice MCQs"],
             [Layers, `${c.stats.modules}`, "modules"],
+            [Clock, `${c.stats.minutes} min`, "total video"],
+            [FileText, `${sheetCount(c)}`, "revision sheets"],
+            [ListChecks, c.stats.mcqs, "practice MCQs"],
           ].map(([Icon, v, l]) => {
             const I = Icon as typeof Clock;
             return (
