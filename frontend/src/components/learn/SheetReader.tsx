@@ -69,6 +69,7 @@ function Reader({ pages, title, label, spot, onClose }: { pages: string[]; title
     const overflow = root.style.overflow;
     root.style.overflow = "hidden";
     d.showModal();
+    v.focus(); // so the arrow keys scroll the sheet
 
     zoomTo(v.clientWidth < 640 ? PHONE_ZOOM : 1);
     const target = s.children[spot.page] as HTMLElement;

@@ -49,3 +49,12 @@ test('a guest is offered the lesson for the science they practised', () => {
   assert.equal(scienceInterest({ subjects: [S], topics: ['ICT & Computing'] }), null);
   assert.equal(scienceInterest({ subjects: ['History'], topics: [] }), null);
 });
+
+test('every course card says how many minutes of video it holds', () => {
+  const minutes = [...source('lib/learn/catalogue.ts').matchAll(/videos: (\d+), minutes: (\d+)/g)].map((m) => [+m[1], +m[2]]);
+  assert.deepEqual(minutes, [[31, 54], [29, 51], [28, 87]], 'Physics, Biology, Chemistry, from the lesson durations');
+  assert.match(source('components/learn/LearnHub.tsx'), /\$\{c\.stats\.minutes\} min/);
+  assert.match(source('components/learn/CourseLanding.tsx'), /\$\{c\.stats\.minutes\} minutes in total/);
+  assert.match(source('lib/learn/home.ts'), /minutes: c\.stats\.minutes/);
+  assert.match(source('components/home/landing/CoursesShowcase.tsx'), /\{course\.minutes\} minutes in total/);
+});

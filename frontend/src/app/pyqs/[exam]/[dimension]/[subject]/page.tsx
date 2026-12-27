@@ -12,8 +12,11 @@ import {
   getTopicArchive,
   slugToTopic,
   MIN_INDEXABLE_TOPIC_QUESTIONS,
+  examPublicLabel,
 } from "@/lib/seo-data";
 import Breadcrumbs from "@/components/public/Breadcrumbs";
+import ScienceCourseLink from "@/components/learn/ScienceCourseLink";
+import { courseForTopic } from "@/lib/learn/course-facts";
 import { BookOpen, Calendar, ArrowRight, Layers } from "lucide-react";
 
 interface PageProps {
@@ -240,6 +243,8 @@ export default async function ExamYearSubjectPyqPage({ params }: PageProps) {
         </div>
       </div>
 
+      {subjectCoverage.subjectSlug === "science-technology" && <ScienceCourseLink exam={examPublicLabel(subjectCoverage.examSlug)} />}
+
       {/* Cross-Year Matrix for This Subject */}
       {otherYearsForSubject.length > 0 && (
         <section className="mb-10 rounded-2xl border border-slate-200/80 bg-white p-6 sm:p-8 shadow-sm">
@@ -339,6 +344,7 @@ async function ExamSubjectTopicPyqPage({
   const maxYear = Math.max(...archive.years.map((y) => y.year));
   const yearText = minYear === maxYear ? String(minYear) : `${minYear}–${maxYear}`;
   const subjectTotal = subjectArchive.totalQuestions;
+  const course = courseForTopic(archive.topicSlug);
   const share = subjectTotal > 0 ? ((archive.totalQuestions / subjectTotal) * 100).toFixed(1) : "0.0";
 
   const breadcrumbJsonLd = {
@@ -414,6 +420,8 @@ async function ExamSubjectTopicPyqPage({
           </Link>
         </div>
       </div>
+
+      {archive.subjectSlug === "science-technology" && course && <ScienceCourseLink course={course} exam={examPublicLabel(archive.examSlug)} />}
 
       <section className="mb-10 rounded-2xl border border-slate-200/80 bg-white p-6 shadow-sm">
         <h2 className="text-xl font-bold text-slate-900">Year-wise {archive.topic} frequency</h2>

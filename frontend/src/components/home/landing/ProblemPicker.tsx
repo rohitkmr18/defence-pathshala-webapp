@@ -6,6 +6,7 @@ import Link from "next/link";
 import { Plus } from "lucide-react";
 import { trackLearningEvent } from "@/lib/learning-events";
 import { BTN_BLUE, BAND, Heading, Lead, RING, WRAP } from "./ui";
+import css from "./home.module.css";
 
 export interface PickerFacts {
   total: number | null;
@@ -23,7 +24,7 @@ function VaultView() {
   return <>
     <ul className="grid gap-2">
       {[["Vitamins", "Biology", "Try again"], ["Monsoon", "Geography", "Try again"], ["Fundamental Rights", "Polity", "Fixed"]].map(([t, s, st]) => (
-        <li key={t} className="dp-tile flex items-center justify-between gap-3 rounded-xl px-4 py-2.5 lg:px-6 lg:py-5"><span><span className="block font-semibold leading-tight lg:text-xl">{t}</span><span className="text-sm text-slate-300">{s}</span></span><span className={`${chip} ${st === "Fixed" ? "bg-white/10 text-slate-300" : "dp-brass text-ink"}`}>{st}</span></li>
+        <li key={t} className={`${css.pane} flex items-center justify-between gap-3 rounded-xl px-4 py-2.5 lg:px-6 lg:py-5`}><span><span className="block font-semibold leading-tight lg:text-xl">{t}</span><span className="text-sm text-slate-300">{s}</span></span><span className={`${chip} ${st === "Fixed" ? "bg-white/10 text-slate-300" : "bg-brass-soft text-ink"}`}>{st}</span></li>
       ))}
     </ul>
     <p className={NOTE}>Example</p>
@@ -33,7 +34,7 @@ const DAYS = [3, 5, 0, 6, 8, 4, 0, 7, 9, 6, 5, 7, 8, 10];
 function DashboardView() {
   return <>
     <dl className="grid grid-cols-3 gap-2">
-      {[["Accuracy", "68%"], ["Streak", "9 days"], ["Answered", "412"]].map(([k, v]) => <div key={k} className="dp-tile rounded-xl px-3 py-2.5"><dt className="text-sm text-slate-300">{k}</dt><dd className="mt-0.5 text-xl font-semibold tracking-[-0.03em]">{v}</dd></div>)}
+      {[["Accuracy", "68%"], ["Streak", "9 days"], ["Answered", "412"]].map(([k, v]) => <div key={k} className={`${css.pane} rounded-xl px-3 py-2.5`}><dt className="text-sm text-slate-300">{k}</dt><dd className="mt-0.5 text-xl font-semibold tracking-[-0.03em]">{v}</dd></div>)}
     </dl>
     <div className="mt-4 flex h-14 items-end gap-1.5 lg:h-28">{DAYS.map((n, i) => <span key={i} className={`flex-1 rounded-sm ${n ? "bg-brass-soft" : "bg-white/15"}`} style={{ height: `${n ? 20 + n * 8 : 8}%` }} />)}</div>
     <p className="mt-4 font-semibold">Next: revise Parliament, your weakest topic.</p>
@@ -54,15 +55,15 @@ function ArchiveView() {
       <span />{YEARS.map((y) => <span key={y} className="text-center text-sm tabular-nums text-slate-300">’{y % 100}</span>)}
       {[["CDS", 2020], ["CAPF AC", 2020], ["NDA", 2024]].map(([exam, from]) => [
         <span key={exam} className="font-semibold">{exam}</span>,
-        ...YEARS.map((y) => <span key={`${exam}${y}`} className={`h-11 rounded-lg lg:h-16 ${y >= Number(from) ? "dp-brass" : "bg-white/8"}`} />),
+        ...YEARS.map((y) => <span key={`${exam}${y}`} className={`h-11 rounded-lg lg:h-16 ${y >= Number(from) ? "bg-brass-soft" : "bg-white/8"}`} />),
       ])}
     </div>
   );
 }
 function NewsView() {
   return <>
-    <div className="grid grid-cols-7 gap-1.5">{["M", "T", "W", "T", "F", "S", "S"].map((d, i) => <div key={i} className={`rounded-xl py-3 text-center font-semibold lg:py-5 ${i < 5 ? "dp-brass text-ink" : "dp-tile text-slate-300"}`}>{d}</div>)}</div>
-    <ul className="mt-4 grid gap-2">{[["Today’s brief", "Read"], ["Today’s quiz", "4 of 5"]].map(([a, b]) => <li key={a} className="dp-tile flex justify-between rounded-xl px-4 py-3 font-semibold"><span>{a}</span><span className="text-brass-soft">{b}</span></li>)}</ul>
+    <div className="grid grid-cols-7 gap-1.5">{["M", "T", "W", "T", "F", "S", "S"].map((d, i) => <div key={i} className={`rounded-xl py-3 text-center font-semibold lg:py-5 ${i < 5 ? "bg-brass-soft text-ink" : `${css.pane} text-slate-300`}`}>{d}</div>)}</div>
+    <ul className="mt-4 grid gap-2">{[["Today’s brief", "Read"], ["Today’s quiz", "4 of 5"]].map(([a, b]) => <li key={a} className={`${css.pane} flex justify-between rounded-xl px-4 py-3 font-semibold`}><span>{a}</span><span className="text-brass-soft">{b}</span></li>)}</ul>
     <p className={NOTE}>Example</p>
   </>;
 }
@@ -70,7 +71,7 @@ function NewsView() {
 const CourseView = () => <div className="grid min-h-52 flex-1 grid-cols-3 gap-2 lg:gap-3">{["physics", "chemistry", "biology"].map((s) => <div key={s} className="relative overflow-hidden rounded-xl"><img src={`/home/${s}.webp`} alt="" loading="lazy" className="absolute inset-0 size-full object-cover" /><span className="absolute inset-x-0 bottom-0 bg-gradient-to-t from-ink to-transparent px-3 pb-2.5 pt-8 text-sm font-semibold capitalize sm:text-base">{s}</span></div>)}</div>;
 const BooksView = ({ covers }: { covers: string[] }) => <div className="flex justify-center pb-4">{covers.map((src, i) => <img key={src} src={src} alt="" loading="lazy" width={150} height={212} className="-mx-2.5 h-fit w-[6.6rem] rounded-md shadow-[0_18px_30px_-10px_rgb(0_0_0/0.8)] ring-1 ring-white/15 sm:w-32 lg:w-40" style={{ transform: `translateY(${[14, 2, 10][i]}px) rotate(${[-7, 0, 7][i]}deg)`, zIndex: i === 1 ? 2 : 1 }} />)}</div>;
 /* eslint-enable @next/next/no-img-element */
-const TopicsView = ({ topics }: { topics: string[] }) => <ul className="grid gap-2">{topics.map((t) => <li key={t} className="dp-tile rounded-xl px-4 py-3 font-medium leading-snug lg:px-6 lg:py-5 lg:text-lg">{t}</li>)}</ul>;
+const TopicsView = ({ topics }: { topics: string[] }) => <ul className="grid gap-2">{topics.map((t) => <li key={t} className={`${css.pane} rounded-xl px-4 py-3 font-medium leading-snug lg:px-6 lg:py-5 lg:text-lg`}>{t}</li>)}</ul>;
 
 function problems(f: PickerFacts): Problem[] {
   return [
@@ -96,24 +97,24 @@ export default function ProblemPicker(facts: PickerFacts) {
     window.scrollBy({ top: row.getBoundingClientRect().top - before, behavior: "instant" });
   }
   return (
-    <section id="tools" aria-labelledby="tools-title" className={`scroll-mt-16 bg-field text-ink ${BAND}`}>
+    <section id="tools" aria-labelledby="tools-title" className={`scroll-mt-16 bg-white text-ink ${BAND}`}>
       <div className={WRAP}>
         <Heading id="tools-title">What’s costing you marks?</Heading>
         <Lead className="mt-4 text-ink/80">Pick yours. There’s a tool here for each one, and most are free.</Lead>
-        <div className="mt-9 lg:mt-14 lg:grid lg:grid-cols-[1fr_27rem] lg:grid-rows-[repeat(8,minmax(0,1fr))] lg:gap-x-12 xl:grid-cols-[1fr_36.25rem] xl:gap-x-20">
+        <div className="mt-9 lg:mt-14 lg:grid lg:grid-cols-[1fr_27rem] lg:grid-rows-[repeat(8,minmax(5.6rem,1fr))] lg:gap-x-12 xl:grid-cols-[1fr_36.25rem] xl:gap-x-20">
           {list.map((p) => {
             const on = p.id === open;
             return (
               <div key={p.id} className="border-t border-ink/15 last:border-b lg:contents">
-                <h3 className="lg:col-start-1 lg:border-t lg:border-ink/15">
+                <h3 className="relative lg:col-start-1 lg:border-t lg:border-ink/15">{on && <span aria-hidden className="absolute inset-x-0 -top-px hidden h-[3px] bg-brass lg:block" />}
                   <button type="button" aria-expanded={on} aria-controls={`tool-${p.id}`} onClick={(e) => { pick(p.id, e.currentTarget); trackLearningEvent("landing_cta_click", { section: "tools", cta: `open_${p.id}` }); }}
-                    className={`flex w-full cursor-pointer items-center justify-between gap-4 py-4 text-left transition-colors lg:h-full ${RING} ${on ? "" : "lg:text-ink/75 lg:hover:text-ink"}`}>
-                    <span className="min-w-0"><span className="block text-[1.2rem] font-semibold leading-tight tracking-[-0.025em] sm:text-2xl">{p.say}</span><span className="mt-1 block text-[15px] font-normal text-ink/75 sm:text-base">{p.name}</span></span>
+                    className={`flex w-full cursor-pointer items-center justify-between gap-4 py-4 text-left transition-colors lg:h-full ${RING} ${on ? "" : "lg:text-ink/70 lg:hover:text-ink"}`}>
+                    <span className="min-w-0"><span className="block text-[1.2rem] font-[560] leading-tight tracking-[-0.03em] sm:text-[1.65rem]">{p.say}</span><span className="mt-1 block text-[15px] font-normal text-ink/75 sm:text-base">{p.name}</span></span>
                     <span className="flex shrink-0 items-center gap-3"><span className={`whitespace-nowrap text-[15px] font-semibold ${on ? "text-blue-700" : "text-ink/75"}`}>{p.tag}</span><Plus aria-hidden className={`size-5 transition-transform lg:hidden ${on ? "rotate-45" : ""}`} /></span>
                   </button>
                 </h3>
                 <div id={`tool-${p.id}`} role="region" aria-label={p.name} hidden={!on} className="pb-5 lg:col-start-2 lg:row-span-full lg:row-start-1 lg:pb-0">
-                  <div className="dp-studio flex h-full flex-col rounded-3xl p-5 text-white sm:p-8 lg:p-10">
+                  <div className={`${css.tool} flex h-full flex-col rounded-3xl p-5 text-white sm:p-8 lg:p-12`}>
                     <div aria-hidden className="flex min-h-52 flex-col justify-center lg:min-h-72 lg:flex-1">{p.view}</div>
                     <p className="mt-4 text-pretty text-[17px] leading-snug sm:text-xl sm:leading-snug lg:mt-8">{p.why}</p>
                     <Link href={p.href} onClick={() => trackLearningEvent("landing_cta_click", { section: "tools", cta: p.id })} className={`${BTN_BLUE} mt-5 self-start max-sm:w-full`}>{p.cta}</Link>

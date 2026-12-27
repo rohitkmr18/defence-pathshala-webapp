@@ -38,7 +38,7 @@ export default function LandingNav({ coursesHref }: { coursesHref: string | null
         </ul>
         <div className="flex items-center gap-1">
           <Link href="/auth/login" className={`inline-flex min-h-11 items-center rounded-lg px-3 text-base font-semibold transition-colors hover:text-brass-soft ${RING} ${past ? "max-sm:hidden" : ""}`}>Login</Link>
-          {past && <Link href="/mock-tests" onClick={() => trackLearningEvent("landing_cta_click", { section: "nav", cta: "free_mock" })} className={`dp-blue inline-flex min-h-11 items-center whitespace-nowrap rounded-xl px-4 text-base font-semibold sm:px-5 ${RING}`}>Free mock</Link>}
+          {past && <Link href="/mock-tests" onClick={() => trackLearningEvent("landing_cta_click", { section: "nav", cta: "free_mock" })} className={`bg-blue-700 text-white hover:bg-blue-800 inline-flex min-h-11 items-center whitespace-nowrap rounded-xl px-4 text-base font-semibold transition-colors sm:px-5 ${RING}`}>Free mock</Link>}
           <HomeNavMenu dark coursesHref={coursesHref} />
         </div>
       </div>

@@ -1,5 +1,6 @@
 import Link from "next/link";
 import Breadcrumbs from "@/components/public/Breadcrumbs";
+import ScienceCourseLink from "@/components/learn/ScienceCourseLink";
 import { ArrowRight } from "lucide-react";
 import { NDA_GUIDE_SNIPPET } from "@/lib/exam-guide-snippets";
 
@@ -183,6 +184,8 @@ export default function NdaExamGuide({ mathsAvailable, gatAvailable }: { mathsAv
             The notice&apos;s appendix has the exact syllabus wording.
           </p>
         </section>
+
+        <ScienceCourseLink exam="NDA" className="" />
 
         <section id="selection" aria-labelledby="nda-selection" className="scroll-mt-24">
           <h2 id="nda-selection" className="text-2xl font-bold text-slate-900">Selection process</h2>

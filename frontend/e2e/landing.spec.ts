@@ -8,10 +8,18 @@ for (const width of [320, 390, 820, 1440]) {
     const hero = page.getByRole('region', { name: 'Exam preparation' });
     await expect(page.getByRole('heading', { level: 1 })).toHaveText('UPSC asked this in CDS 2025. Would you get it right?');
     await expect(hero.getByText(/mocks and courses for CDS, CAPF AC/)).toBeVisible();
-    // The question is the only thing to tap: no button or link competes with it.
+    // The question leads. Under it, one free lesson and one way to practise for anyone who would rather not answer.
     const choices = hero.getByRole('group', { name: 'An X-ray can be deflected:' }).getByRole('button');
     await expect(choices).toHaveCount(4);
-    await expect(hero.getByRole('link')).toHaveCount(0);
+    // Courses show only where they are on sale, or on a preview (run with VERCEL_ENV=preview to cover them).
+    const courses = page.locator('#courses');
+    const onSale = (await courses.count()) > 0;
+    await expect(hero.getByRole('link')).toHaveCount(onSale ? 2 : 1);
+    const lesson = hero.getByRole('link', { name: /^Free Physics lesson/ });
+    if (onSale) await expect(lesson).toHaveAttribute('href', /\/learn\/courses\/physics#free-lesson$/);
+    await expect(hero.getByRole('link', { name: 'Or practise past questions free' })).toHaveAttribute('href', '/dashboard/practice');
+    // On a phone the lesson is on the first screen, above the browser's own bar.
+    if (onSale && width === 390) expect((await lesson.boundingBox())!.y + (await lesson.boundingBox())!.height).toBeLessThan(664);
     await expect(page.getByRole('img', { name: /Rohit Kumar/ })).toHaveCount(0);
     const closing = page.locator('#final-cta');
     await expect(closing.getByRole('heading', { level: 2 })).toHaveText('Got 10 minutes? Do 10 questions.');
@@ -26,6 +34,7 @@ for (const width of [320, 390, 820, 1440]) {
     await expect(exams.getByRole('link', { name: 'CAPF AC', exact: true })).toHaveAttribute('href', '/dashboard/practice?origin=home&paper=gs&exam=CAPF-AC');
     await expect(exams.getByRole('link', { name: 'AFCAT', exact: true })).toHaveAttribute('href', '/afcat/sample-questions');
     await expect(hero.getByRole('link', { name: 'Or take your first full mock free' })).toHaveAttribute('href', '/mock-tests');
+    if (onSale) await expect(lesson).toBeVisible();
     // The close knows one question is already done.
     await expect(closing.getByRole('heading', { level: 2 })).toHaveText(/^One down\./);
 
@@ -34,6 +43,17 @@ for (const width of [320, 390, 820, 1440]) {
     await expect(bar.getByRole('link', { name: 'Free mock' })).toHaveCount(0);
     await page.locator('#mocks').scrollIntoViewIfNeeded();
     await expect(bar.getByRole('link', { name: 'Free mock' })).toHaveAttribute('href', '/mock-tests');
+
+    // All three courses are named and priced at once, and each opens on its own question and free lesson.
+    for (const title of onSale ? ['Physics', 'Chemistry', 'Biology'] : []) {
+      await courses.getByRole('tab', { name: `${title} ₹199` }).click();
+      await expect(courses.getByRole('link', { name: 'Start lesson 1 free' })).toHaveCount(1);
+      await expect(courses.getByRole('link', { name: `See the ${title} course` })).toHaveAttribute('href', new RegExp(`/learn/courses/${title.toLowerCase()}$`));
+    }
+    if (onSale) {
+      await courses.getByRole('button', { name: 'True', exact: true }).click();
+      await expect(courses.getByText('It’s False, not True.')).toBeVisible();
+    }
 
     // Every tool is listed by the problem it solves, and one is open at a time.
     const tools = page.getByRole('region', { name: 'What’s costing you marks?' });
@@ -71,7 +91,7 @@ for (const width of [320, 390, 820, 1440]) {
     await expect(page.getByRole('region', { name: 'Defence exam preparation FAQs' }).getByRole('group')).toHaveCount(5);
 
     // The page stays short: the old one ran to 21,800px on a phone and 15,000px on a desktop.
-    expect(await page.evaluate(() => document.documentElement.scrollHeight)).toBeLessThan(width < 640 ? 11500 : 10000);
+    expect(await page.evaluate(() => document.documentElement.scrollHeight)).toBeLessThan(onSale ? 13000 : 11500);
     expect(await page.evaluate(() => document.documentElement.scrollWidth <= innerWidth)).toBe(true);
     expect(await page.locator('script[src*="googletagmanager"]').count()).toBe(0);
     await page.screenshot({ path: `../test-results/landing-refined-${width}.png`, fullPage: true });

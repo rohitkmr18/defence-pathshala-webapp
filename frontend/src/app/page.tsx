@@ -66,13 +66,13 @@ export default async function HomePage() {
   return (
     <main className="min-h-screen bg-field text-ink [--focus-ring:currentColor]" style={{ overflowX: "clip" }}>
       <LandingNav coursesHref={coursesHref} />
-      <FirstQuestion total={total} />
-      <PyqIntelSection heatmaps={insights.heatmaps} />
+      <FirstQuestion total={total} lessonHref={courses && `${courses.base}/learn/courses/physics#free-lesson`} />
+      <PyqIntelSection heatmaps={insights.heatmaps} courses={!!courses} />
+      {courses && <CoursesShowcase {...courses} />}
       <ProblemPicker total={total} courses={courses && { base: courses.base, price: courses.price }}
         books={{ count: LIBRARY_BOOKS.length, covers: LIBRARY_BOOKS.slice(1, 4).map((b) => libraryPageSrc(b.slug, 1)) }}
         paper2={{ total: paper2.total, firstYear: paper2.firstYear, topics: CAPF_P2_YEARS[0].q1.items.slice(0, 3).map((i) => i.en) }} />
       <MockSection />
-      {courses && <CoursesShowcase {...courses} />}
       <PriceSection total={total} pack={pack} courses={courses} />
       <Suspense fallback={<CurrentAffairsEntries />}><HomeCurrentAffairs /></Suspense>
       <TrustSection faqs={faqs} />
@@ -83,9 +83,9 @@ export default async function HomePage() {
       <FinalCta />
 
       {/* Crawlable public hubs: exam, subject, mock and current-affairs links */}
-      <PublicExploreLinks compact className="bg-field" />
+      <PublicExploreLinks compact className="border-t border-white/15 bg-ink text-slate-300" />
 
-      <footer className="bg-ink py-14 text-slate-300">
+      <footer className="border-t border-white/15 bg-ink py-14 text-slate-300">
         <div className={WRAP}>
           <div className="grid gap-10 xl:grid-cols-[1fr_2.4fr]">
             <div>

@@ -59,7 +59,8 @@ export default async function CapfPaper2Page({ searchParams }: { searchParams: P
       </nav>
 
       {tab === "pyqs" ? (
-        <section aria-label="Paper II PYQs" className="rounded-3xl border border-slate-200 bg-white p-4 shadow-sm sm:p-6">
+        // Clip, not the global overflow-x:hidden: a scroll container here pushed the sticky filter bar over the first lines.
+        <section aria-label="Paper II PYQs" className="overflow-x-clip! rounded-3xl border border-slate-200 bg-white p-4 shadow-sm sm:p-6">
           <CapfPaper2Browser years={CAPF_P2_YEARS} themes={themes.map((t) => t.theme)} canEvaluate={evaluatorLive} />
         </section>
       ) : evaluatorLive && evaluatorUser ? (
