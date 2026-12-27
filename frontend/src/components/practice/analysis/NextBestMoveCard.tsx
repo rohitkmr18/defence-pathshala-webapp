@@ -1,13 +1,15 @@
 "use client";
 
-import { Sparkles, ArrowRight, Clock, Target } from "lucide-react";
+import { Sparkles, Clock, Target } from "lucide-react";
+import type { ReactNode } from "react";
 import type { AnalysisMetrics } from "@/lib/analysis/computeAnalysisMetrics";
 
 interface NextBestMoveCardProps {
   move: AnalysisMetrics["nextBestMove"];
+  action?: ReactNode;
 }
 
-export default function NextBestMoveCard({ move }: NextBestMoveCardProps) {
+export default function NextBestMoveCard({ move, action }: NextBestMoveCardProps) {
   if (!move) return null;
 
   return (
@@ -30,6 +32,7 @@ export default function NextBestMoveCard({ move }: NextBestMoveCardProps) {
         <h2 className="mt-3 text-xl font-bold tracking-tight text-slate-900 sm:text-2xl">
           {move.title}
         </h2>
+        {action}
         <p className="mt-2 text-sm leading-relaxed text-slate-600">
           {move.reason}
         </p>

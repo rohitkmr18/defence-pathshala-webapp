@@ -4,6 +4,7 @@ import { useEffect, useMemo, useRef, useState } from "react";
 import { CheckCircle2, ChevronRight, CircleHelp, FastForward, Lightbulb, RotateCcw, XCircle } from "lucide-react";
 import type { CurrentAffairsMcq } from "@/lib/current-affairs";
 import EditorialMarkdown from "./EditorialMarkdown";
+import { parseQuestion, separateClosingQuestion } from "@/lib/quiz-statements";
 import { trackLearningEvent } from "@/lib/learning-events";
 
 type RevisionTakeaway = {
@@ -17,36 +18,6 @@ type Props = {
   editionDate: string;
   revisionTakeaways: RevisionTakeaway[];
 };
-
-type ParsedQuestion = {
-  intro: string | null;
-  statements: string[];
-  prompt: string;
-};
-
-function parseQuestion(text: string): ParsedQuestion {
-  const statementStart = text.match(/^([\s\S]*?):\s*1\.\s*/);
-  if (!statementStart) {
-    return { intro: null, statements: [], prompt: text };
-  }
-
-  const intro = statementStart[1]?.trim() || null;
-  const remainder = text.slice(statementStart[0].length);
-  const promptMatch = remainder.match(/\s+(Which|Select|How|What)\b[\s\S]*$/);
-  const statementBlock = promptMatch ? remainder.slice(0, promptMatch.index).trim() : remainder;
-  const prompt = promptMatch ? promptMatch[0].trim() : "";
-
-  const statements = statementBlock
-    .split(/\s+(?=\d+\.\s)/)
-    .map((item, idx) => item.replace(new RegExp(`^${idx + 1}\\.\\s*`), "").trim())
-    .filter(Boolean);
-
-  return {
-    intro,
-    statements,
-    prompt: prompt || "Which of the statements given above is/are correct?",
-  };
-}
 
 export default function CurrentAffairsQuiz({ questions, editionDate, revisionTakeaways }: Props) {
   const [index, setIndex] = useState(0);
@@ -253,7 +224,7 @@ export default function CurrentAffairsQuiz({ questions, editionDate, revisionTak
       </div>
 
       <div className="mt-5">
-        {question.approved ? <EditorialMarkdown source={question.question} /> : <>
+        {question.approved ? <EditorialMarkdown source={separateClosingQuestion(question.question)} /> : <>
         {parsed.intro && (
           <p className="text-[15px] font-black leading-6 text-slate-950 sm:text-base">{parsed.intro}</p>
         )}

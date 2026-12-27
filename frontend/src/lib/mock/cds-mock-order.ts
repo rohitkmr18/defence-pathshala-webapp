@@ -45,6 +45,7 @@ export function mockCatalogueOrdinal(row: { code: string; title: string }, posit
     const number = /^CDS English Full Mock 0([1-3])$/.exec(row.title);
     if (number) return Number(number[1]);
   }
+  if (row.code === "CDS-GK-M03-V1") return 3;
   const mapping = CDS_RELEASE.find(({ legacy }) => legacy === row.code);
   return mapping && row.title === `${mapping.label} Full Mock 02` ? 2 : position;
 }

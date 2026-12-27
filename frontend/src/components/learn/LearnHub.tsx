@@ -1,8 +1,8 @@
 "use client";
 import Link from "next/link";
 import { useEffect, useState, type ReactNode } from "react";
-import { ArrowRight, BookOpen, CheckCircle2, Clock, GraduationCap, ListChecks, Newspaper, PlayCircle } from "lucide-react";
-import { COMBO, COURSES, COURSE_PRICE_PAISE, courseForId, nextSubject, rupees, type CatalogueCourse } from "@/lib/learn/catalogue";
+import { ArrowRight, BookOpen, CheckCircle2, Clock, FileText, GraduationCap, Layers, ListChecks, Newspaper, PlayCircle } from "lucide-react";
+import { COMBO, COURSES, COURSE_PRICE_PAISE, courseForId, nextSubject, rupees, sheetCount, type CatalogueCourse } from "@/lib/learn/catalogue";
 import { HUB_TITLE } from "@/lib/learn/course-facts";
 import { accessUntil, owns, storePost, type StoreStatus } from "@/app/learn/courses/store-client";
 import ComboOffer from "./ComboOffer";
@@ -52,7 +52,7 @@ export default function LearnHub({
           <span className="mt-2 block text-3xl font-black tracking-tight sm:text-4xl">Learn the concept. Revise it. Prove it with exam questions.</span>
         </h1>
         <p className="mt-2 max-w-2xl text-sm leading-relaxed text-slate-300 sm:text-base">
-          Short video lessons, one-page revision sheets and graded practice after every lesson, built around what UPSC asks in NDA, CDS, CAPF and AFCAT.
+          Short video lessons, concise revision sheets and graded practice after every lesson, built around what NDA, CDS, CAPF and AFCAT ask.
         </p>
       </header>}
       {list.length === 0 && <SubjectRail />}
@@ -150,19 +150,20 @@ function CourseCard({ course: c, mine, onResume }: { course: CatalogueCourse; mi
         </div>
       </div>
       <div className="flex flex-1 flex-col gap-4 p-5">
-        <dl className="grid grid-cols-3 gap-2 text-center">
+        <dl className="grid grid-cols-4 gap-1.5 text-center sm:gap-2">
           {[
-            [PlayCircle, `${c.stats.videos}`, "video lessons"],
+            [Layers, `${c.stats.modules}`, "modules"],
+            [Clock, `${c.stats.minutes} min`, "total video"],
+            [FileText, `${sheetCount(c)}`, "revision sheets"],
             [ListChecks, c.stats.mcqs, "practice MCQs"],
-            [Clock, `${c.stats.modules}`, "modules"],
           ].map(([Icon, v, l]) => {
             const I = Icon as typeof Clock;
             return (
-              <div key={l as string} className="rounded-xl bg-field p-2.5">
+              <div key={l as string} className="rounded-xl bg-field px-1 py-2.5">
                 <I aria-hidden className="mx-auto size-4 text-slate-500" />
                 <dt className="sr-only">{l as string}</dt>
-                <dd className="mt-1 font-black tabular-nums text-ink">{v as string}</dd>
-                <p className="text-[11px] text-slate-600">{l as string}</p>
+                <dd className="mt-1 whitespace-nowrap text-[15px] font-black tabular-nums sm:text-base text-ink">{v as string}</dd>
+                <p className="text-[11px] leading-tight text-slate-600">{l as string}</p>
               </div>
             );
           })}

@@ -103,7 +103,7 @@ export const COURSES: CatalogueCourse[] = [
     title: "Physics",
     tagline: "Concept lessons, revision and exam-style practice",
     intro:
-      "Read motion graphs, trace light through lenses and solve circuits the way UPSC asks them. Short video lessons, one-page revision sheets and graded practice after every lesson.",
+      "Read motion graphs, trace light through lenses and solve circuits the way defence exams ask them. Short video lessons, concise revision sheets and graded practice after every lesson.",
     exams: ["NDA", "CDS", "CAPF", "AFCAT"],
     pricePaise: COURSE_PRICE_PAISE,
     accessDays: 180,
@@ -216,9 +216,11 @@ export const courseEntry = (sku: CourseSku, lesson?: string) =>
   `/learn/courses?resume=${sku}${lesson ? `&lesson=${encodeURIComponent(lesson)}` : ""}`;
 
 const plain = (s: string) => s.toLowerCase().replace(/[^a-z0-9]/g, "");
-/** "31 revision sheets and an ebook". The ebook is one of the readings, and only some courses have one. */
-export const sheetsLine = (c: CatalogueCourse) =>
-  c.modules.some((m) => m.lessons.some((l) => /ebook/i.test(l))) ? `${c.stats.readings - 1} revision sheets and an ebook` : `${c.stats.readings} revision sheets`;
+const hasEbook = (c: CatalogueCourse) => c.modules.some((m) => m.lessons.some((l) => /ebook/i.test(l)));
+/** Revision sheets alone. The ebook is one of the readings, and only some courses have one. */
+export const sheetCount = (c: CatalogueCourse) => c.stats.readings - (hasEbook(c) ? 1 : 0);
+/** "31 revision sheets and an ebook". */
+export const sheetsLine = (c: CatalogueCourse) => `${sheetCount(c)} revision sheets${hasEbook(c) ? " and an ebook" : ""}`;
 /** The name findLesson knows a module's graded test by. */
 export const moduleTest = (n: number) => `Module ${n} test`;
 /** Where a syllabus lesson starts in the stored course. Titles differ a little ("Half-Life", "Half Life"). -1 if it is not there. */

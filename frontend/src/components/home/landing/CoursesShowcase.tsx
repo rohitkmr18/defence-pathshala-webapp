@@ -55,7 +55,7 @@ function Trap({ trap, course, base }: { trap: (typeof TRAPS)[number]; course: Ho
             </div>
           )}
         </div>
-        <p className="mt-2 text-[17px] text-slate-300 lg:mt-6">{course.videos} videos, {course.readings} revision sheets, {course.mcqs} MCQs</p>
+        <p className="mt-2 text-[17px] text-slate-300 lg:mt-6">{course.videos} short videos, {course.minutes} minutes in total. {course.readings} revision sheets and {course.mcqs} MCQs.</p>
         <div className="mt-4 flex flex-wrap items-center gap-x-6 gap-y-1">
           <Link href={`${page}#free-lesson`} onClick={() => track("free_lesson")} className={`${BTN_BLUE} max-sm:w-full`}>Start lesson 1 free</Link>
           <Link href={page} onClick={() => track("view_course")} className={`${LINK} max-sm:mx-auto`}>See the {course.title} course</Link>

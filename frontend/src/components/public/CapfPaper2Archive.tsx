@@ -1,12 +1,14 @@
 import Link from "next/link";
 import { FileText, PenLine, Scale } from "lucide-react";
 import Breadcrumbs from "@/components/public/Breadcrumbs";
+import { capfEvaluationOpen } from "@/components/common/StudyReleaseLinks";
 import CapfPaper2Browser from "@/components/public/CapfPaper2Browser";
 import { CAPF_P2_PATH, CAPF_P2_SOURCE_URL, CAPF_P2_YEARS, capfP2Stats, capfP2ThemeCounts } from "@/lib/capf-paper2-pyqs";
 
 const base = "https://www.defencepathshala.in";
 
 export default function CapfPaper2Archive() {
+  const canEvaluate = capfEvaluationOpen();
   const stats = capfP2Stats();
   const themeCounts = capfP2ThemeCounts();
   const range = `${stats.firstYear}–${stats.lastYear}`;
@@ -62,9 +64,11 @@ export default function CapfPaper2Archive() {
           Every Q1 essay topic and Q2 for-and-against statement from CAPF (AC) Paper II, {range}, exactly as UPSC printed them.
           Filter by question or theme, switch on Hindi for the essays, or pick a random topic to practise with.
         </p>
-        <Link href="/dashboard/capf-paper-2" className="mt-5 inline-flex min-h-11 items-center gap-2 rounded-xl bg-blue-600 px-5 text-sm font-bold text-white hover:bg-blue-700">
-          <PenLine className="h-4 w-4" /> Write an answer and get it evaluated
-        </Link>
+        {canEvaluate && (
+          <Link href="/dashboard/capf-paper-2?tab=evaluate" className="mt-5 inline-flex min-h-11 items-center gap-2 rounded-xl bg-blue-600 px-5 text-sm font-bold text-white hover:bg-blue-700">
+            <PenLine className="h-4 w-4" /> Write an answer and get it evaluated
+          </Link>
+        )}
       </header>
 
       <section aria-label="Paper II at a glance" className="mb-8 grid gap-3 sm:grid-cols-3">
@@ -104,7 +108,7 @@ export default function CapfPaper2Archive() {
         ))}
       </nav>
 
-      <CapfPaper2Browser years={CAPF_P2_YEARS} themes={themeCounts.map((t) => t.theme)} />
+      <CapfPaper2Browser years={CAPF_P2_YEARS} themes={themeCounts.map((t) => t.theme)} canEvaluate={canEvaluate} />
 
       <section aria-labelledby="capf-p2-faq" className="mt-12">
         <h2 id="capf-p2-faq" className="text-xl font-bold text-slate-900">Frequently asked questions</h2>

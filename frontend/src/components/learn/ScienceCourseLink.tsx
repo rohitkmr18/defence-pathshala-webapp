@@ -17,7 +17,7 @@ export default function ScienceCourseLink({ course, exam, className = "mb-10" }:
     <aside aria-label="Related course" className={`rounded-2xl border border-blue-200 bg-blue-50 p-5 sm:p-6 ${className}`}>
       <p className="text-lg font-bold text-slate-900">{course ? `Learn the ${course.title} behind these questions` : `Physics, Chemistry and Biology${forExam}`}</p>
       <p className="dp-description mt-1 max-w-3xl text-sm leading-6 text-slate-700">
-        {course ? `${course.stats.videos} short video lessons, revision sheets and ${course.stats.mcqs} MCQs for ${shop.price}.` : `Short video lessons, revision sheets and MCQs, ${shop.price} each.`} The first lesson is free, with no sign-in.
+        {course ? `${course.stats.videos} short video lessons (${course.stats.minutes} minutes in total), revision sheets and ${course.stats.mcqs} MCQs for ${shop.price}.` : `Short video lessons, revision sheets and MCQs, ${shop.price} each.`} The first lesson is free, with no sign-in.
       </p>
       <ul className="mt-3 flex flex-wrap items-center gap-x-6 gap-y-1">
         {list.map((c) => (

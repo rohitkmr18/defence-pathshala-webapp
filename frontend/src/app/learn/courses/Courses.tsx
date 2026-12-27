@@ -9,6 +9,7 @@ import {
 import { authUrl } from "@/lib/auth-redirect";
 import LearnHub, { pct, type EnrolledCourse } from "@/components/learn/LearnHub";
 import { courseForId, findLesson, onePerSubject } from "@/lib/learn/catalogue";
+import SheetReader from "@/components/learn/SheetReader";
 import { quizText } from "@/lib/learn/quiz-text";
 
 type Course = EnrolledCourse;
@@ -414,8 +415,7 @@ function ActivityView({ course, row, data, mark, next, previous, revise, first, 
     [q, select] = useState(() => {
       const todo = data.questions.findIndex((_, i) => answers[i] === undefined);
       return todo < 0 ? Math.max(0, data.questions.length - 1) : todo;
-    }),
-    [zoom, enlarge] = useState(false);
+    });
   const request = useRef("");
   const quiz = row.kind === "assessment" || row.kind === "quiz",
     question = data.questions[q];
@@ -451,18 +451,7 @@ function ActivityView({ course, row, data, mark, next, previous, revise, first, 
     <>
       {row.kind === "video" && <Player course={course} row={row} data={data} mark={mark} />}
       {row.kind === "reading" && (
-        <div className="space-y-4">
-          {/* The sheets are A4 pages, too small to read across a phone. */}
-          <button type="button" className={ghost + " sm:hidden"} aria-pressed={zoom} onClick={() => enlarge(!zoom)}>
-            {zoom ? <Minimize2 aria-hidden className="size-4" /> : <Maximize2 aria-hidden className="size-4" />} {zoom ? "Fit to screen" : "Bigger text (slide to read)"}
-          </button>
-          {data.assets.map((src, i) => (
-            <figure key={src} className={`rounded-2xl border border-slate-200 bg-white shadow-sm ${zoom ? "overflow-x-auto" : "overflow-hidden"}`}>
-              <img className={zoom ? "w-[190%] max-w-none sm:w-full" : "w-full"} src={src} alt={`${row.lesson} revision sheet, page ${i + 1}`} loading={i ? "lazy" : "eager"} />
-              <figcaption className="border-t border-slate-100 px-4 py-2 text-right font-mono text-[10px] font-bold uppercase tracking-wider text-slate-400">Page {i + 1} of {data.assets.length}</figcaption>
-            </figure>
-          ))}
-        </div>
+        <SheetReader pages={data.assets} title={row.lesson} numbered />
       )}
       {quiz &&
         (result ? (

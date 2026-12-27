@@ -7,7 +7,8 @@
       "security/r1a-authorization": false,
       "work/monetisation-mvp-local": false,
       "claude/compassionate-fermi-oot8oq": false,
-      "claude/learn-live": false
+      "claude/learn-live": false,
+      "work/drill-sectional-funnel-ci": false
     }
   },
   "regions": [

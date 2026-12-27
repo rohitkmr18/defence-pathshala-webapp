@@ -3,12 +3,10 @@ import { capfP2User } from "@/lib/capf-p2-server";
 import { Suspense } from "react";
 import type { Metadata } from "next";
 import Link from "next/link";
-import { BookOpenCheck, Brain, Camera, Clock, PenLine, ScrollText, Sparkles, Target } from "lucide-react";
+import { ArrowLeft, BookOpenCheck, Brain, Camera, Clock, PenLine, ScrollText, Sparkles, Target } from "lucide-react";
 import CapfP2Evaluator from "@/components/capf-p2/CapfP2Evaluator";
 import CapfPaper2Browser from "@/components/public/CapfPaper2Browser";
-import { PyqViewSwitch } from "@/components/layout/DecodePyqTabs";
 import { CAPF_P2_YEARS, capfP2Stats, capfP2ThemeCounts } from "@/lib/capf-paper2-pyqs";
-import { LEARN_ON } from "@/lib/learn/mode";
 
 export const metadata: Metadata = {
   title: "CAPF Paper II: essay and argument PYQs and answer evaluation | Defence Pathshala",
@@ -32,7 +30,7 @@ export default async function CapfPaper2Page({ searchParams }: { searchParams: P
   ];
   return (
     <main className="mx-auto max-w-5xl space-y-5 p-4 pb-28 text-slate-900 sm:p-6">
-      {LEARN_ON && <Suspense fallback={null}><PyqViewSwitch /></Suspense>}
+      <Link href="/dashboard" className="inline-flex min-h-11 items-center gap-1.5 text-sm font-bold text-slate-600 hover:text-ink"><ArrowLeft aria-hidden className="size-4" /> Dashboard</Link>
       <header className="relative isolate overflow-hidden rounded-3xl bg-ink px-5 py-6 text-white shadow-md sm:px-8 sm:py-8">
         <div aria-hidden className="dp-blueprint dp-fade-mask absolute inset-0 -z-10" />
         <p className="font-mono text-[10px] font-bold uppercase tracking-[.22em] text-brass-soft">CAPF (AC) · Paper II</p>
@@ -59,8 +57,9 @@ export default async function CapfPaper2Page({ searchParams }: { searchParams: P
       </nav>
 
       {tab === "pyqs" ? (
-        <section aria-label="Paper II PYQs" className="rounded-3xl border border-slate-200 bg-white p-4 shadow-sm sm:p-6">
-          <CapfPaper2Browser years={CAPF_P2_YEARS} themes={themes.map((t) => t.theme)} />
+        // Clip, not the global overflow-x:hidden: a scroll container here pushed the sticky filter bar over the first lines.
+        <section aria-label="Paper II PYQs" className="overflow-x-clip! rounded-3xl border border-slate-200 bg-white p-4 shadow-sm sm:p-6">
+          <CapfPaper2Browser years={CAPF_P2_YEARS} themes={themes.map((t) => t.theme)} canEvaluate={evaluatorLive} />
         </section>
       ) : evaluatorLive && evaluatorUser ? (
         <Suspense fallback={null}><CapfP2Evaluator key={evaluatorUser.id} learnerId={evaluatorUser.id} /></Suspense>

@@ -3,8 +3,7 @@
 import { Suspense } from "react";
 import Link from "next/link";
 import { usePathname, useSearchParams } from "next/navigation";
-import { Crosshair, PenLine, Radar } from "lucide-react";
-import { useShowCapfPaper2 } from "@/lib/capf-paper2-audience";
+import { Crosshair, Radar } from "lucide-react";
 import PaperTabs, { TAB_TONES } from "./PaperTabs";
 import { ModeLinks } from "./ExamModeSwitcher";
 import { LEARN_ON } from "@/lib/learn/mode";
@@ -20,20 +19,17 @@ export function isDecodePyqPath(pathname: string): boolean {
   return DECODE_PYQ_TABS.some(tab => path === tab.href || path.startsWith(`${tab.href}/`));
 }
 
-/** Learn pilot: Drill and Decode read as one PYQs page with two switchable views. */
-export function PyqViewSwitch({ showCapf = true }: { showCapf?: boolean } = {}) {
+/** Drill and Decode read as one PYQs page with two switchable views. CAPF Paper II is its own page in the sidebar. */
+export function PyqViewSwitch() {
   const pathname = usePathname();
   const params = useSearchParams();
   const query = params.size ? `?${params.toString()}` : "";
-  const capf2 = useShowCapfPaper2();
   const views = [
     { href: "/dashboard/practice", label: "Drill", note: "Practise PYQs", icon: Crosshair },
     { href: "/dashboard/question-bank", label: "Decode", note: "See what UPSC repeats", icon: Radar },
-    // CAPF Paper II is descriptive: its own page, offered beside Drill and Decode for CAPF learners and guests.
-    ...(!showCapf || !capf2 ? [] : [{ href: "/dashboard/capf-paper-2", label: "CAPF Paper II", note: "Essays", icon: PenLine }]),
   ];
   return (
-    <nav aria-label="PYQ view" className={`grid gap-1 rounded-2xl bg-ink p-1 shadow-sm ${views.length === 3 ? "grid-cols-3" : "grid-cols-2"}`}>
+    <nav aria-label="PYQ view" className="grid grid-cols-2 gap-1 rounded-2xl bg-ink p-1 shadow-sm">
       {views.map(v => {
         const on = pathname === v.href || pathname.startsWith(`${v.href}/`);
         return (
@@ -62,7 +58,7 @@ export default function DecodePyqTabs({ dashboard = false, isAfcat = false, show
   const mergedPyqView = !dashboard && LEARN_ON && isDecodePyqPath(pathname);
   return (
     <div className="mb-5 space-y-2.5 sm:mb-6">
-      {mergedPyqView && <Suspense fallback={null}><PyqViewSwitch showCapf={false} /></Suspense>}
+      {mergedPyqView && <Suspense fallback={null}><PyqViewSwitch /></Suspense>}
       {!mergedPyqView && <div className="flex items-center gap-3">
         <span className={LABEL}>Exam</span>
         <nav aria-label="Exam" className={`${ROW} ${TAB_TONES.light.group}`}>

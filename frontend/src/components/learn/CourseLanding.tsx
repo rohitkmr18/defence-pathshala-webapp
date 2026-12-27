@@ -9,7 +9,7 @@ import {
 } from "lucide-react";
 import { authUrl } from "@/lib/auth-redirect";
 import { trackLearningEvent } from "@/lib/learning-events";
-import { COMBO, courseEntry, moduleTest, courseForId, sheetsLine, rupees, type CatalogueCourse } from "@/lib/learn/catalogue";
+import { COMBO, courseEntry, moduleTest, courseForId, sheetCount, sheetsLine, rupees, type CatalogueCourse } from "@/lib/learn/catalogue";
 import { EXAMS_TEXT, courseFacts, courseFaqs, freePractice } from "@/lib/learn/course-facts";
 import { accessUntil, buyCourse, checkoutMessage, owns, storePost, type StoreStatus } from "@/app/learn/courses/store-client";
 import TrailerPlayer from "./TrailerPlayer";
@@ -115,7 +115,7 @@ export default function CourseLanding({ course: c, signedOut = false }: { course
               {[
                 [`${c.stats.videos}`, "video lessons"],
                 [`${c.stats.minutes} min`, "of video"],
-                [`${c.stats.readings}`, "revision sheets"],
+                [`${sheetCount(c)}`, "revision sheets"],
                 [c.stats.mcqs, "MCQs"],
               ].map(([v, l]) => (
                 <div key={l} className="rounded-xl bg-white/[.06] p-2.5 ring-1 ring-white/10">
@@ -157,13 +157,18 @@ export default function CourseLanding({ course: c, signedOut = false }: { course
 
           {!owned && <section aria-labelledby="how-title" className="space-y-3">
             <h2 id="how-title" className="text-xl font-black tracking-tight text-ink">How every lesson works</h2>
-            <ol className="grid gap-3 sm:grid-cols-4">
+            {/* Phones: one card with a short row per step. Wider screens: the same card as four columns. */}
+            <ol className="divide-y divide-slate-100 rounded-2xl border border-slate-200 bg-white shadow-sm sm:grid sm:grid-cols-4 sm:divide-x sm:divide-y-0">
               {STEPS.map((s, i) => (
-                <li key={s.title} className="relative rounded-2xl border border-slate-200 bg-white p-4 shadow-sm">
-                  <span className="font-mono text-[10px] font-bold text-slate-400">0{i + 1}</span>
-                  <s.icon aria-hidden className="mt-1 size-6 text-ink" />
-                  <p className="mt-2 font-extrabold text-ink">{s.title}</p>
-                  <p className="mt-1 text-xs leading-relaxed text-slate-600">{(c.oneTest && s.once) || s.note}</p>
+                <li key={s.title} className="flex items-center gap-3 px-4 py-2.5 sm:block sm:p-4">
+                  <span className="flex shrink-0 items-center gap-2.5">
+                    <span className="font-mono text-[10px] font-bold text-slate-500">0{i + 1}</span>
+                    <s.icon aria-hidden className="size-5 text-ink" />
+                  </span>
+                  <p className="min-w-0 text-[13px] leading-snug text-slate-600 sm:mt-2 sm:text-xs sm:leading-relaxed">
+                    <strong className="font-extrabold text-ink sm:mb-1 sm:block sm:text-base">{s.title}<span className="sm:hidden">:</span></strong>{" "}
+                    {(c.oneTest && s.once) || s.note}
+                  </p>
                 </li>
               ))}
             </ol>
@@ -267,7 +272,7 @@ export default function CourseLanding({ course: c, signedOut = false }: { course
               <div className="[&>*]:bg-ink [&>*]:text-white [&>*:hover]:bg-ink-3">{cta}</div>
               <ul className="space-y-2.5 text-sm text-slate-700">
                 {[
-                  [PlayCircle, `${c.stats.videos} short video lessons`],
+                  [PlayCircle, `${c.stats.videos} short video lessons, ${c.stats.minutes} minutes in total`],
                   [FileText, sheetsLine(c)],
                   [ListChecks, `${c.stats.mcqs} MCQs with explanations`],
                   [Award, c.oneTest ? "A graded test and a course final" : "Graded module tests and a course final"],
