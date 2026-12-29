@@ -24,8 +24,16 @@ if [ -n "$previous" ]; then
 fi
 
 # Production always builds unless rule 1 proved that nothing changed.
-if [ "${VERCEL_ENV:-}" = "preview" ] && git fetch --quiet --depth=1 origin main 2>/dev/null; then
-  if same_app FETCH_HEAD; then echo "Same app as main: skipping this preview."; exit 0; fi
+branch="${VERCEL_GIT_COMMIT_REF:-}"
+if [ -z "$branch" ] || [ "$branch" = "main" ] || [ "${VERCEL_ENV:-preview}" = "production" ]; then
+  echo "Production or unknown branch: building."; exit 1
 fi
-echo "Building."
+
+# Vercel's checkout may have no usable "origin", so fall back to the public repository address.
+for remote in origin "${DP_IGNORE_REMOTE:-https://github.com/${VERCEL_GIT_REPO_OWNER:-rohitkmr18}/${VERCEL_GIT_REPO_SLUG:-defence-pathshala-webapp}.git}"; do
+  GIT_TERMINAL_PROMPT=0 git fetch --quiet --depth=1 "$remote" main 2>/dev/null || continue
+  if same_app FETCH_HEAD; then echo "Same app as main: skipping this preview."; exit 0; fi
+  echo "The app differs from main: building."; exit 1
+done
+echo "Could not read main: building."
 exit 1

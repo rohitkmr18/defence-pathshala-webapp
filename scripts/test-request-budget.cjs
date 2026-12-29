@@ -82,6 +82,7 @@ test('Vercel skips a build only when the app itself is unchanged', () => {
     return git('rev-parse', 'HEAD');
   };
   const builds = (app, env) => run('bash', [path.resolve('scripts/vercel-ignore-build.sh')], path.join(repo, app), env).status === 1;
+  const feature = { VERCEL_ENV: 'preview', VERCEL_GIT_COMMIT_REF: 'feature' };
   try {
     fs.mkdirSync(repo);
     git('init', '-q', '-b', 'main');
@@ -92,18 +93,21 @@ test('Vercel skips a build only when the app itself is unchanged', () => {
     git('checkout', '-qb', 'feature');
     const page = write('frontend/page.tsx', '2');
     // First push of a branch: the changed app builds, the untouched one does not.
-    assert.equal(builds('frontend', { VERCEL_ENV: 'preview' }), true);
-    assert.equal(builds('backend', { VERCEL_ENV: 'preview' }), false);
+    assert.equal(builds('frontend', feature), true);
+    assert.equal(builds('backend', feature), false);
+    // Without a usable origin the public address is used instead.
+    git('remote', 'remove', 'origin');
+    assert.equal(builds('backend', { ...feature, DP_IGNORE_REMOTE: path.join(root, 'origin.git') }), false);
     // Production is never skipped by the comparison with main.
-    assert.equal(builds('backend', { VERCEL_ENV: 'production' }), true);
+    assert.equal(builds('backend', { VERCEL_ENV: 'production', VERCEL_GIT_COMMIT_REF: 'main' }), true);
+    assert.equal(builds('backend', {}), true);
     // Later pushes: tests and notes alone do not build, app code does.
     write('frontend/src/__tests__/a.test.mjs', '1');
     write('frontend/README.md', '1');
-    assert.equal(builds('frontend', { VERCEL_ENV: 'preview', VERCEL_GIT_PREVIOUS_SHA: page }), false);
-    assert.equal(builds('frontend', { VERCEL_ENV: 'preview', VERCEL_GIT_PREVIOUS_SHA: base }), true);
+    assert.equal(builds('frontend', { ...feature, VERCEL_GIT_PREVIOUS_SHA: page }), false);
+    assert.equal(builds('frontend', { ...feature, VERCEL_GIT_PREVIOUS_SHA: base }), true);
     // Nothing to compare with: build.
-    git('remote', 'remove', 'origin');
-    assert.equal(builds('backend', { VERCEL_ENV: 'preview' }), true);
+    assert.equal(builds('backend', { ...feature, DP_IGNORE_REMOTE: path.join(root, 'missing.git') }), true);
   } finally {
     fs.rmSync(root, { recursive: true, force: true });
   }
