@@ -31,7 +31,8 @@ fi
 
 # Vercel's checkout may have no usable "origin", so fall back to the public repository address.
 for remote in origin "${DP_IGNORE_REMOTE:-https://github.com/${VERCEL_GIT_REPO_OWNER:-rohitkmr18}/${VERCEL_GIT_REPO_SLUG:-defence-pathshala-webapp}.git}"; do
-  GIT_TERMINAL_PROMPT=0 git fetch --quiet --depth=1 "$remote" main 2>/dev/null || continue
+  # A slow remote must not hold a paid build machine.
+  GIT_TERMINAL_PROMPT=0 timeout 20 git fetch --quiet --depth=1 "$remote" main 2>/dev/null || continue
   if same_app FETCH_HEAD; then echo "Same app as main: skipping this preview."; exit 0; fi
   echo "The app differs from main: building."; exit 1
 done
