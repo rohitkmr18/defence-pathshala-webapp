@@ -15,6 +15,7 @@ const {
   validateTypedAnswer, validateImages, evaluationTool, userPrompt, systemPrompt, istDayStart, CAPF_P2_LIMITS,
   modelAnswerSystemPrompt, modelAnswerPrompt, modelAnswerTool, normaliseModelAnswer,
   needsEnglishRewrite, photoNeedsEnglishRewrite, devanagariShare, customTarget, CAPF_P2_CUSTOM_PART, CAPF_P2_CUSTOM_LIMITS, CAPF_P2_DEFAULT_MODEL, CAPF_P2_DEFAULT_GEMINI_MODEL, CAPF_P2_RUBRIC_VERSION,
+  mergeMarkings, parseMarkers,
 } = await import('../lib/capf-p2-evaluator.ts');
 
 const sum = (r) => r.reduce((n, c) => n + c.max, 0);
@@ -44,9 +45,9 @@ test('word count handles English and Hindi', () => {
 test('rubric matches the approved doc: criteria weights for Q1 and Q2', () => {
   assert.deepEqual(ESSAY_RUBRIC.map((c) => [c.id, c.max]), [['relevance', 4], ['content', 6], ['structure', 4], ['examples', 3], ['language', 3]]);
   assert.deepEqual(ARGUMENT_RUBRIC.map((c) => [c.id, c.max]), [['framing', 2], ['for', 5], ['against', 5], ['breadth', 3], ['support', 2], ['conclusion', 2], ['language', 1]]);
-  assert.equal(CAPF_P2_RUBRIC_VERSION, 'capf-p2-rubric-2026-12-20b');
-  assert.equal(CAPF_P2_DEFAULT_GEMINI_MODEL, 'gemini-3.8-flash', 'founder chose the Gemini free tier');
-  assert.equal(CAPF_P2_DEFAULT_MODEL, 'claude-haiku-5-5', 'paid fallback');
+  assert.equal(CAPF_P2_RUBRIC_VERSION, 'capf-p2-rubric-2026-12-25');
+  assert.equal(CAPF_P2_DEFAULT_GEMINI_MODEL, 'gemini-3.8-flash');
+  assert.equal(CAPF_P2_DEFAULT_MODEL, 'claude-haiku-5-5');
 });
 
 test('bands follow the doc: average 6–8, good 8.5–11, excellent 11.5–15, exceptional 15.5+', () => {
@@ -303,4 +304,36 @@ test('own-question prompts mark the question as student text, not a past paper',
   assert.match(systemPrompt(), /any question the student typed themselves/);
   // A real past-paper prompt is unchanged.
   assert.match(userPrompt(findTarget(2024, 1, 'c'), { mode: 'typed', wordCount: 300, answerText: 'x' }), /^UPSC CAPF \(AC\) 2024, Paper II\./);
+});
+
+test('each criterion quotes the student and says what would earn more', () => {
+  const schema = evaluationTool(1).input_schema.properties.criteria.items;
+  assert.ok(schema.required.includes('to_gain') && schema.required.includes('evidence'));
+  assert.match(systemPrompt(), /to_gain/);
+  const raw = { criteria: ESSAY_RUBRIC.map((c) => ({ id: c.id, score: c.l3, comment: 'ok', evidence: 'my own line', to_gain: 'Add one scheme' })), answer_language: 'en' };
+  const e = normaliseEvaluation(raw, 1, { typedWordCount: 300 });
+  assert.equal(e.criteria[0].toGain, 'Add one scheme');
+  assert.equal(e.criteria[0].evidence, 'my own line');
+});
+
+test('markers parse from settings, and unknown entries are dropped', () => {
+  assert.deepEqual(parseMarkers('claude:claude-haiku-5-5, gemini:gemini-3.8-flash'), [{ provider: 'claude', model: 'claude-haiku-5-5' }, { provider: 'gemini', model: 'gemini-3.8-flash' }]);
+  assert.deepEqual(parseMarkers('openai:gpt, claude:x y, '), []);
+  assert.equal(parseMarkers('claude:a-1,claude:b-1,claude:c-1,claude:d-1').length, 3);
+  assert.deepEqual(parseMarkers(undefined), []);
+});
+
+test('two markings are averaged by criterion; with three, the two closest count', () => {
+  const at = (score, extra = {}) => ({ criteria: ESSAY_RUBRIC.map((c) => ({ id: c.id, score: Math.min(c.max, score), comment: String(score) })), answer_language: 'en', ...extra });
+  const two = mergeMarkings([at(2, { flags: ['bullets_only'], factual_errors: 2 }), at(3, { flags: ['bullets_only', 'mixed_language'], factual_errors: 1 })], 1, { typedWordCount: 300 });
+  assert.deepEqual(two.used, [0, 1]);
+  const e = normaliseEvaluation(two.raw, 1, { typedWordCount: 300 });
+  assert.deepEqual(e.criteria.map((c) => c.score), [2.5, 2.5, 2.5, 2.5, 2.5], 'each criterion is the average, rounded to half marks');
+  assert.deepEqual(two.raw.flags, ['bullets_only'], 'a penalty counts only when both markings set it');
+  assert.equal(two.raw.factual_errors, 1);
+  assert.equal(e.criteria[0].comment, '2', 'wording comes from the first counted marking');
+  const three = mergeMarkings([at(1), at(3), at(3)], 1, { typedWordCount: 300 });
+  assert.deepEqual(three.used, [1, 2], 'the outlier is left out');
+  assert.deepEqual(mergeMarkings([at(2)], 1, { typedWordCount: 300 }).used, [0]);
+  assert.throws(() => mergeMarkings([], 1, { typedWordCount: 300 }));
 });

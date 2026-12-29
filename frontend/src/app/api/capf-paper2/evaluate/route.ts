@@ -99,9 +99,9 @@ export async function POST(request: NextRequest) {
   if (reservation?.status !== "reserved" || typeof reservation.id !== "string") return fail(503, "The evaluator is not available right now.", "UNAVAILABLE");
   const evaluationId = reservation.id;
   try {
+    const startedAt = Date.now();
     const opts = { mode: mode as "typed" | "photo", answerText, wordCount: typedWordCount, images };
-    // The model answer depends only on the question and language, so it is written alongside the marking.
-    const modelAnswerJob = modelAnswerWithModel(target, opts);
+    // Marked twice, independently (a third time if the two disagree); see evaluateWithModel.
     const marked = await evaluateWithModel(target, opts);
     if (mode === "photo" && photoNeedsEnglishRewrite(target.question, marked.input)) {
       await db.from("capf_p2_evaluations").update({ status: "FAILED" }).eq("id", evaluationId).eq("user_id", user.id).eq("status", "PENDING");
@@ -109,10 +109,17 @@ export async function POST(request: NextRequest) {
     }
     const evaluation = normaliseEvaluation(marked.input, target.question, { typedWordCount });
     if (target.custom) evaluation.custom = { kind: target.q.kind, topic: target.custom.topic, question: target.item.en };
-    const modelAnswer = await modelAnswerJob;
+    if (marked.markings) evaluation.markings = marked.markings;
+    if (marked.calibration) evaluation.calibration = marked.calibration;
+    // The model answer is written after the marking, never at the same time, and only if time is
+    // left; the marks are shown either way. It is in the language the student wrote in (Q2 is English).
+    const language = target.question === 1 && evaluation.answerLanguage === "hi" ? "hi" : "en";
+    const left = 170_000 - (Date.now() - startedAt);
+    const modelAnswer = left > 25_000 ? await modelAnswerWithModel(target, { language, timeoutMs: Math.min(60_000, left - 8_000) }) : null;
     if (modelAnswer) {
       evaluation.modelOutline = modelAnswer.structure;
       evaluation.modelAnswer = modelAnswer.answer;
+      evaluation.modelAnswerLang = language;
     }
     const { data: completion, error: saveError } = await db.rpc("capf_p2_complete_paid_evaluation", {
       p_user: user.id, p_id: evaluationId,

@@ -356,7 +356,7 @@ export default function CapfP2Evaluator({ learnerId }: { learnerId: string }) {
           </div>
         )}
 
-        <p className="mt-3 text-xs leading-5 text-slate-500">Do not submit personal, sensitive or confidential information, including names, roll numbers and contact details. Check the entire photo, including margins, and crop or cover such information before uploading. Google&apos;s free Gemini service may use submissions to improve its products, including human review.</p>
+        <p className="mt-3 text-xs leading-5 text-slate-500">Do not submit personal, sensitive or confidential information, including names, roll numbers and contact details. Check the entire photo, including margins, and crop or cover such information before uploading. Your answer is marked by AI services from Anthropic (Claude) and Google (Gemini). If Google&apos;s free Gemini service is used, it may use submissions to improve its products, including human review.</p>
         <label className="mt-3 flex items-start gap-2 text-sm text-slate-700">
           <input type="checkbox" checked={adult} onChange={(e) => setAdult(e.target.checked)} className="mt-1" />
           <span>I confirm I am 18 or older.</span>
@@ -447,6 +447,9 @@ export function EvaluationReport({ evaluation: e, answer, label, compact = false
           <p className="mt-1 text-xs text-slate-500">{label} · {e.wordCount} words{e.offTopic ? " · off-topic" : ""}{e.unreadable ? " · hard to read" : ""}</p>
         </div>
       </div>
+      {e.markings && e.markings.length > 1 && (
+        <p className="mt-3 text-xs leading-5 text-slate-500">Marked independently {e.markings.length} times ({e.markings.map((m) => m.total).join(" and ")}); your marks are the average.</p>
+      )}
       {e.examinerNote && <p className="mt-4 rounded-xl bg-slate-50 p-3 text-sm leading-6 text-slate-800">{e.examinerNote}</p>}
 
       <h3 className="mt-5 text-sm font-bold uppercase tracking-wide text-slate-500">Marks by criterion</h3>
@@ -459,6 +462,8 @@ export function EvaluationReport({ evaluation: e, answer, label, compact = false
             </div>
             <div className="mt-1 h-1.5 overflow-hidden rounded-full bg-slate-100"><div className="h-full rounded-full bg-blue-600" style={{ width: `${(c.score / c.max) * 100}%` }} /></div>
             {c.comment && <p className="mt-1 text-sm leading-6 text-slate-600">{c.comment}</p>}
+            {c.evidence && <p className="mt-1 border-l-2 border-slate-200 pl-2 text-sm italic leading-6 text-slate-500">&ldquo;{c.evidence}&rdquo;</p>}
+            {c.toGain && c.score < c.max && <p className="mt-1 text-sm leading-6 text-blue-800"><span className="font-semibold">To gain marks:</span> {c.toGain}</p>}
           </li>
         ))}
       </ul>
