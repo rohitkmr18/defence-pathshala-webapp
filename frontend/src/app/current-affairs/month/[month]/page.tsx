@@ -1,5 +1,5 @@
 import type { Metadata } from "next";
-import Link from "next/link";
+import Link from "@/components/common/AppLink";
 import { notFound } from "next/navigation";
 import { ArrowLeft, CalendarDays, ChevronRight, ListChecks } from "lucide-react";
 import { getDailyCurrentAffairsList } from "@/lib/current-affairs";

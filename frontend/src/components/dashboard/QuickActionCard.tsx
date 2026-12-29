@@ -1,4 +1,4 @@
-import Link from "next/link";
+import Link from "@/components/common/AppLink";
 import { LucideIcon, ArrowRight } from "lucide-react";
 
 interface Props {

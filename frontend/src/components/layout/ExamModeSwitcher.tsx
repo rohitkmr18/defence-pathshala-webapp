@@ -1,7 +1,7 @@
 "use client";
 
 import { Suspense } from "react";
-import Link from "next/link";
+import Link from "@/components/common/AppLink";
 import { usePathname } from "next/navigation";
 import { paperForMode, rememberExamMode, rememberPaperChoice, useActivePaper, useActiveTabMode, useRememberedPaper, withPaper } from "@/lib/learner-mode";
 import { ndaModeLive } from "@/lib/exam-registry";

@@ -1,6 +1,6 @@
 "use client";
 
-import Link from "next/link";
+import Link from "@/components/common/AppLink";
 import { useSearchParams } from "next/navigation";
 import { ArrowRight } from "lucide-react";
 import { WELCOME_COINS_AUTH, welcomeCoinsWalletHref } from "@/lib/auth-redirect";

@@ -4,7 +4,7 @@ import { mockLanguageBadge, mockLanguageCoverage } from "@/lib/mock/mock-languag
 import { mockCatalogueOrdinal } from "@/lib/mock/cds-mock-order";
 import { useEffect, useMemo, useRef, useState, type ReactNode } from "react";
 import type { PublicMockCatalogueTest } from "@/lib/public-mock-inventory";
-import Link from "next/link";
+import Link from "@/components/common/AppLink";
 import { useRouter } from "next/navigation";
 import {
   BarChart3, CheckCircle2, ClipboardCheck, Clock, FileCheck2, Gauge, Layers, LineChart, PlayCircle, RotateCcw, ShieldCheck, Timer, Trophy,

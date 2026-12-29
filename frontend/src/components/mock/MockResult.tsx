@@ -3,7 +3,7 @@
 import { useEffect, useMemo, useRef, useState } from "react";
 import ResultHero, { resultActionClass } from "@/components/results/ResultHero";
 import NextMockPackCard from "@/components/results/NextMockPackCard";
-import Link from "next/link";
+import Link from "@/components/common/AppLink";
 import {
   ArrowDownRight, ArrowUpRight, Clock, House, ListChecks, RotateCcw, Target, TrendingDown,
 } from "lucide-react";

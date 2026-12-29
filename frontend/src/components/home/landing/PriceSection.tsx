@@ -1,5 +1,5 @@
 import type { ReactNode } from "react";
-import Link from "next/link";
+import Link from "@/components/common/AppLink";
 import { Check } from "lucide-react";
 import type { HomeCourses } from "@/lib/learn/home";
 import type { PackRate } from "@/lib/wallet/rupee-hint";

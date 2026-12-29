@@ -1,7 +1,7 @@
 "use client";
 
 import { useState, useTransition, type ReactNode } from "react";
-import Link from "next/link";
+import Link from "@/components/common/AppLink";
 import { useRouter } from "next/navigation";
 import { ArrowRight, BarChart3, ChevronDown, Clock, Coins, History, RotateCcw, Target } from "lucide-react";
 import { trackLearningEvent } from "@/lib/learning-events";

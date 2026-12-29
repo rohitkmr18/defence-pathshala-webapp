@@ -3,7 +3,7 @@
 import { ResumeCard } from "@/app/learn/courses/Courses";
 import CurrentAffairsArchiveCard from "@/components/dashboard/CurrentAffairsArchiveCard";
 import { useEffect, useState } from "react";
-import Link from "next/link";
+import Link from "@/components/common/AppLink";
 import { useSearchParams } from "next/navigation";
 import {
   ArrowRight, Award, CheckCircle2, ClipboardCheck, Clock3, Crosshair, Flame, Layers3, Radar,

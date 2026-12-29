@@ -1,4 +1,4 @@
-import Link from "next/link";
+import Link from "@/components/common/AppLink";
 import { pageMetadata, SITE_URL } from "@/lib/seo-metadata";
 import { serializeJsonLd } from "@/lib/seo-schema";
 import { AFCAT_SAMPLE_COUNT, AFCAT_SAMPLE_SECTIONS } from "@/lib/mock/afcat-sample-questions";

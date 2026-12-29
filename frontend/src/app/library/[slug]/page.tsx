@@ -1,6 +1,6 @@
 import { bookSchema, serializeJsonLd } from "@/lib/seo-schema";
 import type { Metadata } from "next";
-import Link from "next/link";
+import Link from "@/components/common/AppLink";
 import { notFound } from "next/navigation";
 import { ArrowRight, BookOpen, ClipboardCheck } from "lucide-react";
 import Breadcrumbs from "@/components/public/Breadcrumbs";

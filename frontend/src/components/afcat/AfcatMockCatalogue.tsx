@@ -1,7 +1,7 @@
 "use client";
 
 import { useCallback, useEffect, useState } from "react";
-import Link from "next/link";
+import Link from "@/components/common/AppLink";
 import { ArrowRight, AlertCircle, Clock3, RotateCcw } from "lucide-react";
 import { trackAfcatFunnel } from "@/lib/afcat/funnel";
 

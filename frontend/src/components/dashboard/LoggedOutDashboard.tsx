@@ -1,5 +1,5 @@
 import CurrentAffairsArchiveCard from "@/components/dashboard/CurrentAffairsArchiveCard";
-import Link from "next/link";
+import Link from "@/components/common/AppLink";
 import DecodePyqTabs from "@/components/layout/DecodePyqTabs";
 import {
   ArrowRight, CheckCircle2, ClipboardCheck, Flame, Lock, Radar, Target, Vault,

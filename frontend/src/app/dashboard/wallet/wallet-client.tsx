@@ -1,6 +1,6 @@
 "use client";
 
-import Link from "next/link";
+import Link from "@/components/common/AppLink";
 import { CDS_DIAGNOSTIC_HREF, isCdsDiagnosticPreset } from "@/lib/mock/cds-diagnostic";
 import { ArrowLeft, ChevronDown, Coins, Mail } from "lucide-react";
 import { CONTACT_EMAIL } from "@/lib/contact";

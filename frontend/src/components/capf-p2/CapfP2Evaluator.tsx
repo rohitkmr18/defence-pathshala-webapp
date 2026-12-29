@@ -1,7 +1,7 @@
 "use client";
 
 import { useCallback, useEffect, useMemo, useRef, useState, useSyncExternalStore } from "react";
-import Link from "next/link";
+import Link from "@/components/common/AppLink";
 import { useSearchParams } from "next/navigation";
 import { Camera, CheckCircle2, ChevronDown, ImagePlus, Loader2, PenLine, RotateCcw, Sparkles, Trash2, X } from "lucide-react";
 import { CAPF_P2_YEARS, CAPF_P2_PATH } from "@/lib/capf-paper2-pyqs";

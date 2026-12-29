@@ -1,5 +1,5 @@
 import type { Metadata } from "next";
-import Link from "next/link";
+import Link from "@/components/common/AppLink";
 import { notFound } from "next/navigation";
 import { checkIsAdmin } from "@/lib/admin";
 import {

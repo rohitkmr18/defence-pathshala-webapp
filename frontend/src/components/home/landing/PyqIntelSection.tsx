@@ -1,6 +1,6 @@
 "use client";
 
-import Link from "next/link";
+import Link from "@/components/common/AppLink";
 import { ArrowRight } from "lucide-react";
 import type { HeatmapData } from "@/lib/home-insights";
 import { trackLearningEvent } from "@/lib/learning-events";

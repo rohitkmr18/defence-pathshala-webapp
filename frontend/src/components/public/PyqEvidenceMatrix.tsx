@@ -1,4 +1,4 @@
-import Link from "next/link";
+import Link from "@/components/common/AppLink";
 import type { ExamCoverage, YearCoverage } from "@/lib/seo-data";
 
 interface Props {

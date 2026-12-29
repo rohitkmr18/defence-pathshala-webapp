@@ -1,4 +1,4 @@
-import Link from "next/link";
+import Link from "@/components/common/AppLink";
 import { walletEnabled } from "@/lib/wallet/config";
 import { loadAfcatPublicMocks } from "@/lib/public-mock-inventory";
 import { sectionalRuntime } from "@/lib/mock/sectional-runtime";

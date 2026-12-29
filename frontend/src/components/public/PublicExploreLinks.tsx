@@ -1,4 +1,4 @@
-import Link from "next/link";
+import Link from "@/components/common/AppLink";
 import { Plus } from "lucide-react";
 import { EXAM_SLUG_TO_DB, getExamCoverage, type ExamCoverage } from "@/lib/seo-data";
 

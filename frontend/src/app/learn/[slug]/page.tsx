@@ -1,5 +1,5 @@
 import type { Metadata } from "next";
-import Link from "next/link";
+import Link from "@/components/common/AppLink";
 import { notFound } from "next/navigation";
 import { getPublishedKnowledgeArticle, safePracticePath, safeSourceUrl } from "@/lib/knowledge-hub";
 import { pageMetadata, SITE_URL } from "@/lib/seo-metadata";

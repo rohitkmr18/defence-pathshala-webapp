@@ -1,4 +1,4 @@
-import Link from "next/link";
+import Link from "@/components/common/AppLink";
 import { Atom, BookA, Calculator, Dna, FlaskConical, Globe2, Landmark, LayoutGrid, Lock, Scale, TrendingUp } from "lucide-react";
 import { SUBJECTS } from "@/lib/learn/catalogue";
 

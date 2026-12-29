@@ -1,4 +1,4 @@
-import Link from "next/link";
+import Link from "@/components/common/AppLink";
 import { ArrowRight, Timer } from "lucide-react";
 import type { SeparatePaperTabId } from "@/lib/exam-registry";
 import { practiceMockDestination } from "@/lib/mock/practice-cta";

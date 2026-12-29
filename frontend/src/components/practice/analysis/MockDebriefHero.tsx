@@ -1,6 +1,6 @@
 "use client";
 
-import Link from "next/link";
+import Link from "@/components/common/AppLink";
 import { useActivePaper, withPaper } from "@/lib/learner-mode";
 import { Clock, House, ListChecks, RotateCcw, Target, TrendingDown } from "lucide-react";
 import type { AnalysisMetrics } from "@/lib/analysis/computeAnalysisMetrics";

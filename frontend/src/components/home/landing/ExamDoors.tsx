@@ -1,6 +1,6 @@
 "use client";
 
-import Link from "next/link";
+import Link from "@/components/common/AppLink";
 import { trackLearningEvent } from "@/lib/learning-events";
 import { LANDING_EXAMS, questionsHref, rememberIntent } from "./landingExam";
 import { BTN_PAPER, LINK } from "./ui";

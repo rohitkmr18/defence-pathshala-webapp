@@ -19,6 +19,8 @@ module.exports = function createLoader(mocks = {}, globals = {}) {
       require(name) {
         if (name.startsWith('node:')) return require(name);
         if (Object.hasOwn(mocks, name)) return mocks[name];
+        // AppLink is next/link with a later prefetch; a test that stubs the link stubs both.
+        if (name === '@/components/common/AppLink' && Object.hasOwn(mocks, 'next/link')) return mocks['next/link'];
         // Resolve like the bundler: prefer .ts, fall back to .tsx for components.
         const withExt = (base) => (fs.existsSync(`${base}.ts`) || !fs.existsSync(`${base}.tsx`) ? `${base}.ts` : `${base}.tsx`);
         if (name.startsWith('@/')) return load(withExt(`frontend/src/${name.slice(2)}`));

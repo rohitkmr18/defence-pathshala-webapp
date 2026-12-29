@@ -2,7 +2,7 @@ import { capfP2Allowed, capfP2Rollout } from "@/lib/capf-p2-rollout";
 import { capfP2User } from "@/lib/capf-p2-server";
 import { Suspense } from "react";
 import type { Metadata } from "next";
-import Link from "next/link";
+import Link from "@/components/common/AppLink";
 import { ArrowLeft, BookOpenCheck, Brain, Camera, Clock, PenLine, ScrollText, Sparkles, Target } from "lucide-react";
 import CapfP2Evaluator from "@/components/capf-p2/CapfP2Evaluator";
 import CapfPaper2Browser from "@/components/public/CapfPaper2Browser";

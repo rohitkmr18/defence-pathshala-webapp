@@ -1,6 +1,6 @@
 "use client";
 
-import Link from "next/link";
+import Link from "@/components/common/AppLink";
 import { Target, ArrowRight, AlertCircle, CheckCircle } from "lucide-react";
 import type { WeakAreaSummary } from "@/lib/mockHistory";
 

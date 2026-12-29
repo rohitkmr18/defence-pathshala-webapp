@@ -1,7 +1,7 @@
 "use client";
 
 import { useCallback, useEffect, useRef, useState } from "react";
-import Link from "next/link";
+import Link from "@/components/common/AppLink";
 import MockQuestion from "@/components/mock/MockQuestion";
 import { mockSessionHref, type MockPaperId } from "@/lib/mock/papers";
 import MockResult, { type MockResultReport } from "@/components/mock/MockResult";

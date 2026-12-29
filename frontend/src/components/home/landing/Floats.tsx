@@ -1,4 +1,4 @@
-import Link from "next/link";
+import Link from "@/components/common/AppLink";
 import { Play } from "lucide-react";
 import { FULL_MOCK_COINS } from "@/lib/mock/paid-mock-intent";
 import { inWords, type TopicShift } from "@/lib/topic-shift";

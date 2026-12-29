@@ -1,4 +1,4 @@
-import Link from "next/link";
+import Link from "@/components/common/AppLink";
 import DPLogo from "@/components/common/DPLogo";
 import SocialLinks from "@/components/public/SocialLinks";
 import { FOUNDER } from "@/lib/brand";

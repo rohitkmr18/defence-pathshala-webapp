@@ -1,6 +1,6 @@
 "use client";
 
-import Link from "next/link";
+import Link from "@/components/common/AppLink";
 import { useState } from "react";
 import { ArrowDown, ArrowUpRight, Check, ChevronDown, CircleMinus, Crosshair, ListChecks, RotateCcw, TrendingDown, X } from "lucide-react";
 import MathText from "@/components/common/MathText";

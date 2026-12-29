@@ -1,4 +1,4 @@
-import Link from "next/link";
+import Link from "@/components/common/AppLink";
 import ContentHero from "@/components/content/ContentHero";
 import ReadTabs from "@/components/content/ReadTabs";
 import { pageMetadata } from "@/lib/seo-metadata";

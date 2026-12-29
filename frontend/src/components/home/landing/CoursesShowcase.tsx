@@ -1,7 +1,7 @@
 "use client";
 
 import { useEffect, useRef, useState, type ReactNode } from "react";
-import Link from "next/link";
+import Link from "@/components/common/AppLink";
 import type { HomeCourses } from "@/lib/learn/home";
 import { trackLearningEvent } from "@/lib/learning-events";
 import { ArrowRight, ClipboardCheck, FileText, PlayCircle } from "lucide-react";

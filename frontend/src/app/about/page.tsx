@@ -1,4 +1,4 @@
-import Link from "next/link";
+import Link from "@/components/common/AppLink";
 import { ArrowRight, ArrowUpRight, ClipboardCheck, Gauge, Layers, Mail, MessageCircleQuestion, Quote } from "lucide-react";
 import { InstagramLogo, WhatsAppLogo, YouTubeLogo } from "@/components/public/SocialLinks";
 import LandingNav from "@/components/home/landing/LandingNav";

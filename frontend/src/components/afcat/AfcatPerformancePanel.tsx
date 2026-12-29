@@ -1,7 +1,7 @@
 "use client";
 
 import { useState } from "react";
-import Link from "next/link";
+import Link from "@/components/common/AppLink";
 import { ArrowRight, CheckCircle2, Target, TrendingUp } from "lucide-react";
 import type { AfcatPerformanceGroup, AfcatPerformanceV2 } from "@/lib/afcat/performance-v2";
 

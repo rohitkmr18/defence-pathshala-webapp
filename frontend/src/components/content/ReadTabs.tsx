@@ -1,4 +1,4 @@
-import Link from "next/link";
+import Link from "@/components/common/AppLink";
 
 const TABS = [
   { id: "library", label: "eBooks", href: "/library" },

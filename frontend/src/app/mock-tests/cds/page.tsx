@@ -1,4 +1,4 @@
-import Link from "next/link";
+import Link from "@/components/common/AppLink";
 import { CDS_DIAGNOSTIC_HREF } from "@/lib/mock/cds-diagnostic";
 import { pageMetadata } from "@/lib/seo-metadata";
 import { loadCdsPublicMocks } from "@/lib/public-mock-inventory";

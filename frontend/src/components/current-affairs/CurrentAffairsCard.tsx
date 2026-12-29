@@ -1,6 +1,6 @@
 "use client";
 
-import Link from "next/link";
+import Link from "@/components/common/AppLink";
 import { Calendar, Clock, Layers, Sparkles, ArrowRight } from "lucide-react";
 import type { CurrentAffairsPost } from "@/lib/current-affairs";
 

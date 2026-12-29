@@ -2,7 +2,7 @@
 
 import { useState, type ReactNode } from "react";
 import { flushSync } from "react-dom";
-import Link from "next/link";
+import Link from "@/components/common/AppLink";
 import { ArrowRight, BookmarkX, BookOpen, FlaskConical, LayoutDashboard, Newspaper, PenLine, Plus, Target, Timer, type LucideIcon } from "lucide-react";
 import { trackLearningEvent } from "@/lib/learning-events";
 import { Accent, Badge, BAND, BTN_BRASS, Eyebrow, Heading, Lead, RING, Window, WRAP } from "./ui";

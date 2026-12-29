@@ -1,7 +1,7 @@
 "use client";
 
 import { useRef, useState, type FormEvent } from "react";
-import Link from "next/link";
+import Link from "@/components/common/AppLink";
 import { trackLearningEvent } from "@/lib/learning-events";
 import { PYQ_HISTORY_ORIGIN } from "@/lib/pyq-practice-pilot";
 import { ArrowRight, Check, CheckCircle2, Compass, GraduationCap, Shield, Sparkles, Target } from "lucide-react";

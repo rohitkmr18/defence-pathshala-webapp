@@ -1,6 +1,6 @@
 "use client";
 
-import Link from "next/link";
+import Link from "@/components/common/AppLink";
 import { ArrowLeft, ArrowRight, Grid, Calendar } from "lucide-react";
 
 interface NavigationButtonsProps {

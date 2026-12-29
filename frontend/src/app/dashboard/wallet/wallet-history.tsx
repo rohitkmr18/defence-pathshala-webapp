@@ -1,5 +1,5 @@
 import "server-only";
-import Link from "next/link";
+import Link from "@/components/common/AppLink";
 import { BarChart3, ChevronDown, History, Play } from "lucide-react";
 import { isMockPaperId, mockSessionHref } from "@/lib/mock/papers";
 import { sectionalAttemptsAllowed, sectionalRuntime } from "@/lib/mock/sectional-runtime";

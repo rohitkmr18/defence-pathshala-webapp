@@ -1,7 +1,7 @@
 "use client";
 import { useEffect, useState } from "react";
 import { createClient } from "@/lib/supabase/client";
-import { getProfile } from "@/lib/profile";
+import { getSharedProfile } from "@/lib/profile";
 
 /**
  * Who sees CAPF Paper II in navigation: guests (not signed in, or not yet onboarded) and
@@ -16,7 +16,7 @@ export function useShowCapfPaper2(): boolean {
       const { data } = await createClient().auth.getUser();
       if (!data.user || data.user.is_anonymous) return live && setShow(true);
       try {
-        const targets = (await getProfile()).target_exams ?? [];
+        const targets = (await getSharedProfile(data.user.id)).target_exams ?? [];
         if (live) setShow(targets.length === 0 || targets.some((e) => e.toUpperCase().includes("CAPF")));
       } catch {
         /* keep hidden when the profile can't be read */

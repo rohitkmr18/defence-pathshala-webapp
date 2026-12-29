@@ -1,6 +1,6 @@
 "use client";
 
-import Link from "next/link";
+import Link from "@/components/common/AppLink";
 import { ArrowRight, ClipboardCheck, Clock3, Layers3 } from "lucide-react";
 import { DP_MOCKS_ENABLED, useMockAttempts } from "@/lib/mock/attempts";
 import { mockSessionHref } from "@/lib/mock/papers";

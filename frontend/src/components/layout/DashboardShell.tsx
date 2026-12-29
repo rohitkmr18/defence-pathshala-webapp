@@ -5,7 +5,7 @@ import { usePathname, useRouter, useSearchParams } from "next/navigation";
 import { authUrl, WELCOME_COINS_AUTH } from "@/lib/auth-redirect";
 import LearnerModeKeeper from "./LearnerModeKeeper";
 import { showGlobalMobileNav } from "@/lib/learning-navigation";
-import Link from "next/link";
+import Link from "@/components/common/AppLink";
 import { createClient } from "@/lib/supabase/client";
 import DashboardSidebar from "./DashboardSidebar";
 import {

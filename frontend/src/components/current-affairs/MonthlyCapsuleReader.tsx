@@ -1,6 +1,6 @@
 "use client";
 
-import Link from "next/link";
+import Link from "@/components/common/AppLink";
 import { useCallback, useEffect, useMemo, useState } from "react";
 import { Coins, Lock } from "lucide-react";
 import EbookPageReader from "@/components/library/EbookPageReader";

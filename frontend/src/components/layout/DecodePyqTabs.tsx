@@ -1,7 +1,7 @@
 "use client";
 
 import { Suspense } from "react";
-import Link from "next/link";
+import Link from "@/components/common/AppLink";
 import { usePathname, useSearchParams } from "next/navigation";
 import { Crosshair, Radar } from "lucide-react";
 import PaperTabs, { TAB_TONES } from "./PaperTabs";

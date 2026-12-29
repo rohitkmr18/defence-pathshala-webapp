@@ -1,4 +1,4 @@
-import Link from "next/link";
+import Link from "@/components/common/AppLink";
 import Breadcrumbs from "@/components/public/Breadcrumbs";
 import ScienceCourseLink from "@/components/learn/ScienceCourseLink";
 import { ArrowRight } from "lucide-react";

@@ -1,7 +1,7 @@
 "use client";
 
 import { useState } from "react";
-import Link from "next/link";
+import Link from "@/components/common/AppLink";
 import { ArrowRight, Check, Target } from "lucide-react";
 import { trackLearningEvent } from "@/lib/learning-events";
 import { LANDING_EXAMS, examLabel, mocksHref } from "./landingExam";

@@ -1,4 +1,4 @@
-import Link from "next/link";
+import Link from "@/components/common/AppLink";
 import { ArrowRight, ClipboardCheck } from "lucide-react";
 import { libraryPageSrc, type LibraryBook } from "@/lib/library/books";
 

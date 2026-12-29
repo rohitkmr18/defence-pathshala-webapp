@@ -1,6 +1,6 @@
 "use client";
 
-import Link from "next/link";
+import Link from "@/components/common/AppLink";
 import { useRouter } from "next/navigation";
 import { BarChart3, ChevronDown, Clock3, History, Play, RotateCcw } from "lucide-react";
 import { useRef, useState } from "react";

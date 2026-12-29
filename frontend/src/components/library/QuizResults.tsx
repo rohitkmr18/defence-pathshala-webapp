@@ -1,7 +1,7 @@
 "use client";
 
 import { useState } from "react";
-import Link from "next/link";
+import Link from "@/components/common/AppLink";
 import { AlertTriangle, ArrowRight, BookOpen, CheckCircle2, MinusCircle, RotateCcw, Target, XCircle } from "lucide-react";
 import { trackLearningEvent } from "@/lib/learning-events";
 import { NEGATIVE_MARK, OPTION_KEYS, type LibraryQuiz, type QuizResult, type Responses } from "@/lib/library/quiz";

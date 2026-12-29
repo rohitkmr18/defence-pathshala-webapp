@@ -1,7 +1,7 @@
 "use client";
 
 import { useEffect, useState } from "react";
-import Link from "next/link";
+import Link from "@/components/common/AppLink";
 import { ArrowRight, BookmarkX, Check, Crosshair, GraduationCap, LayoutDashboard, Newspaper, NotebookPen, X } from "lucide-react";
 import DPLogo from "@/components/common/DPLogo";
 import { FOUNDER } from "@/lib/brand";
