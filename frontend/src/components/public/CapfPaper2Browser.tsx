@@ -1,7 +1,7 @@
 "use client";
 
 import { useMemo, useState } from "react";
-import Link from "next/link";
+import Link from "@/components/common/AppLink";
 import { PenLine, Shuffle } from "lucide-react";
 import { capfP2Anchor, type CapfP2Theme, type CapfP2Year } from "@/lib/capf-paper2-pyqs";
 

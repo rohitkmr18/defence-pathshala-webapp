@@ -2,8 +2,9 @@ import type { NextConfig } from "next";
 import path from "path";
 
 const nextConfig: NextConfig = {
-  // Public, non-user-specific PWA metadata/assets only. Keep revalidation finite
-  // so updated branding or manifest data does not remain stale indefinitely.
+  // Public, non-user-specific PWA metadata/assets only. Keep revalidation finite so updated
+  // branding or manifest data does not remain stale indefinitely; a week is enough, because
+  // browsers used to recheck the manifest every hour and the icons every day.
   async headers() {
     const icons = [
       "/android-chrome-192x192.png", "/android-chrome-512x512.png",
@@ -13,11 +14,11 @@ const nextConfig: NextConfig = {
     return [
       ...icons.map(source => ({
         source,
-        headers: [{ key: "Cache-Control", value: "public, max-age=86400" }],
+        headers: [{ key: "Cache-Control", value: "public, max-age=604800" }],
       })),
       {
         source: "/manifest.webmanifest",
-        headers: [{ key: "Cache-Control", value: "public, max-age=3600" }],
+        headers: [{ key: "Cache-Control", value: "public, max-age=604800" }],
       },
     ];
   },

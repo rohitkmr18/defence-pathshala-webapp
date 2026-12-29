@@ -1,7 +1,7 @@
 "use client";
 
 import { Suspense } from "react";
-import Link from "next/link";
+import Link from "@/components/common/AppLink";
 import { usePathname, useSearchParams } from "next/navigation";
 import { rememberPaperChoice } from "@/lib/learner-mode";
 import { PAPER_TAB_PARAM, parsePaperTab, tabMode, visiblePaperTabs } from "@/lib/exam-registry";

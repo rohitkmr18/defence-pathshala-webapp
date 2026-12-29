@@ -1,6 +1,6 @@
 "use client";
 import { useEffect, useSyncExternalStore } from "react";
-import Link from "next/link";
+import Link from "@/components/common/AppLink";
 import { PlayCircle } from "lucide-react";
 import { trackLearningEvent } from "@/lib/learning-events";
 import { readScienceInterest } from "@/lib/learn/science-interest";

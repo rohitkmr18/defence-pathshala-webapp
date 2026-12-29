@@ -1,4 +1,4 @@
-import Link from "next/link";
+import Link from "@/components/common/AppLink";
 import { ndaGatAvailable, ndaMathsAvailable } from "@/lib/mock/project-guard";
 import { sectionalRuntime } from "@/lib/mock/sectional-runtime";
 import { pageMetadata } from "@/lib/seo-metadata";

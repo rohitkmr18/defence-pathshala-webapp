@@ -1,7 +1,7 @@
 "use client";
 
 import { useCallback, useEffect, useState } from "react";
-import Link from "next/link";
+import Link from "@/components/common/AppLink";
 import { ArrowRight, ClipboardCheck, Clock3, History, Layers3, RefreshCw, ShieldCheck } from "lucide-react";
 import PremiumMockActivity from "@/components/dashboard/PremiumMockActivity";
 import type { LearnerIntelligence } from "@/lib/learner-intelligence";

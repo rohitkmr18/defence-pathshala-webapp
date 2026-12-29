@@ -1,5 +1,5 @@
 import type { Metadata } from "next";
-import Link from "next/link";
+import Link from "@/components/common/AppLink";
 import { ArrowRight, ClipboardCheck, Compass, House, Newspaper, Radar } from "lucide-react";
 
 // Rendered for unknown URLs and every notFound(). Next keeps the 404 status and adds noindex.

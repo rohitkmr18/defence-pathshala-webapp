@@ -1,5 +1,5 @@
 import type { ReactNode } from "react";
-import Link from "next/link";
+import Link from "@/components/common/AppLink";
 import { Award, BadgeCheck, Cpu, FileCheck2, GitMerge, GraduationCap, Plus, ShieldAlert, Target } from "lucide-react";
 import { FOUNDER } from "@/lib/brand";
 import type { FAQItem } from "../homeFaqs";

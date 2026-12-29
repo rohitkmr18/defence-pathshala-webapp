@@ -1,6 +1,6 @@
 "use client";
 import { useEffect, useMemo, useState } from "react";
-import Link from "next/link";
+import Link from "@/components/common/AppLink";
 import { PlayCircle } from "lucide-react";
 import { owns, storePost, type StoreStatus } from "@/app/learn/courses/store-client";
 import { getCorrectKey, type OptionKey, type PracticeQuestion } from "@/lib/practice-types";

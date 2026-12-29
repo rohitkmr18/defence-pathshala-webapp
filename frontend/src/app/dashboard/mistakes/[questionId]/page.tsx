@@ -1,7 +1,7 @@
 "use client";
 
 import { useEffect, useMemo, useState } from "react";
-import Link from "next/link";
+import Link from "@/components/common/AppLink";
 import { ArrowLeft, ArrowRight } from "lucide-react";
 import AnswerReveal from "@/components/practice/player/AnswerReveal";
 import QuestionCard from "@/components/practice/player/QuestionCard";

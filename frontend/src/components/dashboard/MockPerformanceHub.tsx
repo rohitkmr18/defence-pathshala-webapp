@@ -1,6 +1,6 @@
 "use client";
 
-import Link from "next/link";
+import Link from "@/components/common/AppLink";
 import { ArrowRight, Play, Sparkles } from "lucide-react";
 import type { DashboardPreparationSnapshot } from "@/lib/mockHistory";
 import PreparationSnapshotCard from "./PreparationSnapshotCard";

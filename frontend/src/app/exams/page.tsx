@@ -1,6 +1,6 @@
 import type { Metadata } from "next";
 import ContentHero from "@/components/content/ContentHero";
-import Link from "next/link";
+import Link from "@/components/common/AppLink";
 import Breadcrumbs from "@/components/public/Breadcrumbs";
 import { ArrowRight, BookOpen } from "lucide-react";
 

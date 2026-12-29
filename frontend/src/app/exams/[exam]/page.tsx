@@ -1,6 +1,6 @@
 import { notFound } from "next/navigation";
 import type { Metadata } from "next";
-import Link from "next/link";
+import Link from "@/components/common/AppLink";
 import { sectionalRuntime } from "@/lib/mock/sectional-runtime";
 import { CDS_DIAGNOSTIC_HREF } from "@/lib/mock/cds-diagnostic";
 import Image from "next/image";

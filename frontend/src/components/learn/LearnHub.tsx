@@ -1,5 +1,5 @@
 "use client";
-import Link from "next/link";
+import Link from "@/components/common/AppLink";
 import { useEffect, useState, type ReactNode } from "react";
 import { ArrowRight, BookOpen, CheckCircle2, Clock, FileText, GraduationCap, Layers, ListChecks, Newspaper, PlayCircle } from "lucide-react";
 import { COMBO, COURSES, COURSE_PRICE_PAISE, courseForId, nextSubject, rupees, sheetCount, type CatalogueCourse } from "@/lib/learn/catalogue";

@@ -1,5 +1,5 @@
 "use client";
-import Link from "next/link";
+import Link from "@/components/common/AppLink";
 import type { ReactNode } from "react";
 import { trackAfcatFunnel } from "@/lib/afcat/funnel";
 

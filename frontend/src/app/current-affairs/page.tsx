@@ -1,4 +1,4 @@
-import Link from "next/link";
+import Link from "@/components/common/AppLink";
 import ContentHero from "@/components/content/ContentHero";
 import { ArrowRight, CalendarDays, FileText, ListChecks } from "lucide-react";
 import { getDailyCurrentAffairsList, type CurrentAffairsPost } from "@/lib/current-affairs";

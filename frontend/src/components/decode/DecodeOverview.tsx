@@ -1,7 +1,7 @@
 "use client";
 
 import { useState } from "react";
-import Link from "next/link";
+import Link from "@/components/common/AppLink";
 import { useSearchParams } from "next/navigation";
 import PracticeMockCta from "@/components/mock/PracticeMockCta";
 import { ArrowRight, Check, Crosshair } from "lucide-react";

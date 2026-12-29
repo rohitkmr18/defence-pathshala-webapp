@@ -1,7 +1,7 @@
 "use client";
 
 import { useMemo, useState, type ReactNode } from "react";
-import Link from "next/link";
+import Link from "@/components/common/AppLink";
 import { Clock, ListChecks, Target, TrendingDown } from "lucide-react";
 import ResultHero, { resultActionClass } from "@/components/results/ResultHero";
 import NextMockPackCard from "@/components/results/NextMockPackCard";

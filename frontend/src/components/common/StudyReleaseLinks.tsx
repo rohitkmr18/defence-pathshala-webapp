@@ -1,4 +1,4 @@
-import Link from "next/link";
+import Link from "@/components/common/AppLink";
 import { BookOpenCheck, ClipboardCheck, FileText, PlayCircle } from "lucide-react";
 import { learnGatewayEnv, learnMode } from "@/lib/learn/mode";
 import { capfP2Allowed, capfP2Rollout } from "@/lib/capf-p2-rollout";

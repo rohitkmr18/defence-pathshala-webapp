@@ -1,4 +1,4 @@
-import Link from "next/link";
+import Link from "@/components/common/AppLink";
 import { ArrowUpRight, BookOpen, CalendarDays, ListChecks, Newspaper } from "lucide-react";
 import { getDailyCurrentAffairsList, type CurrentAffairsPost } from "@/lib/current-affairs";
 import { latestMonthlyCapsule } from "@/lib/monthly-capsules";

@@ -1,7 +1,7 @@
 "use client";
 import { useEffect, useState } from "react";
 import PriceTag from "./PriceTag";
-import Link from "next/link";
+import Link from "@/components/common/AppLink";
 import { useRouter } from "next/navigation";
 import {
   ArrowLeft, ArrowRight, Award, BookOpenText, CalendarClock, Check, ChevronDown, Eye, FileText,

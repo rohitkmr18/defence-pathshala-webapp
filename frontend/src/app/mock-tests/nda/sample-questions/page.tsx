@@ -1,4 +1,4 @@
-import Link from "next/link";
+import Link from "@/components/common/AppLink";
 import { pageMetadata, SITE_URL } from "@/lib/seo-metadata";
 import { serializeJsonLd } from "@/lib/seo-schema";
 import { NDA_GAT_SAMPLES, NDA_MATHS_SAMPLES } from "@/lib/mock/nda-sample-questions";

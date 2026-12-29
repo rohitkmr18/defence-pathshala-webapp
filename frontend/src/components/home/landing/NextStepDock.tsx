@@ -1,6 +1,6 @@
 "use client";
 
-import Link from "next/link";
+import Link from "@/components/common/AppLink";
 import { ArrowRight, ClipboardCheck, Crosshair, FlaskConical, Newspaper, Play, Radar, UserPlus, type LucideIcon } from "lucide-react";
 import { authUrl } from "@/lib/auth-redirect";
 import { trackLearningEvent } from "@/lib/learning-events";

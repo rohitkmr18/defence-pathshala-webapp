@@ -1,7 +1,7 @@
 "use client";
 
 import { useEffect, useMemo, useState } from "react";
-import Link from "next/link";
+import Link from "@/components/common/AppLink";
 import { ArrowRight, BookOpenCheck, RefreshCcw } from "lucide-react";
 import MathText from "@/components/common/MathText";
 import type { LearnerIntelligence } from "@/lib/learner-intelligence";

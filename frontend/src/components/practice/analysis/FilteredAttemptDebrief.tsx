@@ -15,7 +15,7 @@ import TimeManagementCard from "./TimeManagementCard";
 import QuestionCard from "@/components/practice/player/QuestionCard";
 import AnswerReveal from "@/components/practice/player/AnswerReveal";
 import { getCorrectKey } from "@/lib/practice-types";
-import Link from "next/link";
+import Link from "@/components/common/AppLink";
 import { useActivePaper, withPaper } from "@/lib/learner-mode";
 import { Eye, House, LogIn } from "lucide-react";
 

@@ -1,4 +1,4 @@
-import Link from "next/link";
+import Link from "@/components/common/AppLink";
 import { ArrowRight, BookOpen, Crosshair } from "lucide-react";
 import type { PublicQuestion } from "@/lib/seo-data";
 import { buildPracticeSessionUrl } from "@/lib/question-filters";

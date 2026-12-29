@@ -1,4 +1,4 @@
-import Link from "next/link";
+import Link from "@/components/common/AppLink";
 import { ArrowRight, BookOpen } from "lucide-react";
 import { capsulePageSrc, type MonthlyCapsule } from "@/lib/monthly-capsules";
 

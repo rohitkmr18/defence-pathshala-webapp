@@ -1,4 +1,4 @@
-import Link from "next/link";
+import Link from "@/components/common/AppLink";
 import { redirect } from "next/navigation";
 import { Suspense } from "react";
 import { ArrowLeft, Coins, LockKeyhole, Mail } from "lucide-react";

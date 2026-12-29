@@ -1,4 +1,4 @@
-import Link from "next/link";
+import Link from "@/components/common/AppLink";
 import { FileText, PenLine, Scale } from "lucide-react";
 import Breadcrumbs from "@/components/public/Breadcrumbs";
 import { capfEvaluationOpen } from "@/components/common/StudyReleaseLinks";

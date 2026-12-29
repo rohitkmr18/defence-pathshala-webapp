@@ -1,6 +1,6 @@
 "use client";
 
-import Link from "next/link";
+import Link from "@/components/common/AppLink";
 import { CDS_DIAGNOSTIC_SUBJECT } from "@/lib/mock/cds-diagnostic";
 import { encodePaidMockIntent, mockIntentHref, normalizeSectionalTopic, optionalBankGk, parsePaidMockIntent, sectionalCatalogue as catalogue, sectionalCoinCost, sectionalExamLabels, sectionalMixed as mixed, walletIntentHref, welcomeIntentHref, type SectionalExam as Exam, type SectionalMockIntent, type SectionalPool as Pool } from "@/lib/mock/paid-mock-intent";
 import { authUrl } from "@/lib/auth-redirect";

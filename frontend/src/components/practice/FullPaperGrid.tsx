@@ -1,7 +1,7 @@
 "use client";
 
 import { useEffect, useMemo, useState } from "react";
-import Link from "next/link";
+import Link from "@/components/common/AppLink";
 import { usePathname } from "next/navigation";
 import { CheckCircle2, CircleDashed, Clock, LogIn, PlayCircle, RotateCcw } from "lucide-react";
 import { AVAILABLE_FULL_PAPERS, type FullPaperDefinition } from "./FullPaperHero";

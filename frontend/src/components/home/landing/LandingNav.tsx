@@ -1,6 +1,6 @@
 "use client";
 
-import Link from "next/link";
+import Link from "@/components/common/AppLink";
 import { ArrowRight } from "lucide-react";
 import DPLogo from "@/components/common/DPLogo";
 import { trackLearningEvent } from "@/lib/learning-events";

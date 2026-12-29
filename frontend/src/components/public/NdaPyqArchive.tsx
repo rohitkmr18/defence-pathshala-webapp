@@ -1,4 +1,4 @@
-import Link from "next/link";
+import Link from "@/components/common/AppLink";
 import Breadcrumbs from "@/components/public/Breadcrumbs";
 import PyqEvidenceMatrix from "@/components/public/PyqEvidenceMatrix";
 import type { ExamCoverage, NdaPaperStat, YearCoverage } from "@/lib/seo-data";

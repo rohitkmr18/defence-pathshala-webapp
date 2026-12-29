@@ -1,6 +1,6 @@
 "use client";
 
-import Link from "next/link";
+import Link from "@/components/common/AppLink";
 import { useEffect, useState } from "react";
 import { ArrowRight, Coins } from "lucide-react";
 import { mockIntentHref, sectionalCoinCost, sectionalIntentLabel, sectionalIntentPool, encodePaidMockIntent, type PaidMockIntent } from "@/lib/mock/paid-mock-intent";

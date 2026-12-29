@@ -1,4 +1,4 @@
-import Link from "next/link";
+import Link from "@/components/common/AppLink";
 import { ArrowUpRight, Newspaper } from "lucide-react";
 
 export default function CurrentAffairsArchiveCard() {

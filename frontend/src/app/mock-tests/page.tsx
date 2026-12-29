@@ -1,4 +1,4 @@
-import Link from "next/link";
+import Link from "@/components/common/AppLink";
 import { dashboardSectionalFocus } from "@/lib/mock/dashboard-practice";
 import { isCdsDiagnosticPreset } from "@/lib/mock/cds-diagnostic";
 import { ArrowRight, ClipboardList, Coins, Layers3 } from "lucide-react";

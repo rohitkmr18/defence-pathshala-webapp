@@ -1,4 +1,4 @@
-import Link from "next/link";
+import Link from "@/components/common/AppLink";
 import { ArrowRight, CloudRain, Compass, FileText, ListChecks, Mountain, PlayCircle, Sparkles, Sun, Waves, Wind, type LucideIcon } from "lucide-react";
 
 type Mark = [LucideIcon, number, number, number, number];

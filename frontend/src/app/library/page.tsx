@@ -1,7 +1,7 @@
 import type { Metadata } from "next";
 import ContentHero from "@/components/content/ContentHero";
 import ReadTabs from "@/components/content/ReadTabs";
-import Link from "next/link";
+import Link from "@/components/common/AppLink";
 import { ArrowRight, BookOpen } from "lucide-react";
 import LibraryShelf from "@/components/library/LibraryShelf";
 import { booksForExam } from "@/lib/library/books";

@@ -1,7 +1,7 @@
 "use client";
 
 import { useState } from "react";
-import Link from "next/link";
+import Link from "@/components/common/AppLink";
 import AfcatVisualQuestion from "@/components/afcat/AfcatVisualQuestion";
 import type { AfcatDisplayQuestion, AfcatChoice } from "@/lib/afcat/visual-types";
 

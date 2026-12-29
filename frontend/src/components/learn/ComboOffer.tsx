@@ -1,5 +1,5 @@
 "use client";
-import Link from "next/link";
+import Link from "@/components/common/AppLink";
 import { useState } from "react";
 import { Atom, Dna, FlaskConical, ShieldCheck } from "lucide-react";
 import { authUrl } from "@/lib/auth-redirect";

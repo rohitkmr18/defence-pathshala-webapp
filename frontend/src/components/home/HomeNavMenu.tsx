@@ -1,7 +1,7 @@
 "use client";
 
 import { useEffect, useRef, useState } from "react";
-import Link from "next/link";
+import Link from "@/components/common/AppLink";
 import { Menu, X } from "lucide-react";
 
 const MENU_LINKS = [

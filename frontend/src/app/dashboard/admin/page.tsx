@@ -1,7 +1,7 @@
 import { redirect } from "next/navigation";
 import { checkIsAdmin } from "@/lib/admin";
 import AdminDatasetSyncClient from "@/components/admin/AdminDatasetSyncClient";
-import Link from "next/link";
+import Link from "@/components/common/AppLink";
 import { ShieldAlert, ArrowLeft, Coins } from "lucide-react";
 import { walletEnabled } from "@/lib/wallet/config";
 

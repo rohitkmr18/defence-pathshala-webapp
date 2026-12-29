@@ -1,6 +1,6 @@
 "use client";
 
-import Link from "next/link";
+import Link from "@/components/common/AppLink";
 import { recordSectionalStage } from "@/lib/mock/paid-growth-events";
 import MathText from "@/components/common/MathText";
 import SectionalDiagram from "./SectionalDiagram";

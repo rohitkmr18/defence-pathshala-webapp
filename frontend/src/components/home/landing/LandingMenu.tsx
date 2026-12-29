@@ -1,7 +1,7 @@
 "use client";
 
 import { useEffect, useRef, useState } from "react";
-import Link from "next/link";
+import Link from "@/components/common/AppLink";
 import { BookOpen, ClipboardCheck, GraduationCap, Newspaper, Radar, X, type LucideIcon } from "lucide-react";
 import { MONO, RING } from "./ui";
 import css from "./home.module.css";

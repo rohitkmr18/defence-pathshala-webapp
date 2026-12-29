@@ -1,6 +1,6 @@
 import { articleSchema, serializeJsonLd } from "@/lib/seo-schema";
 import type { Metadata } from "next";
-import Link from "next/link";
+import Link from "@/components/common/AppLink";
 import { notFound } from "next/navigation";
 import { ArrowLeft, ArrowRight, BookOpen, ChevronDown, ChevronUp, ExternalLink } from "lucide-react";
 import { getAdjacentDays, getCurrentAffairsByDate } from "@/lib/current-affairs";

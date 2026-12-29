@@ -1,4 +1,4 @@
-import Link from "next/link";
+import Link from "@/components/common/AppLink";
 import { notFound } from "next/navigation";
 import NdaQaReader from "@/components/mock/NdaQaReader";
 import { loadNdaQaPaper } from "@/lib/mock/nda-qa";

@@ -12,7 +12,7 @@ import {
   Loader2,
   ArrowLeft,
 } from "lucide-react";
-import Link from "next/link";
+import Link from "@/components/common/AppLink";
 import PracticeMockCta from "@/components/mock/PracticeMockCta";
 import { createClient } from "@/lib/supabase/client";
 import { fullPaperDestination } from "@/lib/full-paper-intent";

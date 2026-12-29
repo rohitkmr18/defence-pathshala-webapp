@@ -1,4 +1,4 @@
-import Link from "next/link";
+import Link from "@/components/common/AppLink";
 import { notFound } from "next/navigation";
 import AfcatQaReader from "@/components/afcat/AfcatQaReader";
 import { loadAfcatQaPaper } from "@/lib/afcat/qa-draft";

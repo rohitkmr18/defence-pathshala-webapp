@@ -1,4 +1,4 @@
-import Link from "next/link";
+import Link from "@/components/common/AppLink";
 import { ChevronDown } from "lucide-react";
 import { COURSES, rupees } from "@/lib/learn/catalogue";
 import { WEIGHTAGE_HEADS, WEIGHTAGE_NOTE, hubFaqs, weightageRows } from "@/lib/learn/course-facts";

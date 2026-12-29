@@ -1,4 +1,4 @@
-import Link from "next/link";
+import Link from "@/components/common/AppLink";
 import { ArrowRight } from "lucide-react";
 import { COURSES, type CatalogueCourse } from "@/lib/learn/catalogue";
 import { homeCourses } from "@/lib/learn/home";
