@@ -1,4 +1,5 @@
 "use client";
+import { UPI_FIRST_CONFIG } from "@/lib/wallet/checkout-display";
 import { COMBO, isCourseSku } from "@/lib/learn/catalogue";
 import { trackLearningEvent } from "@/lib/learning-events";
 
@@ -98,6 +99,7 @@ export async function buyCourse(sku: string, item: string, days: number, waits: 
       name: "Defence Pathshala",
       description: `${item} · ${days} days access`,
       theme: { color: "#0a1628" },
+      config: UPI_FIRST_CONFIG,
       prefill: { ...(o.prefill?.name && { name: o.prefill.name }), ...(o.prefill?.email && { email: o.prefill.email }) },
       modal: {
         ondismiss: async () => {
