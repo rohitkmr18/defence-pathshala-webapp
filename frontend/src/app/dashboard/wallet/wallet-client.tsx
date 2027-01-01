@@ -6,6 +6,7 @@ import { ArrowLeft, ChevronDown, Coins, Mail } from "lucide-react";
 import { CONTACT_EMAIL } from "@/lib/contact";
 import { recordRechargeCheckout, recordRechargeStage, recordWelcomeCoins } from "@/lib/mock/paid-growth-events";
 import { failedPaymentNotice, failureCodes } from "@/lib/wallet/checkout-event";
+import { UPI_FIRST_CONFIG } from "@/lib/wallet/checkout-display";
 import { useCallback, useEffect, useRef, useState, type ReactNode } from "react";
 import { useSearchParams } from "next/navigation";
 import { welcomeCoinMocksHref } from "@/lib/auth-redirect";
@@ -172,7 +173,7 @@ export default function WalletClient({ attemptHistory }: { attemptHistory?: Reac
       const rzp = new Razorpay({
         key: created.data.keyId, order_id: created.data.order, amount: created.data.amount, currency: "INR",
         name: "Defence Pathshala", description: `${plan.purchased + plan.promotional} coins`,
-        theme: { color: "#101b2b" }, prefill: checkoutPrefill(created.data.prefill),
+        theme: { color: "#101b2b" }, prefill: checkoutPrefill(created.data.prefill), config: UPI_FIRST_CONFIG,
         handler: async (r: CheckoutResponse) => {
           if (verificationStarted) return;
           verificationStarted = true;

@@ -159,3 +159,12 @@ test('the learner is told until when a course stays open', () => {
   assert.equal(until('2020-01-01'), undefined);
   assert.equal(accessUntil(undefined, 'physics'), undefined);
 });
+
+test('course checkout opens with UPI first and keeps every other method', async () => {
+  let seen;
+  browser((o) => { seen = o; o.modal.ondismiss(); }, (a) => a === 'order' ? order : none);
+  await buyCourse('physics', 'Physics course', 180, quick);
+  assert.deepEqual(seen.config.display.sequence, ['block.upi']);
+  assert.deepEqual(seen.config.display.blocks.upi.instruments, [{ method: 'upi' }]);
+  assert.equal(seen.config.display.preferences.show_default_blocks, true);
+});
